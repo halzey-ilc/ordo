@@ -1,0 +1,21 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Ordo",
+  "@appTitle": {
+    "description": "Название приложения в заголовке окна и списке задач"
+  },
+  "placeholderMessage": "Фундамент готов. Экраны появятся на следующих шагах.",
+  "@placeholderMessage": {
+    "description": "Текст временного стартового экрана Фазы 0"
+  },
+  "placeholderEnvironment": "Окружение: {environment}",
+  "@placeholderEnvironment": {
+    "description": "Подпись с названием окружения сборки (dev или prod)",
+    "placeholders": {
+      "environment": {
+        "type": "String",
+        "example": "dev"
+      }
+    }
+  }
+}

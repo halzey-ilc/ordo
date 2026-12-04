@@ -1,0 +1,7 @@
+# Всегда LF: миграции и скрипты запускаются из WSL, а dart format пишет LF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.jar binary
