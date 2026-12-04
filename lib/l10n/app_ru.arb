@@ -17,5 +17,157 @@
         "example": "dev"
       }
     }
+  },
+
+  "imeiErrorEmpty": "Введите IMEI",
+  "@imeiErrorEmpty": {
+    "description": "Ошибка: поле IMEI пустое"
+  },
+  "imeiErrorNotDigits": "В IMEI только цифры",
+  "@imeiErrorNotDigits": {
+    "description": "Ошибка: в IMEI есть буквы или символы"
+  },
+  "imeiErrorLength": "Нужно 15 цифр, сейчас {count}",
+  "@imeiErrorLength": {
+    "description": "Ошибка: в IMEI не 15 цифр",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "imeiErrorCheckDigit": "Номер с ошибкой: проверьте цифры",
+  "@imeiErrorCheckDigit": {
+    "description": "Ошибка: контрольная цифра IMEI не сходится (опечатка или ошибка распознавания)"
+  },
+
+  "devShowcaseOpen": "Витрина компонентов",
+  "@devShowcaseOpen": {
+    "description": "Кнопка перехода на экран-витрину (только dev-сборка)"
+  },
+  "devShowcaseTitle": "Компоненты",
+  "@devShowcaseTitle": {
+    "description": "Заголовок экрана-витрины компонентов (только dev-сборка)"
+  },
+  "devShowcaseBrand": "Знак",
+  "@devShowcaseBrand": {
+    "description": "Раздел витрины: знак Ordo"
+  },
+  "devShowcaseReplay": "Повторить анимацию",
+  "@devShowcaseReplay": {
+    "description": "Кнопка витрины: проиграть появление знака заново"
+  },
+  "devShowcaseButtons": "Кнопки",
+  "@devShowcaseButtons": {
+    "description": "Раздел витрины: кнопки"
+  },
+  "devShowcaseSell": "Продать",
+  "@devShowcaseSell": {
+    "description": "Пример основной кнопки"
+  },
+  "devShowcaseHold": "Отложить чек",
+  "@devShowcaseHold": {
+    "description": "Пример второстепенной кнопки"
+  },
+  "devShowcaseReceive": "Принять приход",
+  "@devShowcaseReceive": {
+    "description": "Пример тёмной кнопки"
+  },
+  "devShowcaseDisabled": "Недоступно",
+  "@devShowcaseDisabled": {
+    "description": "Пример неактивной кнопки"
+  },
+  "devShowcaseCards": "Карточки",
+  "@devShowcaseCards": {
+    "description": "Раздел витрины: карточки"
+  },
+  "devShowcaseToday": "Сегодня",
+  "@devShowcaseToday": {
+    "description": "Подпись тёмной карточки-сводки"
+  },
+  "devShowcaseReceipts": "{count, plural, one{{count} чек} few{{count} чека} many{{count} чеков} other{{count} чека}}",
+  "@devShowcaseReceipts": {
+    "description": "Количество чеков на карточке-сводке",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "23"
+      }
+    }
+  },
+  "devShowcaseProduct": "iPhone 15, 128 ГБ",
+  "@devShowcaseProduct": {
+    "description": "Пример названия товара на карточке"
+  },
+  "devShowcaseProductDetails": "Чёрный · новый · 3 шт.",
+  "@devShowcaseProductDetails": {
+    "description": "Пример подробностей товара на карточке"
+  },
+  "devShowcaseChips": "Фильтры",
+  "@devShowcaseChips": {
+    "description": "Раздел витрины: чипы-фильтры"
+  },
+  "devShowcaseChipAll": "Все",
+  "@devShowcaseChipAll": {
+    "description": "Пример чипа"
+  },
+  "devShowcaseChipNew": "Новые",
+  "@devShowcaseChipNew": {
+    "description": "Пример чипа"
+  },
+  "devShowcaseChipUsed": "Б/у",
+  "@devShowcaseChipUsed": {
+    "description": "Пример чипа"
+  },
+  "devShowcaseSegmented": "Переключатель",
+  "@devShowcaseSegmented": {
+    "description": "Раздел витрины: сегментированный переключатель"
+  },
+  "devShowcaseDay": "День",
+  "@devShowcaseDay": {
+    "description": "Пример сегмента"
+  },
+  "devShowcaseWeek": "Неделя",
+  "@devShowcaseWeek": {
+    "description": "Пример сегмента"
+  },
+  "devShowcaseMonth": "Месяц",
+  "@devShowcaseMonth": {
+    "description": "Пример сегмента"
+  },
+  "devShowcaseInput": "Поле ввода",
+  "@devShowcaseInput": {
+    "description": "Раздел витрины: поле ввода"
+  },
+  "devShowcaseImeiLabel": "IMEI",
+  "@devShowcaseImeiLabel": {
+    "description": "Подпись поля IMEI"
+  },
+  "devShowcaseImeiHint": "15 цифр",
+  "@devShowcaseImeiHint": {
+    "description": "Подсказка в пустом поле IMEI"
+  },
+  "devShowcaseImeiOk": "IMEI верный: {masked}",
+  "@devShowcaseImeiOk": {
+    "description": "Подтверждение верного IMEI с маскированным номером",
+    "placeholders": {
+      "masked": {
+        "type": "String",
+        "example": "35-209900-****48-*"
+      }
+    }
+  },
+  "devShowcaseAmount": "Сумма",
+  "@devShowcaseAmount": {
+    "description": "Раздел витрины: сумма с досчётом"
+  },
+  "devShowcaseAddItem": "Добавить товар",
+  "@devShowcaseAddItem": {
+    "description": "Кнопка витрины: увеличить сумму"
+  },
+  "devShowcaseColors": "Цвета",
+  "@devShowcaseColors": {
+    "description": "Раздел витрины: палитра"
   }
 }

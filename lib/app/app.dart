@@ -5,9 +5,13 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/app/router.dart';
+import 'package:ordo/design_system/theme.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Корневой виджет. Тема на токенах design_system появится на шаге 4.
+/// Тема собирается один раз: она не зависит от состояния.
+final ThemeData _theme = buildOrdoTheme();
+
+/// Корневой виджет.
 class OrdoApp extends ConsumerWidget {
   const new({super.key});
 
@@ -15,6 +19,8 @@ class OrdoApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       routerConfig: ref.watch(appRouterProvider),
+      theme: _theme,
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // Пока только русский; кыргызский добавится вторым ARB-файлом.
       locale: const Locale('ru'),

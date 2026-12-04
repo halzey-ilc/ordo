@@ -111,6 +111,204 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Окружение: {environment}'**
   String placeholderEnvironment(String environment);
+
+  /// Ошибка: поле IMEI пустое
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите IMEI'**
+  String get imeiErrorEmpty;
+
+  /// Ошибка: в IMEI есть буквы или символы
+  ///
+  /// In ru, this message translates to:
+  /// **'В IMEI только цифры'**
+  String get imeiErrorNotDigits;
+
+  /// Ошибка: в IMEI не 15 цифр
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно 15 цифр, сейчас {count}'**
+  String imeiErrorLength(int count);
+
+  /// Ошибка: контрольная цифра IMEI не сходится (опечатка или ошибка распознавания)
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер с ошибкой: проверьте цифры'**
+  String get imeiErrorCheckDigit;
+
+  /// Кнопка перехода на экран-витрину (только dev-сборка)
+  ///
+  /// In ru, this message translates to:
+  /// **'Витрина компонентов'**
+  String get devShowcaseOpen;
+
+  /// Заголовок экрана-витрины компонентов (только dev-сборка)
+  ///
+  /// In ru, this message translates to:
+  /// **'Компоненты'**
+  String get devShowcaseTitle;
+
+  /// Раздел витрины: знак Ordo
+  ///
+  /// In ru, this message translates to:
+  /// **'Знак'**
+  String get devShowcaseBrand;
+
+  /// Кнопка витрины: проиграть появление знака заново
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить анимацию'**
+  String get devShowcaseReplay;
+
+  /// Раздел витрины: кнопки
+  ///
+  /// In ru, this message translates to:
+  /// **'Кнопки'**
+  String get devShowcaseButtons;
+
+  /// Пример основной кнопки
+  ///
+  /// In ru, this message translates to:
+  /// **'Продать'**
+  String get devShowcaseSell;
+
+  /// Пример второстепенной кнопки
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить чек'**
+  String get devShowcaseHold;
+
+  /// Пример тёмной кнопки
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять приход'**
+  String get devShowcaseReceive;
+
+  /// Пример неактивной кнопки
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступно'**
+  String get devShowcaseDisabled;
+
+  /// Раздел витрины: карточки
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки'**
+  String get devShowcaseCards;
+
+  /// Подпись тёмной карточки-сводки
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get devShowcaseToday;
+
+  /// Количество чеков на карточке-сводке
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} чек} few{{count} чека} many{{count} чеков} other{{count} чека}}'**
+  String devShowcaseReceipts(int count);
+
+  /// Пример названия товара на карточке
+  ///
+  /// In ru, this message translates to:
+  /// **'iPhone 15, 128 ГБ'**
+  String get devShowcaseProduct;
+
+  /// Пример подробностей товара на карточке
+  ///
+  /// In ru, this message translates to:
+  /// **'Чёрный · новый · 3 шт.'**
+  String get devShowcaseProductDetails;
+
+  /// Раздел витрины: чипы-фильтры
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры'**
+  String get devShowcaseChips;
+
+  /// Пример чипа
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get devShowcaseChipAll;
+
+  /// Пример чипа
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые'**
+  String get devShowcaseChipNew;
+
+  /// Пример чипа
+  ///
+  /// In ru, this message translates to:
+  /// **'Б/у'**
+  String get devShowcaseChipUsed;
+
+  /// Раздел витрины: сегментированный переключатель
+  ///
+  /// In ru, this message translates to:
+  /// **'Переключатель'**
+  String get devShowcaseSegmented;
+
+  /// Пример сегмента
+  ///
+  /// In ru, this message translates to:
+  /// **'День'**
+  String get devShowcaseDay;
+
+  /// Пример сегмента
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get devShowcaseWeek;
+
+  /// Пример сегмента
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get devShowcaseMonth;
+
+  /// Раздел витрины: поле ввода
+  ///
+  /// In ru, this message translates to:
+  /// **'Поле ввода'**
+  String get devShowcaseInput;
+
+  /// Подпись поля IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI'**
+  String get devShowcaseImeiLabel;
+
+  /// Подсказка в пустом поле IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'15 цифр'**
+  String get devShowcaseImeiHint;
+
+  /// Подтверждение верного IMEI с маскированным номером
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI верный: {masked}'**
+  String devShowcaseImeiOk(String masked);
+
+  /// Раздел витрины: сумма с досчётом
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get devShowcaseAmount;
+
+  /// Кнопка витрины: увеличить сумму
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить товар'**
+  String get devShowcaseAddItem;
+
+  /// Раздел витрины: палитра
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвета'**
+  String get devShowcaseColors;
 }
 
 class _AppLocalizationsDelegate

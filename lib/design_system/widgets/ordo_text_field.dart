@@ -1,0 +1,70 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ordo/design_system/tokens/colors.dart';
+import 'package:ordo/design_system/tokens/spacing.dart';
+import 'package:ordo/design_system/tokens/typography.dart';
+
+/// Поле ввода с подписью над ним.
+///
+/// Подпись сверху, а не внутри поля: продавец видит, что вводит, даже когда
+/// поле уже заполнено. Оформление рамок задаёт тема (`buildOrdoTheme`).
+class OrdoTextField extends StatelessWidget {
+  const new({
+    required this.label,
+    this.controller,
+    this.hint,
+    this.errorText,
+    this.keyboardType,
+    this.textInputAction,
+    this.inputFormatters,
+    this.onChanged,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.enabled = true,
+    super.key,
+  });
+
+  final String label;
+  final TextEditingController? controller;
+  final String? hint;
+
+  /// Текст ошибки под полем. `null` — ошибки нет.
+  final String? errorText;
+
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
+          child: Text(
+            label,
+            style: OrdoTypography.caption.copyWith(color: OrdoColors.muted),
+          ),
+        ),
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          inputFormatters: inputFormatters,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          autofocus: autofocus,
+          enabled: enabled,
+          style: OrdoTypography.body,
+          decoration: InputDecoration(hintText: hint, errorText: errorText),
+        ),
+      ],
+    );
+  }
+}
