@@ -50,3 +50,51 @@ final class StockRepositoryProvider
 }
 
 String _$stockRepositoryHash() => r'49248b6daf1438b2d765070c4820399081765acb';
+
+@ProviderFor(stockOpsRepository)
+final stockOpsRepositoryProvider = StockOpsRepositoryProvider._();
+
+final class StockOpsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          StockOpsRepository,
+          StockOpsRepository,
+          StockOpsRepository
+        >
+    with $Provider<StockOpsRepository> {
+  StockOpsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'stockOpsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$stockOpsRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<StockOpsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  StockOpsRepository create(Ref ref) {
+    return stockOpsRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StockOpsRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StockOpsRepository>(value),
+    );
+  }
+}
+
+String _$stockOpsRepositoryHash() =>
+    r'3f88f439f112e2e90288d6ba87a198996b10c1c1';

@@ -3099,6 +3099,258 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'За 30 дней'**
   String get expensesMonth;
+
+  /// opsTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Склад'**
+  String get opsTitle;
+
+  /// opsTransfer
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемещение'**
+  String get opsTransfer;
+
+  /// opsTransferHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить товар в другую точку'**
+  String get opsTransferHint;
+
+  /// opsWriteOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Списание'**
+  String get opsWriteOff;
+
+  /// opsWriteOffHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Брак, бой, потеря'**
+  String get opsWriteOffHint;
+
+  /// opsCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Ревизия'**
+  String get opsCount;
+
+  /// opsCountHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Пересчитать полку и выровнять остатки'**
+  String get opsCountHint;
+
+  /// opsIncoming
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждут приёмки'**
+  String get opsIncoming;
+
+  /// opsIncomingFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'{from} → {to}'**
+  String opsIncomingFrom(String from, String to);
+
+  /// opsItems
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт.'**
+  String opsItems(int count);
+
+  /// opsReceive
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять'**
+  String get opsReceive;
+
+  /// opsReceived
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар принят'**
+  String get opsReceived;
+
+  /// opsTo
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда'**
+  String get opsTo;
+
+  /// opsReason
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина'**
+  String get opsReason;
+
+  /// opsScan
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать'**
+  String get opsScan;
+
+  /// opsPick
+  ///
+  /// In ru, this message translates to:
+  /// **'Из каталога'**
+  String get opsPick;
+
+  /// opsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте или выберите товар'**
+  String get opsEmpty;
+
+  /// opsSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get opsSend;
+
+  /// opsSent
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемещение отправлено'**
+  String get opsSent;
+
+  /// opsPostWriteOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать'**
+  String get opsPostWriteOff;
+
+  /// opsWrittenOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Списано'**
+  String get opsWrittenOff;
+
+  /// opsUnitNotHere
+  ///
+  /// In ru, this message translates to:
+  /// **'Этого телефона нет на складе точки'**
+  String get opsUnitNotHere;
+
+  /// opsSameLocation
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите другую точку'**
+  String get opsSameLocation;
+
+  /// opsNotAllowed
+  ///
+  /// In ru, this message translates to:
+  /// **'Только владелец или администратор'**
+  String get opsNotAllowed;
+
+  /// opsUnknownCode
+  ///
+  /// In ru, this message translates to:
+  /// **'Код не найден'**
+  String get opsUnknownCode;
+
+  /// opsNoUnits
+  ///
+  /// In ru, this message translates to:
+  /// **'В точке нет телефонов этой модели'**
+  String get opsNoUnits;
+
+  /// opsReasonDamaged
+  ///
+  /// In ru, this message translates to:
+  /// **'Бой'**
+  String get opsReasonDamaged;
+
+  /// opsReasonDefective
+  ///
+  /// In ru, this message translates to:
+  /// **'Брак'**
+  String get opsReasonDefective;
+
+  /// opsReasonLost
+  ///
+  /// In ru, this message translates to:
+  /// **'Потеря'**
+  String get opsReasonLost;
+
+  /// opsReasonPersonal
+  ///
+  /// In ru, this message translates to:
+  /// **'Для себя'**
+  String get opsReasonPersonal;
+
+  /// opsReasonOther
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get opsReasonOther;
+
+  /// opsNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get opsNote;
+
+  /// opsCountHelp
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканируйте всё, что лежит на полке. Штучный товар можно считать кнопками.'**
+  String get opsCountHelp;
+
+  /// opsCountProgress
+  ///
+  /// In ru, this message translates to:
+  /// **'Посчитано {counted} из {expected}'**
+  String opsCountProgress(int counted, int expected);
+
+  /// opsCountFinish
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить ревизию'**
+  String get opsCountFinish;
+
+  /// opsCountMatches
+  ///
+  /// In ru, this message translates to:
+  /// **'Расхождений нет'**
+  String get opsCountMatches;
+
+  /// opsCountShortage
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостача: {count} шт. на {amount}'**
+  String opsCountShortage(String amount, int count);
+
+  /// opsCountSurplus
+  ///
+  /// In ru, this message translates to:
+  /// **'Излишек: {count} шт. на {amount}'**
+  String opsCountSurplus(String amount, int count);
+
+  /// opsCountDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Ревизия проведена'**
+  String get opsCountDone;
+
+  /// opsCountEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'В точке нет товара'**
+  String get opsCountEmpty;
+
+  /// opsCountConfirm
+  ///
+  /// In ru, this message translates to:
+  /// **'Провести'**
+  String get opsCountConfirm;
+
+  /// opsOnlyManagers
+  ///
+  /// In ru, this message translates to:
+  /// **'Списание и ревизию проводят владелец и администратор'**
+  String get opsOnlyManagers;
 }
 
 class _AppLocalizationsDelegate

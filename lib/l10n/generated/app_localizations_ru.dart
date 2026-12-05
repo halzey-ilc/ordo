@@ -1725,4 +1725,142 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get expensesMonth => 'За 30 дней';
+
+  @override
+  String get opsTitle => 'Склад';
+
+  @override
+  String get opsTransfer => 'Перемещение';
+
+  @override
+  String get opsTransferHint => 'Отправить товар в другую точку';
+
+  @override
+  String get opsWriteOff => 'Списание';
+
+  @override
+  String get opsWriteOffHint => 'Брак, бой, потеря';
+
+  @override
+  String get opsCount => 'Ревизия';
+
+  @override
+  String get opsCountHint => 'Пересчитать полку и выровнять остатки';
+
+  @override
+  String get opsIncoming => 'Ждут приёмки';
+
+  @override
+  String opsIncomingFrom(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String opsItems(int count) {
+    return '$count шт.';
+  }
+
+  @override
+  String get opsReceive => 'Принять';
+
+  @override
+  String get opsReceived => 'Товар принят';
+
+  @override
+  String get opsTo => 'Куда';
+
+  @override
+  String get opsReason => 'Причина';
+
+  @override
+  String get opsScan => 'Сканировать';
+
+  @override
+  String get opsPick => 'Из каталога';
+
+  @override
+  String get opsEmpty => 'Отсканируйте или выберите товар';
+
+  @override
+  String get opsSend => 'Отправить';
+
+  @override
+  String get opsSent => 'Перемещение отправлено';
+
+  @override
+  String get opsPostWriteOff => 'Списать';
+
+  @override
+  String get opsWrittenOff => 'Списано';
+
+  @override
+  String get opsUnitNotHere => 'Этого телефона нет на складе точки';
+
+  @override
+  String get opsSameLocation => 'Выберите другую точку';
+
+  @override
+  String get opsNotAllowed => 'Только владелец или администратор';
+
+  @override
+  String get opsUnknownCode => 'Код не найден';
+
+  @override
+  String get opsNoUnits => 'В точке нет телефонов этой модели';
+
+  @override
+  String get opsReasonDamaged => 'Бой';
+
+  @override
+  String get opsReasonDefective => 'Брак';
+
+  @override
+  String get opsReasonLost => 'Потеря';
+
+  @override
+  String get opsReasonPersonal => 'Для себя';
+
+  @override
+  String get opsReasonOther => 'Другое';
+
+  @override
+  String get opsNote => 'Комментарий';
+
+  @override
+  String get opsCountHelp =>
+      'Сканируйте всё, что лежит на полке. Штучный товар можно считать кнопками.';
+
+  @override
+  String opsCountProgress(int counted, int expected) {
+    return 'Посчитано $counted из $expected';
+  }
+
+  @override
+  String get opsCountFinish => 'Завершить ревизию';
+
+  @override
+  String get opsCountMatches => 'Расхождений нет';
+
+  @override
+  String opsCountShortage(String amount, int count) {
+    return 'Недостача: $count шт. на $amount';
+  }
+
+  @override
+  String opsCountSurplus(String amount, int count) {
+    return 'Излишек: $count шт. на $amount';
+  }
+
+  @override
+  String get opsCountDone => 'Ревизия проведена';
+
+  @override
+  String get opsCountEmpty => 'В точке нет товара';
+
+  @override
+  String get opsCountConfirm => 'Провести';
+
+  @override
+  String get opsOnlyManagers =>
+      'Списание и ревизию проводят владелец и администратор';
 }

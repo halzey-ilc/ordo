@@ -72,6 +72,16 @@ class MoreScreen extends ConsumerWidget {
                   onTap: () => context.push(teamPath),
                 ),
                 ListTile(
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  title: Text(l10n.opsTitle, style: OrdoTypography.label),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const StockOpsScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
                   leading: const Icon(Icons.payments_outlined),
                   title: Text(l10n.expensesTitle, style: OrdoTypography.label),
                   trailing: const Icon(Icons.chevron_right),

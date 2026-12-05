@@ -351,6 +351,33 @@ const ordoSchema = Schema([
     Column.text('created_by'),
     Column.text('created_at'),
   ]),
+  // Перемещения в пути: приходят с сервера, отправленные пишутся сразу.
+  Table('transfers', [
+    Column.text('org_id'),
+    Column.text('from_location_id'),
+    Column.text('to_location_id'),
+    Column.text('status'),
+    Column.text('note'),
+    Column.text('sent_at'),
+    Column.text('received_at'),
+    Column.text('created_by'),
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ]),
+  Table(
+    'transfer_lines',
+    [
+      Column.text('org_id'),
+      Column.text('transfer_id'),
+      Column.text('variant_id'),
+      Column.text('serial_unit_id'),
+      Column.integer('qty'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('transfer', [IndexedColumn('transfer_id')]),
+    ],
+  ),
   Table('alerts', [
     Column.text('org_id'),
     Column.text('kind'),
