@@ -1,0 +1,180 @@
+# Правила синхронизации Ordo (Sync Streams, edition 3).
+#
+# Принципы (docs/PRODUCT.md, раздел «Синхронизация», ADR 0003):
+# - на устройство попадают только данные своей организации и своих точек;
+# - продажи за последние 90 дней: флаг sales.sync_recent снимает сервер
+#   (private.expire_synced_sales), потому что в правилах нельзя писать now();
+# - документы в работе (черновики, перемещения в пути, открытые смены и долги),
+#   проведённая история остаётся на сервере;
+# - таблицы *_costs и expenses получает только владелец и администратор
+#   с правом finance. Продавцу их нет ни в одном потоке.
+#
+# Права здесь дублируют RLS (supabase/migrations/0003_init_rls.sql): RLS
+# защищает запись и прямые запросы, эти правила решают, что лежит на устройстве.
+
+config:
+  edition: 3
+
+with:
+  # Организации, где пользователь активный участник.
+  member_orgs: |
+    SELECT org_id FROM memberships
+    WHERE user_id = auth.user_id() AND is_active = 1
+  # Владелец и администраторы видят все точки организации.
+  manager_orgs: |
+    SELECT org_id FROM memberships
+    WHERE user_id = auth.user_id() AND is_active = 1
+      AND (role = 'owner' OR role = 'admin')
+  # Продавец видит только назначенные ему точки.
+  seller_locations: |
+    SELECT membership_locations.location_id FROM membership_locations
+      JOIN memberships ON membership_locations.membership_id = memberships.id
+    WHERE memberships.user_id = auth.user_id() AND memberships.is_active = 1
+  # Доступ к себестоимости и расходам: владелец или админ с {"finance": true}.
+  finance_orgs: |
+    SELECT org_id FROM memberships
+    WHERE user_id = auth.user_id() AND is_active = 1
+      AND (role = 'owner' OR (role = 'admin' AND json_extract(permissions, '$.finance') = 1))
+
+streams:
+  # Справочники организации: одинаковы для всех участников.
+  org_catalog:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM organizations WHERE id IN member_orgs
+      - SELECT * FROM locations WHERE org_id IN member_orgs
+      - SELECT * FROM categories WHERE org_id IN member_orgs
+      - SELECT * FROM products WHERE org_id IN member_orgs
+      - SELECT * FROM product_variants WHERE org_id IN member_orgs
+      - SELECT * FROM custom_fields WHERE org_id IN member_orgs
+      - SELECT * FROM contacts WHERE org_id IN member_orgs
+      - SELECT * FROM fx_rates WHERE org_id IN member_orgs
+
+  # Свой профиль, свои членства и настройки уведомлений.
+  me:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM profiles WHERE id = auth.user_id()
+      - SELECT * FROM memberships WHERE user_id = auth.user_id()
+      - SELECT * FROM notification_settings WHERE user_id = auth.user_id()
+      - |
+        SELECT membership_locations.* FROM membership_locations
+          JOIN memberships ON membership_locations.membership_id = memberships.id
+        WHERE memberships.user_id = auth.user_id()
+
+  # Команда и тревоги: только владельцу и администраторам.
+  team:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM memberships WHERE org_id IN manager_orgs
+      - SELECT * FROM membership_locations WHERE org_id IN manager_orgs
+      - |
+        SELECT profiles.* FROM profiles
+          JOIN memberships ON profiles.id = memberships.user_id
+        WHERE memberships.org_id IN manager_orgs
+      - SELECT * FROM alerts WHERE org_id IN manager_orgs AND resolved_at IS NULL
+
+  # Данные точек продавца. Те же запросы, что в manager_locations, но фильтр
+  # по назначенным точкам. Два потока вместо OR: каждый проще и дешевле.
+  seller_locations:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM serial_units WHERE location_id IN seller_locations
+      - SELECT * FROM stock_balances WHERE location_id IN seller_locations
+      - SELECT * FROM shifts WHERE status = 'open' AND location_id IN seller_locations
+      - SELECT * FROM sales WHERE sync_recent = 1 AND location_id IN seller_locations
+      - |
+        SELECT * FROM sale_lines WHERE sale_id IN (
+          SELECT id FROM sales WHERE sync_recent = 1 AND location_id IN seller_locations)
+      - |
+        SELECT * FROM payments WHERE sale_id IN (
+          SELECT id FROM sales WHERE sync_recent = 1 AND location_id IN seller_locations)
+      - SELECT * FROM refunds WHERE location_id IN seller_locations
+      - |
+        SELECT * FROM refund_lines WHERE refund_id IN (
+          SELECT id FROM refunds WHERE location_id IN seller_locations)
+      - SELECT * FROM trade_ins WHERE location_id IN seller_locations
+      - SELECT * FROM debts WHERE status = 'open' AND location_id IN seller_locations
+      - |
+        SELECT * FROM debt_payments WHERE debt_id IN (
+          SELECT id FROM debts WHERE status = 'open' AND location_id IN seller_locations)
+      - |
+        SELECT * FROM installment_schedule WHERE debt_id IN (
+          SELECT id FROM debts WHERE status = 'open' AND location_id IN seller_locations)
+      - SELECT * FROM receipts WHERE status = 'draft' AND location_id IN seller_locations
+      - |
+        SELECT * FROM receipt_lines WHERE receipt_id IN (
+          SELECT id FROM receipts WHERE status = 'draft' AND location_id IN seller_locations)
+      - SELECT * FROM transfers WHERE status IN ARRAY['draft', 'in_transit'] AND from_location_id IN seller_locations
+      - SELECT * FROM transfers WHERE status IN ARRAY['draft', 'in_transit'] AND to_location_id IN seller_locations
+      - |
+        SELECT * FROM transfer_lines WHERE transfer_id IN (
+          SELECT id FROM transfers WHERE status IN ARRAY['draft', 'in_transit'] AND from_location_id IN seller_locations)
+      - |
+        SELECT * FROM transfer_lines WHERE transfer_id IN (
+          SELECT id FROM transfers WHERE status IN ARRAY['draft', 'in_transit'] AND to_location_id IN seller_locations)
+      - SELECT * FROM write_offs WHERE status = 'draft' AND location_id IN seller_locations
+      - |
+        SELECT * FROM write_off_lines WHERE write_off_id IN (
+          SELECT id FROM write_offs WHERE status = 'draft' AND location_id IN seller_locations)
+      - SELECT * FROM inventories WHERE status = 'in_progress' AND location_id IN seller_locations
+      - |
+        SELECT * FROM inventory_lines WHERE inventory_id IN (
+          SELECT id FROM inventories WHERE status = 'in_progress' AND location_id IN seller_locations)
+
+  # Данные всех точек организации для владельца и администраторов.
+  manager_locations:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM serial_units WHERE org_id IN manager_orgs
+      - SELECT * FROM stock_balances WHERE org_id IN manager_orgs
+      - SELECT * FROM shifts WHERE status = 'open' AND org_id IN manager_orgs
+      - SELECT * FROM sales WHERE sync_recent = 1 AND org_id IN manager_orgs
+      - |
+        SELECT * FROM sale_lines WHERE sale_id IN (
+          SELECT id FROM sales WHERE sync_recent = 1 AND org_id IN manager_orgs)
+      - |
+        SELECT * FROM payments WHERE sale_id IN (
+          SELECT id FROM sales WHERE sync_recent = 1 AND org_id IN manager_orgs)
+      - SELECT * FROM refunds WHERE org_id IN manager_orgs
+      - SELECT * FROM refund_lines WHERE org_id IN manager_orgs
+      - SELECT * FROM trade_ins WHERE org_id IN manager_orgs
+      - SELECT * FROM debts WHERE status = 'open' AND org_id IN manager_orgs
+      - |
+        SELECT * FROM debt_payments WHERE debt_id IN (
+          SELECT id FROM debts WHERE status = 'open' AND org_id IN manager_orgs)
+      - |
+        SELECT * FROM installment_schedule WHERE debt_id IN (
+          SELECT id FROM debts WHERE status = 'open' AND org_id IN manager_orgs)
+      - SELECT * FROM receipts WHERE status = 'draft' AND org_id IN manager_orgs
+      - |
+        SELECT * FROM receipt_lines WHERE receipt_id IN (
+          SELECT id FROM receipts WHERE status = 'draft' AND org_id IN manager_orgs)
+      - SELECT * FROM transfers WHERE status IN ARRAY['draft', 'in_transit'] AND org_id IN manager_orgs
+      - |
+        SELECT * FROM transfer_lines WHERE transfer_id IN (
+          SELECT id FROM transfers WHERE status IN ARRAY['draft', 'in_transit'] AND org_id IN manager_orgs)
+      - SELECT * FROM write_offs WHERE status = 'draft' AND org_id IN manager_orgs
+      - |
+        SELECT * FROM write_off_lines WHERE write_off_id IN (
+          SELECT id FROM write_offs WHERE status = 'draft' AND org_id IN manager_orgs)
+      - SELECT * FROM inventories WHERE status = 'in_progress' AND org_id IN manager_orgs
+      - |
+        SELECT * FROM inventory_lines WHERE inventory_id IN (
+          SELECT id FROM inventories WHERE status = 'in_progress' AND org_id IN manager_orgs)
+
+  # Себестоимость и расходы. Продавцу этот поток не отдаёт ни одной строки.
+  finance:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM serial_unit_costs WHERE org_id IN finance_orgs
+      - SELECT * FROM variant_costs WHERE org_id IN finance_orgs
+      - |
+        SELECT * FROM sale_line_costs WHERE id IN (
+          SELECT id FROM sale_lines WHERE sale_id IN (
+            SELECT id FROM sales WHERE sync_recent = 1 AND org_id IN finance_orgs))
+      - |
+        SELECT * FROM receipt_line_costs WHERE id IN (
+          SELECT id FROM receipt_lines WHERE receipt_id IN (
+            SELECT id FROM receipts WHERE status = 'draft' AND org_id IN finance_orgs))
+      - SELECT * FROM expenses WHERE org_id IN finance_orgs

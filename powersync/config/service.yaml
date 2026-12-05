@@ -1,0 +1,25 @@
+# Конфигурация сервиса PowerSync для локальной разработки.
+replication:
+  connections:
+    - type: postgresql
+      uri: !env PS_DATA_SOURCE_URI
+      # Локальная сеть Docker, TLS не нужен. В облаке: verify-full.
+      sslmode: disable
+
+storage:
+  type: mongodb
+  uri: !env PS_MONGO_URI
+
+port: !env PS_PORT
+
+sync_config:
+  path: sync-config.yaml
+
+client_auth:
+  # Токены Supabase Auth (ES256), ключи берём из JWKS локального Supabase.
+  supabase: true
+  jwks_uri: http://kong:8000/auth/v1/.well-known/jwks.json
+  audience: ["authenticated"]
+
+telemetry:
+  disable_telemetry_sharing: true

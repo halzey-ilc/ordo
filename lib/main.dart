@@ -4,16 +4,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/app/app.dart';
 import 'package:ordo/app/env.dart';
 import 'package:ordo/app/logging_setup.dart';
+import 'package:ordo/features/sync/sync.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final env = AppEnv.fromDefines();
   setupLogging(verbose: env.isDev);
   Intl.defaultLocale = 'ru';
 
+  final config = env.backend;
+  final backend = config == null
+      ? null
+      : await Backend.open(
+          supabaseUrl: config.supabaseUrl,
+          supabasePublishableKey: config.supabasePublishableKey,
+          powerSyncUrl: config.powerSyncUrl,
+        );
+
   runApp(
     ProviderScope(
-      overrides: [appEnvProvider.overrideWithValue(env)],
+      overrides: [
+        appEnvProvider.overrideWithValue(env),
+        if (backend != null) ...[
+          supabaseClientProvider.overrideWithValue(backend.supabase),
+          powerSyncDatabaseProvider.overrideWithValue(backend.db),
+        ],
+      ],
       child: const OrdoApp(),
     ),
   );

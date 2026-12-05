@@ -133,4 +133,133 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get devShowcaseColors => 'Цвета';
+
+  @override
+  String get syncStatusSynced => 'Данные синхронизированы';
+
+  @override
+  String get syncStatusLoading => 'Загружаем данные';
+
+  @override
+  String get syncStatusOffline => 'Нет связи, работаем локально';
+
+  @override
+  String syncStatusOfflinePending(int count) {
+    return 'Нет связи. Ждут отправки: $count';
+  }
+
+  @override
+  String syncStatusSending(int count) {
+    return 'Отправляем изменения: $count';
+  }
+
+  @override
+  String get signInTitle => 'Вход';
+
+  @override
+  String get signInPhoneLabel => 'Номер телефона';
+
+  @override
+  String get signInPhoneHint => '0555 123 456';
+
+  @override
+  String get signInRequestCode => 'Получить код';
+
+  @override
+  String signInCodeSent(String phone) {
+    return 'Код отправлен на $phone';
+  }
+
+  @override
+  String get signInCodeLabel => 'Код из SMS';
+
+  @override
+  String get signInSubmit => 'Войти';
+
+  @override
+  String get signInChangePhone => 'Изменить номер';
+
+  @override
+  String get signInErrorPhoneEmpty => 'Введите номер';
+
+  @override
+  String get signInErrorPhoneInvalid => 'Номер Кыргызстана: +996 и 9 цифр';
+
+  @override
+  String get signInErrorInvalidCode => 'Неверный код';
+
+  @override
+  String get signInErrorUnknownPhone => 'Этот номер не зарегистрирован';
+
+  @override
+  String get signInErrorNetwork => 'Нет связи. Для входа нужен интернет';
+
+  @override
+  String get signInErrorRateLimited => 'Слишком часто. Подождите минуту';
+
+  @override
+  String get signInErrorUnexpected => 'Не удалось войти. Попробуйте ещё раз';
+
+  @override
+  String get catalogTitle => 'Каталог';
+
+  @override
+  String get catalogEmpty => 'Товаров пока нет';
+
+  @override
+  String get catalogAddProduct => 'Добавить товар';
+
+  @override
+  String get catalogProductName => 'Название';
+
+  @override
+  String get catalogProductNameHint => 'Чехол iPhone 15';
+
+  @override
+  String get catalogProductPrice => 'Цена, сом';
+
+  @override
+  String get catalogTrackingQuantity => 'Штучный';
+
+  @override
+  String get catalogTrackingSerial => 'По IMEI';
+
+  @override
+  String get catalogSave => 'Сохранить';
+
+  @override
+  String catalogVariants(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count варианта',
+      many: '$count вариантов',
+      few: '$count варианта',
+      one: '$count вариант',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogPriceFrom(String price) {
+    return 'от $price';
+  }
+
+  @override
+  String get catalogErrorNameEmpty => 'Введите название';
+
+  @override
+  String catalogErrorNameTooLong(int max) {
+    return 'Не длиннее $max символов';
+  }
+
+  @override
+  String get catalogErrorPriceInvalid => 'Цена: целое число сом';
+
+  @override
+  String get catalogErrorNoOrganization =>
+      'Нет доступа к магазину. Дождитесь синхронизации';
+
+  @override
+  String get catalogOpenShowcase => 'Витрина компонентов';
 }

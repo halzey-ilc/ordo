@@ -169,5 +169,184 @@
   "devShowcaseColors": "Цвета",
   "@devShowcaseColors": {
     "description": "Раздел витрины: палитра"
+  },
+
+  "syncStatusSynced": "Данные синхронизированы",
+  "@syncStatusSynced": {
+    "description": "Индикатор: связь есть, всё отправлено"
+  },
+  "syncStatusLoading": "Загружаем данные",
+  "@syncStatusLoading": {
+    "description": "Индикатор: первая загрузка данных с сервера"
+  },
+  "syncStatusOffline": "Нет связи, работаем локально",
+  "@syncStatusOffline": {
+    "description": "Индикатор: нет сети, неотправленных изменений нет"
+  },
+  "syncStatusOfflinePending": "Нет связи. Ждут отправки: {count}",
+  "@syncStatusOfflinePending": {
+    "description": "Индикатор: нет сети, есть неотправленные изменения",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatusSending": "Отправляем изменения: {count}",
+  "@syncStatusSending": {
+    "description": "Индикатор: связь есть, изменения отправляются",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "signInTitle": "Вход",
+  "@signInTitle": {
+    "description": "Заголовок экрана входа"
+  },
+  "signInPhoneLabel": "Номер телефона",
+  "@signInPhoneLabel": {
+    "description": "Подпись поля номера телефона"
+  },
+  "signInPhoneHint": "0555 123 456",
+  "@signInPhoneHint": {
+    "description": "Пример номера в пустом поле"
+  },
+  "signInRequestCode": "Получить код",
+  "@signInRequestCode": {
+    "description": "Кнопка: отправить SMS с кодом"
+  },
+  "signInCodeSent": "Код отправлен на {phone}",
+  "@signInCodeSent": {
+    "description": "Подсказка на шаге ввода кода",
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "example": "+996 555 123 456"
+      }
+    }
+  },
+  "signInCodeLabel": "Код из SMS",
+  "@signInCodeLabel": {
+    "description": "Подпись поля кода"
+  },
+  "signInSubmit": "Войти",
+  "@signInSubmit": {
+    "description": "Кнопка: проверить код и войти"
+  },
+  "signInChangePhone": "Изменить номер",
+  "@signInChangePhone": {
+    "description": "Кнопка: вернуться к вводу номера"
+  },
+  "signInErrorPhoneEmpty": "Введите номер",
+  "@signInErrorPhoneEmpty": {
+    "description": "Ошибка: номер не введён"
+  },
+  "signInErrorPhoneInvalid": "Номер Кыргызстана: +996 и 9 цифр",
+  "@signInErrorPhoneInvalid": {
+    "description": "Ошибка: введённое не похоже на номер"
+  },
+  "signInErrorInvalidCode": "Неверный код",
+  "@signInErrorInvalidCode": {
+    "description": "Ошибка: код не подошёл или устарел"
+  },
+  "signInErrorUnknownPhone": "Этот номер не зарегистрирован",
+  "@signInErrorUnknownPhone": {
+    "description": "Ошибка: пользователя с таким номером нет"
+  },
+  "signInErrorNetwork": "Нет связи. Для входа нужен интернет",
+  "@signInErrorNetwork": {
+    "description": "Ошибка: сервер недоступен"
+  },
+  "signInErrorRateLimited": "Слишком часто. Подождите минуту",
+  "@signInErrorRateLimited": {
+    "description": "Ошибка: слишком много запросов кода"
+  },
+  "signInErrorUnexpected": "Не удалось войти. Попробуйте ещё раз",
+  "@signInErrorUnexpected": {
+    "description": "Ошибка: непредвиденный ответ сервера"
+  },
+
+  "catalogTitle": "Каталог",
+  "@catalogTitle": {
+    "description": "Заголовок экрана каталога"
+  },
+  "catalogEmpty": "Товаров пока нет",
+  "@catalogEmpty": {
+    "description": "Пустой каталог"
+  },
+  "catalogAddProduct": "Добавить товар",
+  "@catalogAddProduct": {
+    "description": "Кнопка и заголовок формы нового товара"
+  },
+  "catalogProductName": "Название",
+  "@catalogProductName": {
+    "description": "Подпись поля названия товара"
+  },
+  "catalogProductNameHint": "Чехол iPhone 15",
+  "@catalogProductNameHint": {
+    "description": "Пример названия в пустом поле"
+  },
+  "catalogProductPrice": "Цена, сом",
+  "@catalogProductPrice": {
+    "description": "Подпись поля цены продажи"
+  },
+  "catalogTrackingQuantity": "Штучный",
+  "@catalogTrackingQuantity": {
+    "description": "Учёт количеством (аксессуары)"
+  },
+  "catalogTrackingSerial": "По IMEI",
+  "@catalogTrackingSerial": {
+    "description": "Учёт каждой единицы по IMEI (телефоны)"
+  },
+  "catalogSave": "Сохранить",
+  "@catalogSave": {
+    "description": "Кнопка сохранения нового товара"
+  },
+  "catalogVariants": "{count, plural, one{{count} вариант} few{{count} варианта} many{{count} вариантов} other{{count} варианта}}",
+  "@catalogVariants": {
+    "description": "Число вариантов товара",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogPriceFrom": "от {price}",
+  "@catalogPriceFrom": {
+    "description": "Минимальная цена среди вариантов",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "67 990 сом"
+      }
+    }
+  },
+  "catalogErrorNameEmpty": "Введите название",
+  "@catalogErrorNameEmpty": {
+    "description": "Ошибка: пустое название товара"
+  },
+  "catalogErrorNameTooLong": "Не длиннее {max} символов",
+  "@catalogErrorNameTooLong": {
+    "description": "Ошибка: слишком длинное название",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogErrorPriceInvalid": "Цена: целое число сом",
+  "@catalogErrorPriceInvalid": {
+    "description": "Ошибка: цена не число или отрицательная"
+  },
+  "catalogErrorNoOrganization": "Нет доступа к магазину. Дождитесь синхронизации",
+  "@catalogErrorNoOrganization": {
+    "description": "Ошибка: у пользователя нет организации на устройстве"
+  },
+  "catalogOpenShowcase": "Витрина компонентов",
+  "@catalogOpenShowcase": {
+    "description": "Кнопка в dev-сборке: открыть витрину"
   }
 }

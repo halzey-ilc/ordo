@@ -309,6 +309,222 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Цвета'**
   String get devShowcaseColors;
+
+  /// Индикатор: связь есть, всё отправлено
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные синхронизированы'**
+  String get syncStatusSynced;
+
+  /// Индикатор: первая загрузка данных с сервера
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружаем данные'**
+  String get syncStatusLoading;
+
+  /// Индикатор: нет сети, неотправленных изменений нет
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи, работаем локально'**
+  String get syncStatusOffline;
+
+  /// Индикатор: нет сети, есть неотправленные изменения
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Ждут отправки: {count}'**
+  String syncStatusOfflinePending(int count);
+
+  /// Индикатор: связь есть, изменения отправляются
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправляем изменения: {count}'**
+  String syncStatusSending(int count);
+
+  /// Заголовок экрана входа
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход'**
+  String get signInTitle;
+
+  /// Подпись поля номера телефона
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер телефона'**
+  String get signInPhoneLabel;
+
+  /// Пример номера в пустом поле
+  ///
+  /// In ru, this message translates to:
+  /// **'0555 123 456'**
+  String get signInPhoneHint;
+
+  /// Кнопка: отправить SMS с кодом
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить код'**
+  String get signInRequestCode;
+
+  /// Подсказка на шаге ввода кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Код отправлен на {phone}'**
+  String signInCodeSent(String phone);
+
+  /// Подпись поля кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Код из SMS'**
+  String get signInCodeLabel;
+
+  /// Кнопка: проверить код и войти
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get signInSubmit;
+
+  /// Кнопка: вернуться к вводу номера
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить номер'**
+  String get signInChangePhone;
+
+  /// Ошибка: номер не введён
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите номер'**
+  String get signInErrorPhoneEmpty;
+
+  /// Ошибка: введённое не похоже на номер
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер Кыргызстана: +996 и 9 цифр'**
+  String get signInErrorPhoneInvalid;
+
+  /// Ошибка: код не подошёл или устарел
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный код'**
+  String get signInErrorInvalidCode;
+
+  /// Ошибка: пользователя с таким номером нет
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот номер не зарегистрирован'**
+  String get signInErrorUnknownPhone;
+
+  /// Ошибка: сервер недоступен
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Для входа нужен интернет'**
+  String get signInErrorNetwork;
+
+  /// Ошибка: слишком много запросов кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком часто. Подождите минуту'**
+  String get signInErrorRateLimited;
+
+  /// Ошибка: непредвиденный ответ сервера
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось войти. Попробуйте ещё раз'**
+  String get signInErrorUnexpected;
+
+  /// Заголовок экрана каталога
+  ///
+  /// In ru, this message translates to:
+  /// **'Каталог'**
+  String get catalogTitle;
+
+  /// Пустой каталог
+  ///
+  /// In ru, this message translates to:
+  /// **'Товаров пока нет'**
+  String get catalogEmpty;
+
+  /// Кнопка и заголовок формы нового товара
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить товар'**
+  String get catalogAddProduct;
+
+  /// Подпись поля названия товара
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get catalogProductName;
+
+  /// Пример названия в пустом поле
+  ///
+  /// In ru, this message translates to:
+  /// **'Чехол iPhone 15'**
+  String get catalogProductNameHint;
+
+  /// Подпись поля цены продажи
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена, сом'**
+  String get catalogProductPrice;
+
+  /// Учёт количеством (аксессуары)
+  ///
+  /// In ru, this message translates to:
+  /// **'Штучный'**
+  String get catalogTrackingQuantity;
+
+  /// Учёт каждой единицы по IMEI (телефоны)
+  ///
+  /// In ru, this message translates to:
+  /// **'По IMEI'**
+  String get catalogTrackingSerial;
+
+  /// Кнопка сохранения нового товара
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get catalogSave;
+
+  /// Число вариантов товара
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} вариант} few{{count} варианта} many{{count} вариантов} other{{count} варианта}}'**
+  String catalogVariants(int count);
+
+  /// Минимальная цена среди вариантов
+  ///
+  /// In ru, this message translates to:
+  /// **'от {price}'**
+  String catalogPriceFrom(String price);
+
+  /// Ошибка: пустое название товара
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название'**
+  String get catalogErrorNameEmpty;
+
+  /// Ошибка: слишком длинное название
+  ///
+  /// In ru, this message translates to:
+  /// **'Не длиннее {max} символов'**
+  String catalogErrorNameTooLong(int max);
+
+  /// Ошибка: цена не число или отрицательная
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена: целое число сом'**
+  String get catalogErrorPriceInvalid;
+
+  /// Ошибка: у пользователя нет организации на устройстве
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к магазину. Дождитесь синхронизации'**
+  String get catalogErrorNoOrganization;
+
+  /// Кнопка в dev-сборке: открыть витрину
+  ///
+  /// In ru, this message translates to:
+  /// **'Витрина компонентов'**
+  String get catalogOpenShowcase;
 }
 
 class _AppLocalizationsDelegate

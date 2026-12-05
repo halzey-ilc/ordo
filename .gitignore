@@ -58,3 +58,6 @@ android/key.properties
 # Локальное состояние Supabase CLI
 supabase/.temp/
 supabase/.branches/
+
+# Ключ подписи JWT локального Supabase (генерируется tool/powersync_setup)
+supabase/signing_keys.json

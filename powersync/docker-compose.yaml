@@ -1,0 +1,58 @@
+# Локальный PowerSync рядом с локальным Supabase (supabase start).
+# Подключается к сети, которую создаёт Supabase CLI для project_id "ordo".
+# Запуск: .\tool\powersync.ps1 up   (см. README)
+name: ordo-powersync
+
+services:
+  # Хранилище бакетов PowerSync. Нужен replica set.
+  mongo:
+    image: mongo:7.0
+    command: --replSet rs0 --bind_ip_all --quiet
+    restart: unless-stopped
+    volumes:
+      - mongo_storage:/data/db
+
+  # Одноразовая инициализация replica set.
+  mongo-rs-init:
+    image: mongo:7.0
+    depends_on:
+      - mongo
+    restart: on-failure
+    entrypoint:
+      - bash
+      - -c
+      - 'mongosh --host mongo:27017 --eval ''try{rs.status().ok && quit(0)} catch {} rs.initiate({_id: "rs0", version: 1, members: [{ _id: 0, host : "mongo:27017" }]})'''
+
+  powersync:
+    image: journeyapps/powersync-service:${PS_IMAGE_TAG:-1.29.1}
+    command: ["start", "-r", "unified"]
+    restart: unless-stopped
+    depends_on:
+      - mongo-rs-init
+    volumes:
+      - ./config:/config
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/service.yaml
+      # Учётные данные по умолчанию локального Supabase, не секрет.
+      PS_DATA_SOURCE_URI: ${PS_DATA_SOURCE_URI:-postgresql://postgres:postgres@supabase_db_ordo:5432/postgres}
+      PS_MONGO_URI: mongodb://mongo:27017/powersync_storage
+      PS_PORT: 8080
+      NODE_OPTIONS: --max-old-space-size=1000
+    ports:
+      - 8080:8080
+    networks:
+      - default
+      - supabase
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080/probes/liveness').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_storage:
+
+networks:
+  supabase:
+    name: supabase_network_ordo
+    external: true

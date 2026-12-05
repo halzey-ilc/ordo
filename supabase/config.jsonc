@@ -196,7 +196,9 @@
     // JWT issuer URL. If not set, defaults to auth.external_url.
     // "jwt_issuer": "",
     // Path to JWT signing key. DO NOT commit your signing keys file to git.
-    // "signing_keys_path": "./signing_keys.json",
+    // Ключ ES256 для локальной разработки, нужен PowerSync (JWKS). Создаётся
+    // tool/powersync.ps1 setup, в git не попадает.
+    "signing_keys_path": "./signing_keys.json",
     // If disabled, the refresh token will never expire.
     "enable_refresh_token_rotation": true,
     // Allows refresh tokens to be reused after expiry, up to the specified interval in seconds.
@@ -303,7 +305,8 @@
     "sms": {
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": false,
+      // Ordo входит по номеру телефона.
+      "enabled": true,
       // If enabled, users need to confirm their phone number before signing in.
       "enable_confirmations": false,
       // Template for sending OTP to users
@@ -313,17 +316,22 @@
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
-      // "test_otp": {
-      //   "14152127777": "123456"
-      // },
+      // Тестовые номера из supabase/seed.sql, только для локальной разработки.
+      "test_otp": {
+        "996555000001": "123456",
+        "996555000002": "123456",
+        "996555000003": "123456"
+      },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // Заглушка: GoTrue требует включённого провайдера, но для номеров из
+      // test_otp SMS не отправляет. Настоящий провайдер — в Фазе 1.
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
+        "enabled": true,
+        "account_sid": "local-dev-not-used",
+        "message_service_sid": "local-dev-not-used",
         // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+        "auth_token": "local-dev-not-used"
       }
     },
 

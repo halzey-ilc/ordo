@@ -14,8 +14,32 @@ void main() {
     });
   });
 
-  test('без --dart-define сборка считается dev', () {
+  test('без --dart-define сборка считается dev и без сервера', () {
     expect(AppEnv.fromDefines().environment, AppEnvironment.dev);
     expect(AppEnv.fromDefines().isDev, isTrue);
+    expect(AppEnv.fromDefines().backend, isNull);
+  });
+
+  group('BackendConfig.fromValues', () {
+    BackendConfig? config(String url, String key, String sync) =>
+        BackendConfig.fromValues(
+          supabaseUrl: url,
+          supabasePublishableKey: key,
+          powerSyncUrl: sync,
+        );
+
+    test('все три адреса заданы', () {
+      final value = config('http://s', 'key', 'http://p')!;
+      expect(value.supabaseUrl, 'http://s');
+      expect(value.powerSyncUrl, 'http://p');
+    });
+
+    test('ничего не задано — сборка без сервера', () {
+      expect(config('', '', ''), isNull);
+    });
+
+    test('половина настроек роняет запуск сразу', () {
+      expect(() => config('http://s', '', 'http://p'), throwsArgumentError);
+    });
   });
 }
