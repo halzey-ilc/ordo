@@ -1,8 +1,7 @@
 import 'package:powersync/powersync.dart';
 
 /// Локальная схема SQLite. Повторяет колонки таблиц сервера, которые нужны
-/// приложению; `id` PowerSync добавляет сам. Таблицы остальных модулей
-/// (продажи, склад, долги) добавляются вместе с этими модулями в Фазе 1.
+/// приложению; `id` PowerSync добавляет сам.
 ///
 /// Типы: uuid, даты и jsonb — text; bigint и boolean — integer (1/0).
 const ordoSchema = Schema([
@@ -113,6 +112,223 @@ const ordoSchema = Schema([
     Column.text('created_at'),
     Column.text('updated_at'),
   ]),
+  Table(
+    'contacts',
+    [
+      Column.text('org_id'),
+      Column.text('kind'),
+      Column.text('name'),
+      Column.text('phone'),
+      Column.text('note'),
+      Column.text('archived_at'),
+      Column.text('created_at'),
+      Column.text('updated_at'),
+    ],
+    indexes: [
+      Index('phone', [IndexedColumn('phone')]),
+    ],
+  ),
+  Table(
+    'serial_units',
+    [
+      Column.text('org_id'),
+      Column.text('variant_id'),
+      Column.text('location_id'),
+      Column.text('imei1'),
+      Column.text('imei2'),
+      Column.text('serial_number'),
+      Column.text('condition'),
+      Column.integer('battery_pct'),
+      Column.text('attributes'),
+      Column.text('status'),
+      Column.text('received_at'),
+      Column.text('sold_at'),
+      Column.text('created_at'),
+      Column.text('updated_at'),
+    ],
+    indexes: [
+      Index('imei1', [IndexedColumn('imei1')]),
+      Index('imei2', [IndexedColumn('imei2')]),
+      Index('variant', [IndexedColumn('variant_id')]),
+    ],
+  ),
+  Table(
+    'stock_balances',
+    [
+      Column.text('org_id'),
+      Column.text('location_id'),
+      Column.text('variant_id'),
+      Column.integer('qty'),
+      Column.text('updated_at'),
+    ],
+    indexes: [
+      Index('variant', [IndexedColumn('variant_id')]),
+    ],
+  ),
+  Table('shifts', [
+    Column.text('org_id'),
+    Column.text('location_id'),
+    Column.text('status'),
+    Column.text('currency'),
+    Column.integer('opening_cash_minor'),
+    Column.integer('counted_cash_minor'),
+    Column.integer('expected_cash_minor'),
+    Column.text('opened_by'),
+    Column.text('opened_at'),
+    Column.text('closed_by'),
+    Column.text('closed_at'),
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ]),
+  Table(
+    'sales',
+    [
+      Column.text('org_id'),
+      Column.text('location_id'),
+      Column.text('shift_id'),
+      Column.text('customer_id'),
+      Column.text('seller_id'),
+      Column.text('status'),
+      Column.text('currency'),
+      Column.integer('subtotal_minor'),
+      Column.integer('discount_minor'),
+      Column.integer('total_minor'),
+      Column.text('completed_at'),
+      Column.text('cancelled_at'),
+      Column.text('note'),
+      Column.text('created_at'),
+      Column.text('updated_at'),
+    ],
+    indexes: [
+      Index('completed', [IndexedColumn('completed_at')]),
+    ],
+  ),
+  Table(
+    'sale_lines',
+    [
+      Column.text('org_id'),
+      Column.text('sale_id'),
+      Column.text('variant_id'),
+      Column.text('serial_unit_id'),
+      Column.integer('qty'),
+      Column.text('currency'),
+      Column.integer('unit_price_minor'),
+      Column.integer('discount_minor'),
+      Column.integer('total_minor'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('sale', [IndexedColumn('sale_id')]),
+    ],
+  ),
+  // Себестоимость строк чека: приходит только владельцу и администратору
+  // с правом на финансы (поток finance).
+  Table('sale_line_costs', [
+    Column.text('org_id'),
+    Column.integer('unit_cost_minor'),
+    Column.text('currency'),
+    Column.text('source'),
+  ]),
+  Table('serial_unit_costs', [
+    Column.text('org_id'),
+    Column.integer('cost_minor'),
+    Column.text('currency'),
+    Column.integer('fx_rate_micros'),
+  ]),
+  Table('variant_costs', [
+    Column.text('org_id'),
+    Column.integer('avg_cost_minor'),
+    Column.text('currency'),
+  ]),
+  Table(
+    'payments',
+    [
+      Column.text('org_id'),
+      Column.text('sale_id'),
+      Column.text('method'),
+      Column.integer('amount_minor'),
+      Column.text('currency'),
+      Column.text('debt_id'),
+      Column.text('trade_in_id'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('sale', [IndexedColumn('sale_id')]),
+    ],
+  ),
+  Table('trade_ins', [
+    Column.text('org_id'),
+    Column.text('location_id'),
+    Column.text('sale_id'),
+    Column.text('customer_id'),
+    Column.text('variant_id'),
+    Column.text('serial_unit_id'),
+    Column.text('imei'),
+    Column.text('condition'),
+    Column.integer('battery_pct'),
+    Column.integer('valuation_minor'),
+    Column.text('currency'),
+    Column.text('created_at'),
+  ]),
+  Table('debts', [
+    Column.text('org_id'),
+    Column.text('contact_id'),
+    Column.text('sale_id'),
+    Column.text('location_id'),
+    Column.text('kind'),
+    Column.text('status'),
+    Column.integer('principal_minor'),
+    Column.text('currency'),
+    Column.text('due_date'),
+    Column.text('note'),
+    Column.text('created_at'),
+  ]),
+  Table(
+    'installment_schedule',
+    [
+      Column.text('org_id'),
+      Column.text('debt_id'),
+      Column.integer('seq'),
+      Column.text('due_date'),
+      Column.integer('amount_minor'),
+      Column.integer('paid_minor'),
+    ],
+    indexes: [
+      Index('debt', [IndexedColumn('debt_id')]),
+    ],
+  ),
+  Table(
+    'debt_payments',
+    [
+      Column.text('org_id'),
+      Column.text('debt_id'),
+      Column.text('shift_id'),
+      Column.text('method'),
+      Column.integer('amount_minor'),
+      Column.text('currency'),
+      Column.text('paid_at'),
+    ],
+    indexes: [
+      Index('debt', [IndexedColumn('debt_id')]),
+    ],
+  ),
+  Table('alerts', [
+    Column.text('org_id'),
+    Column.text('kind'),
+    Column.text('severity'),
+    Column.text('entity'),
+    Column.text('entity_id'),
+    Column.text('payload'),
+    Column.text('resolved_at'),
+    Column.text('created_at'),
+  ]),
+  // Очередь документов на сервер: строка не хранится на устройстве, а сразу
+  // уходит в очередь отправки. Сервер принимает документ одним вызовом
+  // (post_receipt, post_sale, pay_debt), см. CrudUploader.
+  Table.insertOnly(documentOutboxTable, [
+    Column.text('kind'),
+    Column.text('payload'),
+  ]),
   // Операции, которые сервер отверг окончательно (RLS, ограничения). Не
   // выбрасываем их молча: данные остаются на устройстве для разбора.
   Table.localOnly(uploadRejectionsTable, [
@@ -128,3 +344,6 @@ const ordoSchema = Schema([
 
 /// Имя локальной таблицы отвергнутых операций.
 const uploadRejectionsTable = 'upload_rejections';
+
+/// Имя таблицы очереди документов.
+const documentOutboxTable = 'document_outbox';

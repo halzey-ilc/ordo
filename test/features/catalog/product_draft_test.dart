@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/core/money/money.dart';
+import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
-import 'package:ordo/features/catalog/presentation/catalog_view_model.dart';
 
 Money _som(int som) => Money.major(som, Currency.kgs);
 

@@ -44,6 +44,16 @@ class _FakeServer implements RemoteWriter {
     _maybeFail(table, id);
     tables[table]?.remove(id);
   }
+
+  final documents = <(String, Map<String, Object?>)>[];
+
+  @override
+  Future<void> call(String function, Map<String, Object?> payload) async {
+    final id = payload['id']! as String;
+    calls.add('call $function/$id');
+    _maybeFail(function, id);
+    documents.add((function, payload));
+  }
 }
 
 void main() {
@@ -178,6 +188,35 @@ void main() {
       'delete product_variants/v1',
     ]);
     expect(server.tables['products']!['p1']!['name'], 'Чехол MagSafe');
+  });
+
+  test('документ уходит одним вызовом, локальные строки рядом — нет', () async {
+    await db.writeTransaction((tx) async {
+      await tx.execute(
+        'INSERT INTO stock_balances (id, location_id, variant_id, qty) '
+        "VALUES ('b1', 'l1', 'v1', 5)",
+      );
+      await tx.execute(
+        'INSERT INTO $documentOutboxTable (id, kind, payload) VALUES (?, ?, ?)',
+        ['r1', 'receipt', '{"id": "r1", "lines": []}'],
+      );
+    });
+
+    await uploadNext();
+
+    expect(server.calls, ['call post_receipt/r1']);
+    expect(server.documents.single.$2, {'id': 'r1', 'lines': <Object?>[]});
+    expect(await db.getNextCrudTransaction(), isNull);
+  });
+
+  test('jsonb уходит объектом', () {
+    expect(
+      CrudUploader.decodeJsonColumns({'attributes': '{"a":1}', 'name': '{x}'}),
+      {
+        'attributes': {'a': 1},
+        'name': '{x}',
+      },
+    );
   });
 
   test('коды ошибок: окончательные и временные', () {

@@ -1,0 +1,378 @@
+import 'dart:convert';
+
+import 'package:ordo/core/money/money.dart';
+import 'package:ordo/core/result/result.dart';
+import 'package:ordo/features/stock/domain/imei.dart';
+import 'package:ordo/features/stock/domain/stock.dart';
+import 'package:ordo/features/stock/domain/stock_repository.dart';
+import 'package:ordo/features/sync/sync.dart';
+import 'package:powersync/powersync.dart';
+import 'package:sqlite_async/sqlite_async.dart';
+
+/// Выборка варианта с товаром: общая для прихода, кассы и поиска.
+const variantColumns = '''
+  v.id AS variant_id, p.id AS product_id, p.name AS product_name,
+  v.name AS variant_name, p.tracking, v.sale_price_minor, v.min_price_minor,
+  v.price_currency, v.barcode, v.warranty_months
+''';
+
+const variantFrom = '''
+  FROM product_variants v
+  JOIN products p ON p.id = v.product_id
+  WHERE v.archived_at IS NULL AND p.archived_at IS NULL
+''';
+
+StockVariant variantFromRow(Map<String, Object?> row) {
+  final currency =
+      Currency.fromCode(row['price_currency'] as String? ?? 'KGS') ??
+      Currency.kgs;
+  return StockVariant(
+    variantId: row['variant_id']! as String,
+    productId: row['product_id']! as String,
+    productName: row['product_name'] as String? ?? '',
+    variantName: row['variant_name'] as String? ?? '',
+    isSerial: row['tracking'] == 'serial',
+    salePrice: Money(row['sale_price_minor'] as int? ?? 0, currency),
+    minPrice: Money(row['min_price_minor'] as int? ?? 0, currency),
+    barcode: row['barcode'] as String?,
+    warrantyMonths: row['warranty_months'] as int?,
+  );
+}
+
+/// Склад в локальной базе PowerSync.
+final class PowerSyncStockRepository implements StockRepository {
+  new({
+    required this._db,
+    required this._currentUserId,
+    String Function()? newId,
+    DateTime Function()? clock,
+  }) : _newId = newId ?? uuid.v4,
+       _clock = clock ?? DateTime.now;
+
+  final PowerSyncDatabase _db;
+  final String? Function() _currentUserId;
+  final String Function() _newId;
+  final DateTime Function() _clock;
+
+  @override
+  Stream<List<WorkLocation>> watchWorkLocations() {
+    final userId = _currentUserId();
+    if (userId == null) return Stream.value(const []);
+    return _db
+        .watch(
+          '''
+          SELECT l.id, l.org_id, l.name
+          FROM locations l
+          JOIN memberships m ON m.org_id = l.org_id
+          WHERE m.user_id = ? AND m.is_active = 1 AND l.is_active = 1
+            AND (m.role IN ('owner', 'admin') OR l.id IN (
+              SELECT location_id FROM membership_locations
+              WHERE membership_id = m.id))
+          ORDER BY l.name
+          ''',
+          parameters: [userId],
+        )
+        .map(
+          (rows) => [
+            for (final row in rows)
+              WorkLocation(
+                id: row['id']! as String,
+                orgId: row['org_id']! as String,
+                name: row['name'] as String? ?? '',
+              ),
+          ],
+        );
+  }
+
+  @override
+  Future<ScanMatch> lookup(String code) async {
+    final trimmed = code.trim();
+    final digits = trimmed.replaceAll(RegExp(r'[\s\-]'), '');
+    if (digits.length == 15) {
+      if (Imei.parse(digits) case Ok(value: final imei)) {
+        final row = await _db.getOptional(
+          '''
+          SELECT id FROM serial_units WHERE imei1 = ? OR imei2 = ?
+          ORDER BY CASE WHEN status IN ('in_stock', 'reserved', 'in_transfer')
+                   THEN 0 ELSE 1 END, received_at DESC
+          LIMIT 1
+          ''',
+          [imei.value, imei.value],
+        );
+        if (row != null) {
+          final unit = await _loadUnit(row['id']! as String);
+          if (unit != null) return UnitMatch(unit);
+        }
+        return NewImei(imei);
+      }
+    }
+    final variant = await _db.getOptional(
+      'SELECT $variantColumns $variantFrom AND (v.barcode = ? OR v.sku = ?) '
+      'LIMIT 1',
+      [trimmed, trimmed],
+    );
+    if (variant != null) return VariantMatch(variantFromRow(variant));
+    return UnknownCode(trimmed);
+  }
+
+  @override
+  Future<List<StockVariant>> searchVariants(
+    String query, {
+    bool? serial,
+  }) async {
+    final rows = await _db.getAll(
+      'SELECT $variantColumns $variantFrom ORDER BY p.name, v.name',
+    );
+    final words = query
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    return [
+      for (final row in rows)
+        if (serial == null || (row['tracking'] == 'serial') == serial)
+          if (_matches(row, words)) variantFromRow(row),
+    ];
+  }
+
+  // SQLite не умеет lower() для кириллицы: фильтруем в Dart.
+  static bool _matches(Map<String, Object?> row, List<String> words) {
+    if (words.isEmpty) return true;
+    final text = [
+      row['product_name'],
+      row['variant_name'],
+      row['barcode'],
+    ].whereType<String>().join(' ').toLowerCase();
+    return words.every(text.contains);
+  }
+
+  @override
+  Stream<SerialUnit?> watchUnit(String unitId) => _db
+      .watch(
+        'SELECT 1',
+        triggerOnTables: const [
+          'serial_units',
+          'serial_unit_costs',
+          'product_variants',
+        ],
+      )
+      .asyncMap((_) => _loadUnit(unitId));
+
+  Future<SerialUnit?> _loadUnit(String unitId) async {
+    final row = await _db.getOptional(
+      '''
+      SELECT u.id AS unit_id, u.location_id, u.status, u.condition,
+             u.received_at, u.created_at, u.imei1, u.imei2, u.serial_number,
+             u.battery_pct, l.name AS location_name,
+             c.cost_minor, c.currency AS cost_currency,
+             $variantColumns
+      FROM serial_units u
+      JOIN product_variants v ON v.id = u.variant_id
+      JOIN products p ON p.id = v.product_id
+      LEFT JOIN locations l ON l.id = u.location_id
+      LEFT JOIN serial_unit_costs c ON c.id = u.id
+      WHERE u.id = ?
+      ''',
+      [unitId],
+    );
+    if (row == null) return null;
+    final costCurrency = Currency.fromCode(
+      row['cost_currency'] as String? ?? '',
+    );
+    final received =
+        row['received_at'] as String? ?? row['created_at'] as String?;
+    return SerialUnit(
+      id: row['unit_id']! as String,
+      variant: variantFromRow(row),
+      locationId: row['location_id']! as String,
+      locationName: row['location_name'] as String? ?? '',
+      status: UnitStatus.fromCode(row['status'] as String?),
+      condition: UnitCondition.fromCode(row['condition'] as String?),
+      receivedAt: received == null
+          ? _clock().toUtc()
+          : DateTime.parse(received),
+      imei1: row['imei1'] as String?,
+      imei2: row['imei2'] as String?,
+      serialNumber: row['serial_number'] as String?,
+      batteryPct: row['battery_pct'] as int?,
+      cost: switch ((row['cost_minor'], costCurrency)) {
+        (final int minor, final Currency currency) => Money(minor, currency),
+        _ => null,
+      },
+    );
+  }
+
+  @override
+  Stream<int> watchQty(String locationId, String variantId) => _db
+      .watch(
+        'SELECT coalesce(sum(qty), 0) AS n FROM stock_balances '
+        'WHERE location_id = ? AND variant_id = ?',
+        parameters: [locationId, variantId],
+      )
+      .map((rows) => rows.first['n']! as int);
+
+  @override
+  Stream<bool> watchSeesCosts() {
+    final userId = _currentUserId();
+    if (userId == null) return Stream.value(false);
+    return _db
+        .watch(
+          'SELECT role, permissions FROM memberships '
+          'WHERE user_id = ? AND is_active = 1 LIMIT 1',
+          parameters: [userId],
+        )
+        .map((rows) {
+          if (rows.isEmpty) return false;
+          final role = rows.first['role'];
+          if (role == 'owner') return true;
+          if (role != 'admin') return false;
+          final permissions = rows.first['permissions'];
+          if (permissions is! String || permissions.isEmpty) return false;
+          final decoded = jsonDecode(permissions);
+          return decoded is Map && decoded['finance'] == true;
+        })
+        .distinct();
+  }
+
+  @override
+  Future<Result<String, StockFailure>> postReceipt(
+    WorkLocation location,
+    List<ReceiptLine> lines,
+  ) async {
+    if (lines.isEmpty) return const Err(ReceiptEmpty());
+    final seen = <String>{};
+    for (final line in lines) {
+      if (!line.variant.isSerial) continue;
+      final imei = line.imei1;
+      if (imei == null) return const Err(SerialNeedsImei());
+      for (final i in [imei, ?line.imei2]) {
+        if (!seen.add(i.value)) return Err(ImeiInStock(i));
+      }
+    }
+    // Дубли со складом проверяем до записи: сервер всё равно отверг бы
+    // приход целиком, но продавец узнал бы об этом только после связи.
+    for (final imei in seen) {
+      final dup = await _db.getOptional(
+        'SELECT 1 FROM serial_units WHERE (imei1 = ? OR imei2 = ?) '
+        "AND status IN ('in_stock', 'reserved', 'in_transfer')",
+        [imei, imei],
+      );
+      if (dup != null) return Err(ImeiInStock(Imei.parse(imei).valueOrNull!));
+    }
+
+    final seesCosts = await watchSeesCosts().first;
+    final receiptId = _newId();
+    final now = _clock().toUtc().toIso8601String();
+    final payloadLines = <Map<String, Object?>>[];
+
+    await _db.writeTransaction((tx) async {
+      for (final line in lines) {
+        final lineId = _newId();
+        final cost = seesCosts ? line.unitCost : null;
+        final payload = <String, Object?>{
+          'id': lineId,
+          'variant_id': line.variant.variantId,
+          'qty': line.variant.isSerial ? 1 : line.qty,
+          'unit_cost_minor': ?cost?.amountMinor,
+        };
+        if (line.variant.isSerial) {
+          final unitId = _newId();
+          payload['serial'] = {
+            'id': unitId,
+            'imei1': line.imei1?.value,
+            if (line.imei2 case final imei2?) 'imei2': imei2.value,
+            'condition': line.condition.code,
+            'battery_pct': ?line.batteryPct,
+          };
+          await tx.execute(
+            'INSERT INTO serial_units (id, org_id, variant_id, location_id, '
+            'imei1, imei2, condition, battery_pct, status, received_at, '
+            'created_at, updated_at) '
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'in_stock', ?, ?, ?)",
+            [
+              unitId,
+              location.orgId,
+              line.variant.variantId,
+              location.id,
+              line.imei1?.value,
+              line.imei2?.value,
+              line.condition.code,
+              line.batteryPct,
+              now,
+              now,
+              now,
+            ],
+          );
+        }
+        payloadLines.add(payload);
+        await _addStock(
+          tx,
+          location,
+          line.variant.variantId,
+          line.variant.isSerial ? 1 : line.qty,
+          now,
+        );
+      }
+      await tx.execute(
+        'INSERT INTO $documentOutboxTable (id, kind, payload) '
+        "VALUES (?, 'receipt', ?)",
+        [
+          receiptId,
+          jsonEncode({
+            'id': receiptId,
+            'location_id': location.id,
+            'currency': 'KGS',
+            'lines': payloadLines,
+          }),
+        ],
+      );
+    });
+    return Ok(receiptId);
+  }
+
+  /// Локальный остаток меняется сразу, до ответа сервера. Сервер посчитает
+  /// свой остаток из движений, и синхронизация заменит это значение.
+  Future<void> _addStock(
+    SqliteWriteContext tx,
+    WorkLocation location,
+    String variantId,
+    int qty,
+    String now,
+  ) => addLocalStock(
+    tx,
+    orgId: location.orgId,
+    locationId: location.id,
+    variantId: variantId,
+    qty: qty,
+    now: now,
+    newId: _newId,
+  );
+}
+
+/// Изменение остатка внутри чужой транзакции (касса).
+Future<void> addLocalStock(
+  SqliteWriteContext tx, {
+  required String orgId,
+  required String locationId,
+  required String variantId,
+  required int qty,
+  required String now,
+  required String Function() newId,
+}) async {
+  final existing = await tx.getOptional(
+    'SELECT id FROM stock_balances WHERE location_id = ? AND variant_id = ?',
+    [locationId, variantId],
+  );
+  if (existing == null) {
+    await tx.execute(
+      'INSERT INTO stock_balances (id, org_id, location_id, variant_id, '
+      'qty, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [newId(), orgId, locationId, variantId, qty, now],
+    );
+  } else {
+    await tx.execute(
+      'UPDATE stock_balances SET qty = qty + ?, updated_at = ? WHERE id = ?',
+      [qty, now, existing['id']],
+    );
+  }
+}

@@ -566,4 +566,190 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get catalogErrorSave => 'Не удалось сохранить товар';
+
+  @override
+  String get commonClose => 'Закрыть';
+
+  @override
+  String get scannerNoPermission =>
+      'Нет доступа к камере. Разрешите его в настройках или введите код вручную';
+
+  @override
+  String get scannerUnavailable => 'Камера недоступна. Введите код вручную';
+
+  @override
+  String get scannerTorch => 'Фонарик';
+
+  @override
+  String receiptAddedCount(int count) {
+    return 'Приход · добавлено $count';
+  }
+
+  @override
+  String receiptLocation(String name) {
+    return 'Точка: $name';
+  }
+
+  @override
+  String get receiptModeBarcode => 'Штрихкод';
+
+  @override
+  String get receiptModeImei => 'IMEI';
+
+  @override
+  String get receiptManualCode => 'Штрихкод вручную';
+
+  @override
+  String get receiptManualImei => 'IMEI вручную';
+
+  @override
+  String get receiptModel => 'Модель для IMEI';
+
+  @override
+  String get receiptModelHint => 'Отсканируйте коробку или выберите модель';
+
+  @override
+  String get receiptPickModel => 'Выбрать модель';
+
+  @override
+  String get receiptChangeModel => 'Сменить';
+
+  @override
+  String get receiptFound => 'Найдено в каталоге';
+
+  @override
+  String get receiptNewImei => 'Новый IMEI · выберите модель';
+
+  @override
+  String get receiptUnknown => 'Код не найден в каталоге';
+
+  @override
+  String receiptErrorImeiInStock(String imei) {
+    return 'IMEI $imei уже на складе';
+  }
+
+  @override
+  String get receiptErrorImeiInBatch => 'Этот IMEI уже в приходе';
+
+  @override
+  String get receiptErrorBadImei =>
+      'Это не IMEI: 15 цифр с верной контрольной цифрой';
+
+  @override
+  String get receiptErrorNeedsImei => 'У телефона должен быть IMEI';
+
+  @override
+  String get receiptErrorNoLocation =>
+      'Нет точки для прихода. Дождитесь синхронизации';
+
+  @override
+  String get receiptErrorEmpty => 'Приход пустой';
+
+  @override
+  String receiptRetail(String price) {
+    return 'Розница $price';
+  }
+
+  @override
+  String get receiptCost => 'Закупка, сом';
+
+  @override
+  String get receiptAddToStock => 'Добавить на склад';
+
+  @override
+  String get receiptCreateProduct => 'Создать товар';
+
+  @override
+  String get receiptContinue => 'Сканировать дальше';
+
+  @override
+  String receiptQty(int count) {
+    return '$count шт.';
+  }
+
+  @override
+  String get receiptRemove => 'Убрать';
+
+  @override
+  String receiptPost(int count) {
+    return 'Провести приход · $count';
+  }
+
+  @override
+  String get receiptPosting => 'Проводим';
+
+  @override
+  String receiptPosted(int count) {
+    return 'Приход проведён: $count шт.';
+  }
+
+  @override
+  String get pickerTitle => 'Выберите товар';
+
+  @override
+  String get conditionNew => 'Новый';
+
+  @override
+  String get conditionUsed => 'Б/у';
+
+  @override
+  String get conditionRefurbished => 'Восстановленный';
+
+  @override
+  String unitOnHand(String location) {
+    return 'В наличии · $location';
+  }
+
+  @override
+  String get unitSold => 'Продан';
+
+  @override
+  String unitWarranty(int count) {
+    return 'Гарантия $count мес.';
+  }
+
+  @override
+  String get unitImei => 'IMEI';
+
+  @override
+  String get unitBattery => 'Аккумулятор';
+
+  @override
+  String get unitDaysInStock => 'На складе';
+
+  @override
+  String unitDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unitPrices => 'Цены';
+
+  @override
+  String get unitOwnerOnly => 'Видит только владелец';
+
+  @override
+  String get unitCost => 'Закупка';
+
+  @override
+  String get unitRetail => 'Розница';
+
+  @override
+  String unitMin(String price) {
+    return 'мин. $price';
+  }
+
+  @override
+  String get unitMargin => 'Маржа';
+
+  @override
+  String get unitSell => 'Продать';
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:logging/logging.dart';
+import 'package:ordo/features/sync/data/schema.dart';
 import 'package:powersync/powersync.dart';
 
 final _log = Logger('sync.upload');
@@ -39,6 +40,9 @@ abstract interface class RemoteWriter {
   Future<void> update(String table, String id, Map<String, Object?> changes);
 
   Future<void> delete(String table, String id);
+
+  /// Вызов серверной функции с одним аргументом `p` (документ целиком).
+  Future<void> call(String function, Map<String, Object?> payload);
 }
 
 /// Хранилище операций, которые сервер отверг окончательно.
@@ -61,7 +65,15 @@ final class CrudUploader {
   /// она остаётся в очереди. Окончательная ошибка не блокирует очередь:
   /// операция сохраняется в [RejectionStore], остальные отправляются.
   Future<void> upload(CrudTransaction transaction) async {
-    for (final entry in transaction.crud) {
+    // Транзакция с документом: строки рядом с ним — локальная копия для
+    // мгновенного экрана. На сервер уходит только документ, сервер сам
+    // запишет все строки одним вызовом.
+    final documents = [
+      for (final entry in transaction.crud)
+        if (entry.table == documentOutboxTable) entry,
+    ];
+    final entries = documents.isEmpty ? transaction.crud : documents;
+    for (final entry in entries) {
       try {
         await _apply(entry);
       } on RemoteWriteException catch (error) {
@@ -76,18 +88,42 @@ final class CrudUploader {
     await transaction.complete();
   }
 
-  Future<void> _apply(CrudEntry entry) => switch (entry.op) {
-    UpdateType.put => _writer.upsert(entry.table, {
-      ...decodeJsonColumns(entry.opData),
-      'id': entry.id,
-    }),
-    UpdateType.patch => _writer.update(
-      entry.table,
-      entry.id,
-      decodeJsonColumns(entry.opData),
-    ),
-    UpdateType.delete => _writer.delete(entry.table, entry.id),
+  Future<void> _apply(CrudEntry entry) {
+    if (entry.table == documentOutboxTable) return _sendDocument(entry);
+    return switch (entry.op) {
+      UpdateType.put => _writer.upsert(entry.table, {
+        ...decodeJsonColumns(entry.opData),
+        'id': entry.id,
+      }),
+      UpdateType.patch => _writer.update(
+        entry.table,
+        entry.id,
+        decodeJsonColumns(entry.opData),
+      ),
+      UpdateType.delete => _writer.delete(entry.table, entry.id),
+    };
+  }
+
+  /// Вид документа → серверная функция. Чужой вид не отправляем: это
+  /// ошибка программы, а не данных.
+  static const documentFunctions = {
+    'receipt': 'post_receipt',
+    'sale': 'post_sale',
+    'debt_payment': 'pay_debt',
   };
+
+  Future<void> _sendDocument(CrudEntry entry) {
+    final data = entry.opData ?? const {};
+    final function = documentFunctions[data['kind']];
+    if (function == null) {
+      throw RemoteWriteException(
+        code: 'P0001',
+        message: 'Неизвестный документ: ${data['kind']}',
+      );
+    }
+    final payload = jsonDecode(data['payload']! as String);
+    return _writer.call(function, payload as Map<String, Object?>);
+  }
 
   /// Колонки jsonb на сервере. На устройстве они текст; без разбора сервер
   /// сохранил бы строку '{"a":1}' вместо объекта.

@@ -23,6 +23,10 @@ final class SupabaseRemoteWriter implements RemoteWriter {
   Future<void> delete(String table, String id) =>
       _guard(() => _client.from(table).delete().eq('id', id));
 
+  @override
+  Future<void> call(String function, Map<String, Object?> payload) =>
+      _guard(() => _client.rpc<Object?>(function, params: {'p': payload}));
+
   Future<void> _guard(Future<Object?> Function() call) async {
     try {
       await call();

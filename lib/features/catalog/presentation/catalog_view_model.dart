@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:ordo/core/money/money.dart';
+import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/catalog/data/catalog_providers.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
@@ -63,14 +64,6 @@ Stream<bool> canEditCatalog(Ref ref) =>
 @riverpod
 Stream<ProductDetails?> productDetails(Ref ref, String id) =>
     ref.watch(catalogRepositoryProvider).watchProduct(id);
-
-/// Цена вводится целыми сомами, пробелы между разрядами допустимы.
-/// `null` — ввод не число.
-Money? parseSom(String input) {
-  final digits = input.replaceAll(RegExp(r'\s'), '');
-  if (!RegExp(r'^\d{1,9}$').hasMatch(digits)) return null;
-  return Money.major(int.parse(digits), Currency.kgs);
-}
 
 /// Сырые поля варианта из формы.
 @immutable

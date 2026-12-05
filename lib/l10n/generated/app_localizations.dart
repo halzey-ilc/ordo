@@ -1089,6 +1089,312 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось сохранить товар'**
   String get catalogErrorSave;
+
+  /// Закрыть экран
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get commonClose;
+
+  /// Камера запрещена
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите его в настройках или введите код вручную'**
+  String get scannerNoPermission;
+
+  /// Камера не работает
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера недоступна. Введите код вручную'**
+  String get scannerUnavailable;
+
+  /// Кнопка фонарика
+  ///
+  /// In ru, this message translates to:
+  /// **'Фонарик'**
+  String get scannerTorch;
+
+  /// Счётчик прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход · добавлено {count}'**
+  String receiptAddedCount(int count);
+
+  /// Точка прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Точка: {name}'**
+  String receiptLocation(String name);
+
+  /// Режим: штрихкод
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрихкод'**
+  String get receiptModeBarcode;
+
+  /// Режим: IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI'**
+  String get receiptModeImei;
+
+  /// Ручной ввод штрихкода
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрихкод вручную'**
+  String get receiptManualCode;
+
+  /// Ручной ввод IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI вручную'**
+  String get receiptManualImei;
+
+  /// Подпись модели серии
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель для IMEI'**
+  String get receiptModel;
+
+  /// Модель не выбрана
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте коробку или выберите модель'**
+  String get receiptModelHint;
+
+  /// Выбор модели
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать модель'**
+  String get receiptPickModel;
+
+  /// Смена модели
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить'**
+  String get receiptChangeModel;
+
+  /// Товар найден
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено в каталоге'**
+  String get receiptFound;
+
+  /// IMEI без модели
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый IMEI · выберите модель'**
+  String get receiptNewImei;
+
+  /// Неизвестный штрихкод
+  ///
+  /// In ru, this message translates to:
+  /// **'Код не найден в каталоге'**
+  String get receiptUnknown;
+
+  /// Дубль IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei} уже на складе'**
+  String receiptErrorImeiInStock(String imei);
+
+  /// Дубль в приходе
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот IMEI уже в приходе'**
+  String get receiptErrorImeiInBatch;
+
+  /// Неверный IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не IMEI: 15 цифр с верной контрольной цифрой'**
+  String get receiptErrorBadImei;
+
+  /// Телефон без IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'У телефона должен быть IMEI'**
+  String get receiptErrorNeedsImei;
+
+  /// Нет точки
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет точки для прихода. Дождитесь синхронизации'**
+  String get receiptErrorNoLocation;
+
+  /// Пустой приход
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход пустой'**
+  String get receiptErrorEmpty;
+
+  /// Розничная цена
+  ///
+  /// In ru, this message translates to:
+  /// **'Розница {price}'**
+  String receiptRetail(String price);
+
+  /// Поле закупки
+  ///
+  /// In ru, this message translates to:
+  /// **'Закупка, сом'**
+  String get receiptCost;
+
+  /// Кнопка добавления
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить на склад'**
+  String get receiptAddToStock;
+
+  /// Новый товар из прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать товар'**
+  String get receiptCreateProduct;
+
+  /// Закрыть карточку
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать дальше'**
+  String get receiptContinue;
+
+  /// Количество
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт.'**
+  String receiptQty(int count);
+
+  /// Убрать строку
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать'**
+  String get receiptRemove;
+
+  /// Кнопка проведения
+  ///
+  /// In ru, this message translates to:
+  /// **'Провести приход · {count}'**
+  String receiptPost(int count);
+
+  /// Идёт проведение
+  ///
+  /// In ru, this message translates to:
+  /// **'Проводим'**
+  String get receiptPosting;
+
+  /// Приход проведён
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход проведён: {count} шт.'**
+  String receiptPosted(int count);
+
+  /// Заголовок выбора товара
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите товар'**
+  String get pickerTitle;
+
+  /// Состояние: новый
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый'**
+  String get conditionNew;
+
+  /// Состояние: б/у
+  ///
+  /// In ru, this message translates to:
+  /// **'Б/у'**
+  String get conditionUsed;
+
+  /// Состояние: восстановленный
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановленный'**
+  String get conditionRefurbished;
+
+  /// Телефон на складе
+  ///
+  /// In ru, this message translates to:
+  /// **'В наличии · {location}'**
+  String unitOnHand(String location);
+
+  /// Телефон продан
+  ///
+  /// In ru, this message translates to:
+  /// **'Продан'**
+  String get unitSold;
+
+  /// Гарантия
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия {count} мес.'**
+  String unitWarranty(int count);
+
+  /// IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI'**
+  String get unitImei;
+
+  /// Аккумулятор
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккумулятор'**
+  String get unitBattery;
+
+  /// Сколько на складе
+  ///
+  /// In ru, this message translates to:
+  /// **'На складе'**
+  String get unitDaysInStock;
+
+  /// Дни
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}'**
+  String unitDays(int count);
+
+  /// Блок цен
+  ///
+  /// In ru, this message translates to:
+  /// **'Цены'**
+  String get unitPrices;
+
+  /// Пометка закрытых цен
+  ///
+  /// In ru, this message translates to:
+  /// **'Видит только владелец'**
+  String get unitOwnerOnly;
+
+  /// Закупка
+  ///
+  /// In ru, this message translates to:
+  /// **'Закупка'**
+  String get unitCost;
+
+  /// Розница
+  ///
+  /// In ru, this message translates to:
+  /// **'Розница'**
+  String get unitRetail;
+
+  /// Минимальная цена
+  ///
+  /// In ru, this message translates to:
+  /// **'мин. {price}'**
+  String unitMin(String price);
+
+  /// Маржа
+  ///
+  /// In ru, this message translates to:
+  /// **'Маржа'**
+  String get unitMargin;
+
+  /// Продать телефон
+  ///
+  /// In ru, this message translates to:
+  /// **'Продать'**
+  String get unitSell;
 }
 
 class _AppLocalizationsDelegate
