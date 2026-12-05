@@ -2095,7 +2095,7 @@ abstract class AppLocalizations {
   /// homeMarketText
   ///
   /// In ru, this message translates to:
-  /// **'Скоро: витрина магазина и заказы покупателей'**
+  /// **'Витрина, брони и Торг-запросы покупателей'**
   String get homeMarketText;
 
   /// navHome
@@ -2145,6 +2145,690 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Синхронизация'**
   String get moreSync;
+
+  /// onboardingBuyer
+  ///
+  /// In ru, this message translates to:
+  /// **'Я покупатель — открыть Ordo Market'**
+  String get onboardingBuyer;
+
+  /// moreMarket
+  ///
+  /// In ru, this message translates to:
+  /// **'Ordo Market для покупателей'**
+  String get moreMarket;
+
+  /// marketTorg
+  ///
+  /// In ru, this message translates to:
+  /// **'Торг'**
+  String get marketTorg;
+
+  /// marketPurchases
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупки'**
+  String get marketPurchases;
+
+  /// marketMyShop
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой магазин'**
+  String get marketMyShop;
+
+  /// marketSearchHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск во всех магазинах'**
+  String get marketSearchHint;
+
+  /// marketAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё'**
+  String get marketAll;
+
+  /// marketPhones
+  ///
+  /// In ru, this message translates to:
+  /// **'Смартфоны'**
+  String get marketPhones;
+
+  /// marketAccessories
+  ///
+  /// In ru, this message translates to:
+  /// **'Аксессуары'**
+  String get marketAccessories;
+
+  /// marketAvailableNow
+  ///
+  /// In ru, this message translates to:
+  /// **'В наличии сейчас'**
+  String get marketAvailableNow;
+
+  /// marketShops
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины'**
+  String get marketShops;
+
+  /// marketNothing
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не нашли. Попробуйте Торг: магазины сами предложат цену'**
+  String get marketNothing;
+
+  /// marketItems
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт.'**
+  String marketItems(int count);
+
+  /// marketCompare
+  ///
+  /// In ru, this message translates to:
+  /// **'{shops} маг. · {count} шт. в наличии'**
+  String marketCompare(int shops, int count);
+
+  /// marketFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'от'**
+  String get marketFrom;
+
+  /// marketWhereToBuy
+  ///
+  /// In ru, this message translates to:
+  /// **'Где купить'**
+  String get marketWhereToBuy;
+
+  /// marketWarranty
+  ///
+  /// In ru, this message translates to:
+  /// **'гарантия {months} мес.'**
+  String marketWarranty(int months);
+
+  /// marketInStock
+  ///
+  /// In ru, this message translates to:
+  /// **'в наличии'**
+  String get marketInStock;
+
+  /// marketLeft
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {count}'**
+  String marketLeft(int count);
+
+  /// marketInstallment
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассрочка 12 мес.'**
+  String get marketInstallment;
+
+  /// marketPerMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount}/мес'**
+  String marketPerMonth(String amount);
+
+  /// marketBuy
+  ///
+  /// In ru, this message translates to:
+  /// **'Забронировать · {price}'**
+  String marketBuy(String price);
+
+  /// marketShopItems
+  ///
+  /// In ru, this message translates to:
+  /// **'В наличии: {count} шт.'**
+  String marketShopItems(int count);
+
+  /// marketRetry
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get marketRetry;
+
+  /// marketErrorNetwork
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи с интернетом'**
+  String get marketErrorNetwork;
+
+  /// marketErrorNotAvailable
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар уже купили. Посмотрите другие магазины'**
+  String get marketErrorNotAvailable;
+
+  /// marketErrorClosed
+  ///
+  /// In ru, this message translates to:
+  /// **'Торг по этому запросу закрыт'**
+  String get marketErrorClosed;
+
+  /// marketErrorBelowMin
+  ///
+  /// In ru, this message translates to:
+  /// **'Ниже минимальной цены: нужно разрешение владельца'**
+  String get marketErrorBelowMin;
+
+  /// marketErrorImei
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный IMEI: 15 цифр, проверьте последнюю'**
+  String get marketErrorImei;
+
+  /// marketErrorNotAllowed
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет прав на это действие'**
+  String get marketErrorNotAllowed;
+
+  /// marketErrorUnexpected
+  ///
+  /// In ru, this message translates to:
+  /// **'Что-то пошло не так. Попробуйте ещё раз'**
+  String get marketErrorUnexpected;
+
+  /// torgBannerTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Скажи, что ищешь'**
+  String get torgBannerTitle;
+
+  /// torgBannerText
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины поторгуются за вас за минуту'**
+  String get torgBannerText;
+
+  /// torgSubtitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите, что нужно — магазины предложат цену'**
+  String get torgSubtitle;
+
+  /// torgListening
+  ///
+  /// In ru, this message translates to:
+  /// **'СЛУШАЮ'**
+  String get torgListening;
+
+  /// torgUnderstood
+  ///
+  /// In ru, this message translates to:
+  /// **'ПОНЯЛ ТАК'**
+  String get torgUnderstood;
+
+  /// torgHint
+  ///
+  /// In ru, this message translates to:
+  /// **'iPhone 15, до 62 тысяч, нужен сегодня. Свой 12-й отдам в зачёт'**
+  String get torgHint;
+
+  /// torgModel
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель'**
+  String get torgModel;
+
+  /// torgBudget
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет'**
+  String get torgBudget;
+
+  /// torgWhen
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда'**
+  String get torgWhen;
+
+  /// torgUpTo
+  ///
+  /// In ru, this message translates to:
+  /// **'до {amount}'**
+  String torgUpTo(String amount);
+
+  /// torgStart
+  ///
+  /// In ru, this message translates to:
+  /// **'Запустить торг · 60 сек'**
+  String get torgStart;
+
+  /// torgMyRequests
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои запросы'**
+  String get torgMyRequests;
+
+  /// torgOffersCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Предложений: {count}'**
+  String torgOffersCount(int count);
+
+  /// torgRunning
+  ///
+  /// In ru, this message translates to:
+  /// **'ИДЁТ ТОРГ'**
+  String get torgRunning;
+
+  /// torgDone
+  ///
+  /// In ru, this message translates to:
+  /// **'ТОРГ ЗАВЕРШЁН'**
+  String get torgDone;
+
+  /// torgOffersShort
+  ///
+  /// In ru, this message translates to:
+  /// **'предл.'**
+  String get torgOffersShort;
+
+  /// torgWaiting
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины смотрят запрос…'**
+  String get torgWaiting;
+
+  /// torgNoOffers
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет предложений. Магазины могут ответить позже — загляните в «Мои запросы»'**
+  String get torgNoOffers;
+
+  /// torgByAgent
+  ///
+  /// In ru, this message translates to:
+  /// **'ответил агент'**
+  String get torgByAgent;
+
+  /// torgBest
+  ///
+  /// In ru, this message translates to:
+  /// **'лучшая'**
+  String get torgBest;
+
+  /// torgToPay
+  ///
+  /// In ru, this message translates to:
+  /// **'К доплате с trade-in: {amount}'**
+  String torgToPay(String amount);
+
+  /// torgTake
+  ///
+  /// In ru, this message translates to:
+  /// **'Забронировать · {price}'**
+  String torgTake(String price);
+
+  /// tradeInOnlineTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценить мой телефон'**
+  String get tradeInOnlineTitle;
+
+  /// tradeInOnlineSubtitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины предложат цену за вашу модель'**
+  String get tradeInOnlineSubtitle;
+
+  /// tradeInCondition
+  ///
+  /// In ru, this message translates to:
+  /// **'Состояние'**
+  String get tradeInCondition;
+
+  /// tradeInExcellent
+  ///
+  /// In ru, this message translates to:
+  /// **'Как новый'**
+  String get tradeInExcellent;
+
+  /// tradeInGood
+  ///
+  /// In ru, this message translates to:
+  /// **'Хорошее'**
+  String get tradeInGood;
+
+  /// tradeInWorn
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть следы'**
+  String get tradeInWorn;
+
+  /// tradeInBatteryLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккумулятор'**
+  String get tradeInBatteryLabel;
+
+  /// tradeInAskShops
+  ///
+  /// In ru, this message translates to:
+  /// **'Узнать цену у магазинов'**
+  String get tradeInAskShops;
+
+  /// tradeInLock
+  ///
+  /// In ru, this message translates to:
+  /// **'Зафиксировать цену на 48 часов'**
+  String get tradeInLock;
+
+  /// tradeInLocked
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена зафиксирована: {shop} ждёт вас 48 часов'**
+  String tradeInLocked(String shop);
+
+  /// orderTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Бронь'**
+  String get orderTitle;
+
+  /// orderStatusNew
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформлена'**
+  String get orderStatusNew;
+
+  /// orderStatusReady
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно забирать'**
+  String get orderStatusReady;
+
+  /// orderStatusCompleted
+  ///
+  /// In ru, this message translates to:
+  /// **'Выдана'**
+  String get orderStatusCompleted;
+
+  /// orderStatusCancelled
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменена'**
+  String get orderStatusCancelled;
+
+  /// orderShowSeller
+  ///
+  /// In ru, this message translates to:
+  /// **'Покажите продавцу'**
+  String get orderShowSeller;
+
+  /// orderPayHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата при получении: наличными, МБанком, О!Деньгами или картой'**
+  String get orderPayHint;
+
+  /// orderWarrantyUntil
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия до {date}'**
+  String orderWarrantyUntil(String date);
+
+  /// orderCancel
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get orderCancel;
+
+  /// orderCodeLine
+  ///
+  /// In ru, this message translates to:
+  /// **'Код {code}'**
+  String orderCodeLine(String code);
+
+  /// purchasesTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои покупки'**
+  String get purchasesTitle;
+
+  /// purchasesEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет покупок'**
+  String get purchasesEmpty;
+
+  /// passportTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Паспорт вещи'**
+  String get passportTitle;
+
+  /// passportHint
+  ///
+  /// In ru, this message translates to:
+  /// **'История телефона по IMEI'**
+  String get passportHint;
+
+  /// passportIntro
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте телефон перед покупкой с рук: где продавался, есть ли гарантия и не висит ли на нём рассрочка'**
+  String get passportIntro;
+
+  /// passportImeiHint
+  ///
+  /// In ru, this message translates to:
+  /// **'*#06# покажет IMEI'**
+  String get passportImeiHint;
+
+  /// passportCheck
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить'**
+  String get passportCheck;
+
+  /// passportNotFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот телефон не проходил через магазины Ordo'**
+  String get passportNotFound;
+
+  /// passportNoDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'Без долга и рассрочки'**
+  String get passportNoDebt;
+
+  /// passportHasDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть непогашенная рассрочка'**
+  String get passportHasDebt;
+
+  /// passportNoWarranty
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия закончилась или не было'**
+  String get passportNoWarranty;
+
+  /// passportHistory
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get passportHistory;
+
+  /// passportSold
+  ///
+  /// In ru, this message translates to:
+  /// **'Продан'**
+  String get passportSold;
+
+  /// passportReceived
+  ///
+  /// In ru, this message translates to:
+  /// **'Принят магазином'**
+  String get passportReceived;
+
+  /// passportTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Сдан в trade-in'**
+  String get passportTradeIn;
+
+  /// shopMarketTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Витрина и Торг'**
+  String get shopMarketTitle;
+
+  /// shopMarketAsBuyer
+  ///
+  /// In ru, this message translates to:
+  /// **'Как видит покупатель'**
+  String get shopMarketAsBuyer;
+
+  /// shopMarketOrders
+  ///
+  /// In ru, this message translates to:
+  /// **'Брони'**
+  String get shopMarketOrders;
+
+  /// shopMarketSettings
+  ///
+  /// In ru, this message translates to:
+  /// **'Витрина'**
+  String get shopMarketSettings;
+
+  /// shopMarketNoOrders
+  ///
+  /// In ru, this message translates to:
+  /// **'Броней пока нет'**
+  String get shopMarketNoOrders;
+
+  /// shopMarketReady
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрали'**
+  String get shopMarketReady;
+
+  /// shopMarketIssued
+  ///
+  /// In ru, this message translates to:
+  /// **'Выдали'**
+  String get shopMarketIssued;
+
+  /// shopMarketWrite
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать'**
+  String get shopMarketWrite;
+
+  /// shopMarketMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте! Ваша бронь «{item}» готова, ждём вас.'**
+  String shopMarketMessage(String item);
+
+  /// shopMarketNoRequests
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытых запросов нет'**
+  String get shopMarketNoRequests;
+
+  /// shopMarketOurPrice
+  ///
+  /// In ru, this message translates to:
+  /// **'наша {amount}'**
+  String shopMarketOurPrice(String amount);
+
+  /// shopMarketBest
+  ///
+  /// In ru, this message translates to:
+  /// **'лучшая {amount}'**
+  String shopMarketBest(String amount);
+
+  /// shopMarketWon
+  ///
+  /// In ru, this message translates to:
+  /// **'покупатель выбрал нас'**
+  String get shopMarketWon;
+
+  /// shopMarketPerk
+  ///
+  /// In ru, this message translates to:
+  /// **'Бонус (необязательно)'**
+  String get shopMarketPerk;
+
+  /// shopMarketSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Предложить'**
+  String get shopMarketSend;
+
+  /// shopMarketShowcaseOn
+  ///
+  /// In ru, this message translates to:
+  /// **'Витрина включена'**
+  String get shopMarketShowcaseOn;
+
+  /// shopMarketShowcaseOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Витрина скрыта'**
+  String get shopMarketShowcaseOff;
+
+  /// shopMarketStats
+  ///
+  /// In ru, this message translates to:
+  /// **'Броней за сутки: {orders} · выдано за неделю: {sold}'**
+  String shopMarketStats(int orders, int sold);
+
+  /// shopMarketAutoHint
+  ///
+  /// In ru, this message translates to:
+  /// **'На витрине всё, что есть на складе. Продали на кассе — товар исчезает с маркета сам'**
+  String get shopMarketAutoHint;
+
+  /// shopMarketShowcase
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать товары на Ordo Market'**
+  String get shopMarketShowcase;
+
+  /// shopMarketAgent
+  ///
+  /// In ru, this message translates to:
+  /// **'Агент отвечает в Торге сам'**
+  String get shopMarketAgent;
+
+  /// shopMarketAgentHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Сразу предлагает цену на запросы покупателей'**
+  String get shopMarketAgentHint;
+
+  /// shopMarketDiscount
+  ///
+  /// In ru, this message translates to:
+  /// **'Уступать в торге до {pct}%'**
+  String shopMarketDiscount(int pct);
+
+  /// shopMarketNeverBelowMin
+  ///
+  /// In ru, this message translates to:
+  /// **'Никогда ниже минимальной цены'**
+  String get shopMarketNeverBelowMin;
+
+  /// shopMarketGift
+  ///
+  /// In ru, this message translates to:
+  /// **'Подарок вместо скидки'**
+  String get shopMarketGift;
+
+  /// shopMarketGiftHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Чехол в подарок'**
+  String get shopMarketGiftHint;
 }
 
 class _AppLocalizationsDelegate

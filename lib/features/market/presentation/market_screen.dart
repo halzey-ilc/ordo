@@ -1,0 +1,68 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/market/presentation/market_browse.dart';
+import 'package:ordo/features/market/presentation/order_screen.dart';
+import 'package:ordo/features/market/presentation/torg_screens.dart';
+import 'package:ordo/l10n/generated/app_localizations.dart';
+
+/// Ordo Market для покупателя: Главная, Торг, Trade-in, Покупки.
+class MarketScreen extends StatefulWidget {
+  const new({this.onExit, super.key});
+
+  /// Выйти из маркета: продавцу — в свой магазин, покупателю без магазина —
+  /// к регистрации магазина.
+  final VoidCallback? onExit;
+
+  @override
+  State<MarketScreen> createState() => _MarketScreenState();
+}
+
+class _MarketScreenState extends State<MarketScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          MarketHome(
+            onTorg: () => setState(() => _tab = 1),
+            onExit: widget.onExit,
+          ),
+          const TorgScreen(),
+          const TradeInOnlineScreen(),
+          const PurchasesScreen(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: OrdoColors.surface,
+        indicatorColor: OrdoColors.lime,
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.storefront_outlined),
+            selectedIcon: const Icon(Icons.storefront),
+            label: l10n.navHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.local_offer_outlined),
+            selectedIcon: const Icon(Icons.local_offer),
+            label: l10n.marketTorg,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.swap_horiz),
+            label: l10n.homeTradeIn,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.shopping_bag_outlined),
+            selectedIcon: const Icon(Icons.shopping_bag),
+            label: l10n.marketPurchases,
+          ),
+        ],
+      ),
+    );
+  }
+}

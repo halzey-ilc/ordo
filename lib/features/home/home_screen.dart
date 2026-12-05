@@ -35,6 +35,7 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onReceipt,
     required this.onTradeIn,
     required this.onDebts,
+    required this.onMarket,
     super.key,
   });
 
@@ -42,6 +43,9 @@ class HomeScreen extends ConsumerStatefulWidget {
   final VoidCallback onReceipt;
   final VoidCallback onTradeIn;
   final VoidCallback onDebts;
+
+  /// Витрина магазина на Ordo Market.
+  final VoidCallback onMarket;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -147,6 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: OrdoSpacing.md),
             OrdoCard(
+              onTap: widget.onMarket,
               child: Row(
                 children: [
                   Container(

@@ -1,0 +1,619 @@
+import 'package:meta/meta.dart';
+import 'package:ordo/core/money/money.dart';
+import 'package:ordo/core/result/result.dart';
+
+Money moneyFrom(Object? minor, Object? currency) => Money(
+  (minor as num?)?.toInt() ?? 0,
+  Currency.fromCode(currency as String? ?? 'KGS') ?? Currency.kgs,
+);
+
+DateTime? dateFrom(Object? value) =>
+    value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+/// Товар в наличии в одной точке одного магазина.
+@immutable
+final class MarketOffer {
+  const new({
+    required this.variantId,
+    required this.orgId,
+    required this.shopName,
+    required this.locationId,
+    required this.locationName,
+    required this.productName,
+    required this.variantName,
+    required this.isSerial,
+    required this.price,
+    required this.qty,
+    this.locationAddress,
+    this.brand,
+    this.warrantyMonths,
+  });
+
+  factory fromRow(Map<String, Object?> row) => MarketOffer(
+    variantId: row['variant_id']! as String,
+    orgId: row['org_id']! as String,
+    shopName: row['shop_name'] as String? ?? '',
+    locationId: row['location_id']! as String,
+    locationName: row['location_name'] as String? ?? '',
+    locationAddress: row['location_address'] as String?,
+    productName: row['product_name'] as String? ?? '',
+    variantName: row['variant_name'] as String? ?? '',
+    brand: row['brand'] as String?,
+    isSerial: row['is_serial'] == true,
+    price: moneyFrom(row['price_minor'], row['currency']),
+    qty: (row['qty'] as num?)?.toInt() ?? 0,
+    warrantyMonths: (row['warranty_months'] as num?)?.toInt(),
+  );
+
+  final String variantId;
+  final String orgId;
+  final String shopName;
+  final String locationId;
+  final String locationName;
+  final String? locationAddress;
+  final String productName;
+  final String variantName;
+  final String? brand;
+  final bool isSerial;
+  final Money price;
+  final int qty;
+  final int? warrantyMonths;
+
+  String get title =>
+      variantName.isEmpty ? productName : '$productName · $variantName';
+
+  /// Один и тот же товар в разных магазинах: каталоги у магазинов свои,
+  /// поэтому сравниваем по названию.
+  String get groupKey =>
+      '${productName.trim().toLowerCase()}|${variantName.trim().toLowerCase()}';
+}
+
+/// Товар, сгруппированный по магазинам: «iPhone 15 — 9 магазинов».
+@immutable
+final class MarketProduct {
+  const new({required this.offers});
+
+  /// Предложения от дешёвого к дорогому.
+  final List<MarketOffer> offers;
+
+  MarketOffer get best => offers.first;
+
+  String get title => best.title;
+
+  int get shops => offers.map((o) => o.orgId).toSet().length;
+
+  int get qty => offers.fold(0, (sum, o) => sum + o.qty);
+
+  static List<MarketProduct> group(List<MarketOffer> offers) {
+    final groups = <String, List<MarketOffer>>{};
+    for (final offer in offers) {
+      (groups[offer.groupKey] ??= []).add(offer);
+    }
+    return [
+      for (final list in groups.values)
+        MarketProduct(offers: list..sort((a, b) => a.price.compareTo(b.price))),
+    ]..sort((a, b) => a.best.price.compareTo(b.best.price));
+  }
+}
+
+enum OrderStatus {
+  newOrder('new'),
+  ready('ready'),
+  completed('completed'),
+  cancelled('cancelled');
+
+  new(this.code);
+
+  final String code;
+
+  static OrderStatus fromCode(String? code) =>
+      values.firstWhere((s) => s.code == code, orElse: () => newOrder);
+
+  bool get isOpen => this == newOrder || this == ready;
+}
+
+/// Бронь покупателя.
+@immutable
+final class MarketOrder {
+  const new({
+    required this.id,
+    required this.status,
+    required this.code,
+    required this.total,
+    required this.createdAt,
+    required this.shopName,
+    required this.productName,
+    required this.variantName,
+    this.locationName,
+    this.locationAddress,
+    this.completedAt,
+    this.warrantyMonths,
+    this.imei,
+  });
+
+  factory fromRow(Map<String, Object?> row) => MarketOrder(
+    id: row['id']! as String,
+    status: OrderStatus.fromCode(row['status'] as String?),
+    code: row['code'] as String? ?? '',
+    total: moneyFrom(row['total_minor'], row['currency']),
+    createdAt: dateFrom(row['created_at']) ?? DateTime.now(),
+    completedAt: dateFrom(row['completed_at']),
+    shopName: row['shop_name'] as String? ?? '',
+    locationName: row['location_name'] as String?,
+    locationAddress: row['location_address'] as String?,
+    productName: row['product_name'] as String? ?? '',
+    variantName: row['variant_name'] as String? ?? '',
+    warrantyMonths: (row['warranty_months'] as num?)?.toInt(),
+    imei: row['imei'] as String?,
+  );
+
+  final String id;
+  final OrderStatus status;
+  final String code;
+  final Money total;
+  final DateTime createdAt;
+  final DateTime? completedAt;
+  final String shopName;
+  final String? locationName;
+  final String? locationAddress;
+  final String productName;
+  final String variantName;
+  final int? warrantyMonths;
+  final String? imei;
+
+  String get title =>
+      variantName.isEmpty ? productName : '$productName · $variantName';
+
+  DateTime? get warrantyUntil {
+    final from = completedAt;
+    final months = warrantyMonths;
+    if (from == null || months == null || months == 0) return null;
+    return DateTime(from.year, from.month + months, from.day);
+  }
+}
+
+/// Вид запроса в Торг.
+enum TorgKind {
+  buy('buy'),
+  tradeIn('trade_in');
+
+  new(this.code);
+
+  final String code;
+}
+
+/// Что понял Торг из фразы покупателя.
+@immutable
+final class TorgDraft {
+  const new({
+    required this.text,
+    this.kind = TorgKind.buy,
+    this.model,
+    this.budget,
+    this.when,
+    this.tradeIn,
+  });
+
+  /// Разбор фразы вида «iPhone 15, до 62 тысяч, нужен сегодня. Свой 12-й
+  /// отдам в зачёт».
+  factory parse(String text) {
+    final clean = text.trim();
+    final lower = clean.toLowerCase();
+    Money? budget;
+    final budgetMatch = RegExp(r'до\s*(\d[\d\s]*)\s*(тыс\w*|к\b|000)?')
+        .firstMatch(lower);
+    if (budgetMatch != null) {
+      final digits = budgetMatch.group(1)!.replaceAll(RegExp(r'\s'), '');
+      var value = int.tryParse(digits) ?? 0;
+      // «до 62 тысяч», «до 62к», «до 62» — тысячи; «до 62000» — как есть.
+      if (budgetMatch.group(2) != null || value < 1000) value *= 1000;
+      if (value > 0) budget = Money.major(value, Currency.kgs);
+    }
+    final when = lower.contains('сегодня')
+        ? 'сегодня'
+        : lower.contains('завтра')
+        ? 'завтра'
+        : null;
+    String? tradeIn;
+    final parts = clean.split(RegExp('[,.;]'));
+    for (final part in parts) {
+      final p = part.toLowerCase();
+      if (p.contains('отдам') ||
+          p.contains('зачёт') ||
+          p.contains('зачет') ||
+          p.contains('trade')) {
+        tradeIn = part.trim();
+      }
+    }
+    String? model;
+    for (final part in parts) {
+      final p = part.trim();
+      final pl = p.toLowerCase();
+      if (p.isEmpty || pl.startsWith('до ') || pl == tradeIn?.toLowerCase()) {
+        continue;
+      }
+      final words = p
+          .split(RegExp(r'\s+'))
+          .where(
+            (w) => !const {
+              'хочу',
+              'нужен',
+              'нужна',
+              'нужно',
+              'ищу',
+              'куплю',
+              'сегодня',
+              'завтра',
+            }.contains(w.toLowerCase()),
+          )
+          .join(' ')
+          .trim();
+      if (words.isNotEmpty) {
+        model = words;
+        break;
+      }
+    }
+    return TorgDraft(
+      text: clean,
+      model: model,
+      budget: budget,
+      when: when,
+      tradeIn: tradeIn,
+    );
+  }
+
+  final String text;
+  final TorgKind kind;
+  final String? model;
+  final Money? budget;
+  final String? when;
+  final String? tradeIn;
+
+  bool get isEmpty => text.isEmpty && (model == null || model!.isEmpty);
+}
+
+/// Запрос покупателя в Торге.
+@immutable
+final class TorgRequest {
+  const new({
+    required this.id,
+    required this.text,
+    required this.kind,
+    required this.status,
+    required this.createdAt,
+    required this.offers,
+    this.bestPrice,
+  });
+
+  factory fromRow(Map<String, Object?> row) => TorgRequest(
+    id: row['id']! as String,
+    text: row['text'] as String? ?? '',
+    kind: row['kind'] == 'trade_in' ? TorgKind.tradeIn : TorgKind.buy,
+    status: row['status'] as String? ?? 'open',
+    createdAt: dateFrom(row['created_at']) ?? DateTime.now(),
+    offers: (row['offers'] as num?)?.toInt() ?? 0,
+    bestPrice: row['best_price_minor'] == null
+        ? null
+        : moneyFrom(row['best_price_minor'], 'KGS'),
+  );
+
+  final String id;
+  final String text;
+  final TorgKind kind;
+  final String status;
+  final DateTime createdAt;
+  final int offers;
+  final Money? bestPrice;
+}
+
+/// Предложение магазина в Торге.
+@immutable
+final class TorgOffer {
+  const new({
+    required this.id,
+    required this.orgId,
+    required this.shopName,
+    required this.price,
+    required this.byAgent,
+    required this.status,
+    this.locationId,
+    this.locationName,
+    this.variantId,
+    this.productName,
+    this.variantName,
+    this.perk,
+  });
+
+  factory fromRow(Map<String, Object?> row) => TorgOffer(
+    id: row['id']! as String,
+    orgId: row['org_id']! as String,
+    shopName: row['shop_name'] as String? ?? '',
+    locationId: row['location_id'] as String?,
+    locationName: row['location_name'] as String?,
+    variantId: row['variant_id'] as String?,
+    productName: row['product_name'] as String?,
+    variantName: row['variant_name'] as String?,
+    price: moneyFrom(row['price_minor'], row['currency']),
+    perk: row['perk'] as String?,
+    byAgent: row['by_agent'] == true,
+    status: row['status'] as String? ?? 'offered',
+  );
+
+  final String id;
+  final String orgId;
+  final String shopName;
+  final String? locationId;
+  final String? locationName;
+  final String? variantId;
+  final String? productName;
+  final String? variantName;
+  final Money price;
+  final String? perk;
+  final bool byAgent;
+  final String status;
+
+  String? get item => switch ((productName, variantName)) {
+    (final p?, final v?) when v.isNotEmpty => '$p · $v',
+    (final p?, _) => p,
+    _ => null,
+  };
+}
+
+/// Бронь глазами магазина.
+@immutable
+final class ShopOrder {
+  const new({
+    required this.id,
+    required this.status,
+    required this.code,
+    required this.total,
+    required this.createdAt,
+    required this.productName,
+    required this.variantName,
+    required this.variantId,
+    required this.isSerial,
+    this.buyerPhone,
+    this.locationId,
+    this.locationName,
+  });
+
+  factory fromRow(Map<String, Object?> row) => ShopOrder(
+    id: row['id']! as String,
+    status: OrderStatus.fromCode(row['status'] as String?),
+    code: row['code'] as String? ?? '',
+    total: moneyFrom(row['total_minor'], row['currency']),
+    createdAt: dateFrom(row['created_at']) ?? DateTime.now(),
+    buyerPhone: row['buyer_phone'] as String?,
+    locationId: row['location_id'] as String?,
+    locationName: row['location_name'] as String?,
+    variantId: row['variant_id']! as String,
+    productName: row['product_name'] as String? ?? '',
+    variantName: row['variant_name'] as String? ?? '',
+    isSerial: row['is_serial'] == true,
+  );
+
+  final String id;
+  final OrderStatus status;
+  final String code;
+  final Money total;
+  final DateTime createdAt;
+  final String? buyerPhone;
+  final String? locationId;
+  final String? locationName;
+  final String variantId;
+  final String productName;
+  final String variantName;
+  final bool isSerial;
+
+  String get title =>
+      variantName.isEmpty ? productName : '$productName · $variantName';
+}
+
+/// Запрос Торга глазами магазина.
+@immutable
+final class ShopRequest {
+  const new({
+    required this.id,
+    required this.text,
+    required this.kind,
+    required this.createdAt,
+    required this.status,
+    this.model,
+    this.target,
+    this.myPrice,
+    this.myStatus,
+    this.bestPrice,
+  });
+
+  factory fromRow(Map<String, Object?> row) {
+    final query = row['query'];
+    return ShopRequest(
+      id: row['id']! as String,
+      text: row['text'] as String? ?? '',
+      kind: row['kind'] == 'trade_in' ? TorgKind.tradeIn : TorgKind.buy,
+      model: query is Map ? query['model'] as String? : null,
+      createdAt: dateFrom(row['created_at']) ?? DateTime.now(),
+      status: row['status'] as String? ?? 'open',
+      target: row['target_price_minor'] == null
+          ? null
+          : moneyFrom(row['target_price_minor'], 'KGS'),
+      myPrice: row['my_price_minor'] == null
+          ? null
+          : moneyFrom(row['my_price_minor'], 'KGS'),
+      myStatus: row['my_status'] as String?,
+      bestPrice: row['best_price_minor'] == null
+          ? null
+          : moneyFrom(row['best_price_minor'], 'KGS'),
+    );
+  }
+
+  final String id;
+  final String text;
+  final TorgKind kind;
+  final String? model;
+  final DateTime createdAt;
+  final String status;
+  final Money? target;
+  final Money? myPrice;
+  final String? myStatus;
+  final Money? bestPrice;
+
+  /// Наша цена сейчас лучшая.
+  bool get leading =>
+      myPrice != null && bestPrice != null && myPrice == bestPrice;
+}
+
+/// Витрина и агент магазина.
+@immutable
+final class MarketSettings {
+  const new({
+    this.showcaseEnabled = false,
+    this.agentEnabled = false,
+    this.maxDiscountPct = 3,
+    this.gift,
+    this.ordersToday = 0,
+    this.soldWeek = 0,
+  });
+
+  factory fromRow(Map<String, Object?> row) => MarketSettings(
+    showcaseEnabled: row['showcase_enabled'] == true,
+    agentEnabled: row['agent_enabled'] == true,
+    maxDiscountPct: (row['max_discount_pct'] as num?)?.toInt() ?? 3,
+    gift: row['gift'] as String?,
+    ordersToday: (row['orders_today'] as num?)?.toInt() ?? 0,
+    soldWeek: (row['sold_week'] as num?)?.toInt() ?? 0,
+  );
+
+  final bool showcaseEnabled;
+  final bool agentEnabled;
+  final int maxDiscountPct;
+  final String? gift;
+  final int ordersToday;
+  final int soldWeek;
+
+  MarketSettings copyWith({
+    bool? showcaseEnabled,
+    bool? agentEnabled,
+    int? maxDiscountPct,
+    String? gift,
+  }) => MarketSettings(
+    showcaseEnabled: showcaseEnabled ?? this.showcaseEnabled,
+    agentEnabled: agentEnabled ?? this.agentEnabled,
+    maxDiscountPct: maxDiscountPct ?? this.maxDiscountPct,
+    gift: gift ?? this.gift,
+    ordersToday: ordersToday,
+    soldWeek: soldWeek,
+  );
+}
+
+/// Событие в истории телефона.
+@immutable
+final class PassportEvent {
+  const new({required this.kind, required this.shop, this.at});
+
+  final String kind;
+  final String shop;
+  final DateTime? at;
+}
+
+/// Паспорт вещи по IMEI.
+@immutable
+final class ItemPassport {
+  const new({
+    required this.found,
+    this.imeiMasked,
+    this.productName,
+    this.variantName,
+    this.condition,
+    this.batteryPct,
+    this.hasOpenDebt = false,
+    this.warrantyUntil,
+    this.history = const [],
+  });
+
+  factory fromJson(Map<String, Object?> json) => ItemPassport(
+    found: json['found'] == true,
+    imeiMasked: json['imei_masked'] as String?,
+    productName: json['product_name'] as String?,
+    variantName: json['variant_name'] as String?,
+    condition: json['condition'] as String?,
+    batteryPct: (json['battery_pct'] as num?)?.toInt(),
+    hasOpenDebt: json['has_open_debt'] == true,
+    warrantyUntil: dateFrom(json['warranty_until']),
+    history: [
+      for (final e in (json['history'] as List<Object?>? ?? const []))
+        if (e is Map)
+          PassportEvent(
+            kind: e['kind'] as String? ?? '',
+            shop: e['shop'] as String? ?? '',
+            at: dateFrom(e['at']),
+          ),
+    ],
+  );
+
+  final bool found;
+  final String? imeiMasked;
+  final String? productName;
+  final String? variantName;
+  final String? condition;
+  final int? batteryPct;
+  final bool hasOpenDebt;
+  final DateTime? warrantyUntil;
+  final List<PassportEvent> history;
+}
+
+/// Ошибки маркета.
+sealed class MarketFailure extends Failure implements Exception {
+  const new();
+}
+
+final class MarketNetworkError extends MarketFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'Нет связи';
+}
+
+final class MarketNotAvailable extends MarketFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'Товар уже не в наличии';
+}
+
+final class MarketRequestClosed extends MarketFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'Торг закрыт';
+}
+
+final class MarketBelowMinPrice extends MarketFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'Ниже минимальной цены';
+}
+
+final class MarketInvalidImei extends MarketFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'Неверный IMEI';
+}
+
+final class MarketNotAllowed extends MarketFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'Нет прав';
+}
+
+final class MarketUnexpected extends MarketFailure {
+  const new(this.message);
+
+  final String message;
+
+  @override
+  String get debugMessage => message;
+}

@@ -1160,7 +1160,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeMarket => 'Ordo Market';
 
   @override
-  String get homeMarketText => 'Скоро: витрина магазина и заказы покупателей';
+  String get homeMarketText => 'Витрина, брони и Торг-запросы покупателей';
 
   @override
   String get navHome => 'Главная';
@@ -1185,4 +1185,393 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get moreSync => 'Синхронизация';
+
+  @override
+  String get onboardingBuyer => 'Я покупатель — открыть Ordo Market';
+
+  @override
+  String get moreMarket => 'Ordo Market для покупателей';
+
+  @override
+  String get marketTorg => 'Торг';
+
+  @override
+  String get marketPurchases => 'Покупки';
+
+  @override
+  String get marketMyShop => 'Мой магазин';
+
+  @override
+  String get marketSearchHint => 'Поиск во всех магазинах';
+
+  @override
+  String get marketAll => 'Всё';
+
+  @override
+  String get marketPhones => 'Смартфоны';
+
+  @override
+  String get marketAccessories => 'Аксессуары';
+
+  @override
+  String get marketAvailableNow => 'В наличии сейчас';
+
+  @override
+  String get marketShops => 'Магазины';
+
+  @override
+  String get marketNothing =>
+      'Ничего не нашли. Попробуйте Торг: магазины сами предложат цену';
+
+  @override
+  String marketItems(int count) {
+    return '$count шт.';
+  }
+
+  @override
+  String marketCompare(int shops, int count) {
+    return '$shops маг. · $count шт. в наличии';
+  }
+
+  @override
+  String get marketFrom => 'от';
+
+  @override
+  String get marketWhereToBuy => 'Где купить';
+
+  @override
+  String marketWarranty(int months) {
+    return 'гарантия $months мес.';
+  }
+
+  @override
+  String get marketInStock => 'в наличии';
+
+  @override
+  String marketLeft(int count) {
+    return 'осталось $count';
+  }
+
+  @override
+  String get marketInstallment => 'Рассрочка 12 мес.';
+
+  @override
+  String marketPerMonth(String amount) {
+    return '$amount/мес';
+  }
+
+  @override
+  String marketBuy(String price) {
+    return 'Забронировать · $price';
+  }
+
+  @override
+  String marketShopItems(int count) {
+    return 'В наличии: $count шт.';
+  }
+
+  @override
+  String get marketRetry => 'Повторить';
+
+  @override
+  String get marketErrorNetwork => 'Нет связи с интернетом';
+
+  @override
+  String get marketErrorNotAvailable =>
+      'Товар уже купили. Посмотрите другие магазины';
+
+  @override
+  String get marketErrorClosed => 'Торг по этому запросу закрыт';
+
+  @override
+  String get marketErrorBelowMin =>
+      'Ниже минимальной цены: нужно разрешение владельца';
+
+  @override
+  String get marketErrorImei => 'Неверный IMEI: 15 цифр, проверьте последнюю';
+
+  @override
+  String get marketErrorNotAllowed => 'Нет прав на это действие';
+
+  @override
+  String get marketErrorUnexpected => 'Что-то пошло не так. Попробуйте ещё раз';
+
+  @override
+  String get torgBannerTitle => 'Скажи, что ищешь';
+
+  @override
+  String get torgBannerText => 'Магазины поторгуются за вас за минуту';
+
+  @override
+  String get torgSubtitle => 'Напишите, что нужно — магазины предложат цену';
+
+  @override
+  String get torgListening => 'СЛУШАЮ';
+
+  @override
+  String get torgUnderstood => 'ПОНЯЛ ТАК';
+
+  @override
+  String get torgHint =>
+      'iPhone 15, до 62 тысяч, нужен сегодня. Свой 12-й отдам в зачёт';
+
+  @override
+  String get torgModel => 'Модель';
+
+  @override
+  String get torgBudget => 'Бюджет';
+
+  @override
+  String get torgWhen => 'Когда';
+
+  @override
+  String torgUpTo(String amount) {
+    return 'до $amount';
+  }
+
+  @override
+  String get torgStart => 'Запустить торг · 60 сек';
+
+  @override
+  String get torgMyRequests => 'Мои запросы';
+
+  @override
+  String torgOffersCount(int count) {
+    return 'Предложений: $count';
+  }
+
+  @override
+  String get torgRunning => 'ИДЁТ ТОРГ';
+
+  @override
+  String get torgDone => 'ТОРГ ЗАВЕРШЁН';
+
+  @override
+  String get torgOffersShort => 'предл.';
+
+  @override
+  String get torgWaiting => 'Магазины смотрят запрос…';
+
+  @override
+  String get torgNoOffers =>
+      'Пока нет предложений. Магазины могут ответить позже — загляните в «Мои запросы»';
+
+  @override
+  String get torgByAgent => 'ответил агент';
+
+  @override
+  String get torgBest => 'лучшая';
+
+  @override
+  String torgToPay(String amount) {
+    return 'К доплате с trade-in: $amount';
+  }
+
+  @override
+  String torgTake(String price) {
+    return 'Забронировать · $price';
+  }
+
+  @override
+  String get tradeInOnlineTitle => 'Оценить мой телефон';
+
+  @override
+  String get tradeInOnlineSubtitle => 'Магазины предложат цену за вашу модель';
+
+  @override
+  String get tradeInCondition => 'Состояние';
+
+  @override
+  String get tradeInExcellent => 'Как новый';
+
+  @override
+  String get tradeInGood => 'Хорошее';
+
+  @override
+  String get tradeInWorn => 'Есть следы';
+
+  @override
+  String get tradeInBatteryLabel => 'Аккумулятор';
+
+  @override
+  String get tradeInAskShops => 'Узнать цену у магазинов';
+
+  @override
+  String get tradeInLock => 'Зафиксировать цену на 48 часов';
+
+  @override
+  String tradeInLocked(String shop) {
+    return 'Цена зафиксирована: $shop ждёт вас 48 часов';
+  }
+
+  @override
+  String get orderTitle => 'Бронь';
+
+  @override
+  String get orderStatusNew => 'Оформлена';
+
+  @override
+  String get orderStatusReady => 'Можно забирать';
+
+  @override
+  String get orderStatusCompleted => 'Выдана';
+
+  @override
+  String get orderStatusCancelled => 'Отменена';
+
+  @override
+  String get orderShowSeller => 'Покажите продавцу';
+
+  @override
+  String get orderPayHint =>
+      'Оплата при получении: наличными, МБанком, О!Деньгами или картой';
+
+  @override
+  String orderWarrantyUntil(String date) {
+    return 'Гарантия до $date';
+  }
+
+  @override
+  String get orderCancel => 'Отменить';
+
+  @override
+  String orderCodeLine(String code) {
+    return 'Код $code';
+  }
+
+  @override
+  String get purchasesTitle => 'Мои покупки';
+
+  @override
+  String get purchasesEmpty => 'Пока нет покупок';
+
+  @override
+  String get passportTitle => 'Паспорт вещи';
+
+  @override
+  String get passportHint => 'История телефона по IMEI';
+
+  @override
+  String get passportIntro =>
+      'Проверьте телефон перед покупкой с рук: где продавался, есть ли гарантия и не висит ли на нём рассрочка';
+
+  @override
+  String get passportImeiHint => '*#06# покажет IMEI';
+
+  @override
+  String get passportCheck => 'Проверить';
+
+  @override
+  String get passportNotFound => 'Этот телефон не проходил через магазины Ordo';
+
+  @override
+  String get passportNoDebt => 'Без долга и рассрочки';
+
+  @override
+  String get passportHasDebt => 'Есть непогашенная рассрочка';
+
+  @override
+  String get passportNoWarranty => 'Гарантия закончилась или не было';
+
+  @override
+  String get passportHistory => 'История';
+
+  @override
+  String get passportSold => 'Продан';
+
+  @override
+  String get passportReceived => 'Принят магазином';
+
+  @override
+  String get passportTradeIn => 'Сдан в trade-in';
+
+  @override
+  String get shopMarketTitle => 'Витрина и Торг';
+
+  @override
+  String get shopMarketAsBuyer => 'Как видит покупатель';
+
+  @override
+  String get shopMarketOrders => 'Брони';
+
+  @override
+  String get shopMarketSettings => 'Витрина';
+
+  @override
+  String get shopMarketNoOrders => 'Броней пока нет';
+
+  @override
+  String get shopMarketReady => 'Собрали';
+
+  @override
+  String get shopMarketIssued => 'Выдали';
+
+  @override
+  String get shopMarketWrite => 'Написать';
+
+  @override
+  String shopMarketMessage(String item) {
+    return 'Здравствуйте! Ваша бронь «$item» готова, ждём вас.';
+  }
+
+  @override
+  String get shopMarketNoRequests => 'Открытых запросов нет';
+
+  @override
+  String shopMarketOurPrice(String amount) {
+    return 'наша $amount';
+  }
+
+  @override
+  String shopMarketBest(String amount) {
+    return 'лучшая $amount';
+  }
+
+  @override
+  String get shopMarketWon => 'покупатель выбрал нас';
+
+  @override
+  String get shopMarketPerk => 'Бонус (необязательно)';
+
+  @override
+  String get shopMarketSend => 'Предложить';
+
+  @override
+  String get shopMarketShowcaseOn => 'Витрина включена';
+
+  @override
+  String get shopMarketShowcaseOff => 'Витрина скрыта';
+
+  @override
+  String shopMarketStats(int orders, int sold) {
+    return 'Броней за сутки: $orders · выдано за неделю: $sold';
+  }
+
+  @override
+  String get shopMarketAutoHint =>
+      'На витрине всё, что есть на складе. Продали на кассе — товар исчезает с маркета сам';
+
+  @override
+  String get shopMarketShowcase => 'Показывать товары на Ordo Market';
+
+  @override
+  String get shopMarketAgent => 'Агент отвечает в Торге сам';
+
+  @override
+  String get shopMarketAgentHint =>
+      'Сразу предлагает цену на запросы покупателей';
+
+  @override
+  String shopMarketDiscount(int pct) {
+    return 'Уступать в торге до $pct%';
+  }
+
+  @override
+  String get shopMarketNeverBelowMin => 'Никогда ниже минимальной цены';
+
+  @override
+  String get shopMarketGift => 'Подарок вместо скидки';
+
+  @override
+  String get shopMarketGiftHint => 'Чехол в подарок';
 }

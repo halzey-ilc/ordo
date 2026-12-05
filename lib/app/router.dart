@@ -10,6 +10,7 @@ import 'package:ordo/design_system/showcase/components_showcase_screen.dart';
 import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/catalog/catalog.dart';
 import 'package:ordo/features/home/home_screen.dart';
+import 'package:ordo/features/market/market.dart';
 import 'package:ordo/features/onboarding/onboarding.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/stock/stock.dart';
@@ -32,6 +33,8 @@ abstract final class AppRoutes {
   static const debts = '/debts';
   static const more = '/more';
   static const receipt = '/receipt';
+  static const market = '/market';
+  static const shopMarket = '/shop-market';
   static String unit(String id) => '/unit/$id';
   static const productNew = '/catalog/new';
   static String product(String id) => '/catalog/product/$id';
@@ -52,7 +55,8 @@ String? routeForSession(SessionStatus? status, String location) {
     SessionStatus.ready => null,
   };
   // Без магазина можно и зарегистрировать свой, и войти по приглашению.
-  if (target == AppRoutes.onboarding && location == AppRoutes.join) {
+  if (target == AppRoutes.onboarding &&
+      (location == AppRoutes.join || location == AppRoutes.market)) {
     return null;
   }
   if (target != null) return location == target ? null : target;
@@ -104,8 +108,10 @@ GoRouter appRouter(Ref ref) {
         ),
         GoRoute(
           path: AppRoutes.onboarding,
-          builder: (context, state) =>
-              OnboardingScreen(onJoin: () => context.go(AppRoutes.join)),
+          builder: (context, state) => OnboardingScreen(
+            onJoin: () => context.go(AppRoutes.join),
+            onMarket: () => context.go(AppRoutes.market),
+          ),
         ),
         GoRoute(
           path: AppRoutes.join,
@@ -131,6 +137,7 @@ GoRouter appRouter(Ref ref) {
                       context.go(AppRoutes.cashier);
                     },
                     onDebts: () => context.go(AppRoutes.debts),
+                    onMarket: () => context.push(AppRoutes.shopMarket),
                   ),
                 ),
               ],
@@ -197,12 +204,28 @@ GoRouter appRouter(Ref ref) {
                   path: AppRoutes.more,
                   builder: (context, state) => MoreScreen(
                     teamPath: AppRoutes.team,
+                    shopMarketPath: AppRoutes.shopMarket,
+                    marketPath: AppRoutes.market,
                     showcasePath: isDev ? AppRoutes.devComponents : null,
                   ),
                 ),
               ],
             ),
           ],
+        ),
+        GoRoute(
+          path: AppRoutes.market,
+          builder: (context, state) => MarketScreen(
+            onExit: () => context.canPop()
+                ? context.pop()
+                : context.go(AppRoutes.dashboard),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.shopMarket,
+          builder: (context, state) => ShopMarketScreen(
+            onOpenMarket: () => context.push(AppRoutes.market),
+          ),
         ),
         GoRoute(
           path: AppRoutes.receipt,

@@ -8,9 +8,17 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// «Ещё»: точка продаж, команда, синхронизация, выход.
 class MoreScreen extends ConsumerWidget {
-  const new({required this.teamPath, this.showcasePath, super.key});
+  const new({
+    required this.teamPath,
+    required this.shopMarketPath,
+    required this.marketPath,
+    this.showcasePath,
+    super.key,
+  });
 
   final String teamPath;
+  final String shopMarketPath;
+  final String marketPath;
   final String? showcasePath;
 
   @override
@@ -61,6 +69,21 @@ class MoreScreen extends ConsumerWidget {
                   title: Text(l10n.moreTeam, style: OrdoTypography.label),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(teamPath),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.storefront_outlined),
+                  title: Text(
+                    l10n.shopMarketTitle,
+                    style: OrdoTypography.label,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(shopMarketPath),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.shopping_bag_outlined),
+                  title: Text(l10n.moreMarket, style: OrdoTypography.label),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(marketPath),
                 ),
                 if (showcasePath case final path?)
                   ListTile(

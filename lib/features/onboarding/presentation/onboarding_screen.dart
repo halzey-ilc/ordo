@@ -7,10 +7,13 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Регистрация магазина: имя владельца, магазин, ниша, первая точка.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const new({this.onJoin, super.key});
+  const new({this.onJoin, this.onMarket, super.key});
 
   /// Переход ко входу по коду приглашения.
   final VoidCallback? onJoin;
+
+  /// Просто покупать на Ordo Market, без своего магазина.
+  final VoidCallback? onMarket;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -147,6 +150,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               OrdoButton.secondary(
                 label: l10n.onboardingJoin,
                 onPressed: state.isSaving ? null : join,
+              ),
+            ],
+            if (widget.onMarket case final market?) ...[
+              const SizedBox(height: OrdoSpacing.sm),
+              TextButton(
+                onPressed: state.isSaving ? null : market,
+                child: Text(l10n.onboardingBuyer),
               ),
             ],
           ],
