@@ -1,13 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ordo/app/app_shell.dart';
 import 'package:ordo/app/env.dart';
+import 'package:ordo/app/more_screen.dart';
 import 'package:ordo/app/placeholder_screen.dart';
 import 'package:ordo/design_system/showcase/components_showcase_screen.dart';
 import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/catalog/catalog.dart';
+import 'package:ordo/features/home/home_screen.dart';
 import 'package:ordo/features/onboarding/onboarding.dart';
+import 'package:ordo/features/sales/sales.dart';
+import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/team/team.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -21,7 +26,13 @@ abstract final class AppRoutes {
   static const loading = '/loading';
   static const onboarding = '/onboarding';
   static const join = '/join';
+  static const dashboard = '/home';
+  static const cashier = '/cashier';
   static const catalog = '/catalog';
+  static const debts = '/debts';
+  static const more = '/more';
+  static const receipt = '/receipt';
+  static String unit(String id) => '/unit/$id';
   static const productNew = '/catalog/new';
   static String product(String id) => '/catalog/product/$id';
   static String productEdit(String id) => '/catalog/product/$id/edit';
@@ -52,7 +63,7 @@ String? routeForSession(SessionStatus? status, String location) {
     AppRoutes.onboarding,
     AppRoutes.join,
   };
-  return gates.contains(location) ? AppRoutes.catalog : null;
+  return gates.contains(location) ? AppRoutes.dashboard : null;
 }
 
 @Riverpod(keepAlive: true)
@@ -101,43 +112,116 @@ GoRouter appRouter(Ref ref) {
           builder: (context, state) =>
               JoinScreen(onBack: () => context.go(AppRoutes.onboarding)),
         ),
-        GoRoute(
-          path: AppRoutes.catalog,
-          builder: (context, state) => CatalogScreen(
-            onOpenProduct: (id) => context.push(AppRoutes.product(id)),
-            onAddProduct: () => context.push(AppRoutes.productNew),
-            onOpenShowcase: isDev
-                ? () => context.push(AppRoutes.devComponents)
-                : null,
-            onOpenTeam: () => context.push(AppRoutes.team),
-          ),
-          routes: [
-            GoRoute(
-              path: 'new',
-              builder: (context, state) =>
-                  ProductEditorScreen(onDone: () => context.pop()),
-            ),
-            GoRoute(
-              path: 'product/:id',
-              builder: (context, state) {
-                final id = state.pathParameters['id']!;
-                return ProductScreen(
-                  productId: id,
-                  onEdit: () => context.push(AppRoutes.productEdit(id)),
-                  onClosed: () => context.pop(),
-                );
-              },
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => AppShell(shell: shell),
+          branches: [
+            StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: 'edit',
-                  builder: (context, state) => ProductEditorScreen(
-                    productId: state.pathParameters['id'],
-                    onDone: () => context.pop(),
+                  path: AppRoutes.dashboard,
+                  builder: (context, state) => HomeScreen(
+                    onSale: () => context.go(AppRoutes.cashier),
+                    onReceipt: () => context.push(AppRoutes.receipt),
+                    onTradeIn: () async {
+                      final trade = await showTradeInSheet(context, null);
+                      if (trade == null || !context.mounted) return;
+                      ref
+                          .read(cashierViewModelProvider.notifier)
+                          .setTradeIn(trade);
+                      context.go(AppRoutes.cashier);
+                    },
+                    onDebts: () => context.go(AppRoutes.debts),
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.cashier,
+                  builder: (context, state) => const CashierScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.catalog,
+                  builder: (context, state) => CatalogScreen(
+                    onOpenProduct: (id) => context.push(AppRoutes.product(id)),
+                    onAddProduct: () => context.push(AppRoutes.productNew),
+                    onReceive: () => context.push(AppRoutes.receipt),
+                    onScan: () => _scanStock(context, ref),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'new',
+                      builder: (context, state) =>
+                          ProductEditorScreen(onDone: () => context.pop()),
+                    ),
+                    GoRoute(
+                      path: 'product/:id',
+                      builder: (context, state) {
+                        final id = state.pathParameters['id']!;
+                        return ProductScreen(
+                          productId: id,
+                          onEdit: () => context.push(AppRoutes.productEdit(id)),
+                          onClosed: () => context.pop(),
+                        );
+                      },
+                      routes: [
+                        GoRoute(
+                          path: 'edit',
+                          builder: (context, state) => ProductEditorScreen(
+                            productId: state.pathParameters['id'],
+                            onDone: () => context.pop(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.debts,
+                  builder: (context, state) => const DebtsScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.more,
+                  builder: (context, state) => MoreScreen(
+                    teamPath: AppRoutes.team,
+                    showcasePath: isDev ? AppRoutes.devComponents : null,
                   ),
                 ),
               ],
             ),
           ],
+        ),
+        GoRoute(
+          path: AppRoutes.receipt,
+          builder: (context, state) => ReceiptScreen(
+            onClose: () => context.pop(),
+            onCreateProduct: () => context.push(AppRoutes.productNew),
+          ),
+        ),
+        GoRoute(
+          path: '/unit/:id',
+          builder: (context, state) => UnitScreen(
+            unitId: state.pathParameters['id']!,
+            onSell: (unit) {
+              ref
+                  .read(cashierViewModelProvider.notifier)
+                  .addUnit(unit.variant, unit.id, unit.imei1);
+              context.go(AppRoutes.cashier);
+            },
+          ),
         ),
         GoRoute(
           path: AppRoutes.team,
@@ -158,6 +242,29 @@ GoRouter appRouter(Ref ref) {
   });
   return router;
 }
+
+/// Скан на складе: телефон открывает карточку IMEI, штрихкод — товар.
+Future<void> _scanStock(BuildContext context, Ref ref) => showScannerSheet(
+  context,
+  onCode: (code) async {
+    final match = await ref.read(stockRepositoryProvider).lookup(code);
+    if (!context.mounted) return false;
+    final path = switch (match) {
+      UnitMatch(:final unit) => AppRoutes.unit(unit.id),
+      VariantMatch(:final variant) => AppRoutes.product(variant.productId),
+      _ => null,
+    };
+    if (path == null) {
+      await scanFeedback(ok: false);
+      return false;
+    }
+    await scanFeedback(ok: true);
+    if (!context.mounted) return false;
+    Navigator.of(context).pop();
+    await context.push(path);
+    return false;
+  },
+);
 
 /// Последнее состояние сессии для маршрутизатора.
 class _SessionListenable extends ChangeNotifier {

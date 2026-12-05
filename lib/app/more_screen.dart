@@ -1,0 +1,82 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/stock/stock.dart';
+import 'package:ordo/features/sync/sync.dart';
+import 'package:ordo/l10n/generated/app_localizations.dart';
+
+/// «Ещё»: точка продаж, команда, синхронизация, выход.
+class MoreScreen extends ConsumerWidget {
+  const new({required this.teamPath, this.showcasePath, super.key});
+
+  final String teamPath;
+  final String? showcasePath;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locations = ref.watch(workLocationsProvider).value ?? const [];
+    final current = ref.watch(currentLocationProvider);
+    return Scaffold(
+      backgroundColor: OrdoColors.background,
+      appBar: AppBar(
+        backgroundColor: OrdoColors.background,
+        titleSpacing: OrdoSpacing.screen,
+        title: Text(l10n.navMore, style: OrdoTypography.title),
+        actions: const [SignOutButton()],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(OrdoSpacing.screen),
+        children: [
+          Text(l10n.moreSync, style: OrdoTypography.subtitle),
+          const SizedBox(height: OrdoSpacing.xs),
+          const SyncStatusBar(),
+          const SizedBox(height: OrdoSpacing.lg),
+          if (locations.length > 1) ...[
+            Text(l10n.moreLocation, style: OrdoTypography.subtitle),
+            const SizedBox(height: OrdoSpacing.xs),
+            Wrap(
+              spacing: OrdoSpacing.xs,
+              runSpacing: OrdoSpacing.xs,
+              children: [
+                for (final location in locations)
+                  OrdoChip(
+                    label: location.name,
+                    selected: location.id == current?.id,
+                    onSelected: (_) => ref
+                        .read(currentLocationProvider.notifier)
+                        .select(location),
+                  ),
+              ],
+            ),
+            const SizedBox(height: OrdoSpacing.lg),
+          ],
+          OrdoCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.group_outlined),
+                  title: Text(l10n.moreTeam, style: OrdoTypography.label),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(teamPath),
+                ),
+                if (showcasePath case final path?)
+                  ListTile(
+                    leading: const Icon(Icons.widgets_outlined),
+                    title: Text(
+                      l10n.catalogOpenShowcase,
+                      style: OrdoTypography.label,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(path),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

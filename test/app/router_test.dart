@@ -46,7 +46,7 @@ void main() {
       AppRoutes.onboarding,
       AppRoutes.join,
     ]) {
-      expect(routeForSession(SessionStatus.ready, gate), AppRoutes.catalog);
+      expect(routeForSession(SessionStatus.ready, gate), AppRoutes.dashboard);
     }
     expect(routeForSession(SessionStatus.ready, AppRoutes.catalog), isNull);
   });

@@ -1395,6 +1395,756 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Продать'**
   String get unitSell;
+
+  /// commonSave
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get commonSave;
+
+  /// cashierTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая продажа'**
+  String get cashierTitle;
+
+  /// cashierHold
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить чек'**
+  String get cashierHold;
+
+  /// cashierHeld
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложенные чеки'**
+  String get cashierHeld;
+
+  /// cashierSearch
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, штрихкод или IMEI'**
+  String get cashierSearch;
+
+  /// cashierScan
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать'**
+  String get cashierScan;
+
+  /// cashierEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсканируйте товар или найдите его поиском'**
+  String get cashierEmpty;
+
+  /// cashierAddTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить trade-in'**
+  String get cashierAddTradeIn;
+
+  /// cashierEditTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить trade-in'**
+  String get cashierEditTradeIn;
+
+  /// cashierPayment
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ оплаты'**
+  String get cashierPayment;
+
+  /// cashierPickCustomer
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите покупателя'**
+  String get cashierPickCustomer;
+
+  /// cashierDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг'**
+  String get cashierDebt;
+
+  /// cashierInstallment
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассрочка'**
+  String get cashierInstallment;
+
+  /// cashierToPay
+  ///
+  /// In ru, this message translates to:
+  /// **'К оплате'**
+  String get cashierToPay;
+
+  /// cashierComplete
+  ///
+  /// In ru, this message translates to:
+  /// **'Провести продажу'**
+  String get cashierComplete;
+
+  /// cashierNotFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар не найден'**
+  String get cashierNotFound;
+
+  /// cashierNotOnHand
+  ///
+  /// In ru, this message translates to:
+  /// **'Этого телефона нет в точке'**
+  String get cashierNotOnHand;
+
+  /// cashierAlreadyInCart
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон уже в чеке'**
+  String get cashierAlreadyInCart;
+
+  /// cashierNoUnits
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет телефонов этой модели в точке'**
+  String get cashierNoUnits;
+
+  /// cashierBelowMin
+  ///
+  /// In ru, this message translates to:
+  /// **'ниже мин.'**
+  String get cashierBelowMin;
+
+  /// cashierToStock
+  ///
+  /// In ru, this message translates to:
+  /// **'на склад'**
+  String get cashierToStock;
+
+  /// cashierRemove
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать'**
+  String get cashierRemove;
+
+  /// cashierQtyLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество'**
+  String get cashierQtyLabel;
+
+  /// cashierLess
+  ///
+  /// In ru, this message translates to:
+  /// **'Меньше'**
+  String get cashierLess;
+
+  /// cashierMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше'**
+  String get cashierMore;
+
+  /// cashierPriceLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена за штуку, сом'**
+  String get cashierPriceLabel;
+
+  /// cashierBelowMinOwner
+  ///
+  /// In ru, this message translates to:
+  /// **'Ниже минимальной цены {min}. Вам можно, продавцу — нет'**
+  String cashierBelowMinOwner(String min);
+
+  /// cashierBelowMinSeller
+  ///
+  /// In ru, this message translates to:
+  /// **'Ниже минимальной цены {min}. Нужно разрешение владельца'**
+  String cashierBelowMinSeller(String min);
+
+  /// cashierRetail
+  ///
+  /// In ru, this message translates to:
+  /// **'Розничная цена: {price}'**
+  String cashierRetail(String price);
+
+  /// cashierQty
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт.'**
+  String cashierQty(int count);
+
+  /// cashierImei
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI {imei}'**
+  String cashierImei(String imei);
+
+  /// cashierBattery
+  ///
+  /// In ru, this message translates to:
+  /// **'АКБ {pct}%'**
+  String cashierBattery(int pct);
+
+  /// cashierTradeInLine
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in: {model}'**
+  String cashierTradeInLine(String model);
+
+  /// cashierTradeInSum
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in {amount}'**
+  String cashierTradeInSum(String amount);
+
+  /// cashierGoods
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары {amount}'**
+  String cashierGoods(String amount);
+
+  /// cashierDiscount
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка {amount}'**
+  String cashierDiscount(String amount);
+
+  /// cashierMonths
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} мес.'**
+  String cashierMonths(int count);
+
+  /// cashierDays
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} дн.'**
+  String cashierDays(int count);
+
+  /// payCash
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличные'**
+  String get payCash;
+
+  /// payMbank
+  ///
+  /// In ru, this message translates to:
+  /// **'МБанк'**
+  String get payMbank;
+
+  /// payOdengi
+  ///
+  /// In ru, this message translates to:
+  /// **'О!Деньги'**
+  String get payOdengi;
+
+  /// payCard
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта'**
+  String get payCard;
+
+  /// payDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'В долг'**
+  String get payDebt;
+
+  /// saleErrorEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек пустой'**
+  String get saleErrorEmpty;
+
+  /// saleErrorBelowMin
+  ///
+  /// In ru, this message translates to:
+  /// **'{item}: цена ниже минимальной ({min})'**
+  String saleErrorBelowMin(String item, String min);
+
+  /// saleErrorMismatch
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата не сходится: разница {amount}'**
+  String saleErrorMismatch(String amount);
+
+  /// saleErrorDebtCustomer
+  ///
+  /// In ru, this message translates to:
+  /// **'Для долга укажите покупателя'**
+  String get saleErrorDebtCustomer;
+
+  /// saleErrorUnitGone
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон уже продан или не в этой точке'**
+  String get saleErrorUnitGone;
+
+  /// saleErrorTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in больше суммы покупки'**
+  String get saleErrorTradeIn;
+
+  /// saleErrorNoLocation
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет точки продаж'**
+  String get saleErrorNoLocation;
+
+  /// saleErrorDebtPayment
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверная сумма платежа'**
+  String get saleErrorDebtPayment;
+
+  /// saleDoneTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа проведена'**
+  String get saleDoneTitle;
+
+  /// saleDoneWhatsApp
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить чек в WhatsApp'**
+  String get saleDoneWhatsApp;
+
+  /// saleDoneNext
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая продажа'**
+  String get saleDoneNext;
+
+  /// saleReceiptTotal
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого: {amount}'**
+  String saleReceiptTotal(String amount);
+
+  /// saleReceiptDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'В долг: {amount}'**
+  String saleReceiptDebt(String amount);
+
+  /// saleReceiptWarranty
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия на {item}: {months} мес.'**
+  String saleReceiptWarranty(String item, int months);
+
+  /// tradeInTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in'**
+  String get tradeInTitle;
+
+  /// tradeInPickModel
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель телефона'**
+  String get tradeInPickModel;
+
+  /// tradeInImei
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI (необязательно)'**
+  String get tradeInImei;
+
+  /// tradeInImeiBad
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный IMEI'**
+  String get tradeInImeiBad;
+
+  /// tradeInBattery
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккумулятор, %'**
+  String get tradeInBattery;
+
+  /// tradeInBatteryBad
+  ///
+  /// In ru, this message translates to:
+  /// **'От 0 до 100'**
+  String get tradeInBatteryBad;
+
+  /// tradeInValuation
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка, сом'**
+  String get tradeInValuation;
+
+  /// tradeInAccept
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять в счёт покупки'**
+  String get tradeInAccept;
+
+  /// customerTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупатель'**
+  String get customerTitle;
+
+  /// customerName
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get customerName;
+
+  /// customerPhone
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get customerPhone;
+
+  /// debtPayTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж: {name}'**
+  String debtPayTitle(String name);
+
+  /// debtRestOf
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {rest} из {total}'**
+  String debtRestOf(String rest, String total);
+
+  /// debtPayAmount
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, сом'**
+  String get debtPayAmount;
+
+  /// debtPayTooMuch
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше остатка долга'**
+  String get debtPayTooMuch;
+
+  /// debtPayAccept
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять платёж'**
+  String get debtPayAccept;
+
+  /// debtsTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги и рассрочки'**
+  String get debtsTitle;
+
+  /// debtsClients
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} клиент} few{{count} клиента} many{{count} клиентов} other{{count} клиента}}'**
+  String debtsClients(int count);
+
+  /// debtsToReceive
+  ///
+  /// In ru, this message translates to:
+  /// **'К получению'**
+  String get debtsToReceive;
+
+  /// debtsOverdue
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get debtsOverdue;
+
+  /// debtsToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Платежи сегодня'**
+  String get debtsToday;
+
+  /// debtsTabAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get debtsTabAll;
+
+  /// debtsTabOverdue
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get debtsTabOverdue;
+
+  /// debtsTabToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get debtsTabToday;
+
+  /// debtsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Долгов нет'**
+  String get debtsEmpty;
+
+  /// debtStatusOverdue
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочен'**
+  String get debtStatusOverdue;
+
+  /// debtStatusToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get debtStatusToday;
+
+  /// debtStatusOk
+  ///
+  /// In ru, this message translates to:
+  /// **'В графике'**
+  String get debtStatusOk;
+
+  /// debtSteps
+  ///
+  /// In ru, this message translates to:
+  /// **'{paid} из {total} платежей'**
+  String debtSteps(int paid, int total);
+
+  /// debtNextDue
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий платёж {date}'**
+  String debtNextDue(String date);
+
+  /// debtRemind
+  ///
+  /// In ru, this message translates to:
+  /// **'Напомнить'**
+  String get debtRemind;
+
+  /// debtPaid
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж принят'**
+  String get debtPaid;
+
+  /// debtNoPhone
+  ///
+  /// In ru, this message translates to:
+  /// **'У покупателя нет телефона'**
+  String get debtNoPhone;
+
+  /// debtReminderText
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте, {name}! Напоминаем о платеже {amount}. Спасибо!'**
+  String debtReminderText(String name, String amount);
+
+  /// homeMorning
+  ///
+  /// In ru, this message translates to:
+  /// **'Доброе утро'**
+  String get homeMorning;
+
+  /// homeDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый день'**
+  String get homeDay;
+
+  /// homeEvening
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый вечер'**
+  String get homeEvening;
+
+  /// homeToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get homeToday;
+
+  /// homeWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get homeWeek;
+
+  /// homeRevenue
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка'**
+  String get homeRevenue;
+
+  /// homeProfit
+  ///
+  /// In ru, this message translates to:
+  /// **'Прибыль'**
+  String get homeProfit;
+
+  /// homeChecks
+  ///
+  /// In ru, this message translates to:
+  /// **'Чеков'**
+  String get homeChecks;
+
+  /// homeAverage
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср. чек'**
+  String get homeAverage;
+
+  /// homeVsYesterday
+  ///
+  /// In ru, this message translates to:
+  /// **'{pct} к вчера'**
+  String homeVsYesterday(String pct);
+
+  /// homeVsLastWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'{pct} к прошлой неделе'**
+  String homeVsLastWeek(String pct);
+
+  /// homeSale
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа'**
+  String get homeSale;
+
+  /// homeReceipt
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход'**
+  String get homeReceipt;
+
+  /// homeTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in'**
+  String get homeTradeIn;
+
+  /// homeDebts
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги'**
+  String get homeDebts;
+
+  /// homeControl
+  ///
+  /// In ru, this message translates to:
+  /// **'Контроль смены'**
+  String get homeControl;
+
+  /// homeControlEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё спокойно: нарушений нет'**
+  String get homeControlEmpty;
+
+  /// homeAllLocations
+  ///
+  /// In ru, this message translates to:
+  /// **'Все точки'**
+  String get homeAllLocations;
+
+  /// alertSerialSoldTwice
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон продан дважды'**
+  String get alertSerialSoldTwice;
+
+  /// alertSaleCancelled
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена чека после оплаты'**
+  String get alertSaleCancelled;
+
+  /// alertDiscountOver
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка выше лимита'**
+  String get alertDiscountOver;
+
+  /// alertBelowMin
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа ниже минимальной цены'**
+  String get alertBelowMin;
+
+  /// alertCashMismatch
+  ///
+  /// In ru, this message translates to:
+  /// **'Расхождение в кассе'**
+  String get alertCashMismatch;
+
+  /// alertOther
+  ///
+  /// In ru, this message translates to:
+  /// **'Требует внимания'**
+  String get alertOther;
+
+  /// homeMarket
+  ///
+  /// In ru, this message translates to:
+  /// **'Ordo Market'**
+  String get homeMarket;
+
+  /// homeMarketText
+  ///
+  /// In ru, this message translates to:
+  /// **'Скоро: витрина магазина и заказы покупателей'**
+  String get homeMarketText;
+
+  /// navHome
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная'**
+  String get navHome;
+
+  /// navCashier
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса'**
+  String get navCashier;
+
+  /// navStock
+  ///
+  /// In ru, this message translates to:
+  /// **'Склад'**
+  String get navStock;
+
+  /// navDebts
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги'**
+  String get navDebts;
+
+  /// navMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё'**
+  String get navMore;
+
+  /// moreTeam
+  ///
+  /// In ru, this message translates to:
+  /// **'Команда'**
+  String get moreTeam;
+
+  /// moreLocation
+  ///
+  /// In ru, this message translates to:
+  /// **'Точка продаж'**
+  String get moreLocation;
+
+  /// moreSync
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация'**
+  String get moreSync;
 }
 
 class _AppLocalizationsDelegate

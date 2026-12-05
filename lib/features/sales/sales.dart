@@ -1,0 +1,11 @@
+/// Публичный интерфейс модуля продаж: касса, долги, итоги для главной.
+library;
+
+export 'data/sale_providers.dart' show saleRepositoryProvider;
+export 'domain/cart.dart' show PaymentMethod;
+export 'domain/sale_repository.dart'
+    show DebtSummary, SaleRepository, SalesStats, ShiftAlert;
+export 'presentation/cashier_screen.dart' show CashierScreen;
+export 'presentation/cashier_view_model.dart' show cashierViewModelProvider;
+export 'presentation/debts_screen.dart' show DebtsScreen;
+export 'presentation/sale_sheets.dart' show showScannerSheet, showTradeInSheet;

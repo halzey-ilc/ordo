@@ -752,4 +752,437 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unitSell => 'Продать';
+
+  @override
+  String get commonSave => 'Сохранить';
+
+  @override
+  String get cashierTitle => 'Новая продажа';
+
+  @override
+  String get cashierHold => 'Отложить чек';
+
+  @override
+  String get cashierHeld => 'Отложенные чеки';
+
+  @override
+  String get cashierSearch => 'Название, штрихкод или IMEI';
+
+  @override
+  String get cashierScan => 'Сканировать';
+
+  @override
+  String get cashierEmpty => 'Отсканируйте товар или найдите его поиском';
+
+  @override
+  String get cashierAddTradeIn => 'Добавить trade-in';
+
+  @override
+  String get cashierEditTradeIn => 'Изменить trade-in';
+
+  @override
+  String get cashierPayment => 'Способ оплаты';
+
+  @override
+  String get cashierPickCustomer => 'Выберите покупателя';
+
+  @override
+  String get cashierDebt => 'Долг';
+
+  @override
+  String get cashierInstallment => 'Рассрочка';
+
+  @override
+  String get cashierToPay => 'К оплате';
+
+  @override
+  String get cashierComplete => 'Провести продажу';
+
+  @override
+  String get cashierNotFound => 'Товар не найден';
+
+  @override
+  String get cashierNotOnHand => 'Этого телефона нет в точке';
+
+  @override
+  String get cashierAlreadyInCart => 'Телефон уже в чеке';
+
+  @override
+  String get cashierNoUnits => 'Нет телефонов этой модели в точке';
+
+  @override
+  String get cashierBelowMin => 'ниже мин.';
+
+  @override
+  String get cashierToStock => 'на склад';
+
+  @override
+  String get cashierRemove => 'Убрать';
+
+  @override
+  String get cashierQtyLabel => 'Количество';
+
+  @override
+  String get cashierLess => 'Меньше';
+
+  @override
+  String get cashierMore => 'Больше';
+
+  @override
+  String get cashierPriceLabel => 'Цена за штуку, сом';
+
+  @override
+  String cashierBelowMinOwner(String min) {
+    return 'Ниже минимальной цены $min. Вам можно, продавцу — нет';
+  }
+
+  @override
+  String cashierBelowMinSeller(String min) {
+    return 'Ниже минимальной цены $min. Нужно разрешение владельца';
+  }
+
+  @override
+  String cashierRetail(String price) {
+    return 'Розничная цена: $price';
+  }
+
+  @override
+  String cashierQty(int count) {
+    return '$count шт.';
+  }
+
+  @override
+  String cashierImei(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String cashierBattery(int pct) {
+    return 'АКБ $pct%';
+  }
+
+  @override
+  String cashierTradeInLine(String model) {
+    return 'Trade-in: $model';
+  }
+
+  @override
+  String cashierTradeInSum(String amount) {
+    return 'Trade-in $amount';
+  }
+
+  @override
+  String cashierGoods(String amount) {
+    return 'Товары $amount';
+  }
+
+  @override
+  String cashierDiscount(String amount) {
+    return 'Скидка $amount';
+  }
+
+  @override
+  String cashierMonths(int count) {
+    return '$count мес.';
+  }
+
+  @override
+  String cashierDays(int count) {
+    return '$count дн.';
+  }
+
+  @override
+  String get payCash => 'Наличные';
+
+  @override
+  String get payMbank => 'МБанк';
+
+  @override
+  String get payOdengi => 'О!Деньги';
+
+  @override
+  String get payCard => 'Карта';
+
+  @override
+  String get payDebt => 'В долг';
+
+  @override
+  String get saleErrorEmpty => 'Чек пустой';
+
+  @override
+  String saleErrorBelowMin(String item, String min) {
+    return '$item: цена ниже минимальной ($min)';
+  }
+
+  @override
+  String saleErrorMismatch(String amount) {
+    return 'Оплата не сходится: разница $amount';
+  }
+
+  @override
+  String get saleErrorDebtCustomer => 'Для долга укажите покупателя';
+
+  @override
+  String get saleErrorUnitGone => 'Телефон уже продан или не в этой точке';
+
+  @override
+  String get saleErrorTradeIn => 'Trade-in больше суммы покупки';
+
+  @override
+  String get saleErrorNoLocation => 'Нет точки продаж';
+
+  @override
+  String get saleErrorDebtPayment => 'Неверная сумма платежа';
+
+  @override
+  String get saleDoneTitle => 'Продажа проведена';
+
+  @override
+  String get saleDoneWhatsApp => 'Отправить чек в WhatsApp';
+
+  @override
+  String get saleDoneNext => 'Новая продажа';
+
+  @override
+  String saleReceiptTotal(String amount) {
+    return 'Итого: $amount';
+  }
+
+  @override
+  String saleReceiptDebt(String amount) {
+    return 'В долг: $amount';
+  }
+
+  @override
+  String saleReceiptWarranty(String item, int months) {
+    return 'Гарантия на $item: $months мес.';
+  }
+
+  @override
+  String get tradeInTitle => 'Trade-in';
+
+  @override
+  String get tradeInPickModel => 'Модель телефона';
+
+  @override
+  String get tradeInImei => 'IMEI (необязательно)';
+
+  @override
+  String get tradeInImeiBad => 'Неверный IMEI';
+
+  @override
+  String get tradeInBattery => 'Аккумулятор, %';
+
+  @override
+  String get tradeInBatteryBad => 'От 0 до 100';
+
+  @override
+  String get tradeInValuation => 'Оценка, сом';
+
+  @override
+  String get tradeInAccept => 'Принять в счёт покупки';
+
+  @override
+  String get customerTitle => 'Покупатель';
+
+  @override
+  String get customerName => 'Имя';
+
+  @override
+  String get customerPhone => 'Телефон';
+
+  @override
+  String debtPayTitle(String name) {
+    return 'Платёж: $name';
+  }
+
+  @override
+  String debtRestOf(String rest, String total) {
+    return 'Осталось $rest из $total';
+  }
+
+  @override
+  String get debtPayAmount => 'Сумма, сом';
+
+  @override
+  String get debtPayTooMuch => 'Больше остатка долга';
+
+  @override
+  String get debtPayAccept => 'Принять платёж';
+
+  @override
+  String get debtsTitle => 'Долги и рассрочки';
+
+  @override
+  String debtsClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count клиента',
+      many: '$count клиентов',
+      few: '$count клиента',
+      one: '$count клиент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get debtsToReceive => 'К получению';
+
+  @override
+  String get debtsOverdue => 'Просрочено';
+
+  @override
+  String get debtsToday => 'Платежи сегодня';
+
+  @override
+  String get debtsTabAll => 'Все';
+
+  @override
+  String get debtsTabOverdue => 'Просрочено';
+
+  @override
+  String get debtsTabToday => 'Сегодня';
+
+  @override
+  String get debtsEmpty => 'Долгов нет';
+
+  @override
+  String get debtStatusOverdue => 'Просрочен';
+
+  @override
+  String get debtStatusToday => 'Сегодня';
+
+  @override
+  String get debtStatusOk => 'В графике';
+
+  @override
+  String debtSteps(int paid, int total) {
+    return '$paid из $total платежей';
+  }
+
+  @override
+  String debtNextDue(String date) {
+    return 'Следующий платёж $date';
+  }
+
+  @override
+  String get debtRemind => 'Напомнить';
+
+  @override
+  String get debtPaid => 'Платёж принят';
+
+  @override
+  String get debtNoPhone => 'У покупателя нет телефона';
+
+  @override
+  String debtReminderText(String name, String amount) {
+    return 'Здравствуйте, $name! Напоминаем о платеже $amount. Спасибо!';
+  }
+
+  @override
+  String get homeMorning => 'Доброе утро';
+
+  @override
+  String get homeDay => 'Добрый день';
+
+  @override
+  String get homeEvening => 'Добрый вечер';
+
+  @override
+  String get homeToday => 'Сегодня';
+
+  @override
+  String get homeWeek => 'Неделя';
+
+  @override
+  String get homeRevenue => 'Выручка';
+
+  @override
+  String get homeProfit => 'Прибыль';
+
+  @override
+  String get homeChecks => 'Чеков';
+
+  @override
+  String get homeAverage => 'Ср. чек';
+
+  @override
+  String homeVsYesterday(String pct) {
+    return '$pct к вчера';
+  }
+
+  @override
+  String homeVsLastWeek(String pct) {
+    return '$pct к прошлой неделе';
+  }
+
+  @override
+  String get homeSale => 'Продажа';
+
+  @override
+  String get homeReceipt => 'Приход';
+
+  @override
+  String get homeTradeIn => 'Trade-in';
+
+  @override
+  String get homeDebts => 'Долги';
+
+  @override
+  String get homeControl => 'Контроль смены';
+
+  @override
+  String get homeControlEmpty => 'Всё спокойно: нарушений нет';
+
+  @override
+  String get homeAllLocations => 'Все точки';
+
+  @override
+  String get alertSerialSoldTwice => 'Телефон продан дважды';
+
+  @override
+  String get alertSaleCancelled => 'Отмена чека после оплаты';
+
+  @override
+  String get alertDiscountOver => 'Скидка выше лимита';
+
+  @override
+  String get alertBelowMin => 'Продажа ниже минимальной цены';
+
+  @override
+  String get alertCashMismatch => 'Расхождение в кассе';
+
+  @override
+  String get alertOther => 'Требует внимания';
+
+  @override
+  String get homeMarket => 'Ordo Market';
+
+  @override
+  String get homeMarketText => 'Скоро: витрина магазина и заказы покупателей';
+
+  @override
+  String get navHome => 'Главная';
+
+  @override
+  String get navCashier => 'Касса';
+
+  @override
+  String get navStock => 'Склад';
+
+  @override
+  String get navDebts => 'Долги';
+
+  @override
+  String get navMore => 'Ещё';
+
+  @override
+  String get moreTeam => 'Команда';
+
+  @override
+  String get moreLocation => 'Точка продаж';
+
+  @override
+  String get moreSync => 'Синхронизация';
 }

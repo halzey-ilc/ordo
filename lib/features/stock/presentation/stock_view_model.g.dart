@@ -28,7 +28,7 @@ final class WorkLocationsProvider
         argument: null,
         retry: null,
         name: r'workLocationsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -48,7 +48,7 @@ final class WorkLocationsProvider
   }
 }
 
-String _$workLocationsHash() => r'60a57e2bb548a3868df45b8fac90a52872790c78';
+String _$workLocationsHash() => r'14a9cd42de851cc893d530abe60cefc325542385';
 
 /// Точка, в которой сейчас работает пользователь. По умолчанию — первая.
 

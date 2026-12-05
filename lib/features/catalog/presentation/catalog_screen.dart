@@ -5,7 +5,6 @@ import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/catalog/presentation/catalog_view_model.dart';
 import 'package:ordo/features/catalog/presentation/category_dialog.dart';
 import 'package:ordo/features/sync/sync.dart';
-import 'package:ordo/features/team/team.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Список товаров организации: поиск, категории, добавление.
@@ -13,8 +12,8 @@ class CatalogScreen extends ConsumerWidget {
   const new({
     required this.onOpenProduct,
     required this.onAddProduct,
-    this.onOpenShowcase,
-    this.onOpenTeam,
+    this.onReceive,
+    this.onScan,
     super.key,
   });
 
@@ -22,10 +21,11 @@ class CatalogScreen extends ConsumerWidget {
   final VoidCallback onAddProduct;
 
   /// Кнопка витрины компонентов; задаётся только в dev-сборке.
-  final VoidCallback? onOpenShowcase;
+  /// Приход товара на склад.
+  final VoidCallback? onReceive;
 
-  /// Экран команды. Кнопка видна только владельцу и администратору.
-  final VoidCallback? onOpenTeam;
+  /// Сканер: найти телефон по IMEI.
+  final VoidCallback? onScan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,15 +60,12 @@ class CatalogScreen extends ConsumerWidget {
                           style: OrdoTypography.headline,
                         ),
                       ),
-                      if (onOpenShowcase case final open?)
+                      if (onScan case final scan?)
                         IconButton(
-                          tooltip: l10n.catalogOpenShowcase,
-                          onPressed: open,
-                          icon: const Icon(Icons.widgets_outlined),
+                          tooltip: l10n.cashierScan,
+                          onPressed: scan,
+                          icon: const Icon(Icons.qr_code_scanner),
                         ),
-                      if (onOpenTeam case final openTeam?)
-                        TeamButton(onPressed: openTeam),
-                      const SignOutButton(),
                     ],
                   ),
                   const SizedBox(height: OrdoSpacing.xs),
@@ -106,14 +103,30 @@ class CatalogScreen extends ConsumerWidget {
                 _ => const SizedBox.shrink(),
               },
             ),
-            if (canEdit)
-              Padding(
-                padding: const EdgeInsets.all(OrdoSpacing.screen),
-                child: OrdoButton(
-                  label: l10n.catalogAddProduct,
-                  onPressed: onAddProduct,
-                ),
+            Padding(
+              padding: const EdgeInsets.all(OrdoSpacing.screen),
+              child: Row(
+                children: [
+                  if (onReceive case final receive?)
+                    Expanded(
+                      child: OrdoButton(
+                        label: l10n.homeReceipt,
+                        icon: Icons.qr_code_scanner,
+                        onPressed: receive,
+                      ),
+                    ),
+                  if (onReceive != null && canEdit)
+                    const SizedBox(width: OrdoSpacing.sm),
+                  if (canEdit)
+                    Expanded(
+                      child: OrdoButton.secondary(
+                        label: l10n.catalogAddProduct,
+                        onPressed: onAddProduct,
+                      ),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),
