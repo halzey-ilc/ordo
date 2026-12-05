@@ -525,6 +525,162 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Витрина компонентов'**
   String get catalogOpenShowcase;
+
+  /// Кнопка отмены в диалогах
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get commonCancel;
+
+  /// Выход из аккаунта
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get signOut;
+
+  /// Заголовок подтверждения выхода
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта?'**
+  String get signOutConfirmTitle;
+
+  /// Пояснение при выходе
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные останутся на сервере. На этом телефоне они будут удалены.'**
+  String get signOutConfirmBody;
+
+  /// Выход запрещён, пока очередь не пуста
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя выйти: не отправлено изменений: {count}. Подключитесь к сети.'**
+  String signOutBlocked(int count);
+
+  /// Заголовок онбординга
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш магазин'**
+  String get onboardingTitle;
+
+  /// Подзаголовок онбординга
+  ///
+  /// In ru, this message translates to:
+  /// **'Пара полей, и можно работать'**
+  String get onboardingSubtitle;
+
+  /// Поле имени владельца
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваше имя'**
+  String get onboardingOwnerName;
+
+  /// Поле названия магазина
+  ///
+  /// In ru, this message translates to:
+  /// **'Название магазина'**
+  String get onboardingShopName;
+
+  /// Пример названия магазина
+  ///
+  /// In ru, this message translates to:
+  /// **'Мобильный мир'**
+  String get onboardingShopNameHint;
+
+  /// Подпись выбора ниши
+  ///
+  /// In ru, this message translates to:
+  /// **'Чем торгуете'**
+  String get onboardingNiche;
+
+  /// Недоступная пока ниша
+  ///
+  /// In ru, this message translates to:
+  /// **'{niche} — скоро'**
+  String onboardingNicheSoon(String niche);
+
+  /// Ниша: техника
+  ///
+  /// In ru, this message translates to:
+  /// **'Техника и аксессуары'**
+  String get nicheElectronics;
+
+  /// Ниша: одежда
+  ///
+  /// In ru, this message translates to:
+  /// **'Одежда'**
+  String get nicheClothing;
+
+  /// Ниша: рынок
+  ///
+  /// In ru, this message translates to:
+  /// **'Рынок'**
+  String get nicheMarket;
+
+  /// Ниша: продукты
+  ///
+  /// In ru, this message translates to:
+  /// **'Продукты'**
+  String get nicheGrocery;
+
+  /// Поле названия точки
+  ///
+  /// In ru, this message translates to:
+  /// **'Первая точка'**
+  String get onboardingLocationName;
+
+  /// Пример точки
+  ///
+  /// In ru, this message translates to:
+  /// **'ЦУМ, 2 этаж, место 45'**
+  String get onboardingLocationNameHint;
+
+  /// Поле адреса точки
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес (необязательно)'**
+  String get onboardingLocationAddress;
+
+  /// Кнопка создания магазина
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать магазин'**
+  String get onboardingCreate;
+
+  /// Кнопка во время создания
+  ///
+  /// In ru, this message translates to:
+  /// **'Создаём магазин'**
+  String get onboardingCreating;
+
+  /// Ошибка: нет названия магазина
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название магазина'**
+  String get onboardingErrorShopName;
+
+  /// Ошибка: нет точки
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название точки'**
+  String get onboardingErrorLocationName;
+
+  /// Ошибка: длинное название
+  ///
+  /// In ru, this message translates to:
+  /// **'Название не длиннее 200 символов'**
+  String get onboardingErrorTooLong;
+
+  /// Ошибка: нет сети
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Для регистрации нужен интернет'**
+  String get onboardingErrorNetwork;
+
+  /// Ошибка: сервер не создал магазин
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать магазин. Попробуйте ещё раз'**
+  String get onboardingErrorUnexpected;
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@ import 'package:ordo/app/placeholder_screen.dart';
 import 'package:ordo/design_system/showcase/components_showcase_screen.dart';
 import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/catalog/catalog.dart';
+import 'package:ordo/features/onboarding/onboarding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'router.g.dart';
@@ -16,10 +17,31 @@ part 'router.g.dart';
 abstract final class AppRoutes {
   static const home = '/';
   static const signIn = '/sign-in';
+  static const loading = '/loading';
+  static const onboarding = '/onboarding';
   static const catalog = '/catalog';
 
   /// Витрина компонентов. Только в dev-сборке.
   static const devComponents = '/dev/components';
+}
+
+/// Экран, на котором должен быть пользователь в данном состоянии сессии.
+/// `null` — внутри приложения можно ходить свободно.
+String? routeForSession(SessionStatus? status, String location) {
+  final target = switch (status) {
+    null || SessionStatus.loading => AppRoutes.loading,
+    SessionStatus.signedOut => AppRoutes.signIn,
+    SessionStatus.needsShop => AppRoutes.onboarding,
+    SessionStatus.ready => null,
+  };
+  if (target != null) return location == target ? null : target;
+  const gates = {
+    AppRoutes.home,
+    AppRoutes.signIn,
+    AppRoutes.loading,
+    AppRoutes.onboarding,
+  };
+  return gates.contains(location) ? AppRoutes.catalog : null;
 }
 
 @Riverpod(keepAlive: true)
@@ -27,31 +49,40 @@ GoRouter appRouter(Ref ref) {
   final env = ref.watch(appEnvProvider);
   final isDev = env.isDev;
   // Без сервера (тесты, сборка без адресов) — только заглушка и витрина.
-  final auth = env.backend == null ? null : ref.watch(authRepositoryProvider);
-  final authChanges = auth == null ? null : _StreamListenable(auth.watchUser());
+  final hasBackend = env.backend != null;
+  final session = hasBackend
+      ? _SessionListenable(
+          ref.watch(onboardingRepositoryProvider).watchStatus(),
+        )
+      : null;
 
   final router = GoRouter(
     initialLocation: AppRoutes.home,
-    refreshListenable: authChanges,
-    redirect: auth == null
+    refreshListenable: session,
+    redirect: session == null
         ? null
         : (context, state) {
             final location = state.matchedLocation;
             if (location == AppRoutes.devComponents) return null;
-            if (auth.currentUser == null) {
-              return location == AppRoutes.signIn ? null : AppRoutes.signIn;
-            }
-            return location == AppRoutes.catalog ? null : AppRoutes.catalog;
+            return routeForSession(session.status, location);
           },
     routes: [
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const PlaceholderScreen(),
       ),
-      if (auth != null) ...[
+      if (hasBackend) ...[
         GoRoute(
           path: AppRoutes.signIn,
           builder: (context, state) => const SignInScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.loading,
+          builder: (context, state) => const LoadingScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.onboarding,
+          builder: (context, state) => const OnboardingScreen(),
         ),
         GoRoute(
           path: AppRoutes.catalog,
@@ -72,18 +103,22 @@ GoRouter appRouter(Ref ref) {
   );
   ref.onDispose(() {
     router.dispose();
-    authChanges?.dispose();
+    session?.dispose();
   });
   return router;
 }
 
-/// Сообщает маршрутизатору о входе и выходе пользователя.
-class _StreamListenable extends ChangeNotifier {
-  new(Stream<Object?> stream) {
-    _subscription = stream.listen((_) => notifyListeners());
+/// Последнее состояние сессии для маршрутизатора.
+class _SessionListenable extends ChangeNotifier {
+  new(Stream<SessionStatus> stream) {
+    _subscription = stream.listen((value) {
+      status = value;
+      notifyListeners();
+    });
   }
 
-  late final StreamSubscription<Object?> _subscription;
+  SessionStatus? status;
+  late final StreamSubscription<SessionStatus> _subscription;
 
   @override
   void dispose() {

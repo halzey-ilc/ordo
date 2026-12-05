@@ -152,7 +152,7 @@ trade-in, возврат, погашение долга, ревизия. Для 
 
 - Windows + WSL. Flutter SDK и Android Studio установлены в Windows, проект лежит в
   папке Windows. Запуск на Android-телефоне по USB.
-- Supabase и PowerSync локально — через Docker Desktop.
+- Supabase и PowerSync локально — Docker Engine в WSL (ADR 0001, README).
 - iOS собираем позже (Mac или Codemagic). Код пишем сразу кроссплатформенным.
 - Flutter Web используется только для быстрого просмотра экранов; камера, Bluetooth и
   офлайн там не являются целью.

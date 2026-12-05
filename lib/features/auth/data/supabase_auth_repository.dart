@@ -24,7 +24,7 @@ final class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<Result<void, AuthFailure>> requestCode(PhoneNumber phone) async {
     try {
-      await _auth.signInWithOtp(phone: phone.e164, shouldCreateUser: false);
+      await _auth.signInWithOtp(phone: phone.e164, shouldCreateUser: true);
       return const Ok(null);
     } on AuthException catch (e) {
       return Err(_mapError(e));

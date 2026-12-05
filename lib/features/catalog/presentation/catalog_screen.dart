@@ -47,6 +47,7 @@ class CatalogScreen extends ConsumerWidget {
                           onPressed: open,
                           icon: const Icon(Icons.widgets_outlined),
                         ),
+                      const SignOutButton(),
                     ],
                   ),
                   const SizedBox(height: OrdoSpacing.xs),

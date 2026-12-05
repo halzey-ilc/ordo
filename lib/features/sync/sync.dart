@@ -4,6 +4,11 @@ library;
 
 export 'data/backend.dart' show Backend;
 export 'data/backend_providers.dart'
-    show powerSyncDatabaseProvider, supabaseClientProvider;
+    show
+        powerSyncDatabaseProvider,
+        signOutServiceProvider,
+        supabaseClientProvider;
+export 'domain/sign_out.dart' show SignOutBlocked, SignOutService;
 export 'domain/sync_state.dart' show SyncState;
+export 'presentation/sign_out_button.dart' show SignOutButton;
 export 'presentation/sync_status_bar.dart' show SyncStatusBar;

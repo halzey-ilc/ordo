@@ -153,3 +153,44 @@ final class SyncStateRepositoryProvider
 
 String _$syncStateRepositoryHash() =>
     r'46ca1ade0087f73a68e2146568692db2b2eeaf68';
+
+@ProviderFor(signOutService)
+final signOutServiceProvider = SignOutServiceProvider._();
+
+final class SignOutServiceProvider
+    extends $FunctionalProvider<SignOutService, SignOutService, SignOutService>
+    with $Provider<SignOutService> {
+  SignOutServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'signOutServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$signOutServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<SignOutService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SignOutService create(Ref ref) {
+    return signOutService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SignOutService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SignOutService>(value),
+    );
+  }
+}
+
+String _$signOutServiceHash() => r'3485f394eb15bfecb4700d1a73bd6d428babf87c';

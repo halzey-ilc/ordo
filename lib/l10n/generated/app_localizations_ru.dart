@@ -262,4 +262,89 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get catalogOpenShowcase => 'Витрина компонентов';
+
+  @override
+  String get commonCancel => 'Отмена';
+
+  @override
+  String get signOut => 'Выйти';
+
+  @override
+  String get signOutConfirmTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get signOutConfirmBody =>
+      'Данные останутся на сервере. На этом телефоне они будут удалены.';
+
+  @override
+  String signOutBlocked(int count) {
+    return 'Нельзя выйти: не отправлено изменений: $count. Подключитесь к сети.';
+  }
+
+  @override
+  String get onboardingTitle => 'Ваш магазин';
+
+  @override
+  String get onboardingSubtitle => 'Пара полей, и можно работать';
+
+  @override
+  String get onboardingOwnerName => 'Ваше имя';
+
+  @override
+  String get onboardingShopName => 'Название магазина';
+
+  @override
+  String get onboardingShopNameHint => 'Мобильный мир';
+
+  @override
+  String get onboardingNiche => 'Чем торгуете';
+
+  @override
+  String onboardingNicheSoon(String niche) {
+    return '$niche — скоро';
+  }
+
+  @override
+  String get nicheElectronics => 'Техника и аксессуары';
+
+  @override
+  String get nicheClothing => 'Одежда';
+
+  @override
+  String get nicheMarket => 'Рынок';
+
+  @override
+  String get nicheGrocery => 'Продукты';
+
+  @override
+  String get onboardingLocationName => 'Первая точка';
+
+  @override
+  String get onboardingLocationNameHint => 'ЦУМ, 2 этаж, место 45';
+
+  @override
+  String get onboardingLocationAddress => 'Адрес (необязательно)';
+
+  @override
+  String get onboardingCreate => 'Создать магазин';
+
+  @override
+  String get onboardingCreating => 'Создаём магазин';
+
+  @override
+  String get onboardingErrorShopName => 'Введите название магазина';
+
+  @override
+  String get onboardingErrorLocationName => 'Введите название точки';
+
+  @override
+  String get onboardingErrorTooLong => 'Название не длиннее 200 символов';
+
+  @override
+  String get onboardingErrorNetwork =>
+      'Нет связи. Для регистрации нужен интернет';
+
+  @override
+  String get onboardingErrorUnexpected =>
+      'Не удалось создать магазин. Попробуйте ещё раз';
 }
