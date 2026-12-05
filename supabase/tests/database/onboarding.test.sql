@@ -1,7 +1,7 @@
 -- Онбординг: create_organization.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 -- Новый пользователь без магазина.
 insert into auth.users (instance_id, id, aud, role, phone, phone_confirmed_at,
@@ -36,6 +36,11 @@ select is(
 select is(
   (select full_name from public.profiles where id = '10000000-0000-0000-0000-000000000009'),
   'Азамат', 'имя владельца в профиле'
+);
+select is(
+  (select array_agg(key order by key) from public.custom_fields
+   where org_id = (select org from created)),
+  array['color', 'memory_gb'], 'поля ниши техники созданы'
 );
 select is(
   public.create_organization('Второй', 'electronics', 'Точка'),

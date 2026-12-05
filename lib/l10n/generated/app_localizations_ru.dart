@@ -453,4 +453,117 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get joinErrorUnexpected =>
       'Не удалось присоединиться. Попробуйте ещё раз';
+
+  @override
+  String get commonYes => 'Да';
+
+  @override
+  String get commonNo => 'Нет';
+
+  @override
+  String get catalogSearch => 'Поиск';
+
+  @override
+  String get catalogSearchHint => 'Название, штрихкод, артикул';
+
+  @override
+  String get catalogNothingFound => 'Ничего не найдено';
+
+  @override
+  String get catalogAllCategories => 'Все';
+
+  @override
+  String get catalogNewCategory => 'Новая категория';
+
+  @override
+  String get catalogNewCategoryShort => '+ Категория';
+
+  @override
+  String get catalogCategoryHint => 'Смартфоны';
+
+  @override
+  String get catalogCategory => 'Категория';
+
+  @override
+  String get catalogBrand => 'Бренд';
+
+  @override
+  String get catalogEdit => 'Изменить товар';
+
+  @override
+  String get catalogArchive => 'В архив';
+
+  @override
+  String get catalogArchiveTitle => 'Убрать товар в архив?';
+
+  @override
+  String get catalogArchiveBody =>
+      'Товар пропадёт из каталога и кассы. Продажи по нему останутся в истории';
+
+  @override
+  String get catalogVariantsTitle => 'Варианты';
+
+  @override
+  String get catalogVariantName => 'Вариант';
+
+  @override
+  String get catalogVariantNameHint => '128 ГБ, чёрный';
+
+  @override
+  String get catalogBaseVariant => 'Основной';
+
+  @override
+  String get catalogAddVariant => 'Добавить вариант';
+
+  @override
+  String get catalogRemoveVariant => 'Убрать вариант';
+
+  @override
+  String get catalogMinPrice => 'Минимальная цена';
+
+  @override
+  String get catalogMinPriceInput => 'Мин. цена, сом';
+
+  @override
+  String get catalogWarranty => 'Гарантия';
+
+  @override
+  String get catalogWarrantyInput => 'Гарантия, мес.';
+
+  @override
+  String catalogWarrantyMonths(int count) {
+    return '$count мес.';
+  }
+
+  @override
+  String get catalogBarcode => 'Штрихкод';
+
+  @override
+  String get catalogSku => 'Артикул';
+
+  @override
+  String get catalogOptional => 'Необязательно';
+
+  @override
+  String get catalogErrorMinPrice =>
+      'Минимальная цена не может быть выше розничной';
+
+  @override
+  String get catalogErrorWarranty => 'Гарантия от 0 до 120 месяцев';
+
+  @override
+  String get catalogErrorVariantName =>
+      'У каждого варианта должно быть название';
+
+  @override
+  String catalogErrorVariantDuplicate(String name) {
+    return 'Вариант «$name» уже есть';
+  }
+
+  @override
+  String get catalogErrorNotAllowed =>
+      'Каталог меняют владелец и администратор';
+
+  @override
+  String get catalogErrorSave => 'Не удалось сохранить товар';
 }

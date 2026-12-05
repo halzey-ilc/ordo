@@ -7,62 +7,192 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'catalog_view_model.g.dart';
 
-/// Список товаров. Источник — локальная база, поэтому список обновляется
-/// сам и при синхронизации, и при добавлении товара офлайн.
+/// Фильтр списка товаров.
+@immutable
+final class CatalogFilter {
+  const new({this.categoryId, this.query = ''});
+
+  final String? categoryId;
+  final String query;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CatalogFilter &&
+      other.categoryId == categoryId &&
+      other.query == query;
+
+  @override
+  int get hashCode => Object.hash(categoryId, query);
+}
+
+/// Текущий фильтр каталога: категория и строка поиска.
 @riverpod
-Stream<List<CatalogProduct>> catalogProducts(Ref ref) =>
-    ref.watch(catalogRepositoryProvider).watchProducts();
+class CatalogFilterState extends _$CatalogFilterState {
+  @override
+  CatalogFilter build() => const CatalogFilter();
+
+  void setCategory(String? categoryId) =>
+      state = CatalogFilter(categoryId: categoryId, query: state.query);
+
+  void setQuery(String query) =>
+      state = CatalogFilter(categoryId: state.categoryId, query: query);
+}
+
+/// Список товаров. Источник — локальная база, поэтому список обновляется
+/// сам и при синхронизации, и при правке товара офлайн.
+@riverpod
+Stream<List<CatalogProduct>> catalogProducts(Ref ref) {
+  final filter = ref.watch(catalogFilterStateProvider);
+  return ref
+      .watch(catalogRepositoryProvider)
+      .watchProducts(categoryId: filter.categoryId, query: filter.query);
+}
+
+@riverpod
+Stream<List<Category>> catalogCategories(Ref ref) =>
+    ref.watch(catalogRepositoryProvider).watchCategories();
+
+@riverpod
+Stream<List<CustomField>> variantFields(Ref ref) =>
+    ref.watch(catalogRepositoryProvider).watchVariantFields();
+
+@riverpod
+Stream<bool> canEditCatalog(Ref ref) =>
+    ref.watch(catalogRepositoryProvider).watchCanEdit();
+
+@riverpod
+Stream<ProductDetails?> productDetails(Ref ref, String id) =>
+    ref.watch(catalogRepositoryProvider).watchProduct(id);
+
+/// Цена вводится целыми сомами, пробелы между разрядами допустимы.
+/// `null` — ввод не число.
+Money? parseSom(String input) {
+  final digits = input.replaceAll(RegExp(r'\s'), '');
+  if (!RegExp(r'^\d{1,9}$').hasMatch(digits)) return null;
+  return Money.major(int.parse(digits), Currency.kgs);
+}
+
+/// Сырые поля варианта из формы.
+@immutable
+final class VariantInput {
+  const new({
+    required this.name,
+    required this.salePrice,
+    this.id,
+    this.minPrice = '',
+    this.sku = '',
+    this.barcode = '',
+    this.warrantyMonths = '',
+    this.attributes = const {},
+  });
+
+  final String? id;
+  final String name;
+  final String salePrice;
+
+  /// Пусто — минимальная цена равна розничной.
+  final String minPrice;
+  final String sku;
+  final String barcode;
+  final String warrantyMonths;
+  final Map<String, Object?> attributes;
+}
 
 @immutable
-final class AddProductState {
-  const new({this.isSaving = false, this.error});
+final class ProductEditorState {
+  const new({this.isSaving = false, this.error, this.variantIndex});
 
   final bool isSaving;
   final CatalogFailure? error;
+
+  /// Номер варианта, в котором ошибка.
+  final int? variantIndex;
 }
 
-/// Форма нового товара: проверка ввода и сохранение.
+/// Сохранение товара из редактора.
 @riverpod
-class AddProductViewModel extends _$AddProductViewModel {
+class ProductEditorViewModel extends _$ProductEditorViewModel {
   @override
-  AddProductState build() => const AddProductState();
+  ProductEditorState build() => const ProductEditorState();
 
-  /// `true` — товар сохранён локально, форму можно закрыть.
-  Future<bool> submit({
+  /// `true` — товар сохранён на устройстве, редактор можно закрыть.
+  Future<bool> save({
+    required String? productId,
     required String name,
-    required String price,
+    required String brand,
+    required String? categoryId,
     required ProductTracking tracking,
+    required List<VariantInput> variants,
   }) async {
     if (state.isSaving) return false;
-    final parsed = _parsePrice(price);
-    if (parsed == null) {
-      state = const AddProductState(error: ProductPriceInvalid());
-      return false;
+    final drafts = <VariantDraft>[];
+    for (final (index, input) in variants.indexed) {
+      final draft = _variant(input);
+      switch (draft) {
+        case Err(:final failure):
+          state = ProductEditorState(error: failure, variantIndex: index);
+          return false;
+        case Ok(:final value):
+          drafts.add(value);
+      }
     }
-    final newProduct = NewProduct.create(
+    final product = ProductDraft.create(
       name: name,
+      brand: brand,
+      categoryId: categoryId,
       tracking: tracking,
-      price: parsed,
+      variants: drafts,
     );
-    switch (newProduct) {
+    switch (product) {
       case Err(:final failure):
-        state = AddProductState(error: failure);
+        state = ProductEditorState(error: failure);
         return false;
-      case Ok(value: final product):
-        state = const AddProductState(isSaving: true);
+      case Ok(:final value):
+        state = const ProductEditorState(isSaving: true);
         final result = await ref
             .read(catalogRepositoryProvider)
-            .addProduct(product);
+            .saveProduct(value, productId: productId);
         if (!ref.mounted) return result.isOk;
-        state = AddProductState(error: result.failureOrNull);
+        state = ProductEditorState(error: result.failureOrNull);
         return result.isOk;
     }
   }
 
-  /// Цена вводится целыми сомами, пробелы между разрядами допустимы.
-  static Money? _parsePrice(String input) {
-    final digits = input.replaceAll(RegExp(r'\s'), '');
-    if (!RegExp(r'^\d{1,9}$').hasMatch(digits)) return null;
-    return Money.major(int.parse(digits), Currency.kgs);
+  static Result<VariantDraft, CatalogFailure> _variant(VariantInput input) {
+    final sale = parseSom(input.salePrice);
+    if (sale == null) return const Err(ProductPriceInvalid());
+    Money? min;
+    if (input.minPrice.trim().isNotEmpty) {
+      min = parseSom(input.minPrice);
+      if (min == null) return const Err(ProductPriceInvalid());
+    }
+    int? warranty;
+    if (input.warrantyMonths.trim().isNotEmpty) {
+      warranty = int.tryParse(input.warrantyMonths.trim());
+      if (warranty == null) return const Err(WarrantyInvalid());
+    }
+    return VariantDraft.create(
+      id: input.id,
+      name: input.name,
+      salePrice: sale,
+      minPrice: min,
+      sku: input.sku,
+      barcode: input.barcode,
+      warrantyMonths: warranty,
+      attributes: input.attributes,
+    );
   }
+}
+
+/// Действия в карточке товара.
+@riverpod
+class CatalogActions extends _$CatalogActions {
+  @override
+  void build() {}
+
+  Future<Result<void, CatalogFailure>> archive(String productId) =>
+      ref.read(catalogRepositoryProvider).archiveProduct(productId);
+
+  Future<Result<Category, CatalogFailure>> addCategory(String name) =>
+      ref.read(catalogRepositoryProvider).addCategory(name);
 }

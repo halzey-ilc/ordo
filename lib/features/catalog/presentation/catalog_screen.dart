@@ -2,15 +2,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
-import 'package:ordo/features/catalog/presentation/add_product_sheet.dart';
 import 'package:ordo/features/catalog/presentation/catalog_view_model.dart';
+import 'package:ordo/features/catalog/presentation/category_dialog.dart';
 import 'package:ordo/features/sync/sync.dart';
 import 'package:ordo/features/team/team.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Список товаров организации и добавление нового.
+/// Список товаров организации: поиск, категории, добавление.
 class CatalogScreen extends ConsumerWidget {
-  const new({this.onOpenShowcase, this.onOpenTeam, super.key});
+  const new({
+    required this.onOpenProduct,
+    required this.onAddProduct,
+    this.onOpenShowcase,
+    this.onOpenTeam,
+    super.key,
+  });
+
+  final ValueChanged<String> onOpenProduct;
+  final VoidCallback onAddProduct;
 
   /// Кнопка витрины компонентов; задаётся только в dev-сборке.
   final VoidCallback? onOpenShowcase;
@@ -22,6 +31,12 @@ class CatalogScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final products = ref.watch(catalogProductsProvider);
+    final canEdit = ref.watch(canEditCatalogProvider).value ?? false;
+    final hasFilter = ref.watch(
+      catalogFilterStateProvider.select(
+        (f) => f.categoryId != null || f.query.trim().isNotEmpty,
+      ),
+    );
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -35,7 +50,7 @@ class CatalogScreen extends ConsumerWidget {
                 OrdoSpacing.sm,
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
@@ -58,32 +73,47 @@ class CatalogScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: OrdoSpacing.xs),
                   const SyncStatusBar(),
+                  const SizedBox(height: OrdoSpacing.md),
+                  OrdoTextField(
+                    label: l10n.catalogSearch,
+                    hint: l10n.catalogSearchHint,
+                    textInputAction: TextInputAction.search,
+                    onChanged: ref
+                        .read(catalogFilterStateProvider.notifier)
+                        .setQuery,
+                  ),
                 ],
               ),
             ),
+            _CategoryBar(canEdit: canEdit),
+            const SizedBox(height: OrdoSpacing.sm),
             Expanded(
               child: switch (products) {
                 AsyncData(value: final items) when items.isEmpty => Center(
                   child: Text(
-                    l10n.catalogEmpty,
+                    hasFilter ? l10n.catalogNothingFound : l10n.catalogEmpty,
                     style: OrdoTypography.body.copyWith(
                       color: OrdoColors.muted,
                     ),
                   ),
                 ),
-                AsyncData(value: final items) => _ProductList(items: items),
+                AsyncData(value: final items) => _ProductList(
+                  items: items,
+                  onOpen: onOpenProduct,
+                ),
                 // Локальная база отвечает за миллисекунды: индикатор загрузки
                 // только мелькал бы, поэтому до первых данных экран пуст.
                 _ => const SizedBox.shrink(),
               },
             ),
-            Padding(
-              padding: const EdgeInsets.all(OrdoSpacing.screen),
-              child: OrdoButton(
-                label: l10n.catalogAddProduct,
-                onPressed: () => showAddProductSheet(context),
+            if (canEdit)
+              Padding(
+                padding: const EdgeInsets.all(OrdoSpacing.screen),
+                child: OrdoButton(
+                  label: l10n.catalogAddProduct,
+                  onPressed: onAddProduct,
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -91,10 +121,57 @@ class CatalogScreen extends ConsumerWidget {
   }
 }
 
+class _CategoryBar extends ConsumerWidget {
+  const new({required this.canEdit});
+
+  final bool canEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final categories = ref.watch(catalogCategoriesProvider).value ?? const [];
+    final selected = ref.watch(
+      catalogFilterStateProvider.select((f) => f.categoryId),
+    );
+    final filter = ref.read(catalogFilterStateProvider.notifier);
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
+        children: [
+          OrdoChip(
+            label: l10n.catalogAllCategories,
+            selected: selected == null,
+            onSelected: (_) => filter.setCategory(null),
+          ),
+          for (final category in categories) ...[
+            const SizedBox(width: OrdoSpacing.sm),
+            OrdoChip(
+              label: category.name,
+              selected: selected == category.id,
+              onSelected: (on) => filter.setCategory(on ? category.id : null),
+            ),
+          ],
+          if (canEdit) ...[
+            const SizedBox(width: OrdoSpacing.xs),
+            IconButton(
+              tooltip: l10n.catalogNewCategory,
+              onPressed: () => showNewCategoryDialog(context, ref),
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _ProductList extends StatelessWidget {
-  const new({required this.items});
+  const new({required this.items, required this.onOpen});
 
   final List<CatalogProduct> items;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -102,15 +179,19 @@ class _ProductList extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
       itemCount: items.length,
       separatorBuilder: (_, _) => const SizedBox(height: OrdoSpacing.sm),
-      itemBuilder: (context, index) => _ProductTile(product: items[index]),
+      itemBuilder: (context, index) => _ProductTile(
+        product: items[index],
+        onTap: () => onOpen(items[index].id),
+      ),
     );
   }
 }
 
 class _ProductTile extends StatelessWidget {
-  const new({required this.product});
+  const new({required this.product, required this.onTap});
 
   final CatalogProduct product;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,32 +200,39 @@ class _ProductTile extends StatelessWidget {
       ProductTracking.serial => l10n.catalogTrackingSerial,
       ProductTracking.quantity => l10n.catalogTrackingQuantity,
     };
-    return OrdoCard(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(product.name, style: OrdoTypography.subtitle),
-                const SizedBox(height: OrdoSpacing.xxs),
-                Text(
-                  '$tracking · ${l10n.catalogVariants(product.variantCount)}',
-                  style: OrdoTypography.caption.copyWith(
-                    color: OrdoColors.muted,
+    return Pressable(
+      onPressed: onTap,
+      child: OrdoCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(product.name, style: OrdoTypography.subtitle),
+                  const SizedBox(height: OrdoSpacing.xxs),
+                  Text(
+                    [
+                      ?product.brand,
+                      tracking,
+                      l10n.catalogVariants(product.variantCount),
+                    ].join(' · '),
+                    style: OrdoTypography.caption.copyWith(
+                      color: OrdoColors.muted,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (product.minPrice case final price?)
-            Text(
-              product.variantCount > 1
-                  ? l10n.catalogPriceFrom(price.format())
-                  : price.format(),
-              style: OrdoTypography.amountSmall,
-            ),
-        ],
+            if (product.minPrice case final price?)
+              Text(
+                product.variantCount > 1
+                    ? l10n.catalogPriceFrom(price.format())
+                    : price.format(),
+                style: OrdoTypography.amountSmall,
+              ),
+          ],
+        ),
       ),
     );
   }

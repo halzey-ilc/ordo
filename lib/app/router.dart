@@ -22,6 +22,9 @@ abstract final class AppRoutes {
   static const onboarding = '/onboarding';
   static const join = '/join';
   static const catalog = '/catalog';
+  static const productNew = '/catalog/new';
+  static String product(String id) => '/catalog/product/$id';
+  static String productEdit(String id) => '/catalog/product/$id/edit';
   static const team = '/team';
 
   /// Витрина компонентов. Только в dev-сборке.
@@ -101,11 +104,40 @@ GoRouter appRouter(Ref ref) {
         GoRoute(
           path: AppRoutes.catalog,
           builder: (context, state) => CatalogScreen(
+            onOpenProduct: (id) => context.push(AppRoutes.product(id)),
+            onAddProduct: () => context.push(AppRoutes.productNew),
             onOpenShowcase: isDev
                 ? () => context.push(AppRoutes.devComponents)
                 : null,
             onOpenTeam: () => context.push(AppRoutes.team),
           ),
+          routes: [
+            GoRoute(
+              path: 'new',
+              builder: (context, state) =>
+                  ProductEditorScreen(onDone: () => context.pop()),
+            ),
+            GoRoute(
+              path: 'product/:id',
+              builder: (context, state) {
+                final id = state.pathParameters['id']!;
+                return ProductScreen(
+                  productId: id,
+                  onEdit: () => context.push(AppRoutes.productEdit(id)),
+                  onClosed: () => context.pop(),
+                );
+              },
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  builder: (context, state) => ProductEditorScreen(
+                    productId: state.pathParameters['id'],
+                    onDone: () => context.pop(),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         GoRoute(
           path: AppRoutes.team,

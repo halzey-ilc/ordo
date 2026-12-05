@@ -100,6 +100,19 @@ const ordoSchema = Schema([
       Index('barcode', [IndexedColumn('barcode')]),
     ],
   ),
+  Table('custom_fields', [
+    Column.text('org_id'),
+    Column.text('entity'),
+    Column.text('key'),
+    Column.text('label'),
+    Column.text('field_type'),
+    Column.text('options'),
+    Column.integer('is_required'),
+    Column.integer('sort_order'),
+    Column.text('archived_at'),
+    Column.text('created_at'),
+    Column.text('updated_at'),
+  ]),
   // Операции, которые сервер отверг окончательно (RLS, ограничения). Не
   // выбрасываем их молча: данные остаются на устройстве для разбора.
   Table.localOnly(uploadRejectionsTable, [

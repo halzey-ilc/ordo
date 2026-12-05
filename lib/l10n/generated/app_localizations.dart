@@ -879,6 +879,216 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось присоединиться. Попробуйте ещё раз'**
   String get joinErrorUnexpected;
+
+  /// Да
+  ///
+  /// In ru, this message translates to:
+  /// **'Да'**
+  String get commonYes;
+
+  /// Нет
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get commonNo;
+
+  /// Поле поиска товара
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get catalogSearch;
+
+  /// Подсказка поиска
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, штрихкод, артикул'**
+  String get catalogSearchHint;
+
+  /// Поиск без результатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get catalogNothingFound;
+
+  /// Фильтр: все категории
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get catalogAllCategories;
+
+  /// Создание категории
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая категория'**
+  String get catalogNewCategory;
+
+  /// Чип создания категории
+  ///
+  /// In ru, this message translates to:
+  /// **'+ Категория'**
+  String get catalogNewCategoryShort;
+
+  /// Пример категории
+  ///
+  /// In ru, this message translates to:
+  /// **'Смартфоны'**
+  String get catalogCategoryHint;
+
+  /// Выбор категории
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get catalogCategory;
+
+  /// Поле бренда
+  ///
+  /// In ru, this message translates to:
+  /// **'Бренд'**
+  String get catalogBrand;
+
+  /// Правка товара
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить товар'**
+  String get catalogEdit;
+
+  /// Убрать товар в архив
+  ///
+  /// In ru, this message translates to:
+  /// **'В архив'**
+  String get catalogArchive;
+
+  /// Подтверждение архива
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать товар в архив?'**
+  String get catalogArchiveTitle;
+
+  /// Пояснение архива
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар пропадёт из каталога и кассы. Продажи по нему останутся в истории'**
+  String get catalogArchiveBody;
+
+  /// Заголовок вариантов
+  ///
+  /// In ru, this message translates to:
+  /// **'Варианты'**
+  String get catalogVariantsTitle;
+
+  /// Название варианта
+  ///
+  /// In ru, this message translates to:
+  /// **'Вариант'**
+  String get catalogVariantName;
+
+  /// Пример варианта
+  ///
+  /// In ru, this message translates to:
+  /// **'128 ГБ, чёрный'**
+  String get catalogVariantNameHint;
+
+  /// Вариант без названия
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной'**
+  String get catalogBaseVariant;
+
+  /// Кнопка нового варианта
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вариант'**
+  String get catalogAddVariant;
+
+  /// Удаление варианта из формы
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать вариант'**
+  String get catalogRemoveVariant;
+
+  /// Подпись минимальной цены
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимальная цена'**
+  String get catalogMinPrice;
+
+  /// Поле минимальной цены
+  ///
+  /// In ru, this message translates to:
+  /// **'Мин. цена, сом'**
+  String get catalogMinPriceInput;
+
+  /// Подпись гарантии
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия'**
+  String get catalogWarranty;
+
+  /// Поле гарантии
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия, мес.'**
+  String get catalogWarrantyInput;
+
+  /// Срок гарантии
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} мес.'**
+  String catalogWarrantyMonths(int count);
+
+  /// Штрихкод
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрихкод'**
+  String get catalogBarcode;
+
+  /// Артикул
+  ///
+  /// In ru, this message translates to:
+  /// **'Артикул'**
+  String get catalogSku;
+
+  /// Подсказка необязательного поля
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get catalogOptional;
+
+  /// Ошибка минимальной цены
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимальная цена не может быть выше розничной'**
+  String get catalogErrorMinPrice;
+
+  /// Ошибка гарантии
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия от 0 до 120 месяцев'**
+  String get catalogErrorWarranty;
+
+  /// Ошибка: вариант без названия
+  ///
+  /// In ru, this message translates to:
+  /// **'У каждого варианта должно быть название'**
+  String get catalogErrorVariantName;
+
+  /// Ошибка: повтор варианта
+  ///
+  /// In ru, this message translates to:
+  /// **'Вариант «{name}» уже есть'**
+  String catalogErrorVariantDuplicate(String name);
+
+  /// Ошибка прав
+  ///
+  /// In ru, this message translates to:
+  /// **'Каталог меняют владелец и администратор'**
+  String get catalogErrorNotAllowed;
+
+  /// Общая ошибка сохранения
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить товар'**
+  String get catalogErrorSave;
 }
 
 class _AppLocalizationsDelegate

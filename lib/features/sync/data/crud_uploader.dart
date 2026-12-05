@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:logging/logging.dart';
 import 'package:powersync/powersync.dart';
 
@@ -76,14 +78,28 @@ final class CrudUploader {
 
   Future<void> _apply(CrudEntry entry) => switch (entry.op) {
     UpdateType.put => _writer.upsert(entry.table, {
-      ...?entry.opData,
+      ...decodeJsonColumns(entry.opData),
       'id': entry.id,
     }),
     UpdateType.patch => _writer.update(
       entry.table,
       entry.id,
-      entry.opData ?? const {},
+      decodeJsonColumns(entry.opData),
     ),
     UpdateType.delete => _writer.delete(entry.table, entry.id),
   };
+
+  /// Колонки jsonb на сервере. На устройстве они текст; без разбора сервер
+  /// сохранил бы строку '{"a":1}' вместо объекта.
+  static const jsonColumns = {'attributes', 'permissions', 'options'};
+
+  static Map<String, Object?> decodeJsonColumns(Map<String, Object?>? data) {
+    if (data == null) return const {};
+    return {
+      for (final MapEntry(:key, :value) in data.entries)
+        key: jsonColumns.contains(key) && value is String
+            ? jsonDecode(value)
+            : value,
+    };
+  }
 }
