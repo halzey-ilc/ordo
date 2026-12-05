@@ -90,6 +90,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onWeek: (week) => setState(() => _week = week),
             ),
             const SizedBox(height: OrdoSpacing.md),
+            ShiftCard(
+              onHistory: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SalesHistoryScreen(),
+                ),
+              ),
+            ),
+            const SizedBox(height: OrdoSpacing.md),
             Row(
               children: [
                 _Action(

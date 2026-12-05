@@ -1,6 +1,8 @@
 import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/sales/data/powersync_sale_repository.dart';
+import 'package:ordo/features/sales/data/powersync_shift_repository.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
+import 'package:ordo/features/sales/domain/shift.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/sync/sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -15,5 +17,14 @@ SaleRepository saleRepository(Ref ref) {
     db: ref.watch(powerSyncDatabaseProvider),
     currentUserId: () => auth.currentUser?.id,
     seesCosts: stock.watchSeesCosts,
+  );
+}
+
+@Riverpod(keepAlive: true)
+ShiftRepository shiftRepository(Ref ref) {
+  final auth = ref.watch(authRepositoryProvider);
+  return PowerSyncShiftRepository(
+    db: ref.watch(powerSyncDatabaseProvider),
+    currentUserId: () => auth.currentUser?.id,
   );
 }

@@ -49,3 +49,45 @@ final class SaleRepositoryProvider
 }
 
 String _$saleRepositoryHash() => r'31cc69a7d1a3b2d2788e885c90619234135e86a4';
+
+@ProviderFor(shiftRepository)
+final shiftRepositoryProvider = ShiftRepositoryProvider._();
+
+final class ShiftRepositoryProvider
+    extends
+        $FunctionalProvider<ShiftRepository, ShiftRepository, ShiftRepository>
+    with $Provider<ShiftRepository> {
+  ShiftRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shiftRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shiftRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<ShiftRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ShiftRepository create(Ref ref) {
+    return shiftRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ShiftRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ShiftRepository>(value),
+    );
+  }
+}
+
+String _$shiftRepositoryHash() => r'd5445eac058fd8f643169adf4d77e3b9fdccfaa3';

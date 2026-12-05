@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
+import 'package:ordo/features/sales/data/powersync_shift_repository.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/sale_draft.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
@@ -48,6 +49,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
     }
 
     final saleId = _newId();
+    final shiftId = await openShiftId(_db, location.id);
     final nowTime = _clock().toUtc();
     final now = nowTime.toIso8601String();
     final userId = _currentUserId();
@@ -138,14 +140,15 @@ final class PowerSyncSaleRepository implements SaleRepository {
       }
       final total = draft.goods.amountMinor;
       await tx.execute(
-        'INSERT INTO sales (id, org_id, location_id, customer_id, seller_id, '
-        'status, currency, subtotal_minor, discount_minor, total_minor, '
-        "completed_at, created_at) VALUES (?, ?, ?, ?, ?, 'completed', ?, ?, "
-        '0, ?, ?, ?)',
+        'INSERT INTO sales (id, org_id, location_id, shift_id, customer_id, '
+        'seller_id, status, currency, subtotal_minor, discount_minor, '
+        'total_minor, completed_at, created_at) VALUES (?, ?, ?, ?, ?, ?, '
+        "'completed', ?, ?, 0, ?, ?, ?)",
         [
           saleId,
           org,
           location.id,
+          shiftId,
           customer?.id,
           userId,
           currency,
@@ -302,6 +305,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
           jsonEncode({
             'id': saleId,
             'location_id': location.id,
+            'shift_id': ?shiftId,
             'completed_at': now,
             'currency': currency,
             if (customer != null)
@@ -463,14 +467,19 @@ final class PowerSyncSaleRepository implements SaleRepository {
     }
     final id = _newId();
     final now = _clock().toUtc().toIso8601String();
+    final shiftId = switch (row['location_id']) {
+      final String location => await openShiftId(_db, location),
+      _ => null,
+    };
     await _db.writeTransaction((tx) async {
       await tx.execute(
-        'INSERT INTO debt_payments (id, org_id, debt_id, method, amount_minor, '
-        'currency, paid_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO debt_payments (id, org_id, debt_id, shift_id, method, '
+        'amount_minor, currency, paid_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [
           id,
           row['org_id'],
           debtId,
+          shiftId,
           method.code,
           amount.amountMinor,
           amount.currency.code,
@@ -490,6 +499,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
           jsonEncode({
             'id': id,
             'debt_id': debtId,
+            'shift_id': ?shiftId,
             'method': method.code,
             'amount_minor': amount.amountMinor,
             'paid_at': now,

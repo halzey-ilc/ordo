@@ -1574,4 +1574,155 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shopMarketGiftHint => 'Чехол в подарок';
+
+  @override
+  String get shiftOpen => 'Открыть смену';
+
+  @override
+  String get shiftOpenTitle => 'Открытие смены';
+
+  @override
+  String get shiftOpeningCash => 'Размен в кассе, сом';
+
+  @override
+  String get shiftAlreadyOpen => 'Смена в этой точке уже открыта';
+
+  @override
+  String get shiftClosed => 'Смена не открыта';
+
+  @override
+  String get shiftClosedCashier =>
+      'Смена не открыта: продавать можно, но наличные не попадут в сверку';
+
+  @override
+  String shiftOpenSince(String time) {
+    return 'Смена с $time';
+  }
+
+  @override
+  String get shiftCashInTill => 'Наличных в кассе';
+
+  @override
+  String get shiftClose => 'Закрыть смену';
+
+  @override
+  String get shiftCloseTitle => 'Закрытие смены';
+
+  @override
+  String get shiftCounted => 'Насчитали наличных';
+
+  @override
+  String get shiftCountHint =>
+      'Пересчитайте наличные в кассе. Сумму, которая должна быть, приложение посчитает само.';
+
+  @override
+  String get shiftExpected => 'Должно быть';
+
+  @override
+  String get shiftBalanced => 'Касса сошлась';
+
+  @override
+  String get shiftMismatch => 'Расхождение в кассе';
+
+  @override
+  String get shiftShort => 'Недостача';
+
+  @override
+  String get shiftOver => 'Излишек';
+
+  @override
+  String get shiftOwnerNotified =>
+      'Владелец получит уведомление о расхождении.';
+
+  @override
+  String get salesHistory => 'Чеки';
+
+  @override
+  String get salesHistoryEmpty => 'Чеков за неделю нет';
+
+  @override
+  String saleRefunded(String amount) {
+    return 'возврат $amount';
+  }
+
+  @override
+  String refundReturned(int count) {
+    return 'возвращено $count';
+  }
+
+  @override
+  String get refundTotal => 'Возвращено';
+
+  @override
+  String get refundHow => 'Как вернуть деньги';
+
+  @override
+  String get refundPick => 'Отметьте, что возвращают';
+
+  @override
+  String get refundAction => 'Оформить возврат';
+
+  @override
+  String refundConfirmTitle(String amount) {
+    return 'Вернуть $amount?';
+  }
+
+  @override
+  String refundConfirmBody(String method) {
+    return 'Деньги: $method. Товар вернётся на склад.';
+  }
+
+  @override
+  String refundDone(String amount) {
+    return 'Возврат оформлен: $amount';
+  }
+
+  @override
+  String get refundEmpty => 'Отметьте товар для возврата';
+
+  @override
+  String get refundTooMany => 'Нельзя вернуть больше, чем продали';
+
+  @override
+  String get expenseInvalid => 'Укажите сумму расхода';
+
+  @override
+  String get expenseSaved => 'Расход записан';
+
+  @override
+  String get expenseTitle => 'Расход';
+
+  @override
+  String get expenseAdd => 'Расход';
+
+  @override
+  String get expenseNote => 'Комментарий (необязательно)';
+
+  @override
+  String get expenseFromTill =>
+      'Если смена открыта, сумма вычтется из наличных кассы.';
+
+  @override
+  String get expenseRent => 'Аренда';
+
+  @override
+  String get expenseSalary => 'Зарплата';
+
+  @override
+  String get expenseTaxi => 'Такси';
+
+  @override
+  String get expenseUtilities => 'Коммуналка';
+
+  @override
+  String get expenseSupplies => 'Хозтовары';
+
+  @override
+  String get expenseOther => 'Другое';
+
+  @override
+  String get expensesTitle => 'Расходы';
+
+  @override
+  String get expensesMonth => 'За 30 дней';
 }

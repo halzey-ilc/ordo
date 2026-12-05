@@ -10,6 +10,8 @@ import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
 import 'package:ordo/features/sales/presentation/sale_done_screen.dart';
 import 'package:ordo/features/sales/presentation/sale_sheets.dart';
+import 'package:ordo/features/sales/presentation/shift_view_model.dart';
+import 'package:ordo/features/sales/presentation/shift_widgets.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -41,6 +43,15 @@ class CashierScreen extends ConsumerWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.salesHistory,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const SalesHistoryScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.receipt_long_outlined),
+          ),
           if (state.held.isNotEmpty)
             IconButton(
               tooltip: l10n.cashierHeld,
@@ -65,6 +76,28 @@ class CashierScreen extends ConsumerWidget {
           OrdoSpacing.xl,
         ),
         children: [
+          if (ref.watch(currentShiftProvider) case AsyncData(value: null))
+            Padding(
+              padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
+              child: OrdoCard(
+                child: Row(
+                  children: [
+                    const Icon(Icons.lock_clock_outlined),
+                    const SizedBox(width: OrdoSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.shiftClosedCashier,
+                        style: OrdoTypography.bodySmall,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => openShiftFlow(context, ref),
+                      child: Text(l10n.shiftOpen),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           _SearchBar(
             onSearch: () => _search(context, ref),
             onScan: () => _scan(context, ref),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/sync/sync.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -69,6 +70,16 @@ class MoreScreen extends ConsumerWidget {
                   title: Text(l10n.moreTeam, style: OrdoTypography.label),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(teamPath),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(l10n.expensesTitle, style: OrdoTypography.label),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ExpensesScreen(),
+                    ),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.storefront_outlined),

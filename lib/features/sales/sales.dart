@@ -9,3 +9,5 @@ export 'presentation/cashier_screen.dart' show CashierScreen;
 export 'presentation/cashier_view_model.dart' show cashierViewModelProvider;
 export 'presentation/debts_screen.dart' show DebtsScreen;
 export 'presentation/sale_sheets.dart' show showScannerSheet, showTradeInSheet;
+export 'presentation/shift_widgets.dart'
+    show ExpensesScreen, SalesHistoryScreen, ShiftCard, openShiftFlow;

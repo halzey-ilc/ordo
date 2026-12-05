@@ -110,6 +110,10 @@ final class CrudUploader {
     'receipt': 'post_receipt',
     'sale': 'post_sale',
     'debt_payment': 'pay_debt',
+    'shift_open': 'post_shift_open',
+    'shift_close': 'post_shift_close',
+    'refund': 'post_refund',
+    'expense': 'post_expense',
   };
 
   Future<void> _sendDocument(CrudEntry entry) {

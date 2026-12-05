@@ -2829,6 +2829,276 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Чехол в подарок'**
   String get shopMarketGiftHint;
+
+  /// shiftOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть смену'**
+  String get shiftOpen;
+
+  /// shiftOpenTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытие смены'**
+  String get shiftOpenTitle;
+
+  /// shiftOpeningCash
+  ///
+  /// In ru, this message translates to:
+  /// **'Размен в кассе, сом'**
+  String get shiftOpeningCash;
+
+  /// shiftAlreadyOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена в этой точке уже открыта'**
+  String get shiftAlreadyOpen;
+
+  /// shiftClosed
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена не открыта'**
+  String get shiftClosed;
+
+  /// shiftClosedCashier
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена не открыта: продавать можно, но наличные не попадут в сверку'**
+  String get shiftClosedCashier;
+
+  /// shiftOpenSince
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена с {time}'**
+  String shiftOpenSince(String time);
+
+  /// shiftCashInTill
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличных в кассе'**
+  String get shiftCashInTill;
+
+  /// shiftClose
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть смену'**
+  String get shiftClose;
+
+  /// shiftCloseTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрытие смены'**
+  String get shiftCloseTitle;
+
+  /// shiftCounted
+  ///
+  /// In ru, this message translates to:
+  /// **'Насчитали наличных'**
+  String get shiftCounted;
+
+  /// shiftCountHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Пересчитайте наличные в кассе. Сумму, которая должна быть, приложение посчитает само.'**
+  String get shiftCountHint;
+
+  /// shiftExpected
+  ///
+  /// In ru, this message translates to:
+  /// **'Должно быть'**
+  String get shiftExpected;
+
+  /// shiftBalanced
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса сошлась'**
+  String get shiftBalanced;
+
+  /// shiftMismatch
+  ///
+  /// In ru, this message translates to:
+  /// **'Расхождение в кассе'**
+  String get shiftMismatch;
+
+  /// shiftShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостача'**
+  String get shiftShort;
+
+  /// shiftOver
+  ///
+  /// In ru, this message translates to:
+  /// **'Излишек'**
+  String get shiftOver;
+
+  /// shiftOwnerNotified
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец получит уведомление о расхождении.'**
+  String get shiftOwnerNotified;
+
+  /// salesHistory
+  ///
+  /// In ru, this message translates to:
+  /// **'Чеки'**
+  String get salesHistory;
+
+  /// salesHistoryEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Чеков за неделю нет'**
+  String get salesHistoryEmpty;
+
+  /// saleRefunded
+  ///
+  /// In ru, this message translates to:
+  /// **'возврат {amount}'**
+  String saleRefunded(String amount);
+
+  /// refundReturned
+  ///
+  /// In ru, this message translates to:
+  /// **'возвращено {count}'**
+  String refundReturned(int count);
+
+  /// refundTotal
+  ///
+  /// In ru, this message translates to:
+  /// **'Возвращено'**
+  String get refundTotal;
+
+  /// refundHow
+  ///
+  /// In ru, this message translates to:
+  /// **'Как вернуть деньги'**
+  String get refundHow;
+
+  /// refundPick
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметьте, что возвращают'**
+  String get refundPick;
+
+  /// refundAction
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформить возврат'**
+  String get refundAction;
+
+  /// refundConfirmTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть {amount}?'**
+  String refundConfirmTitle(String amount);
+
+  /// refundConfirmBody
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги: {method}. Товар вернётся на склад.'**
+  String refundConfirmBody(String method);
+
+  /// refundDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат оформлен: {amount}'**
+  String refundDone(String amount);
+
+  /// refundEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметьте товар для возврата'**
+  String get refundEmpty;
+
+  /// refundTooMany
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя вернуть больше, чем продали'**
+  String get refundTooMany;
+
+  /// expenseInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите сумму расхода'**
+  String get expenseInvalid;
+
+  /// expenseSaved
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход записан'**
+  String get expenseSaved;
+
+  /// expenseTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get expenseTitle;
+
+  /// expenseAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get expenseAdd;
+
+  /// expenseNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий (необязательно)'**
+  String get expenseNote;
+
+  /// expenseFromTill
+  ///
+  /// In ru, this message translates to:
+  /// **'Если смена открыта, сумма вычтется из наличных кассы.'**
+  String get expenseFromTill;
+
+  /// expenseRent
+  ///
+  /// In ru, this message translates to:
+  /// **'Аренда'**
+  String get expenseRent;
+
+  /// expenseSalary
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарплата'**
+  String get expenseSalary;
+
+  /// expenseTaxi
+  ///
+  /// In ru, this message translates to:
+  /// **'Такси'**
+  String get expenseTaxi;
+
+  /// expenseUtilities
+  ///
+  /// In ru, this message translates to:
+  /// **'Коммуналка'**
+  String get expenseUtilities;
+
+  /// expenseSupplies
+  ///
+  /// In ru, this message translates to:
+  /// **'Хозтовары'**
+  String get expenseSupplies;
+
+  /// expenseOther
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get expenseOther;
+
+  /// expensesTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get expensesTitle;
+
+  /// expensesMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'За 30 дней'**
+  String get expensesMonth;
 }
 
 class _AppLocalizationsDelegate

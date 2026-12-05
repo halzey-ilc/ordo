@@ -1,0 +1,438 @@
+import 'dart:convert';
+
+import 'package:ordo/core/money/money.dart';
+import 'package:ordo/core/result/result.dart';
+import 'package:ordo/features/sales/domain/cart.dart';
+import 'package:ordo/features/sales/domain/shift.dart';
+import 'package:ordo/features/stock/stock.dart';
+import 'package:ordo/features/sync/sync.dart';
+import 'package:powersync/powersync.dart';
+import 'package:sqlite_async/sqlite_async.dart';
+
+/// Открытая смена точки: продажи и платежи по долгам привязываются к ней.
+Future<String?> openShiftId(SqliteReadContext db, String locationId) async {
+  final row = await db.getOptional(
+    "SELECT id FROM shifts WHERE location_id = ? AND status = 'open' "
+    'ORDER BY opened_at DESC LIMIT 1',
+    [locationId],
+  );
+  return row?['id'] as String?;
+}
+
+/// Смены, возвраты, расходы и история чеков в локальной базе.
+final class PowerSyncShiftRepository implements ShiftRepository {
+  new({
+    required this._db,
+    required this._currentUserId,
+    String Function()? newId,
+    DateTime Function()? clock,
+  }) : _newId = newId ?? uuid.v4,
+       _clock = clock ?? DateTime.now;
+
+  final PowerSyncDatabase _db;
+  final String? Function() _currentUserId;
+  final String Function() _newId;
+  final DateTime Function() _clock;
+
+  static Money _som(Object? minor) =>
+      Money((minor as num?)?.toInt() ?? 0, Currency.kgs);
+
+  static DateTime? _parse(Object? value) =>
+      value is String ? DateTime.tryParse(value)?.toUtc() : null;
+
+  Future<void> _document(
+    SqliteWriteContext tx,
+    String id,
+    String kind,
+    Map<String, Object?> payload,
+  ) => tx.execute(
+    'INSERT INTO $documentOutboxTable (id, kind, payload) VALUES (?, ?, ?)',
+    [id, kind, jsonEncode(payload)],
+  );
+
+  @override
+  Stream<Shift?> watchOpenShift(String locationId) => _db
+      .watch(
+        'SELECT id, location_id, opened_at, opening_cash_minor FROM shifts '
+        "WHERE location_id = ? AND status = 'open' "
+        'ORDER BY opened_at DESC LIMIT 1',
+        parameters: [locationId],
+      )
+      .map(
+        (rows) => rows.isEmpty
+            ? null
+            : Shift(
+                id: rows.first['id']! as String,
+                locationId: rows.first['location_id']! as String,
+                openedAt: _parse(rows.first['opened_at']) ?? _clock().toUtc(),
+                openingCash: _som(rows.first['opening_cash_minor']),
+              ),
+      );
+
+  @override
+  Stream<ShiftSummary> watchSummary(Shift shift) => _db
+      .watch(
+        '''
+        SELECT p.method, SUM(p.amount_minor) AS amount,
+               COUNT(DISTINCT s.id) AS checks
+        FROM payments p JOIN sales s ON s.id = p.sale_id
+        WHERE s.shift_id = ? AND s.status = 'completed'
+        GROUP BY p.method
+        ''',
+        parameters: [shift.id],
+        triggerOnTables: const [
+          'payments',
+          'sales',
+          'debt_payments',
+          'refunds',
+          'expenses',
+        ],
+      )
+      .asyncMap((rows) async {
+        final byMethod = {
+          for (final row in rows) row['method']! as String: _som(row['amount']),
+        };
+        final checks = await _db.get(
+          'SELECT COUNT(*) AS n FROM sales WHERE shift_id = ? '
+          "AND status = 'completed'",
+          [shift.id],
+        );
+        final debt = await _db.get(
+          'SELECT COALESCE(SUM(amount_minor), 0) AS v FROM debt_payments '
+          "WHERE shift_id = ? AND method = 'cash'",
+          [shift.id],
+        );
+        final refunds = await _db.get(
+          'SELECT COALESCE(SUM(amount_minor), 0) AS v FROM refunds '
+          "WHERE shift_id = ? AND method = 'cash'",
+          [shift.id],
+        );
+        final expenses = await _db.get(
+          'SELECT COALESCE(SUM(amount_minor), 0) AS v FROM expenses '
+          'WHERE shift_id = ?',
+          [shift.id],
+        );
+        return ShiftSummary(
+          openingCash: shift.openingCash,
+          cashSales: byMethod['cash'] ?? const Money.zero(Currency.kgs),
+          cashDebtPayments: _som(debt['v']),
+          cashRefunds: _som(refunds['v']),
+          expenses: _som(expenses['v']),
+          byMethod: byMethod,
+          checks: (checks['n'] as num?)?.toInt() ?? 0,
+        );
+      });
+
+  @override
+  Future<Result<String, ShiftFailure>> openShift(
+    WorkLocation location,
+    Money openingCash,
+  ) async {
+    if (await openShiftId(_db, location.id) != null) {
+      return const Err(ShiftAlreadyOpen());
+    }
+    final id = _newId();
+    final now = _clock().toUtc().toIso8601String();
+    await _db.writeTransaction((tx) async {
+      await tx.execute(
+        'INSERT INTO shifts (id, org_id, location_id, status, currency, '
+        'opening_cash_minor, opened_by, opened_at, created_at) '
+        "VALUES (?, ?, ?, 'open', 'KGS', ?, ?, ?, ?)",
+        [
+          id,
+          location.orgId,
+          location.id,
+          openingCash.amountMinor,
+          _currentUserId(),
+          now,
+          now,
+        ],
+      );
+      await _document(tx, id, 'shift_open', {
+        'id': id,
+        'location_id': location.id,
+        'opening_cash_minor': openingCash.amountMinor,
+        'opened_at': now,
+      });
+    });
+    return Ok(id);
+  }
+
+  @override
+  Future<Result<Money, ShiftFailure>> closeShift(
+    Shift shift,
+    Money counted,
+  ) async {
+    final summary = await watchSummary(shift).first;
+    final expected = summary.expectedCash;
+    final now = _clock().toUtc().toIso8601String();
+    await _db.writeTransaction((tx) async {
+      await tx.execute(
+        "UPDATE shifts SET status = 'closed', counted_cash_minor = ?, "
+        'expected_cash_minor = ?, closed_by = ?, closed_at = ? WHERE id = ?',
+        [
+          counted.amountMinor,
+          expected.amountMinor,
+          _currentUserId(),
+          now,
+          shift.id,
+        ],
+      );
+      await _document(tx, _newId(), 'shift_close', {
+        'id': shift.id,
+        'counted_cash_minor': counted.amountMinor,
+        'closed_at': now,
+      });
+    });
+    return Ok(expected);
+  }
+
+  @override
+  Future<Result<String, ShiftFailure>> addExpense(
+    WorkLocation location,
+    ExpenseCategory category,
+    Money amount, {
+    String? note,
+  }) async {
+    if (!amount.isPositive) return const Err(ExpenseInvalid());
+    final id = _newId();
+    final shiftId = await openShiftId(_db, location.id);
+    final now = _clock().toUtc().toIso8601String();
+    final text = note?.trim();
+    await _db.writeTransaction((tx) async {
+      await tx.execute(
+        'INSERT INTO expenses (id, org_id, location_id, shift_id, category, '
+        'amount_minor, currency, spent_at, note, created_by, created_at) '
+        "VALUES (?, ?, ?, ?, ?, ?, 'KGS', ?, ?, ?, ?)",
+        [
+          id,
+          location.orgId,
+          location.id,
+          shiftId,
+          category.code,
+          amount.amountMinor,
+          now,
+          text,
+          _currentUserId(),
+          now,
+        ],
+      );
+      await _document(tx, id, 'expense', {
+        'id': id,
+        'location_id': location.id,
+        'shift_id': ?shiftId,
+        'category': category.code,
+        'amount_minor': amount.amountMinor,
+        if (text != null && text.isNotEmpty) 'note': text,
+        'spent_at': now,
+      });
+    });
+    return Ok(id);
+  }
+
+  @override
+  Stream<List<Expense>> watchExpenses(DateTime from) => _db
+      .watch(
+        'SELECT id, category, amount_minor, spent_at, note FROM expenses '
+        'WHERE substr(spent_at, 1, 10) >= ? ORDER BY spent_at DESC',
+        parameters: [from.toUtc().toIso8601String().substring(0, 10)],
+      )
+      .map(
+        (rows) => [
+          for (final row in rows)
+            Expense(
+              id: row['id']! as String,
+              category: ExpenseCategory.fromCode(row['category'] as String?),
+              amount: _som(row['amount_minor']),
+              spentAt: _parse(row['spent_at']) ?? _clock().toUtc(),
+              note: row['note'] as String?,
+            ),
+        ],
+      );
+
+  @override
+  Stream<List<SaleRecord>> watchSales({
+    required DateTime from,
+    String? locationId,
+  }) => _db
+      .watch(
+        '''
+        SELECT s.id, s.completed_at, s.total_minor, s.location_id, c.name
+        FROM sales s LEFT JOIN contacts c ON c.id = s.customer_id
+        WHERE s.status = 'completed' AND substr(s.completed_at, 1, 10) >= ?
+        ORDER BY s.completed_at DESC
+        LIMIT 200
+        ''',
+        parameters: [from.toUtc().toIso8601String().substring(0, 10)],
+        triggerOnTables: const [
+          'sales',
+          'sale_lines',
+          'refunds',
+          'refund_lines',
+        ],
+      )
+      .asyncMap((rows) async {
+        final result = <SaleRecord>[];
+        for (final row in rows) {
+          if (locationId != null && row['location_id'] != locationId) continue;
+          final at = _parse(row['completed_at']);
+          if (at == null || at.isBefore(from.toUtc())) continue;
+          result.add(await _loadSale(row, at));
+        }
+        return result;
+      });
+
+  Future<SaleRecord> _loadSale(Map<String, Object?> row, DateTime at) async {
+    final id = row['id']! as String;
+    final lines = await _db.getAll(
+      '''
+      SELECT sl.id, sl.qty, sl.total_minor, p.name, v.name AS variant,
+             su.imei1,
+             (SELECT COALESCE(SUM(rl.qty), 0) FROM refund_lines rl
+               WHERE rl.sale_line_id = sl.id) AS refunded
+      FROM sale_lines sl
+      LEFT JOIN product_variants v ON v.id = sl.variant_id
+      LEFT JOIN products p ON p.id = v.product_id
+      LEFT JOIN serial_units su ON su.id = sl.serial_unit_id
+      WHERE sl.sale_id = ?
+      ORDER BY sl.created_at
+      ''',
+      [id],
+    );
+    final payments = await _db.getAll(
+      'SELECT method, SUM(amount_minor) AS v FROM payments WHERE sale_id = ? '
+      'GROUP BY method',
+      [id],
+    );
+    final refunded = await _db.get(
+      'SELECT COALESCE(SUM(amount_minor), 0) AS v FROM refunds '
+      'WHERE sale_id = ?',
+      [id],
+    );
+    return SaleRecord(
+      id: id,
+      completedAt: at,
+      total: _som(row['total_minor']),
+      customerName: row['name'] as String?,
+      refunded: _som(refunded['v']),
+      payments: {
+        for (final p in payments) p['method']! as String: _som(p['v']),
+      },
+      lines: [
+        for (final l in lines)
+          SaleLineRecord(
+            id: l['id']! as String,
+            title: switch ((l['name'] as String?, l['variant'] as String?)) {
+              (final n?, final v?) when v.isNotEmpty => '$n · $v',
+              (final n?, _) => n,
+              _ => '—',
+            },
+            qty: (l['qty'] as num?)?.toInt() ?? 1,
+            refundedQty: (l['refunded'] as num?)?.toInt() ?? 0,
+            total: _som(l['total_minor']),
+            imei: l['imei1'] as String?,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<Result<Money, ShiftFailure>> refund(
+    SaleRecord sale,
+    Map<String, int> lines,
+    PaymentMethod method, {
+    String? reason,
+  }) async {
+    final chosen = {
+      for (final MapEntry(:key, :value) in lines.entries)
+        if (value > 0) key: value,
+    };
+    if (chosen.isEmpty || method == PaymentMethod.debt) {
+      return const Err(RefundEmpty());
+    }
+    final saleRow = await _db.getOptional(
+      'SELECT org_id, location_id FROM sales WHERE id = ?',
+      [sale.id],
+    );
+    if (saleRow == null) return const Err(RefundEmpty());
+    final orgId = saleRow['org_id']! as String;
+    final locationId = saleRow['location_id']! as String;
+    var total = const Money.zero(Currency.kgs);
+    final payloadLines = <Map<String, Object?>>[];
+    for (final MapEntry(key: lineId, value: qty) in chosen.entries) {
+      final line = sale.lines.firstWhere((l) => l.id == lineId);
+      if (qty > line.refundableQty) return const Err(RefundTooMany());
+      total += line.refundFor(qty);
+      payloadLines.add({'id': _newId(), 'sale_line_id': lineId, 'qty': qty});
+    }
+    final id = _newId();
+    final shiftId = await openShiftId(_db, locationId);
+    final now = _clock().toUtc().toIso8601String();
+    final text = reason?.trim();
+    await _db.writeTransaction((tx) async {
+      await tx.execute(
+        'INSERT INTO refunds (id, org_id, sale_id, location_id, shift_id, '
+        'kind, reason, method, amount_minor, currency, created_by, '
+        "created_at) VALUES (?, ?, ?, ?, ?, 'refund', ?, ?, ?, 'KGS', ?, ?)",
+        [
+          id,
+          orgId,
+          sale.id,
+          locationId,
+          shiftId,
+          text,
+          method.code,
+          total.amountMinor,
+          _currentUserId(),
+          now,
+        ],
+      );
+      for (final pl in payloadLines) {
+        final line = sale.lines.firstWhere((l) => l.id == pl['sale_line_id']);
+        final qty = pl['qty']! as int;
+        await tx.execute(
+          'INSERT INTO refund_lines (id, org_id, refund_id, sale_line_id, '
+          'qty, amount_minor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [
+            pl['id'],
+            orgId,
+            id,
+            line.id,
+            qty,
+            line.refundFor(qty).amountMinor,
+            now,
+          ],
+        );
+        final sl = await tx.get(
+          'SELECT variant_id, serial_unit_id FROM sale_lines WHERE id = ?',
+          [line.id],
+        );
+        if (sl['serial_unit_id'] case final String unitId) {
+          await tx.execute(
+            "UPDATE serial_units SET status = 'in_stock', sold_at = NULL, "
+            'location_id = ?, updated_at = ? WHERE id = ?',
+            [locationId, now, unitId],
+          );
+        }
+        await addLocalStock(
+          tx,
+          orgId: orgId,
+          locationId: locationId,
+          variantId: sl['variant_id']! as String,
+          qty: qty,
+          now: now,
+          newId: _newId,
+        );
+      }
+      await _document(tx, id, 'refund', {
+        'id': id,
+        'sale_id': sale.id,
+        'shift_id': ?shiftId,
+        'method': method.code,
+        if (text != null && text.isNotEmpty) 'reason': text,
+        'lines': payloadLines,
+      });
+    });
+    return Ok(total);
+  }
+}

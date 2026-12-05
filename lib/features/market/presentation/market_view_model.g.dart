@@ -70,7 +70,7 @@ final class MarketSearchProvider
   }
 }
 
-String _$marketSearchHash() => r'7fe175b01d1825d8e3b7c7de7782500e3399516c';
+String _$marketSearchHash() => r'f953cbba217be7917cfc20297ec9da024869afb6';
 
 /// Поиск по витринам. Пустой запрос — всё, что есть.
 
@@ -151,7 +151,7 @@ final class ShopShowcaseProvider
   }
 }
 
-String _$shopShowcaseHash() => r'78b77ff270d48994203d2846f76ef8495ec5cbc3';
+String _$shopShowcaseHash() => r'6e827643b328f03ae3f1b8223cb094da3973ce31';
 
 final class ShopShowcaseFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<MarketOffer>>, String> {
@@ -210,7 +210,7 @@ final class MyOrdersProvider
   }
 }
 
-String _$myOrdersHash() => r'08f99aceaf590f6aa4e62a87569d4fe7d009b5d4';
+String _$myOrdersHash() => r'941cda7a9fd7f84d50c71bb6155444bff1118f88';
 
 @ProviderFor(myRequests)
 final myRequestsProvider = MyRequestsProvider._();
@@ -251,7 +251,7 @@ final class MyRequestsProvider
   }
 }
 
-String _$myRequestsHash() => r'67478990acc762dec64331eb0e08146d1bdd38ba';
+String _$myRequestsHash() => r'4d8acbbd806099dce210efcc973d38f6ee3c8adc';
 
 @ProviderFor(shopOrders)
 final shopOrdersProvider = ShopOrdersFamily._();
@@ -308,7 +308,7 @@ final class ShopOrdersProvider
   }
 }
 
-String _$shopOrdersHash() => r'34f26dc0f8222844e595ed3c86a1c2b4abdd64c9';
+String _$shopOrdersHash() => r'af1330e108535884f62712e86b954239ff7b5fec';
 
 final class ShopOrdersFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<ShopOrder>>, String> {
@@ -385,7 +385,7 @@ final class ShopRequestsProvider
   }
 }
 
-String _$shopRequestsHash() => r'f36c3d2036da4cd9d08365d8761c899a45c0b8ff';
+String _$shopRequestsHash() => r'575d042707c27f563e4cc81f61d0fb7f5ed925bb';
 
 final class ShopRequestsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<ShopRequest>>, String> {
@@ -460,7 +460,7 @@ final class MarketSettingsProvider
   }
 }
 
-String _$marketSettingsHash() => r'3c54a7c9d1dad88b1c2f43407baec5245c00f8f4';
+String _$marketSettingsHash() => r'291519f54bac8c8bc1e5143d514a81a158e80dfb';
 
 final class MarketSettingsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<MarketSettings>, String> {
