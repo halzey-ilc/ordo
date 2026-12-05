@@ -48,7 +48,7 @@ final class OnboardingViewModelProvider
 }
 
 String _$onboardingViewModelHash() =>
-    r'4472a33c1302f7bbc7ada3d6951b97f3b4a26c6d';
+    r'19e3aad0926b222c143cca3b486bb8c88625a01f';
 
 /// Создание магазина. После успеха экран сам не уходит: маршрутизатор
 /// увидит членство, когда оно придёт синхронизацией.

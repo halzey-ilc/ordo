@@ -26,12 +26,25 @@ void main() {
     );
   });
 
+  test('нет магазина — можно войти по приглашению, но не в команду', () {
+    expect(routeForSession(SessionStatus.needsShop, AppRoutes.join), isNull);
+    expect(
+      routeForSession(SessionStatus.signedOut, AppRoutes.join),
+      AppRoutes.signIn,
+    );
+    expect(
+      routeForSession(SessionStatus.needsShop, AppRoutes.team),
+      AppRoutes.onboarding,
+    );
+  });
+
   test('магазин есть — из входа и онбординга в каталог, внутри свободно', () {
     for (final gate in [
       AppRoutes.home,
       AppRoutes.signIn,
       AppRoutes.loading,
       AppRoutes.onboarding,
+      AppRoutes.join,
     ]) {
       expect(routeForSession(SessionStatus.ready, gate), AppRoutes.catalog);
     }

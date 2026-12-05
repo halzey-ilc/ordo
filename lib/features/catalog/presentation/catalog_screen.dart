@@ -5,14 +5,18 @@ import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/catalog/presentation/add_product_sheet.dart';
 import 'package:ordo/features/catalog/presentation/catalog_view_model.dart';
 import 'package:ordo/features/sync/sync.dart';
+import 'package:ordo/features/team/team.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Список товаров организации и добавление нового.
 class CatalogScreen extends ConsumerWidget {
-  const new({this.onOpenShowcase, super.key});
+  const new({this.onOpenShowcase, this.onOpenTeam, super.key});
 
   /// Кнопка витрины компонентов; задаётся только в dev-сборке.
   final VoidCallback? onOpenShowcase;
+
+  /// Экран команды. Кнопка видна только владельцу и администратору.
+  final VoidCallback? onOpenTeam;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,6 +51,8 @@ class CatalogScreen extends ConsumerWidget {
                           onPressed: open,
                           icon: const Icon(Icons.widgets_outlined),
                         ),
+                      if (onOpenTeam case final openTeam?)
+                        TeamButton(onPressed: openTeam),
                       const SignOutButton(),
                     ],
                   ),

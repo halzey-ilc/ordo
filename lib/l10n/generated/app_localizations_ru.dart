@@ -347,4 +347,110 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get onboardingErrorUnexpected =>
       'Не удалось создать магазин. Попробуйте ещё раз';
+
+  @override
+  String get onboardingJoin => 'У меня есть код приглашения';
+
+  @override
+  String get teamTitle => 'Команда';
+
+  @override
+  String get teamRoleOwner => 'Владелец';
+
+  @override
+  String get teamRoleAdmin => 'Администратор';
+
+  @override
+  String get teamRoleSeller => 'Продавец';
+
+  @override
+  String get teamNoName => 'Без имени';
+
+  @override
+  String get teamInvite => 'Пригласить сотрудника';
+
+  @override
+  String get teamInviteTitle => 'Приглашение';
+
+  @override
+  String get teamInviteRole => 'Роль';
+
+  @override
+  String get teamInviteLocations => 'Точки, где работает';
+
+  @override
+  String get teamInviteAdminHint => 'Администратор видит все точки магазина';
+
+  @override
+  String get teamInviteCreate => 'Создать код';
+
+  @override
+  String get teamInviteCreating => 'Создаём код';
+
+  @override
+  String get teamInviteErrorNoLocations => 'Выберите хотя бы одну точку';
+
+  @override
+  String get teamInviteErrorNetwork =>
+      'Нет связи. Для приглашения нужен интернет';
+
+  @override
+  String get teamInviteErrorUnexpected =>
+      'Не удалось создать код. Попробуйте ещё раз';
+
+  @override
+  String teamInviteHowTo(String time) {
+    return 'Сотрудник входит по своему номеру и вводит этот код. Код одноразовый, действует до $time завтра';
+  }
+
+  @override
+  String get teamInviteCopy => 'Скопировать для WhatsApp';
+
+  @override
+  String get teamInviteCopied => 'Скопировано';
+
+  @override
+  String teamInviteMessage(String code) {
+    return 'Приглашаю работать в Ordo. Установите приложение, войдите по своему номеру и введите код: $code';
+  }
+
+  @override
+  String get joinTitle => 'Код приглашения';
+
+  @override
+  String get joinSubtitle => 'Код даёт владелец магазина. Он действует сутки';
+
+  @override
+  String get joinName => 'Ваше имя';
+
+  @override
+  String get joinCode => 'Код';
+
+  @override
+  String get joinSubmit => 'Присоединиться';
+
+  @override
+  String get joinJoining => 'Присоединяемся';
+
+  @override
+  String get joinErrorCodeFormat => 'Код из 10 букв и цифр';
+
+  @override
+  String get joinErrorNotFound => 'Такого кода нет. Проверьте буквы и цифры';
+
+  @override
+  String get joinErrorUsed => 'Код уже использован. Попросите новый';
+
+  @override
+  String get joinErrorExpired => 'Срок кода истёк. Попросите новый';
+
+  @override
+  String get joinErrorAlreadyMember => 'Вы уже работаете в магазине';
+
+  @override
+  String get joinErrorNetwork => 'Нет связи. Для входа по коду нужен интернет';
+
+  @override
+  String get joinErrorUnexpected =>
+      'Не удалось присоединиться. Попробуйте ещё раз';
 }

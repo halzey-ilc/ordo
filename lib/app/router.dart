@@ -8,6 +8,7 @@ import 'package:ordo/design_system/showcase/components_showcase_screen.dart';
 import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/catalog/catalog.dart';
 import 'package:ordo/features/onboarding/onboarding.dart';
+import 'package:ordo/features/team/team.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'router.g.dart';
@@ -19,7 +20,9 @@ abstract final class AppRoutes {
   static const signIn = '/sign-in';
   static const loading = '/loading';
   static const onboarding = '/onboarding';
+  static const join = '/join';
   static const catalog = '/catalog';
+  static const team = '/team';
 
   /// Витрина компонентов. Только в dev-сборке.
   static const devComponents = '/dev/components';
@@ -34,12 +37,17 @@ String? routeForSession(SessionStatus? status, String location) {
     SessionStatus.needsShop => AppRoutes.onboarding,
     SessionStatus.ready => null,
   };
+  // Без магазина можно и зарегистрировать свой, и войти по приглашению.
+  if (target == AppRoutes.onboarding && location == AppRoutes.join) {
+    return null;
+  }
   if (target != null) return location == target ? null : target;
   const gates = {
     AppRoutes.home,
     AppRoutes.signIn,
     AppRoutes.loading,
     AppRoutes.onboarding,
+    AppRoutes.join,
   };
   return gates.contains(location) ? AppRoutes.catalog : null;
 }
@@ -82,7 +90,13 @@ GoRouter appRouter(Ref ref) {
         ),
         GoRoute(
           path: AppRoutes.onboarding,
-          builder: (context, state) => const OnboardingScreen(),
+          builder: (context, state) =>
+              OnboardingScreen(onJoin: () => context.go(AppRoutes.join)),
+        ),
+        GoRoute(
+          path: AppRoutes.join,
+          builder: (context, state) =>
+              JoinScreen(onBack: () => context.go(AppRoutes.onboarding)),
         ),
         GoRoute(
           path: AppRoutes.catalog,
@@ -90,7 +104,12 @@ GoRouter appRouter(Ref ref) {
             onOpenShowcase: isDev
                 ? () => context.push(AppRoutes.devComponents)
                 : null,
+            onOpenTeam: () => context.push(AppRoutes.team),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.team,
+          builder: (context, state) => const TeamScreen(),
         ),
       ],
       // В prod маршрута нет вовсе: витрину нельзя открыть даже по ссылке.

@@ -21,6 +21,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.6
   powersync: ^2.6.3
+  qr: ^4.0.1
   riverpod_annotation: ^4.0.8
   supabase_flutter: ^2.18.3
 

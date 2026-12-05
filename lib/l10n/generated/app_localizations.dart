@@ -681,6 +681,204 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось создать магазин. Попробуйте ещё раз'**
   String get onboardingErrorUnexpected;
+
+  /// Ссылка на вход в чужой магазин по приглашению
+  ///
+  /// In ru, this message translates to:
+  /// **'У меня есть код приглашения'**
+  String get onboardingJoin;
+
+  /// Заголовок экрана сотрудников
+  ///
+  /// In ru, this message translates to:
+  /// **'Команда'**
+  String get teamTitle;
+
+  /// Роль: владелец
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get teamRoleOwner;
+
+  /// Роль: администратор
+  ///
+  /// In ru, this message translates to:
+  /// **'Администратор'**
+  String get teamRoleAdmin;
+
+  /// Роль: продавец
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавец'**
+  String get teamRoleSeller;
+
+  /// Сотрудник без имени и телефона
+  ///
+  /// In ru, this message translates to:
+  /// **'Без имени'**
+  String get teamNoName;
+
+  /// Кнопка приглашения
+  ///
+  /// In ru, this message translates to:
+  /// **'Пригласить сотрудника'**
+  String get teamInvite;
+
+  /// Заголовок листа приглашения
+  ///
+  /// In ru, this message translates to:
+  /// **'Приглашение'**
+  String get teamInviteTitle;
+
+  /// Выбор роли
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get teamInviteRole;
+
+  /// Выбор точек продавца
+  ///
+  /// In ru, this message translates to:
+  /// **'Точки, где работает'**
+  String get teamInviteLocations;
+
+  /// Пояснение к роли администратора
+  ///
+  /// In ru, this message translates to:
+  /// **'Администратор видит все точки магазина'**
+  String get teamInviteAdminHint;
+
+  /// Кнопка создания кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать код'**
+  String get teamInviteCreate;
+
+  /// Кнопка во время создания кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Создаём код'**
+  String get teamInviteCreating;
+
+  /// Ошибка: нет точки
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите хотя бы одну точку'**
+  String get teamInviteErrorNoLocations;
+
+  /// Ошибка: нет сети
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Для приглашения нужен интернет'**
+  String get teamInviteErrorNetwork;
+
+  /// Ошибка сервера
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать код. Попробуйте ещё раз'**
+  String get teamInviteErrorUnexpected;
+
+  /// Пояснение под кодом
+  ///
+  /// In ru, this message translates to:
+  /// **'Сотрудник входит по своему номеру и вводит этот код. Код одноразовый, действует до {time} завтра'**
+  String teamInviteHowTo(String time);
+
+  /// Копировать текст приглашения
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать для WhatsApp'**
+  String get teamInviteCopy;
+
+  /// Текст скопирован
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировано'**
+  String get teamInviteCopied;
+
+  /// Текст приглашения для отправки
+  ///
+  /// In ru, this message translates to:
+  /// **'Приглашаю работать в Ordo. Установите приложение, войдите по своему номеру и введите код: {code}'**
+  String teamInviteMessage(String code);
+
+  /// Заголовок экрана входа по приглашению
+  ///
+  /// In ru, this message translates to:
+  /// **'Код приглашения'**
+  String get joinTitle;
+
+  /// Пояснение на экране входа по приглашению
+  ///
+  /// In ru, this message translates to:
+  /// **'Код даёт владелец магазина. Он действует сутки'**
+  String get joinSubtitle;
+
+  /// Поле имени сотрудника
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваше имя'**
+  String get joinName;
+
+  /// Поле кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Код'**
+  String get joinCode;
+
+  /// Кнопка вступления
+  ///
+  /// In ru, this message translates to:
+  /// **'Присоединиться'**
+  String get joinSubmit;
+
+  /// Кнопка во время вступления
+  ///
+  /// In ru, this message translates to:
+  /// **'Присоединяемся'**
+  String get joinJoining;
+
+  /// Ошибка: неверный формат кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Код из 10 букв и цифр'**
+  String get joinErrorCodeFormat;
+
+  /// Ошибка: код не найден
+  ///
+  /// In ru, this message translates to:
+  /// **'Такого кода нет. Проверьте буквы и цифры'**
+  String get joinErrorNotFound;
+
+  /// Ошибка: код использован
+  ///
+  /// In ru, this message translates to:
+  /// **'Код уже использован. Попросите новый'**
+  String get joinErrorUsed;
+
+  /// Ошибка: код истёк
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок кода истёк. Попросите новый'**
+  String get joinErrorExpired;
+
+  /// Ошибка: уже участник
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уже работаете в магазине'**
+  String get joinErrorAlreadyMember;
+
+  /// Ошибка: нет сети
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Для входа по коду нужен интернет'**
+  String get joinErrorNetwork;
+
+  /// Ошибка сервера
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось присоединиться. Попробуйте ещё раз'**
+  String get joinErrorUnexpected;
 }
 
 class _AppLocalizationsDelegate
