@@ -3681,6 +3681,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавьте новый товар: зачёт уменьшит сумму к оплате'**
   String get exchangeHint;
+
+  /// alertsTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Тревоги'**
+  String get alertsTitle;
+
+  /// alertResolve
+  ///
+  /// In ru, this message translates to:
+  /// **'Решено'**
+  String get alertResolve;
+
+  /// alertInventoryShortage
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостача при ревизии'**
+  String get alertInventoryShortage;
+
+  /// alertCashDetails
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидалось {expected}, в кассе {counted}'**
+  String alertCashDetails(String expected, String counted);
+
+  /// alertBelowMinDetails
+  ///
+  /// In ru, this message translates to:
+  /// **'Продано за {total}, минимум {min}'**
+  String alertBelowMinDetails(String total, String min);
+
+  /// alertSumDetails
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма {amount}'**
+  String alertSumDetails(String amount);
+
+  /// alertShortageDetails
+  ///
+  /// In ru, this message translates to:
+  /// **'На {amount}, не хватает {qty} шт.'**
+  String alertShortageDetails(String amount, int qty);
 }
 
 class _AppLocalizationsDelegate

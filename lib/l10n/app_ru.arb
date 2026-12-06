@@ -1414,5 +1414,19 @@
   "exchangeChange": "Сдача покупателю наличными: {amount}",
   "@exchangeChange": {"description":"exchangeChange","placeholders":{"amount":{"type":"String"}}},
   "exchangeHint": "Добавьте новый товар: зачёт уменьшит сумму к оплате",
-  "@exchangeHint": {"description":"exchangeHint"}
+  "@exchangeHint": {"description":"exchangeHint"},
+  "alertsTitle": "Тревоги",
+  "@alertsTitle": {"description":"alertsTitle"},
+  "alertResolve": "Решено",
+  "@alertResolve": {"description":"alertResolve"},
+  "alertInventoryShortage": "Недостача при ревизии",
+  "@alertInventoryShortage": {"description":"alertInventoryShortage"},
+  "alertCashDetails": "Ожидалось {expected}, в кассе {counted}",
+  "@alertCashDetails": {"description":"alertCashDetails","placeholders":{"expected":{"type":"String"},"counted":{"type":"String"}}},
+  "alertBelowMinDetails": "Продано за {total}, минимум {min}",
+  "@alertBelowMinDetails": {"description":"alertBelowMinDetails","placeholders":{"total":{"type":"String"},"min":{"type":"String"}}},
+  "alertSumDetails": "Сумма {amount}",
+  "@alertSumDetails": {"description":"alertSumDetails","placeholders":{"amount":{"type":"String"}}},
+  "alertShortageDetails": "На {amount}, не хватает {qty} шт.",
+  "@alertShortageDetails": {"description":"alertShortageDetails","placeholders":{"amount":{"type":"String"},"qty":{"type":"int"}}}
 }

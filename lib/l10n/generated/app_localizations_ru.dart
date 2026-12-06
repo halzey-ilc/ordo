@@ -2056,4 +2056,33 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get exchangeHint =>
       'Добавьте новый товар: зачёт уменьшит сумму к оплате';
+
+  @override
+  String get alertsTitle => 'Тревоги';
+
+  @override
+  String get alertResolve => 'Решено';
+
+  @override
+  String get alertInventoryShortage => 'Недостача при ревизии';
+
+  @override
+  String alertCashDetails(String expected, String counted) {
+    return 'Ожидалось $expected, в кассе $counted';
+  }
+
+  @override
+  String alertBelowMinDetails(String total, String min) {
+    return 'Продано за $total, минимум $min';
+  }
+
+  @override
+  String alertSumDetails(String amount) {
+    return 'Сумма $amount';
+  }
+
+  @override
+  String alertShortageDetails(String amount, int qty) {
+    return 'На $amount, не хватает $qty шт.';
+  }
 }

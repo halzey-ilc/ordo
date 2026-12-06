@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/home/alerts_screen.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/sync/sync.dart';
@@ -125,6 +126,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: OrdoSpacing.md),
             OrdoCard(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AlertsScreen()),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -449,14 +453,7 @@ class _AlertRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = switch (alert.kind) {
-      'serial_sold_twice' => l10n.alertSerialSoldTwice,
-      'sale_cancelled_after_payment' => l10n.alertSaleCancelled,
-      'discount_over_limit' => l10n.alertDiscountOver,
-      'price_below_min' => l10n.alertBelowMin,
-      'cash_mismatch' => l10n.alertCashMismatch,
-      _ => l10n.alertOther,
-    };
+    final text = alertTitle(l10n, alert);
     final critical = alert.severity == 'critical';
     final time = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(alert.createdAt.toLocal()));

@@ -631,8 +631,8 @@ final class PowerSyncSaleRepository implements SaleRepository {
   @override
   Stream<List<ShiftAlert>> watchAlerts() => _db
       .watch(
-        'SELECT id, kind, severity, created_at FROM alerts '
-        'WHERE resolved_at IS NULL ORDER BY created_at DESC LIMIT 20',
+        'SELECT id, kind, severity, payload, created_at FROM alerts '
+        'WHERE resolved_at IS NULL ORDER BY created_at DESC LIMIT 200',
       )
       .map(
         (rows) => [
@@ -642,9 +642,29 @@ final class PowerSyncSaleRepository implements SaleRepository {
               kind: row['kind'] as String? ?? '',
               severity: row['severity'] as String? ?? 'warning',
               createdAt: _parse(row['created_at']) ?? _clock().toUtc(),
+              payload: _json(row['payload']),
             ),
         ],
       );
+
+  static Map<String, Object?> _json(Object? value) {
+    if (value is! String || value.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is Map<String, Object?> ? decoded : const {};
+    } on FormatException {
+      return const {};
+    }
+  }
+
+  @override
+  Future<void> resolveAlert(String id) async {
+    final now = _clock().toUtc().toIso8601String();
+    await _db.execute(
+      'UPDATE alerts SET resolved_at = ?, resolved_by = ? WHERE id = ?',
+      [now, _currentUserId(), id],
+    );
+  }
 
   @override
   Future<List<UnitOnHand>> unitsOnHand(

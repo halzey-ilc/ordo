@@ -87,12 +87,24 @@ final class ShiftAlert {
     required this.kind,
     required this.createdAt,
     this.severity = 'warning',
+    this.payload = const {},
   });
 
   final String id;
   final String kind;
   final String severity;
   final DateTime createdAt;
+
+  /// Подробности от сервера: суммы, количество, id чеков.
+  final Map<String, Object?> payload;
+
+  bool get isCritical => severity == 'critical';
+
+  /// Целое из подробностей: суммы в тыйынах, штуки.
+  int? intOf(String key) => switch (payload[key]) {
+    final num n => n.toInt(),
+    _ => null,
+  };
 }
 
 abstract interface class SaleRepository {
@@ -123,7 +135,11 @@ abstract interface class SaleRepository {
     String? locationId,
   });
 
+  /// Нерешённые тревоги, новые сверху.
   Stream<List<ShiftAlert>> watchAlerts();
+
+  /// Отметить тревогу решённой: исчезает сразу, на сервер — правкой строки.
+  Future<void> resolveAlert(String id);
 
   /// Телефоны модели, которые лежат в точке.
   Future<List<UnitOnHand>> unitsOnHand(String locationId, String variantId);

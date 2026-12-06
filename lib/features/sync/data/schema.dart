@@ -442,6 +442,7 @@ const ordoSchema = Schema([
     Column.text('entity_id'),
     Column.text('payload'),
     Column.text('resolved_at'),
+    Column.text('resolved_by'),
     Column.text('created_at'),
   ]),
   // Очередь документов на сервер: строка не хранится на устройстве, а сразу
