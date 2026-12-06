@@ -262,6 +262,16 @@ const ordoSchema = Schema([
     Column.integer('avg_cost_minor'),
     Column.text('currency'),
   ]),
+  // Курсы организации: последний — курс по умолчанию для закупки.
+  Table('fx_rates', [
+    Column.text('org_id'),
+    Column.text('from_currency'),
+    Column.text('to_currency'),
+    Column.integer('rate_micros'),
+    Column.text('effective_at'),
+    Column.text('source'),
+    Column.text('created_by'),
+  ]),
   Table(
     'payments',
     [

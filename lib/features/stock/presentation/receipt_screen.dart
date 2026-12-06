@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
@@ -149,6 +150,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                           color: OrdoColors.muted,
                         ),
                       ),
+                    if (ref.watch(seesCostsProvider).value ?? false)
+                      const _CurrencyRow(),
                     const SizedBox(height: OrdoSpacing.sm),
                     if (state.prompt case final prompt?)
                       _PromptCard(
@@ -193,7 +196,10 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                       label: state.isPosting
                           ? l10n.receiptPosting
                           : l10n.receiptPost(state.count),
-                      onPressed: state.lines.isEmpty || state.isPosting
+                      onPressed:
+                          state.lines.isEmpty ||
+                              state.isPosting ||
+                              !state.hasRate
                           ? null
                           : _post,
                     ),
@@ -359,6 +365,9 @@ class _PromptCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final vm = ref.read(receiptViewModelProvider.notifier);
     final seesCosts = ref.watch(seesCostsProvider).value ?? false;
+    final currency = ref.watch(
+      receiptViewModelProvider.select((s) => s.currency),
+    );
     final (title, color) = switch (prompt) {
       AddQuantityPrompt() => (l10n.receiptFound, OrdoColors.success),
       PickModelPrompt() => (l10n.receiptNewImei, OrdoColors.info),
@@ -402,11 +411,13 @@ class _PromptCard extends ConsumerWidget {
                   if (seesCosts)
                     Expanded(
                       child: OrdoTextField(
-                        label: l10n.receiptCost,
+                        label: l10n.receiptCostIn(currency.symbol),
                         controller: cost,
-                        keyboardType: TextInputType.number,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
+                          FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
                         ],
                       ),
                     )
@@ -420,7 +431,7 @@ class _PromptCard extends ConsumerWidget {
               OrdoButton(
                 label: l10n.receiptAddToStock,
                 onPressed: () {
-                  vm.addQuantity(unitCost: parseSom(cost.text));
+                  vm.addQuantity(unitCost: parseAmount(cost.text, currency));
                   cost.clear();
                 },
               ),
@@ -531,6 +542,90 @@ class _LineTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Валюта закупки и курс: телефоны часто берут за доллары. Курс
+/// подставляется последний, его можно поправить под эту партию.
+class _CurrencyRow extends ConsumerStatefulWidget {
+  const new();
+
+  @override
+  ConsumerState<_CurrencyRow> createState() => _CurrencyRowState();
+}
+
+class _CurrencyRowState extends ConsumerState<_CurrencyRow> {
+  final _rate = TextEditingController();
+
+  @override
+  void dispose() {
+    _rate.dispose();
+    super.dispose();
+  }
+
+  void _onCurrency(Currency currency) {
+    final latest = ref.read(usdRateProvider).value;
+    ref
+        .read(receiptViewModelProvider.notifier)
+        .setCurrency(currency, latest: latest);
+    final rate = ref.read(receiptViewModelProvider).rate;
+    _rate.text = rate == null ? '' : _formatRate(rate);
+  }
+
+  static String _formatRate(FxRate rate) {
+    final whole = rate.micros ~/ FxRate.scale;
+    final fraction = (rate.micros % FxRate.scale)
+        .toString()
+        .padLeft(6, '0')
+        .replaceFirst(RegExp(r'0+$'), '');
+    return fraction.isEmpty ? '$whole' : '$whole,$fraction';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(receiptViewModelProvider);
+    // Подписка держит курс загруженным к моменту выбора доллара.
+    ref.watch(usdRateProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: OrdoSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: OrdoSegmentedControl<Currency>(
+              segments: [
+                OrdoSegment(value: Currency.kgs, label: l10n.receiptInSom),
+                OrdoSegment(value: Currency.usd, label: l10n.receiptInUsd),
+              ],
+              selected: state.currency,
+              onChanged: _onCurrency,
+            ),
+          ),
+          if (state.currency != Currency.kgs) ...[
+            const SizedBox(width: OrdoSpacing.md),
+            Expanded(
+              child: OrdoTextField(
+                label: l10n.receiptRate,
+                controller: _rate,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                errorText: state.hasRate ? null : l10n.receiptRateInvalid,
+                onChanged: (value) => ref
+                    .read(receiptViewModelProvider.notifier)
+                    .setRate(
+                      FxRate.parse(
+                        value,
+                        from: state.currency,
+                        to: Currency.kgs,
+                      ).valueOrNull,
+                    ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 
@@ -21,10 +22,15 @@ abstract interface class StockRepository {
   /// Может ли пользователь вводить и видеть закупочные цены.
   Stream<bool> watchSeesCosts();
 
+  /// Последний курс организации из [from] в сомы: подсказка для закупки.
+  Stream<FxRate?> watchRate(Currency from);
+
   /// Проводит приход: на устройстве сразу, на сервер — одним документом.
-  /// Возвращает id прихода.
+  /// [rate] — закупка в валюте поставщика (доллары) по этому курсу: тогда
+  /// закупочные цены строк в [FxRate.from]. Возвращает id прихода.
   Future<Result<String, StockFailure>> postReceipt(
     WorkLocation location,
-    List<ReceiptLine> lines,
-  );
+    List<ReceiptLine> lines, {
+    FxRate? rate,
+  });
 }

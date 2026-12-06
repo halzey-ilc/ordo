@@ -1382,5 +1382,15 @@
   "ocrNotFound": "IMEI не найден. Снимите наклейку ближе и ровнее",
   "@ocrNotFound": {"description":"ocrNotFound"},
   "ocrFailed": "Не удалось распознать снимок",
-  "@ocrFailed": {"description":"ocrFailed"}
+  "@ocrFailed": {"description":"ocrFailed"},
+  "receiptCostIn": "Закупка, {symbol}",
+  "@receiptCostIn": {"description":"receiptCostIn","placeholders":{"symbol":{"type":"String"}}},
+  "receiptInSom": "В сомах",
+  "@receiptInSom": {"description":"receiptInSom"},
+  "receiptInUsd": "В долларах",
+  "@receiptInUsd": {"description":"receiptInUsd"},
+  "receiptRate": "Курс доллара",
+  "@receiptRate": {"description":"receiptRate"},
+  "receiptRateInvalid": "Курс числом: 87,45",
+  "@receiptRateInvalid": {"description":"receiptRateInvalid"}
 }

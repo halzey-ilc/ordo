@@ -141,6 +141,44 @@ final class SeesCostsProvider
 
 String _$seesCostsHash() => r'40eb3e53ae0e7fbc42eda392ec8a72b8d7bdf610';
 
+/// Последний курс доллара организации: подсказка в приходе.
+
+@ProviderFor(usdRate)
+final usdRateProvider = UsdRateProvider._();
+
+/// Последний курс доллара организации: подсказка в приходе.
+
+final class UsdRateProvider
+    extends $FunctionalProvider<AsyncValue<FxRate?>, FxRate?, Stream<FxRate?>>
+    with $FutureModifier<FxRate?>, $StreamProvider<FxRate?> {
+  /// Последний курс доллара организации: подсказка в приходе.
+  UsdRateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'usdRateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$usdRateHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<FxRate?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<FxRate?> create(Ref ref) {
+    return usdRate(ref);
+  }
+}
+
+String _$usdRateHash() => r'72edbd8fb144664a72084c92ede0c79eea420bcd';
+
 @ProviderFor(serialUnit)
 final serialUnitProvider = SerialUnitFamily._();
 
@@ -252,7 +290,7 @@ final class ReceiptViewModelProvider
   }
 }
 
-String _$receiptViewModelHash() => r'fcf3343614f06fa86a6f9d9af43e63edf7897cf6';
+String _$receiptViewModelHash() => r'5617b77b7451eab58e5e1e5fcd86f35ef1846507';
 
 /// Приход: серия сканов, строки, проведение.
 

@@ -144,6 +144,34 @@ void main() {
       },
     );
 
+    test('приход в долларах: валюта, курс, подсказка курса', () async {
+      final phone = await variant('0194253');
+      final rate = FxRate(
+        from: Currency.usd,
+        to: Currency.kgs,
+        micros: 89500000,
+      );
+      expect(await repository.watchRate(Currency.usd).first, isNull);
+
+      await repository.postReceipt(location, [
+        ReceiptLine(
+          variant: phone,
+          imei1: Imei.parse(_imei).valueOrNull,
+          unitCost: const Money(72050, Currency.usd),
+        ),
+      ], rate: rate);
+
+      expect(await repository.watchRate(Currency.usd).first, rate);
+      final tx = (await db.getNextCrudTransaction())!;
+      final doc = tx.crud.singleWhere((e) => e.table == documentOutboxTable);
+      final payload =
+          jsonDecode(doc.opData!['payload']! as String) as Map<String, Object?>;
+      expect(payload['currency'], 'USD');
+      expect(payload['fx_rate_micros'], 89500000);
+      final line = (payload['lines']! as List<Object?>).single! as Map;
+      expect(line['unit_cost_minor'], 72050);
+    });
+
     test('дубль IMEI со складом и внутри прихода', () async {
       final phone = await variant('0194253');
       final imei = Imei.parse(_imei).valueOrNull;

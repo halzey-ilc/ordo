@@ -119,8 +119,8 @@ from ids;
 select results_eq(
   $$ select unit_cost_minor, currency, source from public.sale_line_costs
      where id = 'c0000000-0000-0000-0000-000000000001' $$,
-  $$ values (72000::bigint, 'USD'::text, 'serial'::text) $$,
-  'себестоимость серийной единицы зафиксирована в чеке сервером'
+  $$ values (6296400::bigint, 'KGS'::text, 'serial'::text) $$,
+  'себестоимость серийной единицы зафиксирована в чеке сервером, в сомах по курсу партии'
 );
 
 insert into public.sales (id, org_id, location_id, status, subtotal_minor, total_minor)

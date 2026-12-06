@@ -3585,6 +3585,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось распознать снимок'**
   String get ocrFailed;
+
+  /// receiptCostIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Закупка, {symbol}'**
+  String receiptCostIn(String symbol);
+
+  /// receiptInSom
+  ///
+  /// In ru, this message translates to:
+  /// **'В сомах'**
+  String get receiptInSom;
+
+  /// receiptInUsd
+  ///
+  /// In ru, this message translates to:
+  /// **'В долларах'**
+  String get receiptInUsd;
+
+  /// receiptRate
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс доллара'**
+  String get receiptRate;
+
+  /// receiptRateInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс числом: 87,45'**
+  String get receiptRateInvalid;
 }
 
 class _AppLocalizationsDelegate

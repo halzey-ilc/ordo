@@ -35,6 +35,11 @@ class CurrentLocation extends _$CurrentLocation {
 Stream<bool> seesCosts(Ref ref) =>
     ref.watch(stockRepositoryProvider).watchSeesCosts();
 
+/// Последний курс доллара организации: подсказка в приходе.
+@riverpod
+Stream<FxRate?> usdRate(Ref ref) =>
+    ref.watch(stockRepositoryProvider).watchRate(Currency.usd);
+
 @riverpod
 Stream<SerialUnit?> serialUnit(Ref ref, String unitId) =>
     ref.watch(stockRepositoryProvider).watchUnit(unitId);
@@ -88,9 +93,20 @@ final class ReceiptState {
     this.mode = ScanMode.barcode,
     this.isPosting = false,
     this.lastAdded,
+    this.currency = Currency.kgs,
+    this.rate,
   });
 
   final List<ReceiptLine> lines;
+
+  /// Валюта закупочных цен прихода.
+  final Currency currency;
+
+  /// Курс [currency] к сому. Без него долларовый приход не провести.
+  final FxRate? rate;
+
+  /// Можно проводить: в сомах — всегда, в долларах — с курсом.
+  bool get hasRate => currency == Currency.kgs || rate?.from == currency;
 
   /// Модель для серии IMEI: каждый новый IMEI становится телефоном этой
   /// модели без лишних нажатий.
@@ -113,13 +129,18 @@ final class ReceiptState {
     ScanMode? mode,
     bool? isPosting,
     String? lastAdded,
+    Currency? currency,
+    FxRate? rate,
+    bool clearRate = false,
   }) => ReceiptState(
+    currency: currency ?? this.currency,
     lines: lines ?? this.lines,
     model: clearModel ? null : model ?? this.model,
     prompt: clearPrompt ? null : prompt ?? this.prompt,
     mode: mode ?? this.mode,
     isPosting: isPosting ?? this.isPosting,
     lastAdded: lastAdded ?? this.lastAdded,
+    rate: clearRate ? null : rate ?? this.rate,
   );
 }
 
@@ -292,6 +313,37 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     );
   }
 
+  /// Курс доллара к сому, введённый или подставленный. `null` — ввод
+  /// не курс: провести долларовый приход нельзя, пока не исправят.
+  void setRate(FxRate? rate) =>
+      state = state.copyWith(rate: rate, clearRate: rate == null);
+
+  /// Валюта закупки. [latest] — последний курс организации, подставляется,
+  /// если курс ещё не введён. Цены строк в прежней валюте сбрасываются:
+  /// пересчитывать их молча опасно.
+  void setCurrency(Currency currency, {FxRate? latest}) {
+    if (currency == state.currency) return;
+    state = state.copyWith(
+      currency: currency,
+      rate: currency == Currency.kgs ? null : state.rate ?? latest,
+      clearRate: currency == Currency.kgs,
+      lines: [
+        for (final line in state.lines)
+          if (line.unitCost != null && line.unitCost!.currency != currency)
+            ReceiptLine(
+              variant: line.variant,
+              qty: line.qty,
+              imei1: line.imei1,
+              imei2: line.imei2,
+              condition: line.condition,
+              batteryPct: line.batteryPct,
+            )
+          else
+            line,
+      ],
+    );
+  }
+
   void removeLine(int index) {
     final lines = [...state.lines]..removeAt(index);
     state = state.copyWith(lines: lines);
@@ -305,10 +357,14 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     state = state.copyWith(isPosting: true);
     final result = await ref
         .read(stockRepositoryProvider)
-        .postReceipt(location, state.lines);
+        .postReceipt(
+          location,
+          state.lines,
+          rate: state.currency == Currency.kgs ? null : state.rate,
+        );
     if (!ref.mounted) return result;
     state = result.isOk
-        ? const ReceiptState()
+        ? ReceiptState(currency: state.currency, rate: state.rate)
         : state.copyWith(isPosting: false);
     return result;
   }

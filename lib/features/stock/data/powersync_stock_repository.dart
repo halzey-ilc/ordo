@@ -253,10 +253,26 @@ final class PowerSyncStockRepository implements StockRepository {
   }
 
   @override
+  Stream<FxRate?> watchRate(Currency from) => _db
+      .watch(
+        'SELECT rate_micros FROM fx_rates WHERE from_currency = ? '
+        "AND to_currency = 'KGS' ORDER BY effective_at DESC LIMIT 1",
+        parameters: [from.code],
+      )
+      .map((rows) {
+        final micros = rows.isEmpty ? null : rows.first['rate_micros'];
+        if (micros is! int || micros <= 0) return null;
+        return FxRate(from: from, to: Currency.kgs, micros: micros);
+      })
+      .distinct();
+
+  @override
   Future<Result<String, StockFailure>> postReceipt(
     WorkLocation location,
-    List<ReceiptLine> lines,
-  ) async {
+    List<ReceiptLine> lines, {
+    FxRate? rate,
+  }) async {
+    final currency = rate?.from ?? Currency.kgs;
     if (lines.isEmpty) return const Err(ReceiptEmpty());
     final seen = <String>{};
     for (final line in lines) {
@@ -286,7 +302,11 @@ final class PowerSyncStockRepository implements StockRepository {
     await _db.writeTransaction((tx) async {
       for (final line in lines) {
         final lineId = _newId();
-        final cost = seesCosts ? line.unitCost : null;
+        // Цена не в валюте прихода — не пишем: сервер принял бы её за
+        // доллары или сомы и исказил бы прибыль.
+        final cost = seesCosts && line.unitCost?.currency == currency
+            ? line.unitCost
+            : null;
         final payload = <String, Object?>{
           'id': lineId,
           'variant_id': line.variant.variantId,
@@ -331,6 +351,16 @@ final class PowerSyncStockRepository implements StockRepository {
           now,
         );
       }
+      // Курс партии сразу становится подсказкой для следующего прихода;
+      // сервер запишет свой такой же из документа.
+      if (rate != null) {
+        await tx.execute(
+          'INSERT INTO fx_rates (id, org_id, from_currency, to_currency, '
+          "rate_micros, effective_at, source) VALUES (?, ?, ?, 'KGS', ?, ?, "
+          "'manual')",
+          [_newId(), location.orgId, rate.from.code, rate.micros, now],
+        );
+      }
       await tx.execute(
         'INSERT INTO $documentOutboxTable (id, kind, payload) '
         "VALUES (?, 'receipt', ?)",
@@ -339,7 +369,8 @@ final class PowerSyncStockRepository implements StockRepository {
           jsonEncode({
             'id': receiptId,
             'location_id': location.id,
-            'currency': 'KGS',
+            'currency': currency.code,
+            if (rate != null) 'fx_rate_micros': rate.micros,
             'lines': payloadLines,
           }),
         ],

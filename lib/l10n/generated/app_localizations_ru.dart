@@ -1998,4 +1998,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ocrFailed => 'Не удалось распознать снимок';
+
+  @override
+  String receiptCostIn(String symbol) {
+    return 'Закупка, $symbol';
+  }
+
+  @override
+  String get receiptInSom => 'В сомах';
+
+  @override
+  String get receiptInUsd => 'В долларах';
+
+  @override
+  String get receiptRate => 'Курс доллара';
+
+  @override
+  String get receiptRateInvalid => 'Курс числом: 87,45';
 }

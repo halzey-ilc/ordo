@@ -61,3 +61,4 @@ supabase/.branches/
 
 # Ключ подписи JWT локального Supabase (генерируется tool/powersync_setup)
 supabase/signing_keys.json
+android/.kotlin/
