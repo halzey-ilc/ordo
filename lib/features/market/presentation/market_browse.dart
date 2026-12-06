@@ -10,6 +10,7 @@ import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/order_screen.dart';
+import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/features/team/team.dart' show QrCodeView;
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -278,7 +279,10 @@ class _ProductCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ItemIcon(serial: product.best.isSerial),
+          if (product.photoPath case final path?)
+            ProductPhoto(path: path)
+          else
+            ItemIcon(serial: product.best.isSerial),
           const SizedBox(width: OrdoSpacing.md),
           Expanded(
             child: Column(

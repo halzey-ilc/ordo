@@ -27,9 +27,11 @@ final class MarketOffer {
     this.locationAddress,
     this.brand,
     this.warrantyMonths,
+    this.photoPath,
   });
 
   factory fromRow(Map<String, Object?> row) => MarketOffer(
+    photoPath: row['photo_path'] as String?,
     variantId: row['variant_id']! as String,
     orgId: row['org_id']! as String,
     shopName: row['shop_name'] as String? ?? '',
@@ -59,6 +61,9 @@ final class MarketOffer {
   final int qty;
   final int? warrantyMonths;
 
+  /// Фото товара в хранилище. `null` — магазин фото не добавил.
+  final String? photoPath;
+
   String get title =>
       variantName.isEmpty ? productName : '$productName · $variantName';
 
@@ -77,6 +82,9 @@ final class MarketProduct {
   final List<MarketOffer> offers;
 
   MarketOffer get best => offers.first;
+
+  /// Первое фото среди магазинов: у дешёвого предложения его может не быть.
+  String? get photoPath => offers.map((o) => o.photoPath).nonNulls.firstOrNull;
 
   String get title => best.title;
 

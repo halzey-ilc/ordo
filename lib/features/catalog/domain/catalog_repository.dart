@@ -33,5 +33,11 @@ abstract interface class CatalogRepository {
 
   Future<Result<void, CatalogFailure>> archiveProduct(String productId);
 
+  /// Фото товара: путь в хранилище или `null` — убрать фото.
+  Future<Result<void, CatalogFailure>> setPhoto(
+    String productId,
+    String? photoPath,
+  );
+
   Future<Result<Category, CatalogFailure>> addCategory(String name);
 }

@@ -4,6 +4,7 @@ import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/catalog/presentation/catalog_view_model.dart';
 import 'package:ordo/features/catalog/presentation/category_dialog.dart';
+import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/features/sync/sync.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -218,6 +219,8 @@ class _ProductTile extends StatelessWidget {
       child: OrdoCard(
         child: Row(
           children: [
+            ProductPhoto(path: product.photoPath),
+            const SizedBox(width: OrdoSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

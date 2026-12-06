@@ -1368,5 +1368,13 @@
   "excelReceiptFailed": "Товары созданы, но приход не проведён: проверьте IMEI",
   "@excelReceiptFailed": {"description":"excelReceiptFailed"},
   "excelNoCatalogRights": "Загружать товары может владелец или администратор",
-  "@excelNoCatalogRights": {"description":"excelNoCatalogRights"}
+  "@excelNoCatalogRights": {"description":"excelNoCatalogRights"},
+  "photoCamera": "Снять на камеру",
+  "@photoCamera": {"description":"photoCamera"},
+  "photoGallery": "Выбрать из галереи",
+  "@photoGallery": {"description":"photoGallery"},
+  "photoAdd": "Добавить фото",
+  "@photoAdd": {"description":"photoAdd"},
+  "photoChange": "Сменить фото",
+  "@photoChange": {"description":"photoChange"}
 }

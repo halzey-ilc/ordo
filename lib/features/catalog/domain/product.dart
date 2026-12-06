@@ -31,6 +31,7 @@ final class CatalogProduct {
     required this.variantCount,
     this.brand,
     this.minPrice,
+    this.photoPath,
   });
 
   final String id;
@@ -43,6 +44,9 @@ final class CatalogProduct {
   /// разные валюты, и сравнивать цены без курса нельзя.
   final Money? minPrice;
 
+  /// Путь фото в хранилище. `null` — фото нет.
+  final String? photoPath;
+
   @override
   bool operator ==(Object other) =>
       other is CatalogProduct &&
@@ -51,11 +55,12 @@ final class CatalogProduct {
       other.brand == brand &&
       other.tracking == tracking &&
       other.variantCount == variantCount &&
-      other.minPrice == minPrice;
+      other.minPrice == minPrice &&
+      other.photoPath == photoPath;
 
   @override
   int get hashCode =>
-      Object.hash(id, name, brand, tracking, variantCount, minPrice);
+      Object.hash(id, name, brand, tracking, variantCount, minPrice, photoPath);
 }
 
 /// Категория каталога.
@@ -151,14 +156,18 @@ final class ProductVariant {
 final class ProductDetails {
   const new({
     required this.id,
+    required this.orgId,
     required this.name,
     required this.tracking,
     required this.variants,
     this.brand,
     this.category,
+    this.photoPath,
   });
 
   final String id;
+  final String orgId;
+  final String? photoPath;
   final String name;
   final String? brand;
   final Category? category;

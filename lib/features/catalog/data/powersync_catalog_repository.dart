@@ -28,7 +28,7 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
   // haystack — текст для поиска: SQLite не умеет lower() для кириллицы,
   // поэтому фильтруем в Dart.
   static const _productsQuery = '''
-    SELECT p.id, p.name, p.brand, p.tracking, p.category_id,
+    SELECT p.id, p.name, p.brand, p.tracking, p.category_id, p.photo_path,
            count(v.id) AS variant_count,
            min(v.sale_price_minor) AS min_price_minor,
            min(v.price_currency) AS currency,
@@ -127,7 +127,8 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
 
   Future<ProductDetails?> _loadProduct(String id) async {
     final p = await _db.getOptional(
-      'SELECT p.id, p.name, p.brand, p.tracking, c.id AS category_id, '
+      'SELECT p.id, p.org_id, p.photo_path, p.name, p.brand, p.tracking, '
+      'c.id AS category_id, '
       'c.name AS category_name '
       'FROM products p LEFT JOIN categories c ON c.id = p.category_id '
       'WHERE p.id = ? AND p.archived_at IS NULL',
@@ -142,6 +143,8 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
     );
     return ProductDetails(
       id: id,
+      orgId: p['org_id']! as String,
+      photoPath: p['photo_path'] as String?,
       name: p['name'] as String? ?? '',
       brand: p['brand'] as String?,
       tracking: ProductTracking.fromCode(p['tracking']! as String),
@@ -305,6 +308,21 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<Result<void, CatalogFailure>> setPhoto(
+    String productId,
+    String? photoPath,
+  ) async {
+    final membership = await _membership();
+    if (membership == null) return const Err(CatalogNoOrganization());
+    if (!membership.$2) return const Err(CatalogNotAllowed());
+    await _db.execute(
+      'UPDATE products SET photo_path = ?, updated_at = ? WHERE id = ?',
+      [photoPath, _clock().toUtc().toIso8601String(), productId],
+    );
+    return const Ok(null);
+  }
+
+  @override
   Future<Result<Category, CatalogFailure>> addCategory(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty || trimmed.length > Category.maxNameLength) {
@@ -357,6 +375,7 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
       brand: row['brand'] as String?,
       tracking: ProductTracking.fromCode(row['tracking']! as String),
       variantCount: variantCount,
+      photoPath: row['photo_path'] as String?,
       minPrice: minPriceMinor != null && currency != null && singleCurrency
           ? Money(minPriceMinor, currency)
           : null,

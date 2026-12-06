@@ -1977,4 +1977,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get excelNoCatalogRights =>
       'Загружать товары может владелец или администратор';
+
+  @override
+  String get photoCamera => 'Снять на камеру';
+
+  @override
+  String get photoGallery => 'Выбрать из галереи';
+
+  @override
+  String get photoAdd => 'Добавить фото';
+
+  @override
+  String get photoChange => 'Сменить фото';
 }

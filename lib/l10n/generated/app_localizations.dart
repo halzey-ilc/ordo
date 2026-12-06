@@ -3543,6 +3543,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Загружать товары может владелец или администратор'**
   String get excelNoCatalogRights;
+
+  /// photoCamera
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять на камеру'**
+  String get photoCamera;
+
+  /// photoGallery
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать из галереи'**
+  String get photoGallery;
+
+  /// photoAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить фото'**
+  String get photoAdd;
+
+  /// photoChange
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить фото'**
+  String get photoChange;
 }
 
 class _AppLocalizationsDelegate

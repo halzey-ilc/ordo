@@ -449,6 +449,12 @@ const ordoSchema = Schema([
     Column.text('error_message'),
     Column.text('created_at'),
   ]),
+  // Фото, которые ещё не ушли в хранилище: снято офлайн, отправится при
+  // появлении сети. Файл лежит в папке приложения.
+  Table.localOnly(photoUploadsTable, [
+    Column.text('path'),
+    Column.text('created_at'),
+  ]),
 ]);
 
 /// Имя локальной таблицы отвергнутых операций.
@@ -456,3 +462,6 @@ const uploadRejectionsTable = 'upload_rejections';
 
 /// Имя таблицы очереди документов.
 const documentOutboxTable = 'document_outbox';
+
+/// Имя локальной очереди фото на отправку.
+const photoUploadsTable = 'photo_uploads';

@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/catalog/data/catalog_providers.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/catalog/presentation/catalog_view_model.dart';
+import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Карточка товара: варианты, цены, кастомные поля.
@@ -46,6 +50,24 @@ class ProductScreen extends ConsumerWidget {
     if (result.isOk) onClosed();
   }
 
+  /// Снимок сразу появляется в карточке, на сервер уходит из очереди.
+  Future<void> _changePhoto(
+    BuildContext context,
+    WidgetRef ref,
+    ProductDetails product,
+  ) async {
+    final bytes = await pickPhotoBytes(context);
+    if (bytes == null) return;
+    final path = await ref
+        .read(photoStoreProvider)
+        .add(
+          orgId: product.orgId,
+          productId: product.id,
+          bytes: Uint8List.fromList(bytes),
+        );
+    await ref.read(catalogRepositoryProvider).setPhoto(product.id, path);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -76,21 +98,53 @@ class ProductScreen extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.all(OrdoSpacing.screen),
               children: [
-                Text(product.name, style: OrdoTypography.headline),
-                const SizedBox(height: OrdoSpacing.xs),
-                Text(
-                  [
-                    ?product.brand,
-                    ?product.category?.name,
-                    switch (product.tracking) {
-                      ProductTracking.serial => l10n.catalogTrackingSerial,
-                      ProductTracking.quantity => l10n.catalogTrackingQuantity,
-                    },
-                  ].join(' · '),
-                  style: OrdoTypography.bodySmall.copyWith(
-                    color: OrdoColors.muted,
-                  ),
+                Row(
+                  children: [
+                    ProductPhoto(
+                      path: product.photoPath,
+                      size: 96,
+                      radius: OrdoRadii.lg,
+                    ),
+                    const SizedBox(width: OrdoSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(product.name, style: OrdoTypography.headline),
+                          const SizedBox(height: OrdoSpacing.xs),
+                          Text(
+                            [
+                              ?product.brand,
+                              ?product.category?.name,
+                              switch (product.tracking) {
+                                ProductTracking.serial =>
+                                  l10n.catalogTrackingSerial,
+                                ProductTracking.quantity =>
+                                  l10n.catalogTrackingQuantity,
+                              },
+                            ].join(' · '),
+                            style: OrdoTypography.bodySmall.copyWith(
+                              color: OrdoColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
+                if (canEdit)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => _changePhoto(context, ref, product),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: Text(
+                        product.photoPath == null
+                            ? l10n.photoAdd
+                            : l10n.photoChange,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: OrdoSpacing.lg),
                 for (final variant in product.variants) ...[
                   _VariantCard(variant: variant, fields: fields),
