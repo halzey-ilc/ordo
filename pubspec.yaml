@@ -8,6 +8,8 @@ environment:
 
 dependencies:
   cupertino_ui: ^1.1.7
+  excel: ^4.0.6
+  file_picker: ^13.4.1
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -24,6 +26,7 @@ dependencies:
   powersync: ^2.6.3
   qr: ^4.0.1
   riverpod_annotation: ^4.0.8
+  share_plus: ^13.3.1
   sqlite_async: ^0.14.8
   supabase_flutter: ^2.18.3
   url_launcher: ^6.3.3

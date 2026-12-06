@@ -7,15 +7,19 @@ export 'data/stock_providers.dart' show stockRepositoryProvider;
 export 'domain/imei.dart' show Imei;
 export 'domain/stock.dart'
     show
+        ImeiInStock,
         NewImei,
+        ReceiptLine,
         ScanMatch,
         SerialUnit,
+        StockFailure,
         StockVariant,
         UnitMatch,
         UnitStatus,
         UnknownCode,
         VariantMatch,
         WorkLocation;
+export 'domain/stock_repository.dart' show StockRepository;
 export 'presentation/code_scanner.dart' show CodeScanner, scanFeedback;
 export 'presentation/receipt_screen.dart' show ReceiptScreen;
 export 'presentation/stock_ops_screens.dart' show StockOpsScreen;

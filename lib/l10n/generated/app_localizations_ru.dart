@@ -1863,4 +1863,118 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get opsOnlyManagers =>
       'Списание и ревизию проводят владелец и администратор';
+
+  @override
+  String get excelTitle => 'Excel';
+
+  @override
+  String get excelExport => 'Выгрузить';
+
+  @override
+  String get excelStock => 'Остатки';
+
+  @override
+  String get excelStockHint => 'Товары, цены, количество и IMEI телефонов';
+
+  @override
+  String get excelSales => 'Продажи за 30 дней';
+
+  @override
+  String get excelSalesHint => 'Каждая позиция чека с оплатой и продавцом';
+
+  @override
+  String get excelImport => 'Загрузить';
+
+  @override
+  String get excelTemplate => 'Шаблон для загрузки';
+
+  @override
+  String get excelTemplateHint => 'Пустая таблица с нужными колонками';
+
+  @override
+  String get excelPick => 'Выбрать файл .xlsx';
+
+  @override
+  String get excelPickHint =>
+      'Новые товары и приход: количество или IMEI телефонов';
+
+  @override
+  String get excelAllLocations => 'Все точки';
+
+  @override
+  String get excelNotXlsx => 'Это не файл Excel (.xlsx)';
+
+  @override
+  String get excelNoProductColumn => 'В первой строке нет колонки «Товар»';
+
+  @override
+  String get excelNothing => 'В файле нет новых товаров и количества';
+
+  @override
+  String get excelPreview => 'Проверьте перед загрузкой';
+
+  @override
+  String excelNewProducts(int count) {
+    return 'Новых товаров: $count';
+  }
+
+  @override
+  String excelMatched(int count) {
+    return 'Уже в каталоге: $count';
+  }
+
+  @override
+  String excelIncoming(int count) {
+    return 'Придёт на склад: $count шт.';
+  }
+
+  @override
+  String excelSkipped(int count) {
+    return 'IMEI уже на складе, пропущено: $count';
+  }
+
+  @override
+  String excelErrorCount(int count) {
+    return 'Строк с ошибками: $count';
+  }
+
+  @override
+  String excelErrorLine(String reason, int line) {
+    return 'Строка $line: $reason';
+  }
+
+  @override
+  String get excelIssueNoProduct => 'нет названия товара';
+
+  @override
+  String get excelIssueBadPrice => 'нет цены или цена не число';
+
+  @override
+  String get excelIssueBadQty => 'количество не целое число';
+
+  @override
+  String get excelIssueBadImei => 'неверный IMEI';
+
+  @override
+  String get excelIssueDuplicateImei => 'IMEI повторяется в файле';
+
+  @override
+  String get excelIssueNewVariant =>
+      'новый вариант у товара из каталога: добавьте в карточке товара';
+
+  @override
+  String get excelApply => 'Загрузить';
+
+  @override
+  String excelDone(int products, int received) {
+    return 'Готово: товаров $products, на склад $received шт.';
+  }
+
+  @override
+  String get excelReceiptFailed =>
+      'Товары созданы, но приход не проведён: проверьте IMEI';
+
+  @override
+  String get excelNoCatalogRights =>
+      'Загружать товары может владелец или администратор';
 }

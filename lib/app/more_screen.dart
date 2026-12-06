@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/sales/sales.dart';
+import 'package:ordo/features/spreadsheet/spreadsheet.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/sync/sync.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -78,6 +79,16 @@ class MoreScreen extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const StockOpsScreen(),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.table_chart_outlined),
+                  title: Text(l10n.excelTitle, style: OrdoTypography.label),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SpreadsheetScreen(),
                     ),
                   ),
                 ),

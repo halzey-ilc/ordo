@@ -3351,6 +3351,198 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Списание и ревизию проводят владелец и администратор'**
   String get opsOnlyManagers;
+
+  /// excelTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Excel'**
+  String get excelTitle;
+
+  /// excelExport
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузить'**
+  String get excelExport;
+
+  /// excelStock
+  ///
+  /// In ru, this message translates to:
+  /// **'Остатки'**
+  String get excelStock;
+
+  /// excelStockHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары, цены, количество и IMEI телефонов'**
+  String get excelStockHint;
+
+  /// excelSales
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажи за 30 дней'**
+  String get excelSales;
+
+  /// excelSalesHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждая позиция чека с оплатой и продавцом'**
+  String get excelSalesHint;
+
+  /// excelImport
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить'**
+  String get excelImport;
+
+  /// excelTemplate
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон для загрузки'**
+  String get excelTemplate;
+
+  /// excelTemplateHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Пустая таблица с нужными колонками'**
+  String get excelTemplateHint;
+
+  /// excelPick
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать файл .xlsx'**
+  String get excelPick;
+
+  /// excelPickHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые товары и приход: количество или IMEI телефонов'**
+  String get excelPickHint;
+
+  /// excelAllLocations
+  ///
+  /// In ru, this message translates to:
+  /// **'Все точки'**
+  String get excelAllLocations;
+
+  /// excelNotXlsx
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не файл Excel (.xlsx)'**
+  String get excelNotXlsx;
+
+  /// excelNoProductColumn
+  ///
+  /// In ru, this message translates to:
+  /// **'В первой строке нет колонки «Товар»'**
+  String get excelNoProductColumn;
+
+  /// excelNothing
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле нет новых товаров и количества'**
+  String get excelNothing;
+
+  /// excelPreview
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте перед загрузкой'**
+  String get excelPreview;
+
+  /// excelNewProducts
+  ///
+  /// In ru, this message translates to:
+  /// **'Новых товаров: {count}'**
+  String excelNewProducts(int count);
+
+  /// excelMatched
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже в каталоге: {count}'**
+  String excelMatched(int count);
+
+  /// excelIncoming
+  ///
+  /// In ru, this message translates to:
+  /// **'Придёт на склад: {count} шт.'**
+  String excelIncoming(int count);
+
+  /// excelSkipped
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI уже на складе, пропущено: {count}'**
+  String excelSkipped(int count);
+
+  /// excelErrorCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Строк с ошибками: {count}'**
+  String excelErrorCount(int count);
+
+  /// excelErrorLine
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка {line}: {reason}'**
+  String excelErrorLine(String reason, int line);
+
+  /// excelIssueNoProduct
+  ///
+  /// In ru, this message translates to:
+  /// **'нет названия товара'**
+  String get excelIssueNoProduct;
+
+  /// excelIssueBadPrice
+  ///
+  /// In ru, this message translates to:
+  /// **'нет цены или цена не число'**
+  String get excelIssueBadPrice;
+
+  /// excelIssueBadQty
+  ///
+  /// In ru, this message translates to:
+  /// **'количество не целое число'**
+  String get excelIssueBadQty;
+
+  /// excelIssueBadImei
+  ///
+  /// In ru, this message translates to:
+  /// **'неверный IMEI'**
+  String get excelIssueBadImei;
+
+  /// excelIssueDuplicateImei
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI повторяется в файле'**
+  String get excelIssueDuplicateImei;
+
+  /// excelIssueNewVariant
+  ///
+  /// In ru, this message translates to:
+  /// **'новый вариант у товара из каталога: добавьте в карточке товара'**
+  String get excelIssueNewVariant;
+
+  /// excelApply
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить'**
+  String get excelApply;
+
+  /// excelDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово: товаров {products}, на склад {received} шт.'**
+  String excelDone(int products, int received);
+
+  /// excelReceiptFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары созданы, но приход не проведён: проверьте IMEI'**
+  String get excelReceiptFailed;
+
+  /// excelNoCatalogRights
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружать товары может владелец или администратор'**
+  String get excelNoCatalogRights;
 }
 
 class _AppLocalizationsDelegate
