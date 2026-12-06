@@ -126,3 +126,32 @@ final class ImeiBadChecksum extends ImeiFailure {
   @override
   String get debugMessage => 'Неверная контрольная цифра IMEI';
 }
+
+/// Подтверждает IMEI из живой камеры: номер засчитывается, только если
+/// его прочитали в [need] кадрах. Одна ошибка распознавания редко даёт
+/// верную контрольную цифру дважды подряд одинаково, а настоящий номер
+/// повторяется в каждом кадре.
+final class ImeiStabilizer {
+  new({this.need = 2});
+
+  final int need;
+  final _seen = <String, int>{};
+  final _confirmed = <Imei>[];
+
+  /// Подтверждённые по порядку появления.
+  List<Imei> get confirmed => List.unmodifiable(_confirmed);
+
+  /// Номера одного кадра. Возвращает `true`, если подтвердился новый.
+  bool add(List<Imei> frame) {
+    var added = false;
+    for (final imei in frame) {
+      final count = (_seen[imei.value] ?? 0) + 1;
+      _seen[imei.value] = count;
+      if (count == need) {
+        _confirmed.add(imei);
+        added = true;
+      }
+    }
+    return added;
+  }
+}

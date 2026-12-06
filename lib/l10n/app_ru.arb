@@ -1377,7 +1377,7 @@
   "@photoAdd": {"description":"photoAdd"},
   "photoChange": "Сменить фото",
   "@photoChange": {"description":"photoChange"},
-  "ocrButton": "IMEI с наклейки",
+  "ocrButton": "IMEI камерой: наклейка или экран *#06#",
   "@ocrButton": {"description":"ocrButton"},
   "ocrNotFound": "IMEI не найден. Снимите наклейку ближе и ровнее",
   "@ocrNotFound": {"description":"ocrNotFound"},
@@ -1482,5 +1482,13 @@
   "commonRetry": "Повторить",
   "@commonRetry": {"description":"commonRetry"},
   "catalogFoundInBase": "Название из общей базы штрихкодов — проверьте и добавьте цену",
-  "@catalogFoundInBase": {"description":"catalogFoundInBase"}
+  "@catalogFoundInBase": {"description":"catalogFoundInBase"},
+  "ocrFromPhoto": "Сфотографировать",
+  "@ocrFromPhoto": {"description":"ocrFromPhoto"},
+  "ocrLiveHint": "Наведите на наклейку, коробку или экран телефона с *#06#",
+  "@ocrLiveHint": {"description":"ocrLiveHint"},
+  "ocrLiveFound": "Найдено. Второй IMEI ищу — или нажмите «Готово»",
+  "@ocrLiveFound": {"description":"ocrLiveFound"},
+  "ocrLiveDone": "Готово: {count} IMEI",
+  "@ocrLiveDone": {"description":"ocrLiveDone","placeholders":{"count":{"type":"int"}}}
 }

@@ -25,6 +25,11 @@ Future<void> scanFeedback({required bool ok}) async {
 class CodeScanner extends StatefulWidget {
   const new({required this.onCode, this.paused = false, super.key});
 
+  /// Сколько экранов сейчас держат камеру сами (живое распознавание IMEI).
+  /// Пока больше нуля, сканер отпускает камеру: две открытые камеры
+  /// в одном приложении Android не даёт.
+  static final cameraTakenOver = ValueNotifier<int>(0);
+
   final Future<void> Function(String code) onCode;
 
   /// Пока показана карточка, новые сканы не принимаем.
@@ -54,7 +59,22 @@ class _CodeScannerState extends State<CodeScanner> {
   bool _torch = false;
 
   @override
+  void initState() {
+    super.initState();
+    CodeScanner.cameraTakenOver.addListener(_onTakeOver);
+  }
+
+  void _onTakeOver() {
+    if (CodeScanner.cameraTakenOver.value > 0) {
+      unawaited(_controller.stop());
+    } else {
+      unawaited(_controller.start());
+    }
+  }
+
+  @override
   void dispose() {
+    CodeScanner.cameraTakenOver.removeListener(_onTakeOver);
     unawaited(_controller.dispose());
     super.dispose();
   }

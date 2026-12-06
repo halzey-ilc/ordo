@@ -3571,7 +3571,7 @@ abstract class AppLocalizations {
   /// ocrButton
   ///
   /// In ru, this message translates to:
-  /// **'IMEI с наклейки'**
+  /// **'IMEI камерой: наклейка или экран *#06#'**
   String get ocrButton;
 
   /// ocrNotFound
@@ -3885,6 +3885,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Название из общей базы штрихкодов — проверьте и добавьте цену'**
   String get catalogFoundInBase;
+
+  /// ocrFromPhoto
+  ///
+  /// In ru, this message translates to:
+  /// **'Сфотографировать'**
+  String get ocrFromPhoto;
+
+  /// ocrLiveHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на наклейку, коробку или экран телефона с *#06#'**
+  String get ocrLiveHint;
+
+  /// ocrLiveFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено. Второй IMEI ищу — или нажмите «Готово»'**
+  String get ocrLiveFound;
+
+  /// ocrLiveDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово: {count} IMEI'**
+  String ocrLiveDone(int count);
 }
 
 class _AppLocalizationsDelegate

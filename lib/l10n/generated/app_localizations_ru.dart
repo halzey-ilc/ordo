@@ -1991,7 +1991,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get photoChange => 'Сменить фото';
 
   @override
-  String get ocrButton => 'IMEI с наклейки';
+  String get ocrButton => 'IMEI камерой: наклейка или экран *#06#';
 
   @override
   String get ocrNotFound => 'IMEI не найден. Снимите наклейку ближе и ровнее';
@@ -2167,4 +2167,19 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get catalogFoundInBase =>
       'Название из общей базы штрихкодов — проверьте и добавьте цену';
+
+  @override
+  String get ocrFromPhoto => 'Сфотографировать';
+
+  @override
+  String get ocrLiveHint =>
+      'Наведите на наклейку, коробку или экран телефона с *#06#';
+
+  @override
+  String get ocrLiveFound => 'Найдено. Второй IMEI ищу — или нажмите «Готово»';
+
+  @override
+  String ocrLiveDone(int count) {
+    return 'Готово: $count IMEI';
+  }
 }

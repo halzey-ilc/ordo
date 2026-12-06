@@ -40,4 +40,17 @@ void main() {
   test('повтор одного IMEI в тексте — одна строка', () {
     expect(_find('IMEI $_a\n||||| $_a'), [_a]);
   });
+
+  test('живая камера: номер засчитан со второго кадра, ошибка — нет', () {
+    final a = Imei.parse(_a).valueOrNull!;
+    final b = Imei.parse(_b).valueOrNull!;
+    // Ошибочное прочтение с верной контрольной цифрой — в одном кадре.
+    final glitch = Imei.parse('490154203237518').valueOrNull!;
+    final s = ImeiStabilizer();
+    expect(s.add([a, glitch]), isFalse);
+    expect(s.add([a, b]), isTrue);
+    expect(s.add([a, b]), isTrue);
+    expect(s.add([a, b]), isFalse);
+    expect(s.confirmed, [a, b]);
+  });
 }
