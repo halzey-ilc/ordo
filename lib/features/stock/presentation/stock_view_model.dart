@@ -192,8 +192,36 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     }
   }
 
-  ScanFeedback _addImei(Imei imei, StockVariant model) {
-    final inBatch = state.lines.any((l) => l.imei1 == imei || l.imei2 == imei);
+  /// IMEI с наклейки. Два IMEI при выбранной модели — один телефон с
+  /// двумя SIM (так печатают на коробке); иначе каждый IMEI — как скан.
+  Future<ScanFeedback> onImeis(List<Imei> imeis) async {
+    final model = state.model;
+    if (imeis.length == 2 && model != null) {
+      final repo = ref.read(stockRepositoryProvider);
+      for (final imei in imeis) {
+        final match = await repo.lookup(imei.value);
+        if (!ref.mounted) return ScanFeedback.error;
+        if (match case UnitMatch(:final unit) when unit.status.isOnHand) {
+          state = state.copyWith(
+            prompt: ErrorPrompt(ReceiptError.imeiInStock, imei: imei),
+          );
+          return ScanFeedback.error;
+        }
+      }
+      return _addImei(imeis.first, model, imei2: imeis.last);
+    }
+    var result = ScanFeedback.added;
+    for (final imei in imeis) {
+      result = await onCode(imei.value);
+      if (result == ScanFeedback.error || !ref.mounted) return result;
+    }
+    return result;
+  }
+
+  ScanFeedback _addImei(Imei imei, StockVariant model, {Imei? imei2}) {
+    final inBatch = state.lines.any(
+      (l) => [imei, ?imei2].any((i) => l.imei1 == i || l.imei2 == i),
+    );
     if (inBatch) {
       state = state.copyWith(
         prompt: ErrorPrompt(ReceiptError.imeiInBatch, imei: imei),
@@ -203,7 +231,7 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     state = state.copyWith(
       lines: [
         ...state.lines,
-        ReceiptLine(variant: model, imei1: imei),
+        ReceiptLine(variant: model, imei1: imei, imei2: imei2),
       ],
       model: model,
       clearPrompt: true,

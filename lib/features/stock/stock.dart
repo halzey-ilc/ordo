@@ -21,6 +21,7 @@ export 'domain/stock.dart'
         WorkLocation;
 export 'domain/stock_repository.dart' show StockRepository;
 export 'presentation/code_scanner.dart' show CodeScanner, scanFeedback;
+export 'presentation/imei_ocr.dart' show OcrImeiButton, readImeisFromPhoto;
 export 'presentation/receipt_screen.dart' show ReceiptScreen;
 export 'presentation/stock_ops_screens.dart' show StockOpsScreen;
 export 'presentation/stock_ops_view_model.dart' show incomingTransfersProvider;

@@ -9,6 +9,7 @@ import 'package:ordo/features/stock/data/stock_providers.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/domain/stock_ops.dart';
 import 'package:ordo/features/stock/presentation/code_scanner.dart';
+import 'package:ordo/features/stock/presentation/imei_ocr.dart';
 import 'package:ordo/features/stock/presentation/stock_ops_view_model.dart';
 import 'package:ordo/features/stock/presentation/stock_view_model.dart';
 import 'package:ordo/features/stock/presentation/variant_picker.dart';
@@ -66,6 +67,14 @@ Future<void> _scanSheet(
       fit: StackFit.expand,
       children: [
         CodeScanner(onCode: onCode),
+        Positioned(
+          top: OrdoSpacing.sm,
+          left: OrdoSpacing.sm,
+          child: OcrImeiButton(
+            dark: true,
+            onImeis: (found) => onCode(found.first.value),
+          ),
+        ),
         Positioned(
           top: OrdoSpacing.sm,
           right: OrdoSpacing.sm,

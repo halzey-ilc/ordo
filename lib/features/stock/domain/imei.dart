@@ -27,6 +27,51 @@ final class Imei {
     return null;
   }
 
+  /// Все IMEI в тексте наклейки или коробки, по порядку, без повторов.
+  ///
+  /// Текст из распознавания камерой: цифры бывают разбиты пробелами
+  /// («35 489012 418237 6»), буквы похожи на цифры (O вместо 0, l вместо
+  /// 1), два IMEI стоят в одной строке. Ложных срабатываний почти нет:
+  /// у случайных 15 цифр контрольная цифра сходится в одном случае из 10,
+  /// а штрихкоды EAN короче.
+  static List<Imei> findAll(String text) {
+    final found = <Imei>[];
+    void add(String digits) {
+      if (Imei.parse(digits) case Ok(:final value)
+          when !found.contains(value)) {
+        found.add(value);
+      }
+    }
+
+    for (final line in text.split('\n')) {
+      // Похожие на цифры буквы — только рядом с цифрами: «IMEI» не трогаем.
+      final fixed = line.replaceAllMapped(
+        RegExp(r'(?<=[\dOoIl|SB])[OoIl|SB]|[OoIl|SB](?=[\dOoIl|SB]*\d)'),
+        (m) => switch (m.group(0)) {
+          'O' || 'o' => '0',
+          'S' => '5',
+          'B' => '8',
+          _ => '1',
+        },
+      );
+      // Как напечатано: отдельные 15 цифр.
+      for (final m in RegExp(r'(?<!\d)\d{15}(?!\d)').allMatches(fixed)) {
+        add(m.group(0)!);
+      }
+      // Разбитые пробелами и дефисами группы склеиваем. Два IMEI подряд в
+      // одной строке дают 30 цифр — делим по 15.
+      final joined = fixed.replaceAll(RegExp(r'(?<=\d)[ \-/.]{1,2}(?=\d)'), '');
+      for (final m in RegExp(r'\d{15,}').allMatches(joined)) {
+        final run = m.group(0)!;
+        if (run.length % 15 != 0) continue;
+        for (var i = 0; i < run.length; i += 15) {
+          add(run.substring(i, i + 15));
+        }
+      }
+    }
+    return found;
+  }
+
   static bool _luhn(String digits) {
     var sum = 0;
     for (var i = 0; i < digits.length; i++) {

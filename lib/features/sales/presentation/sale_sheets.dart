@@ -96,6 +96,16 @@ Future<void> showScannerSheet(
           CodeScanner(onCode: onCode),
           Positioned(
             top: OrdoSpacing.sm,
+            left: OrdoSpacing.sm,
+            child: OcrImeiButton(
+              dark: true,
+              onImeis: (found) async {
+                await onCode(found.first.value);
+              },
+            ),
+          ),
+          Positioned(
+            top: OrdoSpacing.sm,
             right: OrdoSpacing.sm,
             child: IconButton(
               tooltip: AppLocalizations.of(context).commonClose,

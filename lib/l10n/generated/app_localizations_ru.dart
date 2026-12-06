@@ -1989,4 +1989,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get photoChange => 'Сменить фото';
+
+  @override
+  String get ocrButton => 'IMEI с наклейки';
+
+  @override
+  String get ocrNotFound => 'IMEI не найден. Снимите наклейку ближе и ровнее';
+
+  @override
+  String get ocrFailed => 'Не удалось распознать снимок';
 }

@@ -1376,5 +1376,11 @@
   "photoAdd": "Добавить фото",
   "@photoAdd": {"description":"photoAdd"},
   "photoChange": "Сменить фото",
-  "@photoChange": {"description":"photoChange"}
+  "@photoChange": {"description":"photoChange"},
+  "ocrButton": "IMEI с наклейки",
+  "@ocrButton": {"description":"ocrButton"},
+  "ocrNotFound": "IMEI не найден. Снимите наклейку ближе и ровнее",
+  "@ocrNotFound": {"description":"ocrNotFound"},
+  "ocrFailed": "Не удалось распознать снимок",
+  "@ocrFailed": {"description":"ocrFailed"}
 }

@@ -3567,6 +3567,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сменить фото'**
   String get photoChange;
+
+  /// ocrButton
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI с наклейки'**
+  String get ocrButton;
+
+  /// ocrNotFound
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI не найден. Снимите наклейку ближе и ровнее'**
+  String get ocrNotFound;
+
+  /// ocrFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось распознать снимок'**
+  String get ocrFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/stock/domain/imei.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/presentation/code_scanner.dart';
+import 'package:ordo/features/stock/presentation/imei_ocr.dart';
 import 'package:ordo/features/stock/presentation/stock_view_model.dart';
 import 'package:ordo/features/stock/presentation/variant_picker.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -39,6 +41,11 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
 
   Future<void> _onCode(String code) async {
     final feedback = await _vm.onCode(code);
+    await scanFeedback(ok: feedback != ScanFeedback.error);
+  }
+
+  Future<void> _onImeis(List<Imei> imeis) async {
+    final feedback = await _vm.onImeis(imeis);
     await scanFeedback(ok: feedback != ScanFeedback.error);
   }
 
@@ -81,6 +88,11 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                 fit: StackFit.expand,
                 children: [
                   CodeScanner(onCode: _onCode, paused: state.prompt != null),
+                  Positioned(
+                    top: OrdoSpacing.sm,
+                    right: OrdoSpacing.sm,
+                    child: OcrImeiButton(dark: true, onImeis: _onImeis),
+                  ),
                   Positioned(
                     top: OrdoSpacing.sm,
                     left: OrdoSpacing.sm,
