@@ -234,7 +234,7 @@ final class PowerSyncShiftRepository implements ShiftRepository {
   Stream<List<Expense>> watchExpenses(DateTime from) => _db
       .watch(
         'SELECT id, category, amount_minor, spent_at, note FROM expenses '
-        'WHERE substr(spent_at, 1, 10) >= ? ORDER BY spent_at DESC',
+        'WHERE spent_at >= ? ORDER BY spent_at DESC',
         parameters: [from.toUtc().toIso8601String().substring(0, 10)],
       )
       .map(
@@ -259,7 +259,7 @@ final class PowerSyncShiftRepository implements ShiftRepository {
         '''
         SELECT s.id, s.completed_at, s.total_minor, s.location_id, c.name
         FROM sales s LEFT JOIN contacts c ON c.id = s.customer_id
-        WHERE s.status = 'completed' AND substr(s.completed_at, 1, 10) >= ?
+        WHERE s.status = 'completed' AND s.completed_at >= ?
         ORDER BY s.completed_at DESC
         LIMIT 200
         ''',

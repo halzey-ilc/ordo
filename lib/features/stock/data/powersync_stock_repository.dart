@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:ordo/core/money/money.dart';
@@ -53,6 +54,25 @@ final class PowerSyncStockRepository implements StockRepository {
   final String? Function() _currentUserId;
   final String Function() _newId;
   final DateTime Function() _clock;
+
+  /// Каталог в памяти для поиска: поиск идёт на каждую букву, а каталог
+  /// меняется редко. Сбрасывается при любой правке товаров.
+  List<Map<String, Object?>>? _catalog;
+  StreamSubscription<void>? _catalogChanges;
+
+  /// Отписка от изменений каталога: вызывает провайдер при выходе.
+  Future<void> dispose() async {
+    await _catalogChanges?.cancel();
+  }
+
+  Future<List<Map<String, Object?>>> _catalogRows() async {
+    _catalogChanges ??= _db
+        .onChange(const ['products', 'product_variants'])
+        .listen((_) => _catalog = null);
+    return _catalog ??= await _db.getAll(
+      'SELECT $variantColumns $variantFrom ORDER BY p.name, v.name',
+    );
+  }
 
   @override
   Stream<List<WorkLocation>> watchWorkLocations() {
@@ -120,9 +140,7 @@ final class PowerSyncStockRepository implements StockRepository {
     String query, {
     bool? serial,
   }) async {
-    final rows = await _db.getAll(
-      'SELECT $variantColumns $variantFrom ORDER BY p.name, v.name',
-    );
+    final rows = await _catalogRows();
     final words = query
         .toLowerCase()
         .split(RegExp(r'\s+'))

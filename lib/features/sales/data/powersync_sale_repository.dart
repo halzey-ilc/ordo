@@ -527,7 +527,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
                     JOIN sale_line_costs c ON c.id = sl.id
                    WHERE sl.sale_id = s.id) AS profit_minor
           FROM sales s
-          WHERE s.status = 'completed' AND substr(s.completed_at, 1, 10) >= ?
+          WHERE s.status = 'completed' AND s.completed_at >= ?
           ''',
           parameters: [_date(previous.subtract(const Duration(days: 1)))],
           triggerOnTables: const ['sales', 'sale_lines', 'sale_line_costs'],

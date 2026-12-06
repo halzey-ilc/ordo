@@ -11,10 +11,12 @@ part 'stock_providers.g.dart';
 @Riverpod(keepAlive: true)
 StockRepository stockRepository(Ref ref) {
   final auth = ref.watch(authRepositoryProvider);
-  return PowerSyncStockRepository(
+  final repository = PowerSyncStockRepository(
     db: ref.watch(powerSyncDatabaseProvider),
     currentUserId: () => auth.currentUser?.id,
   );
+  ref.onDispose(repository.dispose);
+  return repository;
 }
 
 @Riverpod(keepAlive: true)

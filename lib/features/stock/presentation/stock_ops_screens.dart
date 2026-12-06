@@ -575,9 +575,9 @@ class _CountScreenState extends ConsumerState<CountScreen> {
       l10n.opsCount,
       items == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : OrdoLazyList(
               padding: const EdgeInsets.all(OrdoSpacing.screen),
-              children: [
+              header: [
                 Text(l10n.opsCountHelp, style: OrdoTypography.bodySmall),
                 const SizedBox(height: OrdoSpacing.sm),
                 Text(
@@ -593,20 +593,23 @@ class _CountScreenState extends ConsumerState<CountScreen> {
                 const SizedBox(height: OrdoSpacing.md),
                 if (items.isEmpty)
                   Text(l10n.opsCountEmpty, style: OrdoTypography.bodySmall),
-                for (final (index, item) in items.indexed)
-                  _ItemRow(
-                    title: item.variant.title,
-                    subtitle: item.imei ?? '${item.counted} / ${item.expected}',
-                    qty: item.unitId == null ? item.counted : null,
-                    onQty: (v) => _set(index, v),
-                    trailing: item.unitId == null
-                        ? null
-                        : Checkbox(
-                            value: item.counted > 0,
-                            onChanged: (v) => _set(index, v ?? false ? 1 : 0),
-                          ),
-                  ),
               ],
+              itemCount: items.length,
+              itemBuilder: (_, index) {
+                final item = items[index];
+                return _ItemRow(
+                  title: item.variant.title,
+                  subtitle: item.imei ?? '${item.counted} / ${item.expected}',
+                  qty: item.unitId == null ? item.counted : null,
+                  onQty: (v) => _set(index, v),
+                  trailing: item.unitId == null
+                      ? null
+                      : Checkbox(
+                          value: item.counted > 0,
+                          onChanged: (v) => _set(index, v ?? false ? 1 : 0),
+                        ),
+                );
+              },
             ),
       bottom: OrdoButton(
         label: l10n.opsCountFinish,

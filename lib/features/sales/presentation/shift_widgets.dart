@@ -675,30 +675,33 @@ class ExpensesScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l10n.expenseAdd),
       ),
-      body: ListView(
+      body: OrdoLazyList(
         padding: const EdgeInsets.all(OrdoSpacing.screen),
-        children: [
+        header: [
           _Line(l10n.expensesMonth, total.format()),
           const SizedBox(height: OrdoSpacing.sm),
-          for (final e in expenses)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                expenseLabel(l10n, e.category),
-                style: OrdoTypography.label,
-              ),
-              subtitle: Text(
-                [
-                  dates.formatMediumDate(e.spentAt.toLocal()),
-                  ?e.note,
-                ].join(' · '),
-              ),
-              trailing: Text(
-                e.amount.format(),
-                style: OrdoTypography.amountSmall,
-              ),
-            ),
         ],
+        itemCount: expenses.length,
+        itemBuilder: (_, i) {
+          final e = expenses[i];
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              expenseLabel(l10n, e.category),
+              style: OrdoTypography.label,
+            ),
+            subtitle: Text(
+              [
+                dates.formatMediumDate(e.spentAt.toLocal()),
+                ?e.note,
+              ].join(' · '),
+            ),
+            trailing: Text(
+              e.amount.format(),
+              style: OrdoTypography.amountSmall,
+            ),
+          );
+        },
       ),
     );
   }

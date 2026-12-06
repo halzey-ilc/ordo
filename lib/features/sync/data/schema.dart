@@ -150,6 +150,10 @@ const ordoSchema = Schema([
       Index('imei1', [IndexedColumn('imei1')]),
       Index('imei2', [IndexedColumn('imei2')]),
       Index('variant', [IndexedColumn('variant_id')]),
+      Index('location_status', [
+        IndexedColumn('location_id'),
+        IndexedColumn('status'),
+      ]),
     ],
   ),
   Table(
@@ -163,23 +167,36 @@ const ordoSchema = Schema([
     ],
     indexes: [
       Index('variant', [IndexedColumn('variant_id')]),
+      Index('location_variant', [
+        IndexedColumn('location_id'),
+        IndexedColumn('variant_id'),
+      ]),
     ],
   ),
-  Table('shifts', [
-    Column.text('org_id'),
-    Column.text('location_id'),
-    Column.text('status'),
-    Column.text('currency'),
-    Column.integer('opening_cash_minor'),
-    Column.integer('counted_cash_minor'),
-    Column.integer('expected_cash_minor'),
-    Column.text('opened_by'),
-    Column.text('opened_at'),
-    Column.text('closed_by'),
-    Column.text('closed_at'),
-    Column.text('created_at'),
-    Column.text('updated_at'),
-  ]),
+  Table(
+    'shifts',
+    [
+      Column.text('org_id'),
+      Column.text('location_id'),
+      Column.text('status'),
+      Column.text('currency'),
+      Column.integer('opening_cash_minor'),
+      Column.integer('counted_cash_minor'),
+      Column.integer('expected_cash_minor'),
+      Column.text('opened_by'),
+      Column.text('opened_at'),
+      Column.text('closed_by'),
+      Column.text('closed_at'),
+      Column.text('created_at'),
+      Column.text('updated_at'),
+    ],
+    indexes: [
+      Index('location_status', [
+        IndexedColumn('location_id'),
+        IndexedColumn('status'),
+      ]),
+    ],
+  ),
   Table(
     'sales',
     [
@@ -201,6 +218,11 @@ const ordoSchema = Schema([
     ],
     indexes: [
       Index('completed', [IndexedColumn('completed_at')]),
+      Index('location_completed', [
+        IndexedColumn('location_id'),
+        IndexedColumn('completed_at'),
+      ]),
+      Index('shift', [IndexedColumn('shift_id')]),
     ],
   ),
   Table(
@@ -310,21 +332,29 @@ const ordoSchema = Schema([
     ],
     indexes: [
       Index('debt', [IndexedColumn('debt_id')]),
+      Index('shift', [IndexedColumn('shift_id')]),
     ],
   ),
-  Table('refunds', [
-    Column.text('org_id'),
-    Column.text('sale_id'),
-    Column.text('location_id'),
-    Column.text('shift_id'),
-    Column.text('kind'),
-    Column.text('reason'),
-    Column.text('method'),
-    Column.integer('amount_minor'),
-    Column.text('currency'),
-    Column.text('created_by'),
-    Column.text('created_at'),
-  ]),
+  Table(
+    'refunds',
+    [
+      Column.text('org_id'),
+      Column.text('sale_id'),
+      Column.text('location_id'),
+      Column.text('shift_id'),
+      Column.text('kind'),
+      Column.text('reason'),
+      Column.text('method'),
+      Column.integer('amount_minor'),
+      Column.text('currency'),
+      Column.text('created_by'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('sale', [IndexedColumn('sale_id')]),
+      Index('shift', [IndexedColumn('shift_id')]),
+    ],
+  ),
   Table(
     'refund_lines',
     [
@@ -339,31 +369,44 @@ const ordoSchema = Schema([
       Index('line', [IndexedColumn('sale_line_id')]),
     ],
   ),
-  Table('expenses', [
-    Column.text('org_id'),
-    Column.text('location_id'),
-    Column.text('shift_id'),
-    Column.text('category'),
-    Column.integer('amount_minor'),
-    Column.text('currency'),
-    Column.text('spent_at'),
-    Column.text('note'),
-    Column.text('created_by'),
-    Column.text('created_at'),
-  ]),
+  Table(
+    'expenses',
+    [
+      Column.text('org_id'),
+      Column.text('location_id'),
+      Column.text('shift_id'),
+      Column.text('category'),
+      Column.integer('amount_minor'),
+      Column.text('currency'),
+      Column.text('spent_at'),
+      Column.text('note'),
+      Column.text('created_by'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('spent', [IndexedColumn('spent_at')]),
+      Index('shift', [IndexedColumn('shift_id')]),
+    ],
+  ),
   // Перемещения в пути: приходят с сервера, отправленные пишутся сразу.
-  Table('transfers', [
-    Column.text('org_id'),
-    Column.text('from_location_id'),
-    Column.text('to_location_id'),
-    Column.text('status'),
-    Column.text('note'),
-    Column.text('sent_at'),
-    Column.text('received_at'),
-    Column.text('created_by'),
-    Column.text('created_at'),
-    Column.text('updated_at'),
-  ]),
+  Table(
+    'transfers',
+    [
+      Column.text('org_id'),
+      Column.text('from_location_id'),
+      Column.text('to_location_id'),
+      Column.text('status'),
+      Column.text('note'),
+      Column.text('sent_at'),
+      Column.text('received_at'),
+      Column.text('created_by'),
+      Column.text('created_at'),
+      Column.text('updated_at'),
+    ],
+    indexes: [
+      Index('status', [IndexedColumn('status')]),
+    ],
+  ),
   Table(
     'transfer_lines',
     [

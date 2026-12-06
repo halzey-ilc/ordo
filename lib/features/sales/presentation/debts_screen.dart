@@ -61,14 +61,14 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
           ],
         ),
       ),
-      body: ListView(
+      body: OrdoLazyList(
         padding: const EdgeInsets.fromLTRB(
           OrdoSpacing.screen,
           OrdoSpacing.xs,
           OrdoSpacing.screen,
           OrdoSpacing.xl,
         ),
-        children: [
+        header: [
           Container(
             padding: const EdgeInsets.all(OrdoSpacing.lg),
             decoration: const BoxDecoration(
@@ -134,11 +134,12 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                 style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
               ),
             ),
-          for (final debt in shown) ...[
-            _DebtTile(debt: debt, today: today),
-            const SizedBox(height: OrdoSpacing.sm),
-          ],
         ],
+        itemCount: shown.length,
+        itemBuilder: (_, i) => Padding(
+          padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
+          child: _DebtTile(debt: shown[i], today: today),
+        ),
       ),
     );
   }

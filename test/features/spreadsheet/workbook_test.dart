@@ -74,7 +74,7 @@ void main() {
     ]);
     final sheet = parseImport(bytes).sheet!;
     expect(sheet.rows.map((r) => r.product), ['Зарядка 20W', 'Galaxy A55']);
-    expect(sheet.rows[0].salePrice, Money(125050, Currency.kgs));
+    expect(sheet.rows[0].salePrice, const Money(125050, Currency.kgs));
     expect(sheet.rows[0].cost, _som(600));
     expect(sheet.rows[1].serial, isTrue);
     expect(sheet.errors.map((e) => (e.line, e.issue)), [
