@@ -54,6 +54,25 @@ final class CartLine {
       other.unitId == null &&
       variant.variantId == other.variant.variantId;
 
+  /// Строка со скидкой [percent] % от розницы; 0 — без скидки. Цена за
+  /// штуку округляется до целых сомов. Без права продавать ниже минимальной
+  /// цена не опускается ниже неё — тогда второе значение `true`.
+  (CartLine, bool) withPercentDiscount(
+    int percent, {
+    required bool canGoBelowMin,
+  }) {
+    if (percent <= 0) return (copyWith(clearDiscount: true), false);
+    var unit = unitPrice.discountByPercent(percent * 100).roundToMajor();
+    final min = variant.minPrice;
+    final clamped = !canGoBelowMin && min.isPositive && unit < min;
+    if (clamped) unit = min;
+    final off = gross - unit.times(qty);
+    final line = off.isPositive
+        ? copyWith(discount: off)
+        : copyWith(clearDiscount: true);
+    return (line, clamped);
+  }
+
   CartLine copyWith({int? qty, Money? discount, bool clearDiscount = false}) =>
       CartLine(
         variant: variant,

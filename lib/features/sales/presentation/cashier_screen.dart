@@ -754,10 +754,21 @@ class _Footer extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  l10n.cashierDiscount(state.discount.format()),
-                  style: OrdoTypography.caption.copyWith(
-                    color: OrdoColors.muted,
+                // Нажатие — скидка процентом на весь чек.
+                InkWell(
+                  borderRadius: OrdoRadii.smAll,
+                  onTap: state.lines.isEmpty
+                      ? null
+                      : () => showCartDiscountSheet(context),
+                  child: Padding(
+                    padding: const EdgeInsets.all(OrdoSpacing.xs),
+                    child: Text(
+                      l10n.cashierDiscount(state.discount.format()),
+                      style: OrdoTypography.caption.copyWith(
+                        color: OrdoColors.info,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
                   ),
                 ),
               ],

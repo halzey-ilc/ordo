@@ -201,6 +201,25 @@ class CashierViewModel extends _$CashierViewModel {
     state = state.copyWith(lines: lines);
   }
 
+  /// Скидка [percent] % от розницы на все строки чека; 0 — снять скидки.
+  /// Цена за штуку округляется до целых сомов. Без права продавать ниже
+  /// минимальной цена не опускается ниже неё. Возвращает `true`, если
+  /// хотя бы одна строка упёрлась в минимум.
+  bool discountAll(int percent, {required bool canGoBelowMin}) {
+    var clamped = false;
+    final lines = <CartLine>[];
+    for (final line in state.lines) {
+      final (next, hit) = line.withPercentDiscount(
+        percent,
+        canGoBelowMin: canGoBelowMin,
+      );
+      lines.add(next);
+      clamped |= hit;
+    }
+    state = state.copyWith(lines: lines);
+    return clamped;
+  }
+
   void removeLine(int index) {
     final lines = [...state.lines]..removeAt(index);
     state = state.copyWith(lines: lines);

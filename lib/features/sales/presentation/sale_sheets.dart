@@ -141,16 +141,31 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
     text: '${_line.total.amountMinor ~/ _line.qty ~/ 100}',
   );
 
+  final _percent = TextEditingController();
+
+  /// Скидка вводится процентом от розницы, а не ценой.
+  bool _byPercent = false;
+
   @override
   void dispose() {
     _price.dispose();
+    _percent.dispose();
     super.dispose();
+  }
+
+  /// Цена за штуку: введённая или розница минус процент, округлённая до
+  /// целых сомов — продавцы считают без тыйынов.
+  Money? get _unitPrice {
+    if (!_byPercent) return parseSom(_price.text);
+    final percent = int.tryParse(_percent.text.trim());
+    if (percent == null || percent < 0 || percent > 100) return null;
+    return _line.unitPrice.discountByPercent(percent * 100).roundToMajor();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final price = parseSom(_price.text);
+    final price = _unitPrice;
     final canGoBelow = ref.watch(canDiscountBelowMinProvider).value ?? false;
     final belowMin = price != null && price < _line.variant.minPrice;
     return _SheetBody(
@@ -184,12 +199,38 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
           ),
           const SizedBox(height: OrdoSpacing.md),
         ],
+        OrdoSegmentedControl<bool>(
+          segments: [
+            OrdoSegment(value: false, label: l10n.cashierByPrice),
+            OrdoSegment(value: true, label: l10n.cashierByPercent),
+          ],
+          selected: _byPercent,
+          onChanged: (value) => setState(() => _byPercent = value),
+        ),
+        const SizedBox(height: OrdoSpacing.md),
+        if (_byPercent) ...[
+          Wrap(
+            spacing: OrdoSpacing.sm,
+            children: [
+              for (final p in const [3, 5, 10, 15, 20])
+                ChoiceChip(
+                  label: Text('$p %'),
+                  selected: _percent.text == '$p',
+                  onSelected: (_) => setState(() => _percent.text = '$p'),
+                ),
+            ],
+          ),
+          const SizedBox(height: OrdoSpacing.sm),
+        ],
         OrdoTextField(
-          label: l10n.cashierPriceLabel,
-          controller: _price,
+          label: _byPercent ? l10n.cashierPercentLabel : l10n.cashierPriceLabel,
+          controller: _byPercent ? _percent : _price,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (_) => setState(() {}),
+          helperText: _byPercent && price != null
+              ? l10n.cashierPriceAfterPercent(price.format())
+              : null,
           errorText: belowMin
               ? (canGoBelow
                     ? l10n.cashierBelowMinOwner(_line.variant.minPrice.format())
@@ -541,6 +582,82 @@ class _DebtPaymentSheetState extends State<_DebtPaymentSheet> {
           onPressed: amount == null || !amount.isPositive || tooMuch
               ? null
               : () => Navigator.of(context).pop((_method, amount)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Скидка процентом на весь чек: «−10 % на всё» одним нажатием.
+Future<void> showCartDiscountSheet(BuildContext context) =>
+    _sheet(context, (_) => const _CartDiscountSheet());
+
+class _CartDiscountSheet extends ConsumerStatefulWidget {
+  const new();
+
+  @override
+  ConsumerState<_CartDiscountSheet> createState() => _CartDiscountSheetState();
+}
+
+class _CartDiscountSheetState extends ConsumerState<_CartDiscountSheet> {
+  final _percent = TextEditingController();
+
+  @override
+  void dispose() {
+    _percent.dispose();
+    super.dispose();
+  }
+
+  void _apply(int percent) {
+    final canGoBelow = ref.read(canDiscountBelowMinProvider).value ?? false;
+    final clamped = ref
+        .read(cashierViewModelProvider.notifier)
+        .discountAll(percent, canGoBelowMin: canGoBelow);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    Navigator.of(context).pop();
+    if (clamped) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.cashierDiscountClamped)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Право продавать ниже минимума нужно к моменту нажатия.
+    ref.watch(canDiscountBelowMinProvider);
+    final percent = int.tryParse(_percent.text.trim());
+    final valid = percent != null && percent >= 0 && percent <= 100;
+    return _SheetBody(
+      title: l10n.cashierCartDiscount,
+      children: [
+        Wrap(
+          spacing: OrdoSpacing.sm,
+          runSpacing: OrdoSpacing.sm,
+          children: [
+            for (final p in const [3, 5, 10, 15, 20])
+              ActionChip(label: Text('$p %'), onPressed: () => _apply(p)),
+          ],
+        ),
+        const SizedBox(height: OrdoSpacing.md),
+        OrdoTextField(
+          label: l10n.cashierPercentLabel,
+          controller: _percent,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: OrdoSpacing.lg),
+        OrdoButton(
+          label: l10n.commonSave,
+          onPressed: valid ? () => _apply(percent) : null,
+        ),
+        const SizedBox(height: OrdoSpacing.sm),
+        OrdoButton.secondary(
+          label: l10n.cashierClearDiscount,
+          onPressed: () => _apply(0),
         ),
       ],
     );

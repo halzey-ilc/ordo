@@ -1392,5 +1392,19 @@
   "receiptRate": "Курс доллара",
   "@receiptRate": {"description":"receiptRate"},
   "receiptRateInvalid": "Курс числом: 87,45",
-  "@receiptRateInvalid": {"description":"receiptRateInvalid"}
+  "@receiptRateInvalid": {"description":"receiptRateInvalid"},
+  "cashierByPrice": "Цена",
+  "@cashierByPrice": {"description":"cashierByPrice"},
+  "cashierByPercent": "Скидка %",
+  "@cashierByPercent": {"description":"cashierByPercent"},
+  "cashierPercentLabel": "Скидка, %",
+  "@cashierPercentLabel": {"description":"cashierPercentLabel"},
+  "cashierPriceAfterPercent": "Цена за штуку: {price}",
+  "@cashierPriceAfterPercent": {"description":"cashierPriceAfterPercent","placeholders":{"price":{"type":"String"}}},
+  "cashierCartDiscount": "Скидка на весь чек",
+  "@cashierCartDiscount": {"description":"cashierCartDiscount"},
+  "cashierClearDiscount": "Убрать скидки",
+  "@cashierClearDiscount": {"description":"cashierClearDiscount"},
+  "cashierDiscountClamped": "Часть товаров — по минимальной цене: ниже нельзя",
+  "@cashierDiscountClamped": {"description":"cashierDiscountClamped"}
 }

@@ -36,6 +36,36 @@ final _case = StockVariant(
 );
 
 void main() {
+  group('скидка процентом', () {
+    test('розница минус процент, до целых сомов', () {
+      final line = CartLine(variant: _case, unitPrice: _som(900), qty: 3);
+      final (next, clamped) = line.withPercentDiscount(
+        15,
+        canGoBelowMin: false,
+      );
+      // 900 − 15 % = 765 за штуку.
+      expect(next.total, _som(2295));
+      expect(clamped, isFalse);
+      expect(
+        next.withPercentDiscount(0, canGoBelowMin: false).$1.discount,
+        isNull,
+      );
+    });
+
+    test('без права — не ниже минимальной', () {
+      final line = CartLine(variant: _phone, unitPrice: _som(67990));
+      final (seller, clamped) = line.withPercentDiscount(
+        10,
+        canGoBelowMin: false,
+      );
+      expect(seller.total, _som(65000));
+      expect(clamped, isTrue);
+      final (owner, _) = line.withPercentDiscount(10, canGoBelowMin: true);
+      // 67 990 − 6 799 = 61 191.
+      expect(owner.total, _som(61191));
+    });
+  });
+
   group('SaleDraft', () {
     test('оплата должна сходиться до тыйына', () {
       final lines = [CartLine(variant: _case, unitPrice: _som(900), qty: 2)];

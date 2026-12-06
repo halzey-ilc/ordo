@@ -2015,4 +2015,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get receiptRateInvalid => 'Курс числом: 87,45';
+
+  @override
+  String get cashierByPrice => 'Цена';
+
+  @override
+  String get cashierByPercent => 'Скидка %';
+
+  @override
+  String get cashierPercentLabel => 'Скидка, %';
+
+  @override
+  String cashierPriceAfterPercent(String price) {
+    return 'Цена за штуку: $price';
+  }
+
+  @override
+  String get cashierCartDiscount => 'Скидка на весь чек';
+
+  @override
+  String get cashierClearDiscount => 'Убрать скидки';
+
+  @override
+  String get cashierDiscountClamped =>
+      'Часть товаров — по минимальной цене: ниже нельзя';
 }

@@ -14,6 +14,7 @@ class OrdoTextField extends StatelessWidget {
     this.controller,
     this.hint,
     this.errorText,
+    this.helperText,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -30,6 +31,9 @@ class OrdoTextField extends StatelessWidget {
 
   /// Текст ошибки под полем. `null` — ошибки нет.
   final String? errorText;
+
+  /// Подсказка под полем, например пересчитанная цена.
+  final String? helperText;
 
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -62,7 +66,11 @@ class OrdoTextField extends StatelessWidget {
           autofocus: autofocus,
           enabled: enabled,
           style: OrdoTypography.body,
-          decoration: InputDecoration(hintText: hint, errorText: errorText),
+          decoration: InputDecoration(
+            hintText: hint,
+            errorText: errorText,
+            helperText: helperText,
+          ),
         ),
       ],
     );

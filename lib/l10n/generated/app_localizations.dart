@@ -3615,6 +3615,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Курс числом: 87,45'**
   String get receiptRateInvalid;
+
+  /// cashierByPrice
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена'**
+  String get cashierByPrice;
+
+  /// cashierByPercent
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка %'**
+  String get cashierByPercent;
+
+  /// cashierPercentLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка, %'**
+  String get cashierPercentLabel;
+
+  /// cashierPriceAfterPercent
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена за штуку: {price}'**
+  String cashierPriceAfterPercent(String price);
+
+  /// cashierCartDiscount
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка на весь чек'**
+  String get cashierCartDiscount;
+
+  /// cashierClearDiscount
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать скидки'**
+  String get cashierClearDiscount;
+
+  /// cashierDiscountClamped
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть товаров — по минимальной цене: ниже нельзя'**
+  String get cashierDiscountClamped;
 }
 
 class _AppLocalizationsDelegate
