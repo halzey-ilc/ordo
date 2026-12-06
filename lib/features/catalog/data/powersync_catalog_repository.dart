@@ -27,21 +27,30 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
   // Разные валюты у вариантов: минимальную цену не считаем (см. minPrice).
   // haystack — текст для поиска: SQLite не умеет lower() для кириллицы,
   // поэтому фильтруем в Dart.
+  //
+  // Варианты сводятся по товару одним проходом, потом соединяются с
+  // товарами: прямое соединение с GROUP BY перебирало все варианты на
+  // каждый товар и на 10 000 товаров открывалось полторы минуты.
   static const _productsQuery = '''
     SELECT p.id, p.name, p.brand, p.tracking, p.category_id, p.photo_path,
-           count(v.id) AS variant_count,
-           min(v.sale_price_minor) AS min_price_minor,
-           min(v.price_currency) AS currency,
-           count(DISTINCT v.price_currency) AS currency_count,
-           group_concat(
-             v.name || ' ' || coalesce(v.sku, '') || ' ' ||
-             coalesce(v.barcode, ''), ' '
-           ) AS haystack
+           coalesce(a.variant_count, 0) AS variant_count,
+           a.min_price_minor, a.currency, a.currency_count, a.haystack
     FROM products p
-    LEFT JOIN product_variants v
-      ON v.product_id = p.id AND v.archived_at IS NULL
+    LEFT JOIN (
+      SELECT product_id,
+             count(*) AS variant_count,
+             min(sale_price_minor) AS min_price_minor,
+             min(price_currency) AS currency,
+             count(DISTINCT price_currency) AS currency_count,
+             group_concat(
+               name || ' ' || coalesce(sku, '') || ' ' ||
+               coalesce(barcode, ''), ' '
+             ) AS haystack
+      FROM product_variants
+      WHERE archived_at IS NULL
+      GROUP BY product_id
+    ) a ON a.product_id = p.id
     WHERE p.archived_at IS NULL
-    GROUP BY p.id
     ORDER BY p.name
   ''';
 

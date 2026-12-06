@@ -205,6 +205,90 @@ final class SalesHistoryFamily extends $Family
   String toString() => r'salesHistoryProvider';
 }
 
+/// Один чек по id: открывается из истории, сколько бы ему ни было.
+
+@ProviderFor(saleRecord)
+final saleRecordProvider = SaleRecordFamily._();
+
+/// Один чек по id: открывается из истории, сколько бы ему ни было.
+
+final class SaleRecordProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SaleRecord?>,
+          SaleRecord?,
+          Stream<SaleRecord?>
+        >
+    with $FutureModifier<SaleRecord?>, $StreamProvider<SaleRecord?> {
+  /// Один чек по id: открывается из истории, сколько бы ему ни было.
+  SaleRecordProvider._({
+    required SaleRecordFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'saleRecordProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$saleRecordHash();
+
+  @override
+  String toString() {
+    return r'saleRecordProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<SaleRecord?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<SaleRecord?> create(Ref ref) {
+    final argument = this.argument as String;
+    return saleRecord(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SaleRecordProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$saleRecordHash() => r'cd7ad0a4a40cc5a1b16fe7399295721a36bdaa26';
+
+/// Один чек по id: открывается из истории, сколько бы ему ни было.
+
+final class SaleRecordFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<SaleRecord?>, String> {
+  SaleRecordFamily._()
+    : super(
+        retry: null,
+        name: r'saleRecordProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Один чек по id: открывается из истории, сколько бы ему ни было.
+
+  SaleRecordProvider call(String id) =>
+      SaleRecordProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'saleRecordProvider';
+}
+
 /// Расходы за последние 30 дней.
 
 @ProviderFor(recentExpenses)

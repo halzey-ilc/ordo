@@ -253,90 +253,126 @@ final class PowerSyncShiftRepository implements ShiftRepository {
         ],
       );
 
+  static const _saleTables = ['sales', 'sale_lines', 'refunds', 'refund_lines'];
+
+  static const _saleColumns = '''
+    SELECT s.id, s.completed_at, s.total_minor, c.name
+    FROM sales s LEFT JOIN contacts c ON c.id = s.customer_id
+  ''';
+
   @override
   Stream<List<SaleRecord>> watchSales({
     required DateTime from,
     String? locationId,
   }) => _db
       .watch(
+        // Точку фильтруем в запросе, до LIMIT: иначе чеки других точек
+        // занимали бы место в двухстах последних.
         '''
-        SELECT s.id, s.completed_at, s.total_minor, s.location_id, c.name
-        FROM sales s LEFT JOIN contacts c ON c.id = s.customer_id
+        $_saleColumns
         WHERE s.status = 'completed' AND s.completed_at >= ?
+          AND (? IS NULL OR s.location_id = ?)
         ORDER BY s.completed_at DESC
         LIMIT 200
         ''',
-        parameters: [from.toUtc().toIso8601String().substring(0, 10)],
-        triggerOnTables: const [
-          'sales',
-          'sale_lines',
-          'refunds',
-          'refund_lines',
+        // Сервер и устройство пишут время по-разному (пробел или T),
+        // поэтому в запросе — граница по дате, точная — ниже.
+        parameters: [
+          from.toUtc().toIso8601String().substring(0, 10),
+          locationId,
+          locationId,
         ],
+        triggerOnTables: _saleTables,
       )
-      .asyncMap((rows) async {
-        final result = <SaleRecord>[];
-        for (final row in rows) {
-          if (locationId != null && row['location_id'] != locationId) continue;
-          final at = _parse(row['completed_at']);
-          if (at == null || at.isBefore(from.toUtc())) continue;
-          result.add(await _loadSale(row, at));
-        }
-        return result;
-      });
+      .asyncMap(
+        (rows) async => [
+          for (final sale in await _loadSales(rows))
+            if (!sale.completedAt.isBefore(from.toUtc())) sale,
+        ],
+      );
 
-  Future<SaleRecord> _loadSale(Map<String, Object?> row, DateTime at) async {
-    final id = row['id']! as String;
+  @override
+  Stream<SaleRecord?> watchSale(String id) => _db
+      .watch(
+        "$_saleColumns WHERE s.id = ? AND s.status = 'completed'",
+        parameters: [id],
+        triggerOnTables: _saleTables,
+      )
+      .asyncMap((rows) async => (await _loadSales(rows)).firstOrNull);
+
+  /// Строки, оплаты и возвраты всех чеков страницы — тремя запросами на
+  /// всю страницу, а не тремя на каждый чек: история из двухсот чеков
+  /// обновляется после каждой продажи, и 600 запросов давали заметный лаг.
+  Future<List<SaleRecord>> _loadSales(List<Map<String, Object?>> rows) async {
+    if (rows.isEmpty) return const [];
+    final ids = jsonEncode([for (final r in rows) r['id']]);
     final lines = await _db.getAll(
       '''
-      SELECT sl.id, sl.qty, sl.total_minor, p.name, v.name AS variant,
-             su.imei1,
-             (SELECT COALESCE(SUM(rl.qty), 0) FROM refund_lines rl
-               WHERE rl.sale_line_id = sl.id) AS refunded
+      SELECT sl.id, sl.sale_id, sl.qty, sl.total_minor, p.name,
+             v.name AS variant, su.imei1, COALESCE(r.qty, 0) AS refunded
       FROM sale_lines sl
       LEFT JOIN product_variants v ON v.id = sl.variant_id
       LEFT JOIN products p ON p.id = v.product_id
       LEFT JOIN serial_units su ON su.id = sl.serial_unit_id
-      WHERE sl.sale_id = ?
+      LEFT JOIN (
+        SELECT sale_line_id, SUM(qty) AS qty FROM refund_lines
+        GROUP BY sale_line_id
+      ) r ON r.sale_line_id = sl.id
+      WHERE sl.sale_id IN (SELECT value FROM json_each(?))
       ORDER BY sl.created_at
       ''',
-      [id],
+      [ids],
     );
     final payments = await _db.getAll(
-      'SELECT method, SUM(amount_minor) AS v FROM payments WHERE sale_id = ? '
-      'GROUP BY method',
-      [id],
+      'SELECT sale_id, method, SUM(amount_minor) AS v FROM payments '
+      'WHERE sale_id IN (SELECT value FROM json_each(?)) '
+      'GROUP BY sale_id, method',
+      [ids],
     );
-    final refunded = await _db.get(
-      'SELECT COALESCE(SUM(amount_minor), 0) AS v FROM refunds '
-      'WHERE sale_id = ?',
-      [id],
+    final refunds = await _db.getAll(
+      'SELECT sale_id, SUM(amount_minor) AS v FROM refunds '
+      'WHERE sale_id IN (SELECT value FROM json_each(?)) GROUP BY sale_id',
+      [ids],
     );
-    return SaleRecord(
-      id: id,
-      completedAt: at,
-      total: _som(row['total_minor']),
-      customerName: row['name'] as String?,
-      refunded: _som(refunded['v']),
-      payments: {
-        for (final p in payments) p['method']! as String: _som(p['v']),
-      },
-      lines: [
-        for (final l in lines)
-          SaleLineRecord(
-            id: l['id']! as String,
-            title: switch ((l['name'] as String?, l['variant'] as String?)) {
-              (final n?, final v?) when v.isNotEmpty => '$n · $v',
-              (final n?, _) => n,
-              _ => '—',
-            },
-            qty: (l['qty'] as num?)?.toInt() ?? 1,
-            refundedQty: (l['refunded'] as num?)?.toInt() ?? 0,
-            total: _som(l['total_minor']),
-            imei: l['imei1'] as String?,
+    final linesBySale = <String, List<SaleLineRecord>>{};
+    for (final l in lines) {
+      (linesBySale[l['sale_id']! as String] ??= []).add(
+        SaleLineRecord(
+          id: l['id']! as String,
+          title: switch ((l['name'] as String?, l['variant'] as String?)) {
+            (final n?, final v?) when v.isNotEmpty => '$n · $v',
+            (final n?, _) => n,
+            _ => '—',
+          },
+          qty: (l['qty'] as num?)?.toInt() ?? 1,
+          refundedQty: (l['refunded'] as num?)?.toInt() ?? 0,
+          total: _som(l['total_minor']),
+          imei: l['imei1'] as String?,
+        ),
+      );
+    }
+    final paymentsBySale = <String, Map<String, Money>>{};
+    for (final p in payments) {
+      (paymentsBySale[p['sale_id']! as String] ??= {})[p['method']! as String] =
+          _som(p['v']);
+    }
+    final refundedBySale = {
+      for (final r in refunds) r['sale_id']! as String: _som(r['v']),
+    };
+    return [
+      for (final row in rows)
+        if (_parse(row['completed_at']) case final at?)
+          SaleRecord(
+            id: row['id']! as String,
+            completedAt: at,
+            total: _som(row['total_minor']),
+            customerName: row['name'] as String?,
+            refunded:
+                refundedBySale[row['id']] ?? const Money.zero(Currency.kgs),
+            payments: paymentsBySale[row['id']] ?? const {},
+            lines: linesBySale[row['id']] ?? const [],
           ),
-      ],
-    );
+    ];
   }
 
   @override

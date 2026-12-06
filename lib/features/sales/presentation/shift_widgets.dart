@@ -547,7 +547,30 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
 
   /// Обмен: выбранные строки идут в зачёт, касса открывается для
   /// нового товара. Проводится всё вместе, когда новый чек оплачен.
-  void _startExchange(SaleRecord sale) {
+  Future<void> _startExchange(SaleRecord sale) async {
+    final l10n = AppLocalizations.of(context);
+    // В кассе уже идёт другой обмен: молча заменить — потерять его чек.
+    final current = ref.read(cashierViewModelProvider).exchange;
+    if (current != null && current.sale.id != sale.id) {
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.exchangeReplaceTitle),
+          content: Text(l10n.exchangeReplaceBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.exchangeReplace),
+            ),
+          ],
+        ),
+      );
+      if (replace != true || !mounted) return;
+    }
     ref
         .read(cashierViewModelProvider.notifier)
         .startExchange(ExchangeReturn(sale: sale, lines: Map.of(_refund)));
@@ -559,8 +582,7 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final sales = ref.watch(salesHistoryProvider(90)).value ?? const [];
-    final sale = sales.where((s) => s.id == widget.saleId).firstOrNull;
+    final sale = ref.watch(saleRecordProvider(widget.saleId)).value;
     if (sale == null) {
       return const Scaffold(backgroundColor: OrdoColors.background);
     }

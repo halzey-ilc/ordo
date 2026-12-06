@@ -30,6 +30,11 @@ Stream<List<SaleRecord>> salesHistory(Ref ref, int days) {
       );
 }
 
+/// Один чек по id: открывается из истории, сколько бы ему ни было.
+@riverpod
+Stream<SaleRecord?> saleRecord(Ref ref, String id) =>
+    ref.watch(shiftRepositoryProvider).watchSale(id);
+
 /// Расходы за последние 30 дней.
 @riverpod
 Stream<List<Expense>> recentExpenses(Ref ref) {

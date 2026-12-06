@@ -3909,6 +3909,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Готово: {count} IMEI'**
   String ocrLiveDone(int count);
+
+  /// exchangeReplaceTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'В кассе уже идёт обмен'**
+  String get exchangeReplaceTitle;
+
+  /// exchangeReplaceBody
+  ///
+  /// In ru, this message translates to:
+  /// **'Начатый обмен и его новый чек будут сброшены. Начать новый обмен?'**
+  String get exchangeReplaceBody;
+
+  /// exchangeReplace
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать новый'**
+  String get exchangeReplace;
 }
 
 class _AppLocalizationsDelegate

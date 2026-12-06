@@ -1490,5 +1490,11 @@
   "ocrLiveFound": "Найдено. Второй IMEI ищу — или нажмите «Готово»",
   "@ocrLiveFound": {"description":"ocrLiveFound"},
   "ocrLiveDone": "Готово: {count} IMEI",
-  "@ocrLiveDone": {"description":"ocrLiveDone","placeholders":{"count":{"type":"int"}}}
+  "@ocrLiveDone": {"description":"ocrLiveDone","placeholders":{"count":{"type":"int"}}},
+  "exchangeReplaceTitle": "В кассе уже идёт обмен",
+  "@exchangeReplaceTitle": {"description":"exchangeReplaceTitle"},
+  "exchangeReplaceBody": "Начатый обмен и его новый чек будут сброшены. Начать новый обмен?",
+  "@exchangeReplaceBody": {"description":"exchangeReplaceBody"},
+  "exchangeReplace": "Начать новый",
+  "@exchangeReplace": {"description":"exchangeReplace"}
 }

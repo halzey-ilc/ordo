@@ -205,6 +205,9 @@ abstract interface class ShiftRepository {
     String? locationId,
   });
 
+  /// Один чек любой давности: экран чека из истории.
+  Stream<SaleRecord?> watchSale(String id);
+
   /// [lines] — id строки чека → сколько штук вернуть.
   Future<Result<Money, ShiftFailure>> refund(
     SaleRecord sale,

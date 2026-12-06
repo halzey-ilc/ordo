@@ -2182,4 +2182,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String ocrLiveDone(int count) {
     return 'Готово: $count IMEI';
   }
+
+  @override
+  String get exchangeReplaceTitle => 'В кассе уже идёт обмен';
+
+  @override
+  String get exchangeReplaceBody =>
+      'Начатый обмен и его новый чек будут сброшены. Начать новый обмен?';
+
+  @override
+  String get exchangeReplace => 'Начать новый';
 }

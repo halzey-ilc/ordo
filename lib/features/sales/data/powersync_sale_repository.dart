@@ -580,16 +580,35 @@ final class PowerSyncSaleRepository implements SaleRepository {
     final previous = start.subtract(Duration(days: days));
     return _db
         .watch(
+          // Прибыль — одной сводкой по строкам и только за текущий период:
+          // подзапрос на каждый чек за 30 дней стоил полсекунды.
           '''
-          SELECT s.id, s.completed_at, s.total_minor, s.location_id,
-                 (SELECT SUM(sl.total_minor - c.unit_cost_minor * sl.qty)
-                    FROM sale_lines sl
-                    JOIN sale_line_costs c ON c.id = sl.id
-                   WHERE sl.sale_id = s.id) AS profit_minor
+          SELECT s.id, s.completed_at, s.total_minor, pr.profit_minor
           FROM sales s
+          LEFT JOIN (
+            SELECT sl.sale_id,
+                   SUM(sl.total_minor - c.unit_cost_minor * sl.qty)
+                     AS profit_minor
+            -- CROSS JOIN держит порядок: сначала чеки периода по индексу
+            -- даты, потом их строки. Иначе SQLite шёл по всем строкам.
+            FROM sales s2
+            CROSS JOIN sale_lines sl ON sl.sale_id = s2.id
+            JOIN sale_line_costs c ON c.id = sl.id
+            WHERE s2.status = 'completed' AND s2.completed_at >= ?
+              AND (? IS NULL OR s2.location_id = ?)
+            GROUP BY sl.sale_id
+          ) pr ON pr.sale_id = s.id
           WHERE s.status = 'completed' AND s.completed_at >= ?
+            AND (? IS NULL OR s.location_id = ?)
           ''',
-          parameters: [_date(previous.subtract(const Duration(days: 1)))],
+          parameters: [
+            _date(start.subtract(const Duration(days: 1))),
+            locationId,
+            locationId,
+            _date(previous.subtract(const Duration(days: 1))),
+            locationId,
+            locationId,
+          ],
           triggerOnTables: const ['sales', 'sale_lines', 'sale_line_costs'],
         )
         .asyncMap((rows) async {
@@ -600,9 +619,6 @@ final class PowerSyncSaleRepository implements SaleRepository {
           var checks = 0;
           final daily = List.filled(days, 0);
           for (final row in rows) {
-            if (locationId != null && row['location_id'] != locationId) {
-              continue;
-            }
             final at = _parse(row['completed_at']);
             if (at == null) continue;
             final total = row['total_minor'] as int? ?? 0;

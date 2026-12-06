@@ -91,7 +91,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   CodeScanner(onCode: _onCode, paused: state.prompt != null),
                   Positioned(
                     top: OrdoSpacing.sm,
-                    right: OrdoSpacing.sm,
+                    // Правый угол занят фонариком сканера.
+                    right: OrdoSpacing.sm + 48,
                     child: OcrImeiButton(dark: true, onImeis: _onImeis),
                   ),
                   Positioned(
