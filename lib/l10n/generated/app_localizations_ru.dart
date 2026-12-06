@@ -2085,4 +2085,82 @@ class AppLocalizationsRu extends AppLocalizations {
   String alertShortageDetails(String amount, int qty) {
     return 'На $amount, не хватает $qty шт.';
   }
+
+  @override
+  String get auditTitle => 'Журнал действий';
+
+  @override
+  String get auditSale => 'Продажа';
+
+  @override
+  String get auditSaleLine => 'Строка чека';
+
+  @override
+  String get auditPayment => 'Оплата';
+
+  @override
+  String get auditRefund => 'Возврат';
+
+  @override
+  String get auditTradeIn => 'Trade-in';
+
+  @override
+  String get auditUnit => 'Телефон';
+
+  @override
+  String get auditCost => 'Себестоимость';
+
+  @override
+  String get auditProduct => 'Товар';
+
+  @override
+  String get auditMember => 'Сотрудник';
+
+  @override
+  String get auditShift => 'Смена';
+
+  @override
+  String get auditDebt => 'Долг';
+
+  @override
+  String get auditExpense => 'Расход';
+
+  @override
+  String get auditReceipt => 'Приход';
+
+  @override
+  String get auditTransfer => 'Перемещение';
+
+  @override
+  String get auditWriteOff => 'Списание';
+
+  @override
+  String get auditInventory => 'Ревизия';
+
+  @override
+  String get auditRate => 'Курс';
+
+  @override
+  String get auditInsert => 'создано';
+
+  @override
+  String get auditUpdate => 'изменено';
+
+  @override
+  String get auditDelete => 'удалено';
+
+  @override
+  String get auditSystem => 'Система';
+
+  @override
+  String get auditOffline => 'Журнал открывается только с интернетом';
+
+  @override
+  String get auditNotAllowed => 'Журнал видит только владелец и администратор';
+
+  @override
+  String get auditEmpty => 'Записей пока нет';
+
+  @override
+  String get commonRetry => 'Повторить';
 }

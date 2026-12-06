@@ -3723,6 +3723,162 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'На {amount}, не хватает {qty} шт.'**
   String alertShortageDetails(String amount, int qty);
+
+  /// auditTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал действий'**
+  String get auditTitle;
+
+  /// auditSale
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа'**
+  String get auditSale;
+
+  /// auditSaleLine
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка чека'**
+  String get auditSaleLine;
+
+  /// auditPayment
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата'**
+  String get auditPayment;
+
+  /// auditRefund
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат'**
+  String get auditRefund;
+
+  /// auditTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in'**
+  String get auditTradeIn;
+
+  /// auditUnit
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get auditUnit;
+
+  /// auditCost
+  ///
+  /// In ru, this message translates to:
+  /// **'Себестоимость'**
+  String get auditCost;
+
+  /// auditProduct
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар'**
+  String get auditProduct;
+
+  /// auditMember
+  ///
+  /// In ru, this message translates to:
+  /// **'Сотрудник'**
+  String get auditMember;
+
+  /// auditShift
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена'**
+  String get auditShift;
+
+  /// auditDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг'**
+  String get auditDebt;
+
+  /// auditExpense
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get auditExpense;
+
+  /// auditReceipt
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход'**
+  String get auditReceipt;
+
+  /// auditTransfer
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемещение'**
+  String get auditTransfer;
+
+  /// auditWriteOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Списание'**
+  String get auditWriteOff;
+
+  /// auditInventory
+  ///
+  /// In ru, this message translates to:
+  /// **'Ревизия'**
+  String get auditInventory;
+
+  /// auditRate
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс'**
+  String get auditRate;
+
+  /// auditInsert
+  ///
+  /// In ru, this message translates to:
+  /// **'создано'**
+  String get auditInsert;
+
+  /// auditUpdate
+  ///
+  /// In ru, this message translates to:
+  /// **'изменено'**
+  String get auditUpdate;
+
+  /// auditDelete
+  ///
+  /// In ru, this message translates to:
+  /// **'удалено'**
+  String get auditDelete;
+
+  /// auditSystem
+  ///
+  /// In ru, this message translates to:
+  /// **'Система'**
+  String get auditSystem;
+
+  /// auditOffline
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал открывается только с интернетом'**
+  String get auditOffline;
+
+  /// auditNotAllowed
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал видит только владелец и администратор'**
+  String get auditNotAllowed;
+
+  /// auditEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей пока нет'**
+  String get auditEmpty;
+
+  /// commonRetry
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get commonRetry;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/audit/audit.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/spreadsheet/spreadsheet.dart';
 import 'package:ordo/features/stock/stock.dart';
@@ -92,6 +93,17 @@ class MoreScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (ref.watch(isManagerProvider).value ?? false)
+                  ListTile(
+                    leading: const Icon(Icons.history_outlined),
+                    title: Text(l10n.auditTitle, style: OrdoTypography.label),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AuditScreen(),
+                      ),
+                    ),
+                  ),
                 ListTile(
                   leading: const Icon(Icons.payments_outlined),
                   title: Text(l10n.expensesTitle, style: OrdoTypography.label),
