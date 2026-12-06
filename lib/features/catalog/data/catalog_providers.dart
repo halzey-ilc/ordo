@@ -1,4 +1,5 @@
 import 'package:ordo/features/auth/auth.dart';
+import 'package:ordo/features/catalog/data/barcode_lookup.dart';
 import 'package:ordo/features/catalog/data/powersync_catalog_repository.dart';
 import 'package:ordo/features/catalog/domain/catalog_repository.dart';
 import 'package:ordo/features/sync/sync.dart';
@@ -14,3 +15,7 @@ CatalogRepository catalogRepository(Ref ref) {
     currentUserId: () => auth.currentUser?.id,
   );
 }
+
+@Riverpod(keepAlive: true)
+BarcodeLookup barcodeLookup(Ref ref) =>
+    BarcodeLookup.supabase(ref.watch(supabaseClientProvider));

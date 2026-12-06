@@ -61,10 +61,18 @@ final class _VariantForm {
 
 /// Новый товар или правка: название, бренд, категория, варианты.
 class ProductEditorScreen extends ConsumerStatefulWidget {
-  const new({required this.onDone, this.productId, super.key});
+  const new({
+    required this.onDone,
+    this.productId,
+    this.initialBarcode,
+    super.key,
+  });
 
   /// `null` — новый товар.
   final String? productId;
+
+  /// Новый товар из прихода: код, который не нашёлся в каталоге.
+  final String? initialBarcode;
   final VoidCallback onDone;
 
   @override
@@ -86,9 +94,32 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
     if (widget.productId case final id?) {
       unawaited(_load(id));
     } else {
-      _variants.add(_VariantForm());
+      final form = _VariantForm();
+      _variants.add(form);
       _loaded = true;
+      if (widget.initialBarcode case final code?) {
+        form.barcode.text = code;
+        unawaited(_fillFromBarcode(code));
+      }
     }
+  }
+
+  /// Новый товар по штрихкоду: название, бренд и учёт из общей базы.
+  /// Уже введённое не трогаем.
+  Future<void> _fillFromBarcode(String code) async {
+    if (widget.productId != null || _name.text.trim().isNotEmpty) return;
+    final info = await ref.read(barcodeLookupProvider).find(code);
+    if (info == null || !mounted || _name.text.trim().isNotEmpty) return;
+    setState(() {
+      _name.text = info.name;
+      if (_brand.text.trim().isEmpty) _brand.text = info.brand ?? '';
+      if (info.serial case final serial?) {
+        _tracking = serial ? .serial : .quantity;
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).catalogFoundInBase)),
+    );
   }
 
   Future<void> _load(String id) async {
@@ -246,6 +277,7 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
                 for (final (index, form) in _variants.indexed) ...[
                   _VariantEditor(
                     form: form,
+                    onBarcode: _fillFromBarcode,
                     fields: fields,
                     hasError: state.variantIndex == index,
                     onRemove: _variants.length > 1
@@ -289,7 +321,11 @@ class _VariantEditor extends StatelessWidget {
     required this.hasError,
     required this.onRemove,
     required this.onAttributeChanged,
+    required this.onBarcode,
   });
+
+  /// Штрихкод введён: заполнить новый товар из общей базы.
+  final ValueChanged<String> onBarcode;
 
   final _VariantForm form;
   final List<CustomField> fields;
@@ -360,6 +396,8 @@ class _VariantEditor extends StatelessWidget {
                     label: l10n.catalogBarcode,
                     controller: form.barcode,
                     keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: onBarcode,
                   ),
                 ),
                 const SizedBox(width: OrdoSpacing.sm),

@@ -2163,4 +2163,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonRetry => 'Повторить';
+
+  @override
+  String get catalogFoundInBase =>
+      'Название из общей базы штрихкодов — проверьте и добавьте цену';
 }

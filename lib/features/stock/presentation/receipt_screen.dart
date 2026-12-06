@@ -21,7 +21,7 @@ class ReceiptScreen extends ConsumerStatefulWidget {
   final VoidCallback onClose;
 
   /// Код не найден: открыть создание товара.
-  final VoidCallback onCreateProduct;
+  final ValueChanged<String> onCreateProduct;
 
   @override
   ConsumerState<ReceiptScreen> createState() => _ReceiptScreenState();
@@ -358,7 +358,7 @@ class _PromptCard extends ConsumerWidget {
   final ReceiptPrompt prompt;
   final TextEditingController cost;
   final VoidCallback onPickModel;
-  final VoidCallback onCreateProduct;
+  final ValueChanged<String> onCreateProduct;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -446,7 +446,7 @@ class _PromptCard extends ConsumerWidget {
               const SizedBox(height: OrdoSpacing.md),
               OrdoButton(
                 label: l10n.receiptCreateProduct,
-                onPressed: onCreateProduct,
+                onPressed: () => onCreateProduct(code),
               ),
             ],
             ErrorPrompt() => const <Widget>[],

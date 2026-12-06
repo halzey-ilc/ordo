@@ -3879,6 +3879,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Повторить'**
   String get commonRetry;
+
+  /// catalogFoundInBase
+  ///
+  /// In ru, this message translates to:
+  /// **'Название из общей базы штрихкодов — проверьте и добавьте цену'**
+  String get catalogFoundInBase;
 }
 
 class _AppLocalizationsDelegate

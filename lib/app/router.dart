@@ -163,8 +163,10 @@ GoRouter appRouter(Ref ref) {
                   routes: [
                     GoRoute(
                       path: 'new',
-                      builder: (context, state) =>
-                          ProductEditorScreen(onDone: () => context.pop()),
+                      builder: (context, state) => ProductEditorScreen(
+                        initialBarcode: state.uri.queryParameters['barcode'],
+                        onDone: () => context.pop(),
+                      ),
                     ),
                     GoRoute(
                       path: 'product/:id',
@@ -231,7 +233,13 @@ GoRouter appRouter(Ref ref) {
           path: AppRoutes.receipt,
           builder: (context, state) => ReceiptScreen(
             onClose: () => context.pop(),
-            onCreateProduct: () => context.push(AppRoutes.productNew),
+            // Код из прихода: товар заполнится по общей базе штрихкодов.
+            onCreateProduct: (code) => context.push(
+              Uri(
+                path: AppRoutes.productNew,
+                queryParameters: {'barcode': code},
+              ).toString(),
+            ),
           ),
         ),
         GoRoute(

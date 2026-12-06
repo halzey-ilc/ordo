@@ -1480,5 +1480,7 @@
   "auditEmpty": "Записей пока нет",
   "@auditEmpty": {"description":"auditEmpty"},
   "commonRetry": "Повторить",
-  "@commonRetry": {"description":"commonRetry"}
+  "@commonRetry": {"description":"commonRetry"},
+  "catalogFoundInBase": "Название из общей базы штрихкодов — проверьте и добавьте цену",
+  "@catalogFoundInBase": {"description":"catalogFoundInBase"}
 }
