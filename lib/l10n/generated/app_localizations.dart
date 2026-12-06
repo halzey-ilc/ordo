@@ -3657,6 +3657,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Часть товаров — по минимальной цене: ниже нельзя'**
   String get cashierDiscountClamped;
+
+  /// exchangeAction
+  ///
+  /// In ru, this message translates to:
+  /// **'Обменять на другой товар'**
+  String get exchangeAction;
+
+  /// exchangeBanner
+  ///
+  /// In ru, this message translates to:
+  /// **'Обмен: возврат {count} шт. в зачёт {amount}'**
+  String exchangeBanner(String amount, int count);
+
+  /// exchangeChange
+  ///
+  /// In ru, this message translates to:
+  /// **'Сдача покупателю наличными: {amount}'**
+  String exchangeChange(String amount);
+
+  /// exchangeHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте новый товар: зачёт уменьшит сумму к оплате'**
+  String get exchangeHint;
 }
 
 class _AppLocalizationsDelegate

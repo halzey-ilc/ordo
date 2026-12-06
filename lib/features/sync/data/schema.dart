@@ -359,6 +359,9 @@ const ordoSchema = Schema([
       Column.text('currency'),
       Column.text('created_by'),
       Column.text('created_at'),
+      Column.text('exchange_sale_id'),
+      Column.integer('change_minor'),
+      Column.text('change_method'),
     ],
     indexes: [
       Index('sale', [IndexedColumn('sale_id')]),

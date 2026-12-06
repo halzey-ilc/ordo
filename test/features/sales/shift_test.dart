@@ -146,4 +146,78 @@ void main() {
     expect(docs[2]['shift_id'], shift.id);
     expect(docs[4]['counted_cash_minor'], 560000);
   });
+
+  test('обмен: зачёт, сдача наличными, один документ', () async {
+    await shifts.openShift(location, _som(5000));
+    final shift = (await shifts.watchOpenShift('l1').first)!;
+    await sales.completeSale(
+      location,
+      SaleDraft.create(
+        lines: [CartLine(variant: _case, unitPrice: _som(900), qty: 2)],
+        payments: {PaymentMethod.cash: _som(1800)},
+        allowBelowMin: false,
+      ).valueOrNull!,
+    );
+    final sale =
+        (await shifts.watchSales(from: DateTime.utc(2026, 12, 5)).first).single;
+    final exchange = ExchangeReturn(
+      sale: sale,
+      lines: {sale.lines.single.id: 1},
+    );
+    expect(exchange.credit, _som(900));
+
+    // Меняют один чехол на один по 600: зачёт 600, сдача 300.
+    final draft = SaleDraft.create(
+      lines: [CartLine(variant: _case, unitPrice: _som(600))],
+      payments: const {},
+      allowBelowMin: true,
+      exchange: exchange,
+    ).valueOrNull!;
+    expect(draft.toPay, const Money.zero(Currency.kgs));
+    expect(draft.change, _som(300));
+    expect((await sales.completeSale(location, draft)).isOk, isTrue);
+
+    final summary = await shifts.watchSummary(shift).first;
+    // 5000 + 1800 продажа − 300 сдача.
+    expect(summary.expectedCash, _som(6500));
+    final docs = await documents();
+    expect(docs.map((d) => d['kind']), ['shift_open', 'sale', 'exchange']);
+    final doc = docs.last;
+    expect(doc['sale_id'], sale.id);
+    expect(doc['change_method'], 'cash');
+    final payments = (doc['sale']! as Map)['payments']! as List;
+    expect(payments.single, containsPair('method', 'exchange'));
+    expect(payments.single, containsPair('amount_minor', 60000));
+    final again =
+        (await shifts.watchSales(from: DateTime.utc(2026, 12, 5)).first)
+            .firstWhere((s) => s.id == sale.id);
+    expect(again.lines.single.refundableQty, 1);
+  });
+
+  test('обмен на дороже: зачёт и доплата', () async {
+    final sale = SaleRecord(
+      id: 's0',
+      completedAt: DateTime.utc(2026, 12, 5),
+      total: _som(900),
+      refunded: const Money.zero(Currency.kgs),
+      payments: const {},
+      lines: [
+        SaleLineRecord(
+          id: 'l0',
+          title: 'Чехол',
+          qty: 1,
+          refundedQty: 0,
+          total: _som(900),
+        ),
+      ],
+    );
+    final draft = SaleDraft.create(
+      lines: [CartLine(variant: _case, unitPrice: _som(900), qty: 2)],
+      payments: {PaymentMethod.cash: _som(900)},
+      allowBelowMin: false,
+      exchange: ExchangeReturn(sale: sale, lines: const {'l0': 1}),
+    );
+    expect(draft.valueOrNull?.exchangeUsed, _som(900));
+    expect(draft.valueOrNull?.change, const Money.zero(Currency.kgs));
+  });
 }

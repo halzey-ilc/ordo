@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/app/router.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/core/result/result.dart';
@@ -9,6 +11,7 @@ import 'package:ordo/features/sales/data/sale_providers.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/shift.dart';
 import 'package:ordo/features/sales/presentation/cashier_screen.dart';
+import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
 import 'package:ordo/features/sales/presentation/shift_view_model.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -542,6 +545,17 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
     }
   }
 
+  /// Обмен: выбранные строки идут в зачёт, касса открывается для
+  /// нового товара. Проводится всё вместе, когда новый чек оплачен.
+  void _startExchange(SaleRecord sale) {
+    ref
+        .read(cashierViewModelProvider.notifier)
+        .startExchange(ExchangeReturn(sale: sale, lines: Map.of(_refund)));
+    final router = GoRouter.of(context);
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    router.go(AppRoutes.cashier);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -642,9 +656,24 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(OrdoSpacing.screen),
-                child: OrdoButton(
-                  label: selected ? l10n.refundAction : l10n.refundPick,
-                  onPressed: !selected || _busy ? null : () => _doRefund(sale),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OrdoButton(
+                      label: selected ? l10n.refundAction : l10n.refundPick,
+                      onPressed: !selected || _busy
+                          ? null
+                          : () => _doRefund(sale),
+                    ),
+                    if (selected) ...[
+                      const SizedBox(height: OrdoSpacing.sm),
+                      OrdoButton.secondary(
+                        label: l10n.exchangeAction,
+                        onPressed: _busy ? null : () => _startExchange(sale),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),

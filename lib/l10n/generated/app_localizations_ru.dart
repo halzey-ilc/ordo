@@ -2039,4 +2039,21 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get cashierDiscountClamped =>
       'Часть товаров — по минимальной цене: ниже нельзя';
+
+  @override
+  String get exchangeAction => 'Обменять на другой товар';
+
+  @override
+  String exchangeBanner(String amount, int count) {
+    return 'Обмен: возврат $count шт. в зачёт $amount';
+  }
+
+  @override
+  String exchangeChange(String amount) {
+    return 'Сдача покупателю наличными: $amount';
+  }
+
+  @override
+  String get exchangeHint =>
+      'Добавьте новый товар: зачёт уменьшит сумму к оплате';
 }

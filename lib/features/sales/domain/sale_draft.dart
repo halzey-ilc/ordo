@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
+import 'package:ordo/features/sales/domain/shift.dart';
 
 /// Платёж графика рассрочки.
 @immutable
@@ -25,6 +26,9 @@ final class SaleDraft {
     this.tradeIn,
     this.customer,
     this.debtTerms,
+    this.exchange,
+    this.exchangeUsed,
+    this.change,
   });
 
   static Result<SaleDraft, SaleFailure> create({
@@ -34,6 +38,7 @@ final class SaleDraft {
     TradeIn? tradeIn,
     Customer? customer,
     DebtTerms? debtTerms,
+    ExchangeReturn? exchange,
   }) {
     if (lines.isEmpty) return const Err(CartEmpty());
     if (!allowBelowMin) {
@@ -44,7 +49,12 @@ final class SaleDraft {
     final goods = Money.sum(lines.map((l) => l.total), Currency.kgs);
     final tradeValue = tradeIn?.valuation ?? const Money.zero(Currency.kgs);
     if (tradeValue > goods) return const Err(TradeInTooLarge());
-    final toPay = goods - tradeValue;
+    final afterTrade = goods - tradeValue;
+    // Зачёт обмена покрывает чек целиком или частично; что не
+    // поместилось — сдача покупателю.
+    final credit = exchange?.credit ?? const Money.zero(Currency.kgs);
+    final used = credit < afterTrade ? credit : afterTrade;
+    final toPay = afterTrade - used;
     final paid = {
       for (final MapEntry(:key, :value) in payments.entries)
         if (value.isPositive) key: value,
@@ -63,6 +73,9 @@ final class SaleDraft {
         toPay: toPay,
         tradeIn: tradeIn,
         customer: customer,
+        exchange: exchange,
+        exchangeUsed: exchange == null ? null : used,
+        change: exchange == null ? null : credit - used,
         debtTerms: paid.containsKey(PaymentMethod.debt)
             ? debtTerms ?? const DebtTerms(installment: false)
             : null,
@@ -76,10 +89,19 @@ final class SaleDraft {
   final Customer? customer;
   final DebtTerms? debtTerms;
 
+  /// Обмен по чеку: возвращённые строки и зачёт.
+  final ExchangeReturn? exchange;
+
+  /// Сколько зачёта ушло в этот чек.
+  final Money? exchangeUsed;
+
+  /// Зачёт больше нового чека: столько отдать покупателю наличными.
+  final Money? change;
+
   /// Сумма товаров после скидок.
   final Money goods;
 
-  /// К оплате: товары минус trade-in.
+  /// К оплате: товары минус trade-in и зачёт обмена.
   final Money toPay;
 
   Money? get debtAmount => payments[PaymentMethod.debt];

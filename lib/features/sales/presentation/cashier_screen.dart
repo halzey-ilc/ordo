@@ -76,6 +76,46 @@ class CashierScreen extends ConsumerWidget {
           OrdoSpacing.xl,
         ),
         children: [
+          if (state.exchange case final exchange?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
+              child: OrdoCard(
+                child: Row(
+                  children: [
+                    const Icon(Icons.swap_horiz, color: OrdoColors.info),
+                    const SizedBox(width: OrdoSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.exchangeBanner(
+                              exchange.credit.format(),
+                              exchange.count,
+                            ),
+                            style: OrdoTypography.label,
+                          ),
+                          Text(
+                            state.change.isPositive
+                                ? l10n.exchangeChange(state.change.format())
+                                : l10n.exchangeHint,
+                            style: OrdoTypography.caption.copyWith(
+                              color: state.change.isPositive
+                                  ? OrdoColors.warning
+                                  : OrdoColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: vm.cancelExchange,
+                      child: Text(l10n.commonCancel),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (ref.watch(currentShiftProvider) case AsyncData(value: null))
             Padding(
               padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),

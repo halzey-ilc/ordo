@@ -4,6 +4,7 @@ import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/sales/data/sale_providers.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/sale_draft.dart';
+import 'package:ordo/features/sales/domain/shift.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -36,10 +37,14 @@ final class CashierState {
     this.amounts = const {},
     this.held = const [],
     this.isPosting = false,
+    this.exchange,
   });
 
   final List<CartLine> lines;
   final TradeIn? tradeIn;
+
+  /// Обмен: возвращаемые строки старого чека идут в зачёт этого.
+  final ExchangeReturn? exchange;
   final Customer? customer;
   final DebtTerms? debtTerms;
 
@@ -57,9 +62,22 @@ final class CashierState {
 
   Money get discount => gross - goods;
 
-  Money get toPay {
+  Money get _afterTrade {
     final value =
         goods - (tradeIn?.valuation ?? const Money.zero(Currency.kgs));
+    return value.isNegative ? const Money.zero(Currency.kgs) : value;
+  }
+
+  Money get _credit => exchange?.credit ?? const Money.zero(Currency.kgs);
+
+  Money get toPay {
+    final value = _afterTrade - _credit;
+    return value.isNegative ? const Money.zero(Currency.kgs) : value;
+  }
+
+  /// Зачёт обмена больше нового чека: сдача покупателю.
+  Money get change {
+    final value = _credit - _afterTrade;
     return value.isNegative ? const Money.zero(Currency.kgs) : value;
   }
 
@@ -92,7 +110,10 @@ final class CashierState {
     Map<PaymentMethod, Money>? amounts,
     List<HeldCart>? held,
     bool? isPosting,
+    ExchangeReturn? exchange,
+    bool clearExchange = false,
   }) => CashierState(
+    exchange: clearExchange ? null : exchange ?? this.exchange,
     lines: lines ?? this.lines,
     tradeIn: clearTradeIn ? null : tradeIn ?? this.tradeIn,
     customer: clearCustomer ? null : customer ?? this.customer,
@@ -254,7 +275,8 @@ class CashierViewModel extends _$CashierViewModel {
 
   /// Отложить чек и начать новый.
   void hold() {
-    if (state.lines.isEmpty) return;
+    // Обмен привязан к старому чеку: его не откладывают, а доводят.
+    if (state.lines.isEmpty || state.exchange != null) return;
     state = CashierState(
       held: [
         ...state.held,
@@ -283,6 +305,15 @@ class CashierViewModel extends _$CashierViewModel {
     state = CashierState(lines: cart.lines, tradeIn: cart.tradeIn, held: held);
   }
 
+  /// Начать обмен: текущий чек откладывается, касса открывается пустой
+  /// с зачётом возвращаемых строк.
+  void startExchange(ExchangeReturn exchange) {
+    hold();
+    state = CashierState(held: state.held, exchange: exchange);
+  }
+
+  void cancelExchange() => state = state.copyWith(clearExchange: true);
+
   void clear() => state = CashierState(held: state.held);
 
   Result<SaleDraft, SaleFailure> draft({required bool allowBelowMin}) =>
@@ -293,6 +324,7 @@ class CashierViewModel extends _$CashierViewModel {
         tradeIn: state.tradeIn,
         customer: state.customer,
         debtTerms: state.debtTerms,
+        exchange: state.exchange,
       );
 
   Future<Result<CompletedSale, SaleFailure>> complete() async {

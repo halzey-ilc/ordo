@@ -102,9 +102,12 @@ final class PowerSyncShiftRepository implements ShiftRepository {
           "WHERE shift_id = ? AND method = 'cash'",
           [shift.id],
         );
+        // Возвраты наличными и сдача при обмене — обе уходят из кассы.
         final refunds = await _db.get(
-          'SELECT COALESCE(SUM(amount_minor), 0) AS v FROM refunds '
-          "WHERE shift_id = ? AND method = 'cash'",
+          "SELECT COALESCE(SUM(CASE WHEN method = 'cash' THEN amount_minor "
+          "ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN change_method = 'cash' "
+          'THEN change_minor ELSE 0 END), 0) AS v FROM refunds '
+          'WHERE shift_id = ?',
           [shift.id],
         );
         final expenses = await _db.get(
@@ -370,60 +373,29 @@ final class PowerSyncShiftRepository implements ShiftRepository {
     final now = _clock().toUtc().toIso8601String();
     final text = reason?.trim();
     await _db.writeTransaction((tx) async {
-      await tx.execute(
-        'INSERT INTO refunds (id, org_id, sale_id, location_id, shift_id, '
-        'kind, reason, method, amount_minor, currency, created_by, '
-        "created_at) VALUES (?, ?, ?, ?, ?, 'refund', ?, ?, ?, 'KGS', ?, ?)",
-        [
-          id,
-          orgId,
-          sale.id,
-          locationId,
-          shiftId,
-          text,
-          method.code,
-          total.amountMinor,
-          _currentUserId(),
-          now,
+      await writeLocalRefund(
+        tx,
+        id: id,
+        orgId: orgId,
+        saleId: sale.id,
+        locationId: locationId,
+        shiftId: shiftId,
+        kind: 'refund',
+        method: method.code,
+        reason: text,
+        amount: total,
+        lines: [
+          for (final pl in payloadLines)
+            (
+              id: pl['id']! as String,
+              line: sale.lines.firstWhere((l) => l.id == pl['sale_line_id']),
+              qty: pl['qty']! as int,
+            ),
         ],
+        userId: _currentUserId(),
+        now: now,
+        newId: _newId,
       );
-      for (final pl in payloadLines) {
-        final line = sale.lines.firstWhere((l) => l.id == pl['sale_line_id']);
-        final qty = pl['qty']! as int;
-        await tx.execute(
-          'INSERT INTO refund_lines (id, org_id, refund_id, sale_line_id, '
-          'qty, amount_minor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [
-            pl['id'],
-            orgId,
-            id,
-            line.id,
-            qty,
-            line.refundFor(qty).amountMinor,
-            now,
-          ],
-        );
-        final sl = await tx.get(
-          'SELECT variant_id, serial_unit_id FROM sale_lines WHERE id = ?',
-          [line.id],
-        );
-        if (sl['serial_unit_id'] case final String unitId) {
-          await tx.execute(
-            "UPDATE serial_units SET status = 'in_stock', sold_at = NULL, "
-            'location_id = ?, updated_at = ? WHERE id = ?',
-            [locationId, now, unitId],
-          );
-        }
-        await addLocalStock(
-          tx,
-          orgId: orgId,
-          locationId: locationId,
-          variantId: sl['variant_id']! as String,
-          qty: qty,
-          now: now,
-          newId: _newId,
-        );
-      }
       await _document(tx, id, 'refund', {
         'id': id,
         'sale_id': sale.id,
@@ -434,5 +406,89 @@ final class PowerSyncShiftRepository implements ShiftRepository {
       });
     });
     return Ok(total);
+  }
+}
+
+/// Строка возврата: id новой строки, строка чека, сколько штук.
+typedef RefundLinePick = ({String id, SaleLineRecord line, int qty});
+
+/// Возврат на устройстве: запись возврата, строки, телефоны и остатки
+/// обратно на склад. Общий для возврата и обмена по чеку.
+Future<void> writeLocalRefund(
+  SqliteWriteContext tx, {
+  required String id,
+  required String orgId,
+  required String saleId,
+  required String locationId,
+  required String? shiftId,
+  required String kind,
+  required String method,
+  required Money amount,
+  required List<RefundLinePick> lines,
+  required String? userId,
+  required String now,
+  required String Function() newId,
+  String? reason,
+  String? exchangeSaleId,
+  Money? change,
+}) async {
+  final changeMinor = change?.amountMinor ?? 0;
+  await tx.execute(
+    'INSERT INTO refunds (id, org_id, sale_id, location_id, shift_id, '
+    'kind, reason, method, amount_minor, currency, created_by, created_at, '
+    'exchange_sale_id, change_minor, change_method) '
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'KGS', ?, ?, ?, ?, ?)",
+    [
+      id,
+      orgId,
+      saleId,
+      locationId,
+      shiftId,
+      kind,
+      reason,
+      method,
+      amount.amountMinor,
+      userId,
+      now,
+      exchangeSaleId,
+      changeMinor,
+      if (changeMinor > 0) 'cash' else null,
+    ],
+  );
+  for (final pick in lines) {
+    final line = pick.line;
+    await tx.execute(
+      'INSERT INTO refund_lines (id, org_id, refund_id, sale_line_id, '
+      'qty, amount_minor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [
+        pick.id,
+        orgId,
+        id,
+        line.id,
+        pick.qty,
+        line.refundFor(pick.qty).amountMinor,
+        now,
+      ],
+    );
+    final sl = await tx.get(
+      'SELECT variant_id, serial_unit_id FROM sale_lines WHERE id = ?',
+      [line.id],
+    );
+    if (sl['serial_unit_id'] case final String unitId) {
+      await tx.execute(
+        "UPDATE serial_units SET status = 'in_stock', sold_at = NULL, "
+        'location_id = ?, updated_at = ? WHERE id = ?',
+        [locationId, now, unitId],
+      );
+    }
+    await addLocalStock(
+      tx,
+      orgId: orgId,
+      locationId: locationId,
+      variantId: sl['variant_id']! as String,
+      qty: pick.qty,
+      now: now,
+      newId: newId,
+    );
   }
 }

@@ -1406,5 +1406,13 @@
   "cashierClearDiscount": "Убрать скидки",
   "@cashierClearDiscount": {"description":"cashierClearDiscount"},
   "cashierDiscountClamped": "Часть товаров — по минимальной цене: ниже нельзя",
-  "@cashierDiscountClamped": {"description":"cashierDiscountClamped"}
+  "@cashierDiscountClamped": {"description":"cashierDiscountClamped"},
+  "exchangeAction": "Обменять на другой товар",
+  "@exchangeAction": {"description":"exchangeAction"},
+  "exchangeBanner": "Обмен: возврат {count} шт. в зачёт {amount}",
+  "@exchangeBanner": {"description":"exchangeBanner","placeholders":{"amount":{"type":"String"},"count":{"type":"int"}}},
+  "exchangeChange": "Сдача покупателю наличными: {amount}",
+  "@exchangeChange": {"description":"exchangeChange","placeholders":{"amount":{"type":"String"}}},
+  "exchangeHint": "Добавьте новый товар: зачёт уменьшит сумму к оплате",
+  "@exchangeHint": {"description":"exchangeHint"}
 }

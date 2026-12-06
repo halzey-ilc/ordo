@@ -113,6 +113,7 @@ final class CrudUploader {
     'shift_open': 'post_shift_open',
     'shift_close': 'post_shift_close',
     'refund': 'post_refund',
+    'exchange': 'post_exchange',
     'expense': 'post_expense',
     'transfer': 'post_transfer',
     'transfer_receive': 'post_transfer_receive',

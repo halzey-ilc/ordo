@@ -121,10 +121,50 @@ final class PowerSyncSaleRepository implements SaleRepository {
           'method': 'trade_in',
           'amount_minor': t.valuation.amountMinor,
         },
+      if (draft.exchangeUsed case final used? when used.isPositive)
+        {
+          'id': _newId(),
+          'method': 'exchange',
+          'amount_minor': used.amountMinor,
+        },
+    ];
+
+    // Обмен: возвращаемые строки старого чека, у каждой — своя новая id.
+    final exchange = draft.exchange;
+    final exchangeId = exchange == null ? null : _newId();
+    final returned = <RefundLinePick>[
+      if (exchange != null)
+        for (final line in exchange.sale.lines)
+          if ((exchange.lines[line.id] ?? 0) > 0)
+            (id: _newId(), line: line, qty: exchange.lines[line.id]!),
     ];
 
     await _db.writeTransaction((tx) async {
       final org = location.orgId;
+      // Обмен: сначала возврат — телефон и товар снова на складе.
+      if (exchange != null && exchangeId != null) {
+        final original = await tx.get(
+          'SELECT org_id, location_id FROM sales WHERE id = ?',
+          [exchange.sale.id],
+        );
+        await writeLocalRefund(
+          tx,
+          id: exchangeId,
+          orgId: original['org_id']! as String,
+          saleId: exchange.sale.id,
+          locationId: original['location_id']! as String,
+          shiftId: shiftId,
+          kind: 'exchange',
+          method: 'exchange',
+          amount: exchange.credit,
+          lines: returned,
+          userId: userId,
+          now: now,
+          newId: _newId,
+          exchangeSaleId: saleId,
+          change: draft.change,
+        );
+      }
       if (customer != null) {
         final exists = await tx.getOptional(
           'SELECT 1 FROM contacts WHERE id = ?',
@@ -297,30 +337,50 @@ final class PowerSyncSaleRepository implements SaleRepository {
           ],
         );
       }
-      await tx.execute(
-        'INSERT INTO $documentOutboxTable (id, kind, payload) '
-        "VALUES (?, 'sale', ?)",
-        [
-          saleId,
-          jsonEncode({
-            'id': saleId,
-            'location_id': location.id,
-            'shift_id': ?shiftId,
-            'completed_at': now,
-            'currency': currency,
-            if (customer != null)
-              'customer': {
-                'id': customer.id,
-                'name': customer.name,
-                'phone': ?customer.phone,
-              },
-            'lines': lines,
-            'trade_in': ?tradeIn,
-            'debt': ?debt,
-            'payments': payments,
-          }),
-        ],
-      );
+      final salePayload = {
+        'id': saleId,
+        'location_id': location.id,
+        'shift_id': ?shiftId,
+        'completed_at': now,
+        'currency': currency,
+        if (customer != null)
+          'customer': {
+            'id': customer.id,
+            'name': customer.name,
+            'phone': ?customer.phone,
+          },
+        'lines': lines,
+        'trade_in': ?tradeIn,
+        'debt': ?debt,
+        'payments': payments,
+      };
+      if (exchange != null && exchangeId != null) {
+        final change = draft.change;
+        await tx.execute(
+          'INSERT INTO $documentOutboxTable (id, kind, payload) '
+          "VALUES (?, 'exchange', ?)",
+          [
+            exchangeId,
+            jsonEncode({
+              'id': exchangeId,
+              'sale_id': exchange.sale.id,
+              'shift_id': ?shiftId,
+              'lines': [
+                for (final r in returned)
+                  {'id': r.id, 'sale_line_id': r.line.id, 'qty': r.qty},
+              ],
+              if (change != null && change.isPositive) 'change_method': 'cash',
+              'sale': salePayload,
+            }),
+          ],
+        );
+      } else {
+        await tx.execute(
+          'INSERT INTO $documentOutboxTable (id, kind, payload) '
+          "VALUES (?, 'sale', ?)",
+          [saleId, jsonEncode(salePayload)],
+        );
+      }
     });
     return Ok(saleId);
   }

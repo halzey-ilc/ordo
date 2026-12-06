@@ -213,3 +213,23 @@ abstract interface class ShiftRepository {
     String? reason,
   });
 }
+
+/// Обмен: часть проданного чека возвращается в счёт новой покупки.
+@immutable
+final class ExchangeReturn {
+  const new({required this.sale, required this.lines});
+
+  /// Исходный чек.
+  final SaleRecord sale;
+
+  /// Строка исходного чека → сколько штук возвращают.
+  final Map<String, int> lines;
+
+  /// Сумма зачёта: столько стоили возвращённые штуки в исходном чеке.
+  Money get credit => Money.sum([
+    for (final line in sale.lines)
+      if ((lines[line.id] ?? 0) > 0) line.refundFor(lines[line.id]!),
+  ], Currency.kgs);
+
+  int get count => lines.values.fold(0, (a, b) => a + b);
+}
