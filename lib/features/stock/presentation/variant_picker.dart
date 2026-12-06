@@ -13,6 +13,7 @@ Future<StockVariant?> showVariantPicker(BuildContext context, {bool? serial}) =>
     showModalBottomSheet<StockVariant>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: OrdoColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(OrdoRadii.xl)),

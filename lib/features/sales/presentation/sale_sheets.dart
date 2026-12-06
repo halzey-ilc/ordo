@@ -82,6 +82,7 @@ Future<void> showScannerSheet(
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   backgroundColor: OrdoColors.graphite,
   shape: _sheetShape,
   builder: (context) => SizedBox(

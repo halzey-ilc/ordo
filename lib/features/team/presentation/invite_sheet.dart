@@ -15,6 +15,7 @@ Future<void> showInviteSheet(
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   backgroundColor: OrdoColors.background,
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(OrdoRadii.xl)),

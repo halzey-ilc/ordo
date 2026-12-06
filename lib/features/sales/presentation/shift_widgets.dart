@@ -231,19 +231,35 @@ class ShiftCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final shift = ref.watch(currentShiftProvider).value;
     if (shift == null) {
+      // Кнопки — отдельной строкой: на узком экране они зажимали текст
+      // до переноса по буквам.
       return OrdoCard(
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.lock_clock_outlined),
-            const SizedBox(width: OrdoSpacing.sm),
-            Expanded(
-              child: Text(l10n.shiftClosed, style: OrdoTypography.label),
+            Row(
+              children: [
+                const Icon(Icons.lock_clock_outlined),
+                const SizedBox(width: OrdoSpacing.sm),
+                Expanded(
+                  child: Text(l10n.shiftClosed, style: OrdoTypography.label),
+                ),
+              ],
             ),
-            TextButton(onPressed: onHistory, child: Text(l10n.salesHistory)),
-            OrdoButton(
-              label: l10n.shiftOpen,
-              expand: false,
-              onPressed: () => openShiftFlow(context, ref),
+            const SizedBox(height: OrdoSpacing.sm),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: onHistory,
+                  child: Text(l10n.salesHistory),
+                ),
+                const Spacer(),
+                OrdoButton(
+                  label: l10n.shiftOpen,
+                  expand: false,
+                  onPressed: () => openShiftFlow(context, ref),
+                ),
+              ],
             ),
           ],
         ),

@@ -73,7 +73,14 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // Фон тёмный: значки строки состояния светлые, иначе их не видно.
+      AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Builder(builder: _build),
+      );
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(receiptViewModelProvider);
     final location = ref.watch(currentLocationProvider);

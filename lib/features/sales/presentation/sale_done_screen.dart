@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/share/whatsapp.dart';
 import 'package:ordo/design_system/design_system.dart';
@@ -13,7 +14,14 @@ class SaleDoneScreen extends StatelessWidget {
   final CompletedSale sale;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // Фон тёмный: значки строки состояния светлые, иначе их не видно.
+      AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Builder(builder: _build),
+      );
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final draft = sale.draft;
     final phone = draft.customer?.phone;

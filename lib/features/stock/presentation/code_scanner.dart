@@ -18,6 +18,13 @@ Future<void> scanFeedback({required bool ok}) async {
   }
 }
 
+/// Похоже ли на настоящий код. Камера иногда «видит» код в узоре или
+/// на экране ноутбука и отдаёт мусор вроде `!`: такое не показываем.
+bool isPlausibleCode(String code) =>
+    code.length >= 4 &&
+    RegExp('[0-9A-Za-z]').hasMatch(code) &&
+    !RegExp(r'[\x00-\x1F\x7F]').hasMatch(code);
+
 /// Камера со сканером штрихкодов, QR и DataMatrix. Работает без интернета.
 ///
 /// Один и тот же код подряд не срабатывает дважды: камера видит коробку
@@ -84,6 +91,8 @@ class _CodeScannerState extends State<CodeScanner> {
     final code = capture.barcodes
         .map((b) => b.rawValue)
         .whereType<String>()
+        .map((c) => c.trim())
+        .where(isPlausibleCode)
         .firstOrNull;
     if (code == null) return;
     final now = DateTime.now();

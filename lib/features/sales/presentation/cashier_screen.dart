@@ -804,10 +804,15 @@ class _Footer extends StatelessWidget {
                     padding: const EdgeInsets.all(OrdoSpacing.xs),
                     child: Text(
                       l10n.cashierDiscount(state.discount.format()),
-                      style: OrdoTypography.caption.copyWith(
-                        color: OrdoColors.info,
-                        decoration: TextDecoration.underline,
-                      ),
+                      // Пустая корзина — скидку давать не на что, не ссылка.
+                      style: state.lines.isEmpty
+                          ? OrdoTypography.caption.copyWith(
+                              color: OrdoColors.muted,
+                            )
+                          : OrdoTypography.caption.copyWith(
+                              color: OrdoColors.info,
+                              decoration: TextDecoration.underline,
+                            ),
                     ),
                   ),
                 ),

@@ -135,6 +135,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => _PreviewSheet(plan: ready),
     );
     if (confirmed != true || !mounted) return;

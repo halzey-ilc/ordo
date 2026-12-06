@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money.dart';
@@ -341,7 +342,14 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // Фон тёмный: значки строки состояния светлые, иначе их не видно.
+      AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Builder(builder: _build),
+      );
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final done = _left == 0;
     final best = _offers.firstOrNull;

@@ -60,6 +60,7 @@ Future<void> _scanSheet(
 ) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   backgroundColor: OrdoColors.graphite,
   builder: (context) => SizedBox(
     height: MediaQuery.sizeOf(context).height * 0.6,
