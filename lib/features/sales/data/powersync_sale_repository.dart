@@ -156,7 +156,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
           shiftId: shiftId,
           kind: 'exchange',
           method: 'exchange',
-          amount: exchange.credit,
+          goods: exchange.goods,
           lines: returned,
           userId: userId,
           now: now,
@@ -432,8 +432,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
         '''
         SELECT d.id, d.kind, d.principal_minor, d.currency, d.due_date,
                d.created_at, c.name, c.phone,
-               (SELECT COALESCE(SUM(amount_minor), 0) FROM debt_payments
-                 WHERE debt_id = d.id) AS paid_minor,
+               d.principal_minor - $debtLeftSql AS paid_minor,
                (SELECT p.name FROM sale_lines sl
                   JOIN product_variants v ON v.id = sl.variant_id
                   JOIN products p ON p.id = v.product_id
@@ -448,6 +447,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
           'debt_payments',
           'installment_schedule',
           'contacts',
+          'refunds',
         ],
       )
       .asyncMap((rows) async {
@@ -516,8 +516,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
   ) async {
     final row = await _db.getOptional(
       'SELECT d.org_id, d.principal_minor, d.location_id, '
-      '(SELECT COALESCE(SUM(amount_minor), 0) FROM debt_payments '
-      'WHERE debt_id = d.id) AS paid FROM debts d WHERE d.id = ?',
+      'd.principal_minor - $debtLeftSql AS paid FROM debts d WHERE d.id = ?',
       [debtId],
     );
     if (row == null) return const Err(DebtPaymentInvalid());

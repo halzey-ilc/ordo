@@ -97,6 +97,7 @@ final class SaleLineRecord {
     required this.qty,
     required this.refundedQty,
     required this.total,
+    this.refundedAmount,
     this.imei,
   });
 
@@ -105,13 +106,21 @@ final class SaleLineRecord {
   final int qty;
   final int refundedQty;
   final Money total;
+
+  /// Уже возвращено по строке (стоимость вернувшихся штук).
+  final Money? refundedAmount;
   final String? imei;
 
   int get refundableQty => qty - refundedQty;
 
-  /// Сумма за [count] штук — как считает сервер: пропорционально цене строки.
-  Money refundFor(int count) =>
-      Money(total.amountMinor * count ~/ qty, total.currency);
+  /// Сумма за [count] штук — как считает сервер: пропорционально цене
+  /// строки, а последние штуки забирают остаток от деления.
+  Money refundFor(int count) {
+    if (refundedQty + count >= qty) {
+      return total - (refundedAmount ?? Money.zero(total.currency));
+    }
+    return Money(total.amountMinor * count ~/ qty, total.currency);
+  }
 }
 
 /// Проведённый чек для истории и возврата.
@@ -125,6 +134,7 @@ final class SaleRecord {
     required this.payments,
     required this.refunded,
     this.customerName,
+    this.debtLeft = const Money.zero(Currency.kgs),
   });
 
   final String id;
@@ -134,6 +144,21 @@ final class SaleRecord {
   final Map<String, Money> payments;
   final Money refunded;
   final String? customerName;
+
+  /// Сколько покупатель ещё должен по этому чеку. Возврат сначала гасит
+  /// долг, деньгами выдаётся остаток — как на сервере.
+  final Money debtLeft;
+
+  /// Стоимость возвращаемого товара [goods] → сколько гасит долг и сколько
+  /// выдать покупателю.
+  ({Money debt, Money payout}) refundSplit(Money goods) {
+    final debt = debtLeft.amountMinor <= 0
+        ? Money.zero(goods.currency)
+        : goods.amountMinor < debtLeft.amountMinor
+        ? goods
+        : debtLeft;
+    return (debt: debt, payout: goods - debt);
+  }
 
   bool get fullyRefunded => lines.every((l) => l.refundableQty == 0);
 }
@@ -228,11 +253,14 @@ final class ExchangeReturn {
   /// Строка исходного чека → сколько штук возвращают.
   final Map<String, int> lines;
 
-  /// Сумма зачёта: столько стоили возвращённые штуки в исходном чеке.
-  Money get credit => Money.sum([
+  /// Стоимость возвращаемых штук в исходном чеке.
+  Money get goods => Money.sum([
     for (final line in sale.lines)
       if ((lines[line.id] ?? 0) > 0) line.refundFor(lines[line.id]!),
   ], Currency.kgs);
+
+  /// Сумма зачёта: стоимость штук минус то, что гасит долг по чеку.
+  Money get credit => sale.refundSplit(goods).payout;
 
   int get count => lines.values.fold(0, (a, b) => a + b);
 }

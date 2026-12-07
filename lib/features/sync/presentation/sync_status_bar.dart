@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/sync/domain/sync_state.dart';
+import 'package:ordo/features/sync/presentation/rejections_sheet.dart';
 import 'package:ordo/features/sync/presentation/sync_view_model.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -14,7 +15,13 @@ class SyncStatusBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state =
         ref.watch(syncStateProvider).value ?? const SyncState.initial();
-    return SyncStatusView(state: state);
+    final view = SyncStatusView(state: state);
+    if (state.rejected == 0) return view;
+    return InkWell(
+      borderRadius: OrdoRadii.smAll,
+      onTap: () => showRejections(context, ref),
+      child: view,
+    );
   }
 }
 
@@ -28,6 +35,10 @@ class SyncStatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (label, color) = switch (state) {
+      SyncState(rejected: > 0) => (
+        l10n.syncRejected(state.rejected),
+        OrdoColors.danger,
+      ),
       SyncState(isOnline: false, hasPendingUploads: true) => (
         l10n.syncStatusOfflinePending(state.pendingUploads),
         OrdoColors.warning,

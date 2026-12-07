@@ -8,6 +8,7 @@ final class SyncState {
     required this.hasSynced,
     required this.pendingUploads,
     this.lastSyncedAt,
+    this.rejected = 0,
   });
 
   /// Нет соединения и данных ещё не было: первый запуск без сети.
@@ -25,6 +26,10 @@ final class SyncState {
 
   final DateTime? lastSyncedAt;
 
+  /// Операции, которые сервер отверг окончательно: продавец должен о них
+  /// узнать, иначе чек или возврат молча пропадёт после синхронизации.
+  final int rejected;
+
   bool get hasPendingUploads => pendingUploads > 0;
 
   @override
@@ -33,11 +38,12 @@ final class SyncState {
       other.isOnline == isOnline &&
       other.hasSynced == hasSynced &&
       other.pendingUploads == pendingUploads &&
-      other.lastSyncedAt == lastSyncedAt;
+      other.lastSyncedAt == lastSyncedAt &&
+      other.rejected == rejected;
 
   @override
   int get hashCode =>
-      Object.hash(isOnline, hasSynced, pendingUploads, lastSyncedAt);
+      Object.hash(isOnline, hasSynced, pendingUploads, lastSyncedAt, rejected);
 
   @override
   String toString() =>

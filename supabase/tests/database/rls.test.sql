@@ -2,7 +2,7 @@
 -- постороннего. Работает на сид-данных; всё откатывается в конце.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(24);
 
 -- Чек с себестоимостью, чтобы было что прятать от продавца.
 insert into public.sales (id, org_id, location_id, status, subtotal_minor, total_minor)
@@ -45,12 +45,22 @@ select is((select count(*)::int from public.sale_lines), 1,
 select is((select count(*)::int from public.alerts) + (select count(*)::int from public.audit_log), 0,
   'продавец не видит тревоги и журнал');
 
-select lives_ok(
+select throws_ok(
   $$ insert into public.stock_movements (org_id, location_id, variant_id, qty, movement_type,
                                          doc_type, doc_id)
      values ('20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
              '70000000-0000-0000-0000-000000000004', -1, 'sale', 'sale', gen_random_uuid()) $$,
-  'продавец проводит движение продажи'
+  '42501', null, 'движение склада — только документом, не напрямую'
+);
+select throws_ok(
+  $$ update public.payments set amount_minor = 1 $$,
+  '42501', null, 'продавец не правит оплаты напрямую'
+);
+select throws_ok(
+  $$ insert into public.refunds (org_id, sale_id, location_id, method, amount_minor)
+     values ('20000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000001',
+             '30000000-0000-0000-0000-000000000001', 'cash', 90000) $$,
+  '42501', null, 'возврат без документа не проходит'
 );
 select throws_ok(
   $$ insert into public.stock_movements (org_id, location_id, variant_id, qty, movement_type,
@@ -76,10 +86,9 @@ select is(
 );
 
 select pg_temp.login('10000000-0000-0000-0000-000000000002');
-delete from public.sales where id = 'b1000000-0000-0000-0000-000000000001';
-select is(
-  (select count(*)::int from public.sales where id = 'b1000000-0000-0000-0000-000000000001'),
-  1, 'продавец не может удалить чек'
+select throws_ok(
+  $$ delete from public.sales where id = 'b1000000-0000-0000-0000-000000000001' $$,
+  '42501', null, 'продавец не может удалить чек'
 );
 
 -- ---------------------------------------------------------------- Владелец

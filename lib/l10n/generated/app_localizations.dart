@@ -3927,6 +3927,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Начать новый'**
   String get exchangeReplace;
+
+  /// refundDebtBody
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек был в долг: {debt} гасит долг покупателя. Выдать {cash} ({method}). Товар вернётся на склад.'**
+  String refundDebtBody(String debt, String cash, String method);
+
+  /// syncRejected
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не принял операций: {count}'**
+  String syncRejected(int count);
+
+  /// rejectedTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Не принято сервером'**
+  String get rejectedTitle;
+
+  /// rejectedBody
+  ///
+  /// In ru, this message translates to:
+  /// **'Эти операции не попали в учёт: сервер их отклонил. Проверьте и проведите заново, если нужно.'**
+  String get rejectedBody;
+
+  /// rejectedClear
+  ///
+  /// In ru, this message translates to:
+  /// **'Понятно, скрыть'**
+  String get rejectedClear;
+
+  /// rejectedSale
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа'**
+  String get rejectedSale;
+
+  /// rejectedRefund
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат'**
+  String get rejectedRefund;
+
+  /// rejectedExchange
+  ///
+  /// In ru, this message translates to:
+  /// **'Обмен'**
+  String get rejectedExchange;
+
+  /// rejectedDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата долга'**
+  String get rejectedDebt;
+
+  /// rejectedShift
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена'**
+  String get rejectedShift;
+
+  /// rejectedStock
+  ///
+  /// In ru, this message translates to:
+  /// **'Складской документ'**
+  String get rejectedStock;
+
+  /// rejectedOther
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение данных'**
+  String get rejectedOther;
 }
 
 class _AppLocalizationsDelegate

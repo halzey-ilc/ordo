@@ -362,6 +362,7 @@ const ordoSchema = Schema([
       Column.text('exchange_sale_id'),
       Column.integer('change_minor'),
       Column.text('change_method'),
+      Column.integer('debt_reduction_minor'),
     ],
     indexes: [
       Index('sale', [IndexedColumn('sale_id')]),

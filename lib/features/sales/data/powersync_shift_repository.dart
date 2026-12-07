@@ -253,7 +253,14 @@ final class PowerSyncShiftRepository implements ShiftRepository {
         ],
       );
 
-  static const _saleTables = ['sales', 'sale_lines', 'refunds', 'refund_lines'];
+  static const _saleTables = [
+    'sales',
+    'sale_lines',
+    'refunds',
+    'refund_lines',
+    'debts',
+    'debt_payments',
+  ];
 
   static const _saleColumns = '''
     SELECT s.id, s.completed_at, s.total_minor, c.name
@@ -309,13 +316,15 @@ final class PowerSyncShiftRepository implements ShiftRepository {
     final lines = await _db.getAll(
       '''
       SELECT sl.id, sl.sale_id, sl.qty, sl.total_minor, p.name,
-             v.name AS variant, su.imei1, COALESCE(r.qty, 0) AS refunded
+             v.name AS variant, su.imei1, COALESCE(r.qty, 0) AS refunded,
+             COALESCE(r.amount, 0) AS refunded_amount
       FROM sale_lines sl
       LEFT JOIN product_variants v ON v.id = sl.variant_id
       LEFT JOIN products p ON p.id = v.product_id
       LEFT JOIN serial_units su ON su.id = sl.serial_unit_id
       LEFT JOIN (
-        SELECT sale_line_id, SUM(qty) AS qty FROM refund_lines
+        SELECT sale_line_id, SUM(qty) AS qty, SUM(amount_minor) AS amount
+        FROM refund_lines
         GROUP BY sale_line_id
       ) r ON r.sale_line_id = sl.id
       WHERE sl.sale_id IN (SELECT value FROM json_each(?))
@@ -329,11 +338,21 @@ final class PowerSyncShiftRepository implements ShiftRepository {
       'GROUP BY sale_id, method',
       [ids],
     );
+    // Возвращено — стоимость товара: выданное деньгами плюс погашенный долг.
     final refunds = await _db.getAll(
-      'SELECT sale_id, SUM(amount_minor) AS v FROM refunds '
+      'SELECT sale_id, SUM(amount_minor + '
+      'COALESCE(debt_reduction_minor, 0)) AS v FROM refunds '
       'WHERE sale_id IN (SELECT value FROM json_each(?)) GROUP BY sale_id',
       [ids],
     );
+    final debts = await _db.getAll(
+      "SELECT sale_id, $debtLeftSql AS v FROM debts d WHERE d.status = 'open' "
+      'AND d.sale_id IN (SELECT value FROM json_each(?))',
+      [ids],
+    );
+    final debtBySale = {
+      for (final d in debts) d['sale_id']! as String: _som(d['v']),
+    };
     final linesBySale = <String, List<SaleLineRecord>>{};
     for (final l in lines) {
       (linesBySale[l['sale_id']! as String] ??= []).add(
@@ -346,6 +365,7 @@ final class PowerSyncShiftRepository implements ShiftRepository {
           },
           qty: (l['qty'] as num?)?.toInt() ?? 1,
           refundedQty: (l['refunded'] as num?)?.toInt() ?? 0,
+          refundedAmount: _som(l['refunded_amount']),
           total: _som(l['total_minor']),
           imei: l['imei1'] as String?,
         ),
@@ -371,6 +391,7 @@ final class PowerSyncShiftRepository implements ShiftRepository {
                 refundedBySale[row['id']] ?? const Money.zero(Currency.kgs),
             payments: paymentsBySale[row['id']] ?? const {},
             lines: linesBySale[row['id']] ?? const [],
+            debtLeft: debtBySale[row['id']] ?? const Money.zero(Currency.kgs),
           ),
     ];
   }
@@ -408,8 +429,9 @@ final class PowerSyncShiftRepository implements ShiftRepository {
     final shiftId = await openShiftId(_db, locationId);
     final now = _clock().toUtc().toIso8601String();
     final text = reason?.trim();
+    var payout = total;
     await _db.writeTransaction((tx) async {
-      await writeLocalRefund(
+      payout = await writeLocalRefund(
         tx,
         id: id,
         orgId: orgId,
@@ -419,7 +441,7 @@ final class PowerSyncShiftRepository implements ShiftRepository {
         kind: 'refund',
         method: method.code,
         reason: text,
-        amount: total,
+        goods: total,
         lines: [
           for (final pl in payloadLines)
             (
@@ -441,7 +463,7 @@ final class PowerSyncShiftRepository implements ShiftRepository {
         'lines': payloadLines,
       });
     });
-    return Ok(total);
+    return Ok(payout);
   }
 }
 
@@ -450,7 +472,11 @@ typedef RefundLinePick = ({String id, SaleLineRecord line, int qty});
 
 /// Возврат на устройстве: запись возврата, строки, телефоны и остатки
 /// обратно на склад. Общий для возврата и обмена по чеку.
-Future<void> writeLocalRefund(
+///
+/// [goods] — стоимость возвращаемого товара. Если чек был в долг, она
+/// сначала гасит долг (как post_refund на сервере); возвращается сумма,
+/// которую выдают покупателю.
+Future<Money> writeLocalRefund(
   SqliteWriteContext tx, {
   required String id,
   required String orgId,
@@ -459,7 +485,7 @@ Future<void> writeLocalRefund(
   required String? shiftId,
   required String kind,
   required String method,
-  required Money amount,
+  required Money goods,
   required List<RefundLinePick> lines,
   required String? userId,
   required String now,
@@ -469,11 +495,22 @@ Future<void> writeLocalRefund(
   Money? change,
 }) async {
   final changeMinor = change?.amountMinor ?? 0;
+  final debt = await tx.getOptional(
+    'SELECT d.id, $debtLeftSql AS rest, '
+    '(SELECT COUNT(*) FROM debt_payments WHERE debt_id = d.id) AS payments '
+    "FROM debts d WHERE d.sale_id = ? AND d.status = 'open'",
+    [saleId],
+  );
+  final rest = (debt?['rest'] as num?)?.toInt() ?? 0;
+  final reduction = rest <= 0
+      ? 0
+      : (goods.amountMinor < rest ? goods.amountMinor : rest);
+  final payout = goods.amountMinor - reduction;
   await tx.execute(
     'INSERT INTO refunds (id, org_id, sale_id, location_id, shift_id, '
     'kind, reason, method, amount_minor, currency, created_by, created_at, '
-    'exchange_sale_id, change_minor, change_method) '
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'KGS', ?, ?, ?, ?, ?)",
+    'exchange_sale_id, change_minor, change_method, debt_reduction_minor) '
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'KGS', ?, ?, ?, ?, ?, ?)",
     [
       id,
       orgId,
@@ -483,14 +520,22 @@ Future<void> writeLocalRefund(
       kind,
       reason,
       method,
-      amount.amountMinor,
+      payout,
       userId,
       now,
       exchangeSaleId,
       changeMinor,
       if (changeMinor > 0) 'cash' else null,
+      reduction,
     ],
   );
+  if (debt != null && reduction > 0 && reduction >= rest) {
+    // Долг закрыт возвратом. Сервер решит так же: paid, если были оплаты.
+    await tx.execute('UPDATE debts SET status = ? WHERE id = ?', [
+      if ((debt['payments'] as num? ?? 0) > 0) 'paid' else 'cancelled',
+      debt['id'],
+    ]);
+  }
   for (final pick in lines) {
     final line = pick.line;
     await tx.execute(
@@ -527,4 +572,14 @@ Future<void> writeLocalRefund(
       newId: newId,
     );
   }
+  return Money(payout, goods.currency);
 }
+
+/// Остаток долга `d` (алиас таблицы debts): принцип минус оплаты минус
+/// погашенное возвратами по чеку. Так же считает private.debt_left.
+const debtLeftSql =
+    '(d.principal_minor - '
+    'COALESCE((SELECT SUM(amount_minor) FROM debt_payments '
+    'WHERE debt_id = d.id), 0) - '
+    'COALESCE((SELECT SUM(debt_reduction_minor) FROM refunds '
+    'WHERE sale_id = d.sale_id), 0))';

@@ -2192,4 +2192,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get exchangeReplace => 'Начать новый';
+
+  @override
+  String refundDebtBody(String debt, String cash, String method) {
+    return 'Чек был в долг: $debt гасит долг покупателя. Выдать $cash ($method). Товар вернётся на склад.';
+  }
+
+  @override
+  String syncRejected(int count) {
+    return 'Сервер не принял операций: $count';
+  }
+
+  @override
+  String get rejectedTitle => 'Не принято сервером';
+
+  @override
+  String get rejectedBody =>
+      'Эти операции не попали в учёт: сервер их отклонил. Проверьте и проведите заново, если нужно.';
+
+  @override
+  String get rejectedClear => 'Понятно, скрыть';
+
+  @override
+  String get rejectedSale => 'Продажа';
+
+  @override
+  String get rejectedRefund => 'Возврат';
+
+  @override
+  String get rejectedExchange => 'Обмен';
+
+  @override
+  String get rejectedDebt => 'Оплата долга';
+
+  @override
+  String get rejectedShift => 'Смена';
+
+  @override
+  String get rejectedStock => 'Складской документ';
+
+  @override
+  String get rejectedOther => 'Изменение данных';
 }

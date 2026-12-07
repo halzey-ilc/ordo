@@ -528,11 +528,22 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
       for (final l in sale.lines)
         if ((_refund[l.id] ?? 0) > 0) l.refundFor(_refund[l.id]!),
     ], Currency.kgs);
+    // Чек в долг: сначала гасится долг, на руки — только остаток.
+    final split = sale.refundSplit(sum);
+    final method = paymentLabel(l10n, _method);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.refundConfirmTitle(sum.format())),
-        content: Text(l10n.refundConfirmBody(paymentLabel(l10n, _method))),
+        content: Text(
+          split.debt.isPositive
+              ? l10n.refundDebtBody(
+                  split.debt.format(),
+                  split.payout.format(),
+                  method,
+                )
+              : l10n.refundConfirmBody(method),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),

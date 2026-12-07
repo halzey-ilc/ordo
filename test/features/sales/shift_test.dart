@@ -147,6 +147,63 @@ void main() {
     expect(docs[4]['counted_cash_minor'], 560000);
   });
 
+  test(
+    'возврат чека в долг: сначала гасится долг, деньгами — остаток',
+    () async {
+      // Три чехла по 900: 900 наличными, 1 800 в долг.
+      final draft = SaleDraft.create(
+        lines: [CartLine(variant: _case, unitPrice: _som(900), qty: 3)],
+        payments: {
+          PaymentMethod.cash: _som(900),
+          PaymentMethod.debt: _som(1800),
+        },
+        allowBelowMin: false,
+        customer: const Customer(name: 'Айбек'),
+      ).valueOrNull!;
+      expect((await sales.completeSale(location, draft)).isOk, isTrue);
+
+      var sale =
+          (await shifts.watchSales(from: DateTime.utc(2026, 12, 5)).first)
+              .single;
+      expect(sale.debtLeft, _som(1800));
+      final line = sale.lines.single;
+
+      // Вернул один чехол: денег не выдаём, долг уменьшается.
+      expect(
+        (await shifts.refund(sale, {
+          line.id: 1,
+        }, PaymentMethod.cash)).valueOrNull,
+        const Money.zero(Currency.kgs),
+      );
+      sale = (await shifts.watchSales(from: DateTime.utc(2026, 12, 5)).first)
+          .single;
+      expect(sale.debtLeft, _som(900));
+      expect(sale.refunded, _som(900));
+      expect((await sales.watchDebts().first).single.paid, _som(900));
+
+      // Вернул остальные: 900 закрывают долг, 900 выдаём наличными.
+      expect(
+        (await shifts.refund(sale, {
+          line.id: 2,
+        }, PaymentMethod.cash)).valueOrNull,
+        _som(900),
+      );
+      expect(await sales.watchDebts().first, isEmpty);
+    },
+  );
+
+  test('возврат по одной штуке: последняя забирает остаток', () {
+    const line = SaleLineRecord(
+      id: 'l',
+      title: 'Чехол',
+      qty: 3,
+      refundedQty: 2,
+      refundedAmount: Money(6666, Currency.kgs),
+      total: Money(10000, Currency.kgs),
+    );
+    expect(line.refundFor(1), const Money(3334, Currency.kgs));
+  });
+
   test('обмен: зачёт, сдача наличными, один документ', () async {
     await shifts.openShift(location, _som(5000));
     final shift = (await shifts.watchOpenShift('l1').first)!;

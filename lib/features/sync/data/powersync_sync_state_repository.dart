@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ordo/features/sync/data/schema.dart';
 import 'package:ordo/features/sync/domain/sync_state.dart';
 import 'package:powersync/powersync.dart';
 
@@ -15,6 +16,7 @@ final class PowerSyncSyncStateRepository implements SyncStateRepository {
     final subscriptions = <StreamSubscription<Object?>>[];
     var status = _db.currentStatus;
     var pending = 0;
+    var rejected = 0;
 
     void emit() => controller.add(
       SyncState(
@@ -22,6 +24,7 @@ final class PowerSyncSyncStateRepository implements SyncStateRepository {
         hasSynced: status.hasSynced ?? false,
         pendingUploads: pending,
         lastSyncedAt: status.lastSyncedAt,
+        rejected: rejected,
       ),
     );
 
@@ -43,6 +46,17 @@ final class PowerSyncSyncStateRepository implements SyncStateRepository {
                 )
                 .listen((rows) {
                   pending = rows.first['n'] as int;
+                  emit();
+                }, onError: controller.addError),
+          )
+          ..add(
+            _db
+                .watch(
+                  'SELECT count(*) AS n FROM $uploadRejectionsTable',
+                  triggerOnTables: const [uploadRejectionsTable],
+                )
+                .listen((rows) {
+                  rejected = rows.first['n'] as int;
                   emit();
                 }, onError: controller.addError),
           );
