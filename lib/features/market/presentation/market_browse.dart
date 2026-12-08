@@ -251,7 +251,7 @@ class _TorgBanner extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: const BoxDecoration(
-                color: OrdoColors.lime,
+                color: OrdoColors.accent,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.mic_none, color: OrdoColors.graphite),

@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/share/whatsapp.dart';
 import 'package:ordo/design_system/design_system.dart';
@@ -7,11 +11,60 @@ import 'package:ordo/features/sales/presentation/cashier_screen.dart';
 import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Продажа проведена: сумма, способы оплаты, чек в WhatsApp.
-class SaleDoneScreen extends StatelessWidget {
+/// Сколько секунд продажу можно вернуть одним касанием.
+const _undoSeconds = 5;
+
+/// «Продано»: сумма, оплата, чек покупателю и 5 секунд на «Вернуть».
+class SaleDoneScreen extends ConsumerStatefulWidget {
   const new({required this.sale, super.key});
 
   final CompletedSale sale;
+
+  @override
+  ConsumerState<SaleDoneScreen> createState() => _SaleDoneScreenState();
+}
+
+class _SaleDoneScreenState extends ConsumerState<SaleDoneScreen> {
+  late int _left = CashierViewModel.canUndo(widget.sale) ? _undoSeconds : 0;
+  Timer? _timer;
+  bool _undoing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_left > 0) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        setState(() => _left--);
+        if (_left <= 0) timer.cancel();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _undo() async {
+    _timer?.cancel();
+    setState(() => _undoing = true);
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref
+        .read(cashierViewModelProvider.notifier)
+        .undo(widget.sale);
+    if (!mounted) return;
+    if (result.isOk) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saleUndone)));
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _undoing = false;
+        _left = 0;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -23,81 +76,122 @@ class SaleDoneScreen extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final draft = sale.draft;
+    final draft = widget.sale.draft;
     final phone = draft.customer?.phone;
+    final payments = [
+      for (final MapEntry(:key, :value) in draft.payments.entries)
+        '${paymentLabel(l10n, key)} ${value.format()}',
+      if (draft.change case final change? when change.isPositive)
+        l10n.cashierChange(change.format()),
+    ].join(' · ');
+    final now = DateTime.now();
+    final warranties = [
+      for (final line in draft.lines)
+        if (line.variant.warrantyMonths case final m?)
+          l10n.saleWarrantyUntil(
+            line.imei == null
+                ? line.variant.title
+                : 'IMEI …${line.imei!.substring(line.imei!.length - 4)}',
+            DateFormat(
+              'd MMMM yyyy',
+              'ru',
+            ).format(DateTime(now.year, now.month + m, now.day)),
+          ),
+    ];
+    final dim = OrdoTypography.subhead.copyWith(color: OrdoColors.mutedOnDark);
     return Scaffold(
-      backgroundColor: OrdoColors.graphite,
+      backgroundColor: OrdoColors.night,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(OrdoSpacing.screen),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              Center(
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  decoration: const BoxDecoration(
-                    color: OrdoColors.lime,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check,
-                    size: 40,
-                    color: OrdoColors.graphite,
-                  ),
+        child: ListView(
+          padding: const EdgeInsets.all(OrdoSpacing.lg),
+          children: [
+            const SizedBox(height: OrdoSpacing.xl),
+            Center(
+              child: Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: OrdoColors.accent,
+                  borderRadius: OrdoRadii.horn(44),
+                ),
+                child: const Icon(
+                  Icons.check,
+                  size: 48,
+                  color: OrdoColors.graphite,
                 ),
               ),
-              const SizedBox(height: OrdoSpacing.lg),
+            ),
+            const SizedBox(height: OrdoSpacing.lg),
+            Text(
+              l10n.saleDoneSold,
+              textAlign: TextAlign.center,
+              style: OrdoTypography.title2.copyWith(
+                color: OrdoColors.mutedOnDark,
+              ),
+            ),
+            Text(
+              draft.toPay.format(),
+              textAlign: TextAlign.center,
+              style: OrdoTypography.display.copyWith(
+                color: OrdoColors.onGraphite,
+              ),
+            ),
+            const SizedBox(height: OrdoSpacing.xs),
+            Text(payments, textAlign: TextAlign.center, style: dim),
+            if (phone != null || warranties.isNotEmpty) ...[
+              const SizedBox(height: OrdoSpacing.xl),
               Text(
-                l10n.saleDoneTitle,
-                textAlign: TextAlign.center,
-                style: OrdoTypography.title.copyWith(
-                  color: OrdoColors.onGraphite,
+                l10n.saleReceiptTo.toUpperCase(),
+                style: OrdoTypography.caption.copyWith(
+                  color: OrdoColors.mutedOnDark,
                 ),
               ),
-              const SizedBox(height: OrdoSpacing.xs),
-              Text(
-                draft.toPay.format(),
-                textAlign: TextAlign.center,
-                style: OrdoTypography.headline.copyWith(color: OrdoColors.lime),
-              ),
-              const SizedBox(height: OrdoSpacing.lg),
-              for (final MapEntry(:key, :value) in draft.payments.entries)
-                _Row(label: paymentLabel(l10n, key), value: value.format()),
-              if (draft.tradeIn case final t?)
-                _Row(
-                  label: l10n.cashierTradeInLine(t.variant.title),
-                  value: t.valuation.format(),
-                ),
-              if (draft.debtTerms case final terms? when terms.installment)
-                _Row(
-                  label: l10n.cashierInstallment,
-                  value: l10n.cashierMonths(terms.months),
-                ),
-              const Spacer(),
-              if (phone != null) ...[
-                OrdoButton.secondary(
-                  label: l10n.saleDoneWhatsApp,
-                  icon: Icons.chat_outlined,
-                  onPressed: () => openWhatsApp(phone, _receipt(l10n)),
-                ),
-                const SizedBox(height: OrdoSpacing.sm),
-              ],
-              OrdoButton(
-                label: l10n.saleDoneNext,
-                onPressed: () => Navigator.of(context).pop(),
+              const SizedBox(height: OrdoSpacing.sm),
+              _DarkGroup(
+                children: [
+                  if (phone != null)
+                    _DarkRow(
+                      icon: Icons.chat_outlined,
+                      title: l10n.saleDoneWhatsApp,
+                      subtitle: phone,
+                      onTap: () => openWhatsApp(phone, _receipt(l10n)),
+                    ),
+                  for (final w in warranties)
+                    _DarkRow(icon: Icons.verified_outlined, title: w),
+                ],
               ),
             ],
-          ),
+            if (_left > 0 || _undoing) ...[
+              const SizedBox(height: OrdoSpacing.lg),
+              _DarkGroup(
+                children: [
+                  _DarkRow(
+                    icon: Icons.undo,
+                    title: l10n.saleUndoHint,
+                    trailing: OrdoButton.small(
+                      label: _undoing
+                          ? l10n.saleUndo
+                          : '${l10n.saleUndo} · $_left',
+                      variant: OrdoButtonVariant.plain,
+                      onPressed: _undoing ? null : _undo,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: OrdoSpacing.xxl),
+            OrdoButton(
+              label: l10n.saleDoneNext,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
         ),
       ),
     );
   }
 
   String _receipt(AppLocalizations l10n) {
-    final draft = sale.draft;
+    final draft = widget.sale.draft;
     final lines = [
       for (final line in draft.lines)
         [
@@ -119,28 +213,72 @@ class SaleDoneScreen extends StatelessWidget {
   }
 }
 
-class _Row extends StatelessWidget {
-  const new({required this.label, required this.value});
+/// Группа на тёмном экране.
+class _DarkGroup extends StatelessWidget {
+  const new({required this.children});
 
-  final String label;
-  final String value;
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: OrdoSpacing.xs),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
-          ),
-        ),
-        Text(
-          value,
-          style: OrdoTypography.label.copyWith(color: OrdoColors.onGraphite),
-        ),
-      ],
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      color: OrdoColors.graphiteRaised,
+      borderRadius: OrdoRadii.lgAll,
     ),
+    child: Column(children: children),
   );
+}
+
+class _DarkRow extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: OrdoSpacing.lg,
+        vertical: OrdoSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 22, color: OrdoColors.accent),
+          const SizedBox(width: OrdoSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: OrdoTypography.callout.copyWith(
+                    color: OrdoColors.onGraphite,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: OrdoTypography.footnote.copyWith(
+                      color: OrdoColors.mutedOnDark,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+    return onTap == null ? row : Pressable(onPressed: onTap, child: row);
+  }
 }

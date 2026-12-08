@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
-import 'package:ordo/design_system/tokens/shadows.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/widgets/pressable.dart';
 
@@ -24,7 +23,6 @@ class OrdoCard extends StatelessWidget {
       decoration: const BoxDecoration(
         color: OrdoColors.surface,
         borderRadius: OrdoRadii.lgAll,
-        boxShadow: OrdoShadows.card,
       ),
       child: Padding(padding: padding, child: child),
     );

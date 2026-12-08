@@ -46,13 +46,3 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
-
-  # Вариативные шрифты (OFL, лицензии рядом в assets/fonts). Насыщенность
-  # задаётся осью wght в OrdoTypography.
-  fonts:
-    - family: Manrope
-      fonts:
-        - asset: assets/fonts/Manrope-Variable.ttf
-    - family: Unbounded
-      fonts:
-        - asset: assets/fonts/Unbounded-Variable.ttf

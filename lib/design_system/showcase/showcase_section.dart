@@ -39,7 +39,7 @@ class ColorSwatches extends StatelessWidget {
     OrdoColors.surfaceSunken,
     OrdoColors.graphite,
     OrdoColors.graphiteRaised,
-    OrdoColors.lime,
+    OrdoColors.accent,
     OrdoColors.muted,
     OrdoColors.mutedOnDark,
     OrdoColors.border,

@@ -88,7 +88,7 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
                   Text(
                     draft.isEmpty ? l10n.torgListening : l10n.torgUnderstood,
                     style: OrdoTypography.caption.copyWith(
-                      color: OrdoColors.lime,
+                      color: OrdoColors.accent,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -365,7 +365,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
           children: [
             Text(
               done ? l10n.torgDone : l10n.torgRunning,
-              style: OrdoTypography.caption.copyWith(color: OrdoColors.lime),
+              style: OrdoTypography.caption.copyWith(color: OrdoColors.accent),
             ),
             Text(
               widget.title,
@@ -390,7 +390,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                     child: CircularProgressIndicator(
                       value: _left / _duration,
                       strokeWidth: 6,
-                      color: OrdoColors.lime,
+                      color: OrdoColors.accent,
                       backgroundColor: OrdoColors.onGraphite.withValues(
                         alpha: 0.1,
                       ),
@@ -441,7 +441,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                     borderRadius: OrdoRadii.lgAll,
                     border: Border.all(
                       color: i == (_selected ?? 0)
-                          ? OrdoColors.lime
+                          ? OrdoColors.accent
                           : OrdoColors.transparent,
                       width: 2,
                     ),
@@ -489,7 +489,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                             Text(
                               l10n.torgBest,
                               style: OrdoTypography.caption.copyWith(
-                                color: OrdoColors.lime,
+                                color: OrdoColors.accent,
                               ),
                             ),
                         ],

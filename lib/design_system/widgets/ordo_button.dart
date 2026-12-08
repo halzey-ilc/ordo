@@ -8,14 +8,29 @@ import 'package:ordo/design_system/widgets/pressable.dart';
 
 /// Вид кнопки.
 enum OrdoButtonVariant {
-  /// Главное действие экрана: лимонная заливка, графитовый текст.
+  /// Главное действие экрана: шафран с «рогом». Одна на экран.
+  accent,
+
+  /// Обычное тёмное действие: бирюза, белый текст. «Позвонить».
   primary,
 
-  /// Второе действие: прозрачная, с графитовой рамкой.
-  secondary,
+  /// Тихое действие: светлая бирюза. «Напомнить».
+  tonal,
 
-  /// Тёмная: на светлом фоне, когда лимон уже занят другим действием.
-  dark,
+  /// Самое тихое: белая подложка, бирюзовый текст. «Отложить».
+  plain,
+
+  /// Опасное: «Списать», «Отменить продажу».
+  danger,
+}
+
+/// Размер кнопки.
+enum OrdoButtonSize {
+  /// 56: главные действия внизу экрана.
+  regular,
+
+  /// 44: кнопки в строке списка.
+  small,
 }
 
 /// Кнопка Ordo с «пружинкой» при нажатии.
@@ -23,19 +38,35 @@ class OrdoButton extends StatelessWidget {
   const new({
     required this.label,
     required this.onPressed,
-    this.variant = OrdoButtonVariant.primary,
+    this.variant = OrdoButtonVariant.accent,
+    this.size = OrdoButtonSize.regular,
     this.icon,
     this.expand = true,
+    this.loading = false,
     super.key,
   });
 
+  /// Второе действие рядом с главным.
   const new secondary({
     required this.label,
     required this.onPressed,
     this.icon,
     this.expand = true,
+    this.size = OrdoButtonSize.regular,
     super.key,
-  }) : variant = OrdoButtonVariant.secondary;
+  }) : variant = OrdoButtonVariant.plain,
+       loading = false;
+
+  /// Малая кнопка в строке: «Позвонить», «Напомнить».
+  const new small({
+    required this.label,
+    required this.onPressed,
+    this.variant = OrdoButtonVariant.tonal,
+    this.icon,
+    super.key,
+  }) : size = OrdoButtonSize.small,
+       expand = false,
+       loading = false;
 
   final String label;
 
@@ -44,69 +75,139 @@ class OrdoButton extends StatelessWidget {
 
   final OrdoButtonVariant variant;
 
+  final OrdoButtonSize size;
+
   final IconData? icon;
 
   /// Растянуть на всю ширину. Для кассы — да: в широкую кнопку проще попасть.
   final bool expand;
 
+  /// Действие выполняется: вместо подписи крутится индикатор, нажать нельзя.
+  final bool loading;
+
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null;
-    final (background, foreground, border) = _colors(enabled);
-    final content = Row(
-      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: OrdoSizes.icon, color: foreground),
-          const SizedBox(width: OrdoSpacing.sm),
-        ],
-        Flexible(
-          child: Text(
-            label,
-            style: OrdoTypography.label.copyWith(color: foreground),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
+    final enabled = onPressed != null && !loading;
+    final (background, foreground) = _colors();
+    final small = size == OrdoButtonSize.small;
+    final height = small ? OrdoSizes.controlSmall : OrdoSizes.control;
+    final style = (small ? OrdoTypography.label : OrdoTypography.head).copyWith(
+      color: foreground,
+    );
+    final Widget content = loading
+        ? SizedBox.square(
+            dimension: OrdoSizes.icon,
+            child: _Spinner(color: foreground),
+          )
+        : Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: OrdoSizes.icon, color: foreground),
+                const SizedBox(width: OrdoSpacing.sm),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: style,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
+            ],
+          );
+    final radius = variant == OrdoButtonVariant.accent
+        ? OrdoRadii.horn(height / 2)
+        : BorderRadius.circular(height / 2);
+    return Semantics(
+      label: loading ? label : null,
+      child: Pressable(
+        onPressed: enabled ? onPressed : null,
+        child: AnimatedOpacity(
+          opacity: onPressed == null ? 0.38 : 1,
+          duration: OrdoMotion.of(context, OrdoMotion.fast),
+          child: AnimatedContainer(
+            duration: OrdoMotion.of(context, OrdoMotion.fast),
+            curve: OrdoMotion.curve,
+            height: height,
+            constraints: BoxConstraints(minWidth: height),
+            padding: EdgeInsets.symmetric(
+              horizontal: small ? 18 : OrdoSpacing.xl,
+            ),
+            decoration: BoxDecoration(color: background, borderRadius: radius),
+            child: Center(widthFactor: expand ? null : 1, child: content),
           ),
         ),
-      ],
-    );
-    return Pressable(
-      onPressed: onPressed,
-      child: AnimatedContainer(
-        duration: OrdoMotion.of(context, OrdoMotion.fast),
-        curve: OrdoMotion.curve,
-        constraints: const BoxConstraints(
-          minHeight: OrdoSizes.control,
-          minWidth: OrdoSizes.minTouchTarget,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.xl),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: OrdoRadii.lgAll,
-          border: border == null ? null : Border.all(color: border),
-        ),
-        child: content,
       ),
     );
   }
 
-  (Color, Color, Color?) _colors(bool enabled) {
-    if (!enabled) {
-      return (OrdoColors.surfaceSunken, OrdoColors.muted, null);
-    }
-    return switch (variant) {
-      OrdoButtonVariant.primary => (OrdoColors.lime, OrdoColors.graphite, null),
-      OrdoButtonVariant.secondary => (
-        OrdoColors.transparent,
-        OrdoColors.graphite,
-        OrdoColors.graphite,
-      ),
-      OrdoButtonVariant.dark => (
-        OrdoColors.graphite,
-        OrdoColors.onGraphite,
-        null,
-      ),
-    };
+  (Color, Color) _colors() => switch (variant) {
+    OrdoButtonVariant.accent => (OrdoColors.accent, OrdoColors.graphite),
+    OrdoButtonVariant.primary => (OrdoColors.primary, OrdoColors.onGraphite),
+    OrdoButtonVariant.tonal => (
+      OrdoColors.primaryContainer,
+      OrdoColors.primary,
+    ),
+    OrdoButtonVariant.plain => (OrdoColors.surface, OrdoColors.primary),
+    OrdoButtonVariant.danger => (OrdoColors.dangerContainer, OrdoColors.danger),
+  };
+}
+
+/// Индикатор «Проводим»: четверть кольца крутится по кругу.
+class _Spinner extends StatefulWidget {
+  const new({required this.color});
+
+  final Color color;
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(
+    turns: _controller,
+    child: CustomPaint(painter: _SpinnerPainter(widget.color)),
+  );
+}
+
+class _SpinnerPainter extends CustomPainter {
+  new(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawArc(
+        rect.deflate(1.5),
+        0,
+        6.283,
+        false,
+        paint..color = color.withValues(alpha: 0.25),
+      )
+      ..drawArc(rect.deflate(1.5), -1.571, 1.571, false, paint..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_SpinnerPainter oldDelegate) => oldDelegate.color != color;
 }

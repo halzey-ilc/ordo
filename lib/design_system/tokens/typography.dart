@@ -1,63 +1,93 @@
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
 
-/// Шрифты и стили текста.
+/// Шрифты и стили текста, система F.
 ///
-/// Manrope — интерфейс, Unbounded — логотип и крупные суммы. Оба вшиты в
-/// приложение как вариативные шрифты (`assets/fonts`). Flutter не выбирает
-/// насыщенность вариативного шрифта по одному `fontWeight`, поэтому каждый
-/// стиль задаёт и `fontWeight`, и ось `wght` через [FontVariation].
+/// Шрифт системный: SF Pro на iOS, на Android — системный гротеск. Цифры
+/// везде одной ширины (`tnum`): суммы не «прыгают» при обновлении.
+/// Межстрочный 1,3–1,4, в списках вес 600 вместо 700 — меньше шума.
+/// Минимальный размер текста 13 px.
 abstract final class OrdoTypography {
-  static const String uiFamily = 'Manrope';
-  static const String displayFamily = 'Unbounded';
-
   static const FontWeight regular = FontWeight.w400;
   static const FontWeight medium = FontWeight.w500;
   static const FontWeight semibold = FontWeight.w600;
   static const FontWeight bold = FontWeight.w700;
 
-  /// Цифры одной ширины: суммы в столбик не «пляшут» при досчёте.
+  /// Цифры одной ширины.
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
-  static TextStyle _ui(double size, double height, FontWeight weight) =>
-      TextStyle(
-        fontFamily: uiFamily,
-        fontSize: size,
-        height: height / size,
-        fontWeight: weight,
-        fontVariations: [FontVariation.weight(weight.value.toDouble())],
-        color: OrdoColors.graphite,
-      );
+  static TextStyle _ui(
+    double size,
+    double height,
+    FontWeight weight, {
+    double letterSpacing = 0,
+  }) => TextStyle(
+    fontSize: size,
+    height: height / size,
+    fontWeight: weight,
+    letterSpacing: letterSpacing,
+    fontFeatures: _tabular,
+    color: OrdoColors.graphite,
+  );
 
-  static TextStyle _display(double size, double height, FontWeight weight) =>
-      TextStyle(
-        fontFamily: displayFamily,
-        fontSize: size,
-        height: height / size,
-        fontWeight: weight,
-        fontVariations: [FontVariation.weight(weight.value.toDouble())],
-        fontFeatures: _tabular,
-        color: OrdoColors.graphite,
-        letterSpacing: -0.5,
-      );
+  // Шкала системы F.
 
-  /// Итог чека, сумма на сводке.
-  static final TextStyle amountLarge = _display(40, 48, semibold);
+  /// Главная сумма экрана: выручка, итог чека.
+  static final TextStyle display = _ui(40, 44, bold, letterSpacing: -1);
 
-  /// Суммы в карточках.
-  static final TextStyle amountMedium = _display(28, 34, semibold);
+  /// Крупный заголовок экрана: «Сегодня», «Товары».
+  static final TextStyle largeTitle = _ui(32, 38, bold, letterSpacing: -0.6);
+
+  /// Ответ экрана: «Всё сходится».
+  static final TextStyle title1 = _ui(24, 30, semibold, letterSpacing: -0.3);
+
+  /// Заголовок шторки и раздела.
+  static final TextStyle title2 = _ui(20, 26, semibold, letterSpacing: -0.2);
+
+  /// Главная строка в группе, сумма в строке.
+  static final TextStyle head = _ui(17, 22, semibold);
+
+  /// Основной текст.
+  static final TextStyle body = _ui(17, 24, regular);
+
+  /// Строка списка.
+  static final TextStyle callout = _ui(16, 22, regular);
+
+  /// Подписи и кнопки поменьше.
+  static final TextStyle subhead = _ui(15, 20, regular);
+
+  /// Вторичная строка: «IMEI …4417 · вчера 18:20».
+  static final TextStyle footnote = _ui(13, 18, regular);
+
+  /// Цифры табло Ordo Торг: таймер, цены.
+  static const TextStyle torgMono = TextStyle(
+    fontFamily: 'monospace',
+    fontFamilyFallback: ['Menlo', 'Courier'],
+    fontSize: 28,
+    height: 34 / 28,
+    fontWeight: FontWeight.w800,
+    fontFeatures: [FontFeature.tabularFigures(), FontFeature.slashedZero()],
+    color: OrdoColors.torgText,
+  );
+
+  // Имена, к которым привыкли экраны. Ведут на шкалу F.
+
+  /// Итог чека, сумма на главной.
+  static final TextStyle amountLarge = display;
+
+  /// Суммы в шторках и карточках.
+  static final TextStyle amountMedium = _ui(32, 38, bold, letterSpacing: -0.8);
 
   /// Суммы в строках списков.
-  static final TextStyle amountSmall = _display(18, 24, medium);
+  static final TextStyle amountSmall = head;
 
-  /// Знак и название Ordo.
-  static final TextStyle logo = _display(24, 28, bold);
+  /// Слово «ordo» рядом со знаком.
+  static final TextStyle logo = _ui(24, 28, bold, letterSpacing: -1);
 
-  static final TextStyle headline = _ui(24, 30, bold);
-  static final TextStyle title = _ui(18, 24, bold);
-  static final TextStyle subtitle = _ui(16, 22, semibold);
-  static final TextStyle body = _ui(16, 22, regular);
-  static final TextStyle bodySmall = _ui(14, 20, regular);
+  static final TextStyle headline = title1;
+  static final TextStyle title = title2;
+  static final TextStyle subtitle = head;
+  static final TextStyle bodySmall = subhead;
   static final TextStyle label = _ui(15, 20, semibold);
-  static final TextStyle caption = _ui(12, 16, medium);
+  static final TextStyle caption = _ui(13, 18, medium);
 }

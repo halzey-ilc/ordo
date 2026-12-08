@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -231,122 +233,87 @@ class ShiftCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final shift = ref.watch(currentShiftProvider).value;
     if (shift == null) {
-      // Кнопки — отдельной строкой: на узком экране они зажимали текст
-      // до переноса по буквам.
-      return OrdoCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.lock_clock_outlined),
-                const SizedBox(width: OrdoSpacing.sm),
-                Expanded(
-                  child: Text(l10n.shiftClosed, style: OrdoTypography.label),
-                ),
-              ],
+      return OrdoGroup(
+        margin: EdgeInsets.zero,
+        children: [
+          OrdoRow(
+            leading: const OrdoIconTile(
+              Icons.lock_clock_outlined,
+              color: OrdoColors.offline,
             ),
-            const SizedBox(height: OrdoSpacing.sm),
-            Row(
+            title: l10n.shiftClosed,
+            emphasized: true,
+            below: Wrap(
+              spacing: OrdoSpacing.sm,
+              runSpacing: OrdoSpacing.sm,
               children: [
-                TextButton(
-                  onPressed: onHistory,
-                  child: Text(l10n.salesHistory),
-                ),
-                const Spacer(),
-                OrdoButton(
+                OrdoButton.small(
                   label: l10n.shiftOpen,
-                  expand: false,
+                  variant: OrdoButtonVariant.primary,
                   onPressed: () => openShiftFlow(context, ref),
                 ),
+                OrdoButton.small(
+                  label: l10n.salesHistory,
+                  onPressed: onHistory,
+                ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
     final summary = ref.watch(shiftSummaryProvider(shift)).value;
     final time = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(shift.openedAt.toLocal()));
-    return OrdoCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: OrdoColors.success,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: OrdoSpacing.xs),
-              Expanded(
-                child: Text(
-                  l10n.shiftOpenSince(time),
-                  style: OrdoTypography.subtitle,
-                ),
-              ),
-              Text(
-                l10n.homeChecks,
-                style: OrdoTypography.caption.copyWith(color: OrdoColors.muted),
-              ),
-              const SizedBox(width: OrdoSpacing.xxs),
-              Text('${summary?.checks ?? 0}', style: OrdoTypography.label),
-            ],
+    return OrdoGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        OrdoRow(
+          leading: const OrdoIconTile(Icons.person, color: OrdoColors.success),
+          title: l10n.shiftOpenSince(time),
+          emphasized: true,
+          subtitle: '${l10n.homeChecks} ${summary?.checks ?? 0}',
+        ),
+        OrdoRow(
+          title: l10n.shiftCashInTill,
+          trailing: Text(
+            summary?.expectedCash.format() ?? '—',
+            style: OrdoTypography.head,
           ),
-          const SizedBox(height: OrdoSpacing.sm),
-          Row(
+        ),
+        if (summary != null)
+          for (final MapEntry(:key, :value) in summary.byMethod.entries)
+            OrdoRow(
+              title: _methodLabel(l10n, key),
+              trailing: Text(
+                value.format(),
+                style: OrdoTypography.callout.copyWith(color: OrdoColors.muted),
+              ),
+            ),
+        Padding(
+          padding: const EdgeInsets.all(OrdoSpacing.md),
+          child: Wrap(
+            spacing: OrdoSpacing.sm,
+            runSpacing: OrdoSpacing.sm,
             children: [
-              Expanded(
-                child: Text(l10n.shiftCashInTill, style: OrdoTypography.body),
-              ),
-              Text(
-                summary?.expectedCash.format() ?? '—',
-                style: OrdoTypography.amountSmall,
-              ),
-            ],
-          ),
-          if (summary != null)
-            for (final MapEntry(:key, :value) in summary.byMethod.entries)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _methodLabel(l10n, key),
-                      style: OrdoTypography.caption.copyWith(
-                        color: OrdoColors.muted,
-                      ),
-                    ),
-                  ),
-                  Text(value.format(), style: OrdoTypography.caption),
-                ],
-              ),
-          const SizedBox(height: OrdoSpacing.sm),
-          Wrap(
-            spacing: OrdoSpacing.xs,
-            children: [
-              TextButton.icon(
-                onPressed: onHistory,
-                icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                label: Text(l10n.salesHistory),
-              ),
-              TextButton.icon(
-                onPressed: () => addExpenseFlow(context, ref),
-                icon: const Icon(Icons.remove_circle_outline, size: 18),
-                label: Text(l10n.expenseAdd),
-              ),
-              TextButton.icon(
+              OrdoButton.small(
+                label: l10n.shiftClose,
+                variant: OrdoButtonVariant.primary,
                 onPressed: () => _close(context, ref, shift, summary),
-                icon: const Icon(Icons.lock_outline, size: 18),
-                label: Text(l10n.shiftClose),
+              ),
+              OrdoButton.small(
+                label: l10n.expenseAdd,
+                onPressed: () => addExpenseFlow(context, ref),
+              ),
+              OrdoButton.small(
+                label: l10n.salesHistory,
+                variant: OrdoButtonVariant.plain,
+                onPressed: onHistory,
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -603,7 +570,8 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
         .startExchange(ExchangeReturn(sale: sale, lines: Map.of(_refund)));
     final router = GoRouter.of(context);
     Navigator.of(context).popUntil((route) => route.isFirst);
-    router.go(AppRoutes.cashier);
+    router.go(AppRoutes.dashboard);
+    unawaited(router.push(AppRoutes.cashier));
   }
 
   @override
@@ -747,7 +715,7 @@ class ExpensesScreen extends ConsumerWidget {
         title: Text(l10n.expensesTitle, style: OrdoTypography.title),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: OrdoColors.lime,
+        backgroundColor: OrdoColors.accent,
         foregroundColor: OrdoColors.graphite,
         onPressed: () => addExpenseFlow(context, ref),
         icon: const Icon(Icons.add),

@@ -360,4 +360,40 @@ class CashierViewModel extends _$CashierViewModel {
         return Err(failure);
     }
   }
+
+  /// Можно ли вернуть продажу одним касанием сразу после проведения.
+  /// Trade-in и обмен двигают ещё и другой товар: такие возвращают через
+  /// историю чеков, осознанно.
+  static bool canUndo(CompletedSale sale) =>
+      sale.draft.tradeIn == null && sale.draft.exchange == null;
+
+  /// «Вернуть»: полный возврат только что проведённой продажи и тот же чек
+  /// обратно в кассу, чтобы исправить ошибку. Возврат — обычный документ,
+  /// в журнале видно и продажу, и возврат.
+  Future<Result<Money, ShiftFailure>> undo(CompletedSale sale) async {
+    final shifts = ref.read(shiftRepositoryProvider);
+    final record = await shifts.watchSale(sale.id).first;
+    if (record == null) return const Err(RefundEmpty());
+    final method =
+        sale.draft.payments.keys
+            .where((m) => m != PaymentMethod.debt)
+            .firstOrNull ??
+        PaymentMethod.cash;
+    final result = await shifts.refund(record, {
+      for (final line in record.lines)
+        if (line.refundableQty > 0) line.id: line.refundableQty,
+    }, method);
+    if (!ref.mounted) return result;
+    if (result.isOk && state.lines.isEmpty) {
+      final draft = sale.draft;
+      state = CashierState(
+        lines: draft.lines,
+        customer: draft.customer,
+        debtTerms: draft.debtTerms,
+        methods: draft.payments.keys.toList(),
+        held: state.held,
+      );
+    }
+    return result;
+  }
 }

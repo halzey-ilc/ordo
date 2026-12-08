@@ -1,14 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
-import 'package:ordo/design_system/tokens/shadows.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
 
-/// Тёмная карточка-сводка: выручка за день, итог смены.
+/// Плита-герой с «рогом»: выручка за день, итог смены. Одна на экран.
 ///
 /// Задаёт светлый цвет текста по умолчанию для всего содержимого, чтобы
-/// вложенный [Text] без стиля не оказался графитом на графите.
+/// вложенный [Text] без стиля не оказался белым на белом.
 class OrdoSummaryCard extends StatelessWidget {
   const new({required this.child, this.title, this.trailing, super.key});
 
@@ -24,12 +23,11 @@ class OrdoSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: OrdoColors.graphite,
-        borderRadius: OrdoRadii.xlAll,
-        boxShadow: OrdoShadows.raised,
+        color: OrdoColors.primary,
+        borderRadius: OrdoRadii.heroAll,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(OrdoSpacing.xl),
+        padding: const EdgeInsets.all(OrdoSpacing.xlg),
         child: DefaultTextStyle.merge(
           style: const TextStyle(color: OrdoColors.onGraphite),
           child: Column(
@@ -45,7 +43,7 @@ class OrdoSummaryCard extends StatelessWidget {
                         child: Text(
                           title ?? '',
                           style: OrdoTypography.bodySmall.copyWith(
-                            color: OrdoColors.mutedOnDark,
+                            color: OrdoColors.onPrimaryMuted,
                           ),
                         ),
                       ),

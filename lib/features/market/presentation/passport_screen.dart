@@ -110,7 +110,7 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
                   Text(
                     'IMEI ${p.imeiMasked ?? ''}',
                     style: OrdoTypography.caption.copyWith(
-                      color: OrdoColors.lime,
+                      color: OrdoColors.accent,
                     ),
                   ),
                 ],

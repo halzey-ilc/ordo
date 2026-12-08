@@ -1,20 +1,24 @@
 import 'package:flutter/widgets.dart';
 
-/// Тени. Мягкие и тёплые: на светлом фоне резкая чёрная тень выглядит грязно.
+/// Тени. Бирюзовый оттенок вместо чёрного: на холодном фоне так чище.
 abstract final class OrdoShadows {
-  /// Карточка на фоне экрана.
+  /// Карточка на фоне экрана. Группы в системе F плоские, тень — редкость.
   static const List<BoxShadow> card = [
-    BoxShadow(color: Color(0x0F0D0F14), blurRadius: 12, offset: Offset(0, 4)),
-    BoxShadow(color: Color(0x0A0D0F14), blurRadius: 2, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x0A0B4A45), blurRadius: 8, offset: Offset(0, 2)),
   ];
 
-  /// Поднятый элемент: нижняя панель, всплывающее окно.
+  /// Плавающая панель: вкладки, поиск, главная кнопка. 0 8 24 / 12%.
   static const List<BoxShadow> raised = [
-    BoxShadow(color: Color(0x1F0D0F14), blurRadius: 24, offset: Offset(0, 8)),
+    BoxShadow(color: Color(0x1F0B4A45), blurRadius: 24, offset: Offset(0, 8)),
   ];
 
   /// Ползунок сегментированного переключателя.
   static const List<BoxShadow> thumb = [
-    BoxShadow(color: Color(0x140D0F14), blurRadius: 6, offset: Offset(0, 2)),
+    BoxShadow(color: Color(0x1F000000), blurRadius: 3, offset: Offset(0, 1)),
+  ];
+
+  /// Тост поверх всего.
+  static const List<BoxShadow> toast = [
+    BoxShadow(color: Color(0x40000000), blurRadius: 30, offset: Offset(0, 10)),
   ];
 }

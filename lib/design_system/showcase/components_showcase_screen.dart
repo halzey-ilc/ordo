@@ -75,7 +75,7 @@ class _ShowcaseState extends State<ComponentsShowcaseScreen> {
               ),
               OrdoButton(
                 label: l10n.devShowcaseReceive,
-                variant: OrdoButtonVariant.dark,
+                variant: OrdoButtonVariant.primary,
                 onPressed: () {},
               ),
               OrdoButton(label: l10n.devShowcaseDisabled, onPressed: null),

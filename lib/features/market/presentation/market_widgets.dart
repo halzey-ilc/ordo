@@ -101,7 +101,7 @@ class ShopAvatar extends StatelessWidget {
       height: 40,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: highlight ? OrdoColors.lime : OrdoColors.graphite,
+        color: highlight ? OrdoColors.accent : OrdoColors.graphite,
         borderRadius: OrdoRadii.mdAll,
       ),
       child: Text(

@@ -3999,6 +3999,408 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Изменение данных'**
   String get rejectedOther;
+
+  /// navToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get navToday;
+
+  /// navGoods
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары'**
+  String get navGoods;
+
+  /// navMoney
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги'**
+  String get navMoney;
+
+  /// navPeople
+  ///
+  /// In ru, this message translates to:
+  /// **'Люди'**
+  String get navPeople;
+
+  /// navNewSale
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая продажа'**
+  String get navNewSale;
+
+  /// homeAllGood
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё сходится'**
+  String get homeAllGood;
+
+  /// homeAllGoodButOne
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё сходится, кроме одного'**
+  String get homeAllGoodButOne;
+
+  /// homeQuestions
+  ///
+  /// In ru, this message translates to:
+  /// **'Требует решения: {count}'**
+  String homeQuestions(int count);
+
+  /// homeRevenueToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка сегодня'**
+  String get homeRevenueToday;
+
+  /// homeRevenueWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка за 7 дней'**
+  String get homeRevenueWeek;
+
+  /// homeProfitShort
+  ///
+  /// In ru, this message translates to:
+  /// **'прибыль'**
+  String get homeProfitShort;
+
+  /// homeChecksShort
+  ///
+  /// In ru, this message translates to:
+  /// **'продаж'**
+  String get homeChecksShort;
+
+  /// homeAverageShort
+  ///
+  /// In ru, this message translates to:
+  /// **'чек'**
+  String get homeAverageShort;
+
+  /// homeCashOk
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса сходится до сома'**
+  String get homeCashOk;
+
+  /// homeCashExpected
+  ///
+  /// In ru, this message translates to:
+  /// **'в кассе должно быть {amount}'**
+  String homeCashExpected(String amount);
+
+  /// homeShiftSince
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} на смене с {time}'**
+  String homeShiftSince(String name, String time);
+
+  /// homeShiftNobody
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена открыта'**
+  String get homeShiftNobody;
+
+  /// homeNoShift
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена не открыта'**
+  String get homeNoShift;
+
+  /// homeNoShiftHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте смену в кассе: Ordo будет сверять наличные вживую'**
+  String get homeNoShiftHint;
+
+  /// homeDecide
+  ///
+  /// In ru, this message translates to:
+  /// **'Требует решения'**
+  String get homeDecide;
+
+  /// homeOk
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё в порядке'**
+  String get homeOk;
+
+  /// homeCall
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить'**
+  String get homeCall;
+
+  /// homeDetails
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробнее'**
+  String get homeDetails;
+
+  /// homeActions
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрые действия'**
+  String get homeActions;
+
+  /// spaceTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда перейти'**
+  String get spaceTitle;
+
+  /// spaceMyShops
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои магазины · Ordo CRM'**
+  String get spaceMyShops;
+
+  /// spaceForMe
+  ///
+  /// In ru, this message translates to:
+  /// **'Для себя'**
+  String get spaceForMe;
+
+  /// spaceMarket
+  ///
+  /// In ru, this message translates to:
+  /// **'Ordo Market'**
+  String get spaceMarket;
+
+  /// spaceMarketHint
+  ///
+  /// In ru, this message translates to:
+  /// **'купить, забронировать, гарантия'**
+  String get spaceMarketHint;
+
+  /// spaceTorg
+  ///
+  /// In ru, this message translates to:
+  /// **'Ordo Торг'**
+  String get spaceTorg;
+
+  /// spaceTorgHint
+  ///
+  /// In ru, this message translates to:
+  /// **'скажите, что нужно — магазины поборются'**
+  String get spaceTorgHint;
+
+  /// spaceOwner
+  ///
+  /// In ru, this message translates to:
+  /// **'владелец'**
+  String get spaceOwner;
+
+  /// spaceStaff
+  ///
+  /// In ru, this message translates to:
+  /// **'сотрудник'**
+  String get spaceStaff;
+
+  /// peopleTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Люди'**
+  String get peopleTitle;
+
+  /// peopleCloseShift
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть смену'**
+  String get peopleCloseShift;
+
+  /// peopleOpenShift
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть смену'**
+  String get peopleOpenShift;
+
+  /// peopleTeam
+  ///
+  /// In ru, this message translates to:
+  /// **'Команда'**
+  String get peopleTeam;
+
+  /// peopleAlerts
+  ///
+  /// In ru, this message translates to:
+  /// **'Тревоги'**
+  String get peopleAlerts;
+
+  /// peopleJournal
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал'**
+  String get peopleJournal;
+
+  /// peopleTools
+  ///
+  /// In ru, this message translates to:
+  /// **'Склад и инструменты'**
+  String get peopleTools;
+
+  /// peopleSettings
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get peopleSettings;
+
+  /// moneyTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги'**
+  String get moneyTitle;
+
+  /// moneyReports
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёты'**
+  String get moneyReports;
+
+  /// moneyOwedToYou
+  ///
+  /// In ru, this message translates to:
+  /// **'Вам должны'**
+  String get moneyOwedToYou;
+
+  /// homeShiftOpenSince
+  ///
+  /// In ru, this message translates to:
+  /// **'смена с {time}'**
+  String homeShiftOpenSince(String time);
+
+  /// homeSwitchWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать за 7 дней'**
+  String get homeSwitchWeek;
+
+  /// homeSwitchToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать за сегодня'**
+  String get homeSwitchToday;
+
+  /// currencySom
+  ///
+  /// In ru, this message translates to:
+  /// **'сом'**
+  String get currencySom;
+
+  /// cashierLinesCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек · {count} поз.'**
+  String cashierLinesCount(int count);
+
+  /// cashierAim
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на штрихкод или IMEI'**
+  String get cashierAim;
+
+  /// cashierPayDrag
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата · тяните разделитель'**
+  String get cashierPayDrag;
+
+  /// cashierChange
+  ///
+  /// In ru, this message translates to:
+  /// **'сдача {amount}'**
+  String cashierChange(String amount);
+
+  /// cashierActionHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар или действие'**
+  String get cashierActionHint;
+
+  /// cashierCustomerChip
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиент'**
+  String get cashierCustomerChip;
+
+  /// cashierDiscountChip
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка'**
+  String get cashierDiscountChip;
+
+  /// cashierDebtChip
+  ///
+  /// In ru, this message translates to:
+  /// **'В долг'**
+  String get cashierDebtChip;
+
+  /// cashierTradeInChip
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in'**
+  String get cashierTradeInChip;
+
+  /// cashierSubmit
+  ///
+  /// In ru, this message translates to:
+  /// **'Провести'**
+  String get cashierSubmit;
+
+  /// cashierClose
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть кассу'**
+  String get cashierClose;
+
+  /// cashierCameraOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера выключена. Нажмите, чтобы включить'**
+  String get cashierCameraOff;
+
+  /// saleDoneSold
+  ///
+  /// In ru, this message translates to:
+  /// **'Продано'**
+  String get saleDoneSold;
+
+  /// saleReceiptTo
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек покупателю'**
+  String get saleReceiptTo;
+
+  /// saleUndoHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошиблись? Продажу можно вернуть'**
+  String get saleUndoHint;
+
+  /// saleUndo
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть'**
+  String get saleUndo;
+
+  /// saleUndone
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа возвращена, чек снова в кассе'**
+  String get saleUndone;
+
+  /// saleWarrantyUntil
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантия {title} до {date}'**
+  String saleWarrantyUntil(String title, String date);
+
+  /// salePrint
+  ///
+  /// In ru, this message translates to:
+  /// **'Распечатать'**
+  String get salePrint;
 }
 
 class _AppLocalizationsDelegate

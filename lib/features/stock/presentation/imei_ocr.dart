@@ -278,7 +278,7 @@ class _LiveImeiScannerState extends State<LiveImeiScanner> {
                   border: Border.all(
                     color: found.isEmpty
                         ? const Color(0xE6FFFFFF)
-                        : OrdoColors.lime,
+                        : OrdoColors.accent,
                     width: 3,
                   ),
                 ),
@@ -346,7 +346,7 @@ class _LiveImeiScannerState extends State<LiveImeiScanner> {
                         imei.display,
                         textAlign: TextAlign.center,
                         style: OrdoTypography.subtitle.copyWith(
-                          color: OrdoColors.lime,
+                          color: OrdoColors.accent,
                         ),
                       ),
                     ),

@@ -28,7 +28,7 @@ class OrdoSegmentedControl<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
-  static const double _inset = OrdoSpacing.xs;
+  static const double _inset = OrdoSpacing.xxs;
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +39,11 @@ class OrdoSegmentedControl<T> extends StatelessWidget {
     final duration = OrdoMotion.of(context, OrdoMotion.base);
 
     return Container(
-      constraints: const BoxConstraints(minHeight: OrdoSizes.minTouchTarget),
+      constraints: const BoxConstraints(minHeight: OrdoSizes.compactControl),
       padding: const EdgeInsets.all(_inset),
       decoration: const BoxDecoration(
         color: OrdoColors.surfaceSunken,
-        borderRadius: OrdoRadii.mdAll,
+        borderRadius: OrdoRadii.smAll,
       ),
       child: Stack(
         children: [
@@ -59,7 +59,7 @@ class OrdoSegmentedControl<T> extends StatelessWidget {
                   child: const DecoratedBox(
                     decoration: BoxDecoration(
                       color: OrdoColors.surface,
-                      borderRadius: OrdoRadii.smAll,
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
                       boxShadow: OrdoShadows.thumb,
                     ),
                   ),

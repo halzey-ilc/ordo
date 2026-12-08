@@ -1,58 +1,102 @@
 import 'package:flutter/widgets.dart';
 
-/// Цвета Ordo. Любой цвет в интерфейсе берётся отсюда, «магических» значений
-/// в виджетах нет.
+/// Цвета Ordo, система F: бирюза «Көк» и шафран из варианта E, тёмное
+/// «табло» Ordo Торг из варианта A. Любой цвет в интерфейсе берётся отсюда,
+/// «магических» значений в виджетах нет.
 ///
 /// Пары «текст на фоне» проверяются тестом на контраст не ниже 4,5:1
 /// (`test/design_system/tokens/colors_test.dart`). Добавляя новую пару,
 /// добавьте её и в тест.
 abstract final class OrdoColors {
-  /// Тёплый светлый фон экранов.
-  static const background = Color(0xFFF4F3EF);
+  /// Фон экранов: холодный светлый, под бирюзу.
+  static const background = Color(0xFFF1F4F3);
 
-  /// Поверхность карточек и полей: чуть светлее фона.
+  /// Поверхность групп, карточек и полей.
   static const surface = Color(0xFFFFFFFF);
 
-  /// Утопленная поверхность: трек переключателя, неактивный чип.
-  static const surfaceSunken = Color(0xFFE9E7E1);
+  /// Утопленная поверхность: трек переключателя, кнопка микрофона.
+  static const surfaceSunken = Color(0xFFEEF3F1);
 
-  /// Основной текст и тёмные элементы.
-  static const graphite = Color(0xFF0D0F14);
+  /// Основной текст и почти чёрные элементы.
+  static const graphite = Color(0xFF111917);
 
-  /// Поднятая тёмная поверхность внутри тёмной карточки.
-  static const graphiteRaised = Color(0xFF1C1F27);
+  /// Поднятая поверхность на тёмном экране: шторка кассы, карточка.
+  static const graphiteRaised = Color(0xFF10201E);
 
-  /// Акцент. Только фон или заливка под графитовым текстом: лимонный текст
-  /// на светлом фоне не читается (контраст около 1,2:1).
-  static const lime = Color(0xFFC8F25C);
+  /// Фирменная бирюза «Көк»: главная плита, выбранная вкладка, обычная
+  /// тёмная кнопка.
+  static const primary = Color(0xFF0B4A45);
+
+  /// Бирюза при нажатии.
+  static const primaryPressed = Color(0xFF083A36);
+
+  /// Светлая бирюза: тональная кнопка, выбранная вкладка, аватар.
+  static const primaryContainer = Color(0xFFE3EDEB);
+
+  /// Вторичный текст на бирюзовой плите.
+  static const onPrimaryMuted = Color(0xFFCFE3E0);
+
+  /// Шафран: одно главное действие на экране. Только фон под тёмным текстом,
+  /// никогда не цвет текста на белом (контраст около 1,8:1).
+  static const accent = Color(0xFFF6B40E);
+
+  /// Шафран при нажатии.
+  static const accentPressed = Color(0xFFDDA109);
 
   /// Второстепенный текст: подписи, подсказки.
-  static const muted = Color(0xFF5F6470);
+  static const muted = Color(0xFF5E6B69);
 
-  /// Второстепенный текст на тёмной карточке.
-  static const mutedOnDark = Color(0xFFA3A8B4);
+  /// Второстепенный текст на тёмном экране.
+  static const mutedOnDark = Color(0xFF9DB0AD);
 
-  /// Текст на графите.
-  static const onGraphite = Color(0xFFF4F3EF);
+  /// Текст на тёмном и на бирюзе.
+  static const onGraphite = Color(0xFFFFFFFF);
 
   /// Тонкие границы и разделители. Не для текста.
-  static const border = Color(0xFFDAD8D1);
+  static const border = Color(0xFFD5DDDB);
 
-  /// Успех: продажа проведена, скан принят.
-  static const success = Color(0xFF2E7D32);
+  /// Успех: продажа проведена, касса сходится.
+  static const success = Color(0xFF1E7A4C);
+  static const successContainer = Color(0xFFE2F2E8);
 
-  /// Предупреждение: остаток заканчивается, долг скоро просрочен.
-  static const warning = Color(0xFFA15C00);
+  /// Предупреждение: срок сегодня, остаток заканчивается.
+  static const warning = Color(0xFF8A5A00);
+  static const warningContainer = Color(0xFFFFF3D6);
 
-  /// Ошибка и опасные действия: неверный IMEI, отмена чека.
-  static const danger = Color(0xFFC0352A);
+  /// Ошибка и опасные действия: тревога, списание.
+  static const danger = Color(0xFFB3261E);
+  static const dangerContainer = Color(0xFFFBE9E7);
 
-  /// Информация и ссылки.
-  static const info = Color(0xFF2453B3);
+  /// Офлайн: не ошибка, а «сохранено на телефоне». Серый, не красный.
+  static const offline = Color(0xFF56605E);
+  static const offlineContainer = Color(0xFFE3E8E7);
+
+  /// Информация и ссылки: та же бирюза.
+  static const Color info = primary;
+
+  /// Ночной фон: камера кассы, экран «Продано».
+  static const night = Color(0xFF050F0E);
+
+  /// Шафран на тёмном экране для рамки сканера и текста — читается.
+  static const dangerOnDark = Color(0xFFFF8A7E);
 
   /// Прозрачный: фон второстепенной кнопки.
   static const transparent = Color(0x00000000);
 
-  /// Затемнение под модальными окнами.
-  static const scrim = Color(0x660D0F14);
+  /// Затемнение под шторками.
+  static const scrim = Color(0x73050F0E);
+
+  // Ordo Торг: тёмное «табло», скруглённое как остальная система.
+
+  static const torgBackground = Color(0xFF0C1411);
+  static const torgSurface = Color(0xFF141E1A);
+  static const torgSurfaceRaised = Color(0xFF1B2722);
+  static const torgBorder = Color(0xFF24332D);
+  static const torgText = Color(0xFFE6ECE8);
+  static const torgDim = Color(0xFF8FA39A);
+
+  /// Сигнальный янтарь табло: таймер, лучшая цена, главная кнопка.
+  static const torgSignal = Color(0xFFFFB000);
+  static const torgSuccess = Color(0xFF4ADE80);
+  static const torgDanger = Color(0xFFFF6B5E);
 }

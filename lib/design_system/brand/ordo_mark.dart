@@ -1,32 +1,33 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
 import 'package:ordo/design_system/tokens/motion.dart';
 
-/// Знак Ordo: кольцо с точкой в центре.
+/// Знак Ordo: «две половины» — шафрановая и бирюзовая дуги, закрученные
+/// друг в друга, как рога в шырдаке.
 ///
-/// Рисуется кодом, а не картинкой: остаётся чётким на любом экране, весит
-/// ноль байт и умеет анимацию появления — кольцо прорисовывается по кругу,
-/// затем «выпрыгивает» точка.
-///
-/// На светлом фоне знак целиком графитовый: лимонная точка там почти не
-/// видна. Для тёмного фона есть [OrdoMark.onDark] с лимонной точкой.
+/// Рисуется кодом, а не картинкой: остаётся чётким на любом экране и умеет
+/// анимацию появления — обе половины прорисовываются одновременно.
+/// Знак не меньше 16 px, поле вокруг не меньше четверти его ширины.
 class OrdoMark extends StatefulWidget {
   const new({
     this.size = 48,
-    this.ringColor = OrdoColors.graphite,
-    this.dotColor = OrdoColors.graphite,
+    this.ringColor = OrdoColors.primary,
+    this.dotColor = OrdoColors.accent,
     this.animate = true,
     super.key,
   });
 
+  /// На тёмном и бирюзовом фоне: вторая половина белая.
   const new onDark({this.size = 48, this.animate = true, super.key})
     : ringColor = OrdoColors.onGraphite,
-      dotColor = OrdoColors.lime;
+      dotColor = OrdoColors.accent;
 
   final double size;
+
+  /// Цвет второй половины (бирюза или белый).
   final Color ringColor;
+
+  /// Цвет первой половины (шафран).
   final Color dotColor;
 
   /// Проиграть появление. `false` — сразу готовый знак.
@@ -77,7 +78,7 @@ class _OrdoMarkState extends State<OrdoMark>
   }
 }
 
-/// Рисует знак. [progress] от 0 до 1: первые 60 % — кольцо, затем точка.
+/// Рисует знак в поле 60 × 60. [progress] от 0 до 1 — доля прорисовки.
 class OrdoMarkPainter extends CustomPainter {
   new({required this.progress, required this.ringColor, required this.dotColor})
     : super(repaint: progress);
@@ -86,48 +87,53 @@ class OrdoMarkPainter extends CustomPainter {
   final Color ringColor;
   final Color dotColor;
 
-  /// Толщина кольца относительно размера знака.
-  static const double strokeRatio = 0.16;
+  /// Толщина линии в поле 60 × 60.
+  static const double stroke = 7;
 
-  /// Радиус точки относительно размера знака.
-  static const double dotRatio = 0.13;
+  /// Первая половина: снизу через левый край наверх и завиток внутрь.
+  static final Path first = Path()
+    ..moveTo(30, 54)
+    ..cubicTo(14, 54, 6, 42, 6, 30)
+    ..cubicTo(6, 18, 14, 6, 30, 6)
+    ..cubicTo(39, 6, 45, 12, 45, 19)
+    ..cubicTo(45, 26, 40, 30, 34, 30)
+    ..cubicTo(28, 30, 26, 26, 26, 23);
 
-  static const double _ringShare = 0.6;
+  /// Вторая половина: зеркально, сверху через правый край вниз.
+  static final Path second = Path()
+    ..moveTo(30, 6)
+    ..cubicTo(46, 6, 54, 18, 54, 30)
+    ..cubicTo(54, 42, 46, 54, 30, 54)
+    ..cubicTo(21, 54, 15, 48, 15, 41)
+    ..cubicTo(15, 34, 20, 30, 26, 30)
+    ..cubicTo(32, 30, 34, 34, 34, 37);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = progress.value;
-    final side = size.shortestSide;
-    final center = size.center(Offset.zero);
-    final stroke = side * strokeRatio;
-    final radius = (side - stroke) / 2;
-
-    final ringT = OrdoMotion.curve.transform((t / _ringShare).clamp(0.0, 1.0));
-    if (ringT > 0) {
+    final t = OrdoMotion.curve.transform(progress.value.clamp(0.0, 1.0));
+    if (t <= 0) return;
+    final scale = size.shortestSide / 60;
+    canvas
+      ..save()
+      ..scale(scale);
+    void draw(Path path, Color color) {
       final paint = Paint()
-        ..color = ringColor
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..strokeCap = StrokeCap.round;
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -math.pi / 2,
-        2 * math.pi * ringT,
-        false,
-        paint,
-      );
+      if (t >= 1) {
+        canvas.drawPath(path, paint);
+        return;
+      }
+      for (final metric in path.computeMetrics()) {
+        canvas.drawPath(metric.extractPath(0, metric.length * t), paint);
+      }
     }
 
-    final dotT = OrdoMotion.curve.transform(
-      ((t - _ringShare) / (1 - _ringShare)).clamp(0.0, 1.0),
-    );
-    if (dotT > 0) {
-      canvas.drawCircle(
-        center,
-        side * dotRatio * dotT,
-        Paint()..color = dotColor,
-      );
-    }
+    draw(second, ringColor);
+    draw(first, dotColor);
+    canvas.restore();
   }
 
   @override

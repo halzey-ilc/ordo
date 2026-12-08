@@ -2233,4 +2233,220 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rejectedOther => 'Изменение данных';
+
+  @override
+  String get navToday => 'Сегодня';
+
+  @override
+  String get navGoods => 'Товары';
+
+  @override
+  String get navMoney => 'Деньги';
+
+  @override
+  String get navPeople => 'Люди';
+
+  @override
+  String get navNewSale => 'Новая продажа';
+
+  @override
+  String get homeAllGood => 'Всё сходится';
+
+  @override
+  String get homeAllGoodButOne => 'Всё сходится, кроме одного';
+
+  @override
+  String homeQuestions(int count) {
+    return 'Требует решения: $count';
+  }
+
+  @override
+  String get homeRevenueToday => 'Выручка сегодня';
+
+  @override
+  String get homeRevenueWeek => 'Выручка за 7 дней';
+
+  @override
+  String get homeProfitShort => 'прибыль';
+
+  @override
+  String get homeChecksShort => 'продаж';
+
+  @override
+  String get homeAverageShort => 'чек';
+
+  @override
+  String get homeCashOk => 'Касса сходится до сома';
+
+  @override
+  String homeCashExpected(String amount) {
+    return 'в кассе должно быть $amount';
+  }
+
+  @override
+  String homeShiftSince(String name, String time) {
+    return '$name на смене с $time';
+  }
+
+  @override
+  String get homeShiftNobody => 'Смена открыта';
+
+  @override
+  String get homeNoShift => 'Смена не открыта';
+
+  @override
+  String get homeNoShiftHint =>
+      'Откройте смену в кассе: Ordo будет сверять наличные вживую';
+
+  @override
+  String get homeDecide => 'Требует решения';
+
+  @override
+  String get homeOk => 'Всё в порядке';
+
+  @override
+  String get homeCall => 'Позвонить';
+
+  @override
+  String get homeDetails => 'Подробнее';
+
+  @override
+  String get homeActions => 'Быстрые действия';
+
+  @override
+  String get spaceTitle => 'Куда перейти';
+
+  @override
+  String get spaceMyShops => 'Мои магазины · Ordo CRM';
+
+  @override
+  String get spaceForMe => 'Для себя';
+
+  @override
+  String get spaceMarket => 'Ordo Market';
+
+  @override
+  String get spaceMarketHint => 'купить, забронировать, гарантия';
+
+  @override
+  String get spaceTorg => 'Ordo Торг';
+
+  @override
+  String get spaceTorgHint => 'скажите, что нужно — магазины поборются';
+
+  @override
+  String get spaceOwner => 'владелец';
+
+  @override
+  String get spaceStaff => 'сотрудник';
+
+  @override
+  String get peopleTitle => 'Люди';
+
+  @override
+  String get peopleCloseShift => 'Закрыть смену';
+
+  @override
+  String get peopleOpenShift => 'Открыть смену';
+
+  @override
+  String get peopleTeam => 'Команда';
+
+  @override
+  String get peopleAlerts => 'Тревоги';
+
+  @override
+  String get peopleJournal => 'Журнал';
+
+  @override
+  String get peopleTools => 'Склад и инструменты';
+
+  @override
+  String get peopleSettings => 'Настройки';
+
+  @override
+  String get moneyTitle => 'Деньги';
+
+  @override
+  String get moneyReports => 'Отчёты';
+
+  @override
+  String get moneyOwedToYou => 'Вам должны';
+
+  @override
+  String homeShiftOpenSince(String time) {
+    return 'смена с $time';
+  }
+
+  @override
+  String get homeSwitchWeek => 'Показать за 7 дней';
+
+  @override
+  String get homeSwitchToday => 'Показать за сегодня';
+
+  @override
+  String get currencySom => 'сом';
+
+  @override
+  String cashierLinesCount(int count) {
+    return 'Чек · $count поз.';
+  }
+
+  @override
+  String get cashierAim => 'Наведите на штрихкод или IMEI';
+
+  @override
+  String get cashierPayDrag => 'Оплата · тяните разделитель';
+
+  @override
+  String cashierChange(String amount) {
+    return 'сдача $amount';
+  }
+
+  @override
+  String get cashierActionHint => 'Товар или действие';
+
+  @override
+  String get cashierCustomerChip => 'Клиент';
+
+  @override
+  String get cashierDiscountChip => 'Скидка';
+
+  @override
+  String get cashierDebtChip => 'В долг';
+
+  @override
+  String get cashierTradeInChip => 'Trade-in';
+
+  @override
+  String get cashierSubmit => 'Провести';
+
+  @override
+  String get cashierClose => 'Закрыть кассу';
+
+  @override
+  String get cashierCameraOff => 'Камера выключена. Нажмите, чтобы включить';
+
+  @override
+  String get saleDoneSold => 'Продано';
+
+  @override
+  String get saleReceiptTo => 'Чек покупателю';
+
+  @override
+  String get saleUndoHint => 'Ошиблись? Продажу можно вернуть';
+
+  @override
+  String get saleUndo => 'Вернуть';
+
+  @override
+  String get saleUndone => 'Продажа возвращена, чек снова в кассе';
+
+  @override
+  String saleWarrantyUntil(String title, String date) {
+    return 'Гарантия $title до $date';
+  }
+
+  @override
+  String get salePrint => 'Распечатать';
 }

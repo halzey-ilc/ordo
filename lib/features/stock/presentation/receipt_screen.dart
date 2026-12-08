@@ -246,7 +246,7 @@ class _Pill extends StatelessWidget {
             width: 8,
             height: 8,
             decoration: const BoxDecoration(
-              color: OrdoColors.lime,
+              color: OrdoColors.accent,
               shape: BoxShape.circle,
             ),
           ),
@@ -291,7 +291,7 @@ class _ModeTabs extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: OrdoSpacing.sm),
                 decoration: BoxDecoration(
                   color: mode == value
-                      ? OrdoColors.lime
+                      ? OrdoColors.accent
                       : OrdoColors.transparent,
                   borderRadius: OrdoRadii.smAll,
                 ),
@@ -519,7 +519,7 @@ class _LineTile extends StatelessWidget {
           color: OrdoColors.surface,
           borderRadius: OrdoRadii.lgAll,
           border: Border.all(
-            color: highlighted ? OrdoColors.lime : OrdoColors.transparent,
+            color: highlighted ? OrdoColors.accent : OrdoColors.transparent,
             width: 1.5,
           ),
         ),

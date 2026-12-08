@@ -104,7 +104,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                       label: l10n.debtsToday,
                       value: sum(dueToday.map((d) => d.nextAmount ?? d.rest))
                           .format(),
-                      color: OrdoColors.lime,
+                      color: OrdoColors.accent,
                     ),
                   ],
                 ),

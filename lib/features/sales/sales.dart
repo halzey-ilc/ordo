@@ -5,9 +5,12 @@ export 'data/sale_providers.dart' show saleRepositoryProvider;
 export 'domain/cart.dart' show PaymentMethod;
 export 'domain/sale_repository.dart'
     show DebtSummary, SaleRepository, SalesStats, ShiftAlert;
+export 'domain/shift.dart' show Shift, ShiftSummary;
 export 'presentation/cashier_screen.dart' show CashierScreen;
 export 'presentation/cashier_view_model.dart' show cashierViewModelProvider;
 export 'presentation/debts_screen.dart' show DebtsScreen;
 export 'presentation/sale_sheets.dart' show showScannerSheet, showTradeInSheet;
+export 'presentation/shift_view_model.dart'
+    show currentShiftProvider, shiftSummaryProvider;
 export 'presentation/shift_widgets.dart'
     show ExpensesScreen, SalesHistoryScreen, ShiftCard, openShiftFlow;

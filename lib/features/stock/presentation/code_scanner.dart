@@ -30,7 +30,19 @@ bool isPlausibleCode(String code) =>
 /// Один и тот же код подряд не срабатывает дважды: камера видит коробку
 /// несколько кадров, а продавцу нужен один скан.
 class CodeScanner extends StatefulWidget {
-  const new({required this.onCode, this.paused = false, super.key});
+  const new({
+    required this.onCode,
+    this.paused = false,
+    this.frame = const Size(260, 160),
+    this.showTorch = true,
+    super.key,
+  });
+
+  /// Кнопка фонарика в углу. В кассе угол занят своими кнопками.
+  final bool showTorch;
+
+  /// Размер рамки прицела. В кассе узкая полоса под штрихкод и IMEI.
+  final Size frame;
 
   /// Сколько экранов сейчас держат камеру сами (живое распознавание IMEI).
   /// Пока больше нуля, сканер отпускает камеру: две открытые камеры
@@ -136,34 +148,35 @@ class _CodeScannerState extends State<CodeScanner> {
         // Рамка прицела.
         Center(
           child: Container(
-            width: 260,
-            height: 160,
+            width: widget.frame.width,
+            height: widget.frame.height,
             decoration: BoxDecoration(
-              borderRadius: OrdoRadii.xlAll,
+              borderRadius: OrdoRadii.horn(18),
               border: Border.all(
                 color: widget.paused
-                    ? OrdoColors.lime
+                    ? OrdoColors.accent
                     : const Color(0xE6FFFFFF),
                 width: 3,
               ),
             ),
           ),
         ),
-        Positioned(
-          top: OrdoSpacing.sm,
-          right: OrdoSpacing.sm,
-          child: IconButton(
-            tooltip: AppLocalizations.of(context).scannerTorch,
-            onPressed: () async {
-              await _controller.toggleTorch();
-              setState(() => _torch = !_torch);
-            },
-            icon: Icon(
-              _torch ? Icons.flashlight_on : Icons.flashlight_off,
-              color: OrdoColors.onGraphite,
+        if (widget.showTorch)
+          Positioned(
+            top: OrdoSpacing.sm,
+            right: OrdoSpacing.sm,
+            child: IconButton(
+              tooltip: AppLocalizations.of(context).scannerTorch,
+              onPressed: () async {
+                await _controller.toggleTorch();
+                setState(() => _torch = !_torch);
+              },
+              icon: Icon(
+                _torch ? Icons.flashlight_on : Icons.flashlight_off,
+                color: OrdoColors.onGraphite,
+              ),
             ),
           ),
-        ),
       ],
     );
   }

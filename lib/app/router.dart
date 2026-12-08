@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/app/app_shell.dart';
 import 'package:ordo/app/env.dart';
 import 'package:ordo/app/more_screen.dart';
+import 'package:ordo/app/people_screen.dart';
 import 'package:ordo/app/placeholder_screen.dart';
 import 'package:ordo/design_system/showcase/components_showcase_screen.dart';
 import 'package:ordo/features/auth/auth.dart';
@@ -32,6 +33,8 @@ abstract final class AppRoutes {
   static const catalog = '/catalog';
   static const debts = '/debts';
   static const more = '/more';
+  static const people = '/people';
+  static const torg = '/torg';
   static const receipt = '/receipt';
   static const market = '/market';
   static const shopMarket = '/shop-market';
@@ -56,7 +59,9 @@ String? routeForSession(SessionStatus? status, String location) {
   };
   // Без магазина можно и зарегистрировать свой, и войти по приглашению.
   if (target == AppRoutes.onboarding &&
-      (location == AppRoutes.join || location == AppRoutes.market)) {
+      (location == AppRoutes.join ||
+          location == AppRoutes.market ||
+          location == AppRoutes.torg)) {
     return null;
   }
   if (target != null) return location == target ? null : target;
@@ -119,14 +124,16 @@ GoRouter appRouter(Ref ref) {
               JoinScreen(onBack: () => context.go(AppRoutes.onboarding)),
         ),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => AppShell(shell: shell),
+          builder: (context, state, shell) => AppShell(
+            shell: shell,
+            onNewSale: () => context.push(AppRoutes.cashier),
+          ),
           branches: [
             StatefulShellBranch(
               routes: [
                 GoRoute(
                   path: AppRoutes.dashboard,
                   builder: (context, state) => HomeScreen(
-                    onSale: () => context.go(AppRoutes.cashier),
                     onReceipt: () => context.push(AppRoutes.receipt),
                     onTradeIn: () async {
                       final trade = await showTradeInSheet(context, null);
@@ -134,19 +141,12 @@ GoRouter appRouter(Ref ref) {
                       ref
                           .read(cashierViewModelProvider.notifier)
                           .setTradeIn(trade);
-                      context.go(AppRoutes.cashier);
+                      unawaited(context.push(AppRoutes.cashier));
                     },
-                    onDebts: () => context.go(AppRoutes.debts),
-                    onMarket: () => context.push(AppRoutes.shopMarket),
+                    onShopMarket: () => context.push(AppRoutes.shopMarket),
+                    onSpace: (torg) =>
+                        context.push(torg ? AppRoutes.torg : AppRoutes.market),
                   ),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: AppRoutes.cashier,
-                  builder: (context, state) => const CashierScreen(),
                 ),
               ],
             ),
@@ -203,17 +203,37 @@ GoRouter appRouter(Ref ref) {
             StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: AppRoutes.more,
-                  builder: (context, state) => MoreScreen(
-                    teamPath: AppRoutes.team,
-                    shopMarketPath: AppRoutes.shopMarket,
-                    marketPath: AppRoutes.market,
-                    showcasePath: isDev ? AppRoutes.devComponents : null,
+                  path: AppRoutes.people,
+                  builder: (context, state) => PeopleScreen(
+                    onTeam: () => context.push(AppRoutes.team),
+                    onMore: () => context.push(AppRoutes.more),
                   ),
                 ),
               ],
             ),
           ],
+        ),
+        GoRoute(
+          path: AppRoutes.cashier,
+          builder: (context, state) => const CashierScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.more,
+          builder: (context, state) => MoreScreen(
+            teamPath: AppRoutes.team,
+            shopMarketPath: AppRoutes.shopMarket,
+            marketPath: AppRoutes.market,
+            showcasePath: isDev ? AppRoutes.devComponents : null,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.torg,
+          builder: (context, state) => MarketScreen(
+            initialTab: 1,
+            onExit: () => context.canPop()
+                ? context.pop()
+                : context.go(AppRoutes.dashboard),
+          ),
         ),
         GoRoute(
           path: AppRoutes.market,
@@ -250,7 +270,7 @@ GoRouter appRouter(Ref ref) {
               ref
                   .read(cashierViewModelProvider.notifier)
                   .addUnit(unit.variant, unit.id, unit.imei1);
-              context.go(AppRoutes.cashier);
+              unawaited(context.push(AppRoutes.cashier));
             },
           ),
         ),

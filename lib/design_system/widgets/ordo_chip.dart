@@ -6,7 +6,7 @@ import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
 import 'package:ordo/design_system/widgets/pressable.dart';
 
-/// Чип-фильтр: «Все», «Новые», «Б/у». Выбранный — графитовый.
+/// Чип-фильтр: «Все», «Новые», «Б/у». Выбранный — бирюзовый.
 class OrdoChip extends StatelessWidget {
   const new({
     required this.label,
@@ -27,42 +27,41 @@ class OrdoChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? OrdoColors.onGraphite : OrdoColors.graphite;
-    final countColor = selected ? OrdoColors.mutedOnDark : OrdoColors.muted;
+    final foreground = selected ? OrdoColors.onGraphite : OrdoColors.primary;
+    final countColor = selected ? OrdoColors.onPrimaryMuted : OrdoColors.muted;
     final onSelected = this.onSelected;
     return Semantics(
       selected: selected,
       child: Pressable(
         onPressed: onSelected == null ? null : () => onSelected(!selected),
-        child: AnimatedContainer(
-          duration: OrdoMotion.of(context, OrdoMotion.fast),
-          curve: OrdoMotion.curve,
-          constraints: const BoxConstraints(
-            minHeight: OrdoSizes.minTouchTarget,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.lg),
-          decoration: BoxDecoration(
-            color: selected ? OrdoColors.graphite : OrdoColors.surface,
-            borderRadius: OrdoRadii.pillAll,
-            border: Border.all(
-              color: selected ? OrdoColors.graphite : OrdoColors.border,
+        // Видимая высота 40, зона нажатия 48.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: OrdoSpacing.xs),
+          child: AnimatedContainer(
+            duration: OrdoMotion.of(context, OrdoMotion.fast),
+            curve: OrdoMotion.curve,
+            height: OrdoSizes.compactControl,
+            padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.lg),
+            decoration: BoxDecoration(
+              color: selected ? OrdoColors.primary : OrdoColors.surface,
+              borderRadius: OrdoRadii.pillAll,
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: OrdoTypography.label.copyWith(color: foreground),
-              ),
-              if (count != null) ...[
-                const SizedBox(width: OrdoSpacing.xs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Text(
-                  '$count',
-                  style: OrdoTypography.label.copyWith(color: countColor),
+                  label,
+                  style: OrdoTypography.label.copyWith(color: foreground),
                 ),
+                if (count != null) ...[
+                  const SizedBox(width: OrdoSpacing.xs + 2),
+                  Text(
+                    '$count',
+                    style: OrdoTypography.label.copyWith(color: countColor),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

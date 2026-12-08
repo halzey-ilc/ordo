@@ -7,7 +7,10 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Ordo Market для покупателя: Главная, Торг, Trade-in, Покупки.
 class MarketScreen extends StatefulWidget {
-  const new({this.onExit, super.key});
+  const new({this.onExit, this.initialTab = 0, super.key});
+
+  /// Вкладка при открытии: 1 — Ordo Торг.
+  final int initialTab;
 
   /// Выйти из маркета: продавцу — в свой магазин, покупателю без магазина —
   /// к регистрации магазина.
@@ -18,7 +21,7 @@ class MarketScreen extends StatefulWidget {
 }
 
 class _MarketScreenState extends State<MarketScreen> {
-  int _tab = 0;
+  late int _tab = widget.initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +41,7 @@ class _MarketScreenState extends State<MarketScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: OrdoColors.surface,
-        indicatorColor: OrdoColors.lime,
+        indicatorColor: OrdoColors.accent,
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: [
