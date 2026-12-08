@@ -183,6 +183,8 @@ const ordoSchema = Schema([
       Column.integer('opening_cash_minor'),
       Column.integer('counted_cash_minor'),
       Column.integer('expected_cash_minor'),
+      Column.text('close_reason'),
+      Column.text('close_note'),
       Column.text('opened_by'),
       Column.text('opened_at'),
       Column.text('closed_by'),

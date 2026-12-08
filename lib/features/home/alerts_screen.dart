@@ -26,10 +26,11 @@ String? alertDetails(AppLocalizations l10n, ShiftAlert alert) {
       alert.intOf('expected'),
       alert.intOf('counted'),
     )) {
-      (final e?, final c?) => l10n.alertCashDetails(
-        som(e).format(),
-        som(c).format(),
-      ),
+      (final e?, final c?) => [
+        l10n.alertCashDetails(som(e).format(), som(c).format()),
+        ?_closeReason(l10n, alert.payload['reason']),
+        if (alert.payload['note'] case final String note) '«$note»',
+      ].join(' · '),
       _ => null,
     },
     'price_below_min' => switch ((
@@ -144,3 +145,10 @@ class _AlertCard extends ConsumerWidget {
     );
   }
 }
+
+/// Причина расхождения, которую назвал продавец при закрытии смены.
+String? _closeReason(AppLocalizations l10n, Object? code) =>
+    switch (CloseReason.values.where((r) => r.code == code).firstOrNull) {
+      final r? => closeReasonLabel(l10n, r),
+      null => null,
+    };

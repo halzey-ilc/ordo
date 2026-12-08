@@ -46,18 +46,21 @@ class OrdoBadge extends StatelessWidget {
     return Container(
       height: 26,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,
         borderRadius: const BorderRadius.all(Radius.circular(13)),
       ),
-      child: Text(
-        label,
-        maxLines: 1,
-        style: OrdoTypography.caption.copyWith(
-          color: foreground,
-          fontSize: 12,
-          fontWeight: OrdoTypography.semibold,
+      // widthFactor: значок по ширине текста, даже в свободном месте.
+      child: Align(
+        widthFactor: 1,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: OrdoTypography.caption.copyWith(
+            color: foreground,
+            fontSize: 12,
+            fontWeight: OrdoTypography.semibold,
+          ),
         ),
       ),
     );

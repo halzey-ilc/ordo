@@ -164,20 +164,34 @@ final class PowerSyncShiftRepository implements ShiftRepository {
   @override
   Future<Result<Money, ShiftFailure>> closeShift(
     Shift shift,
-    Money counted,
-  ) async {
+    Money counted, {
+    CloseReason? reason,
+    String? note,
+  }) async {
     final summary = await watchSummary(shift).first;
     final expected = summary.expectedCash;
+    // Касса сошлась — причина ни к чему; так же решает и сервер.
+    final balanced = counted == expected;
+    final why = balanced ? null : reason?.code;
+    final text = balanced
+        ? null
+        : switch (note?.trim()) {
+            final t? when t.isNotEmpty => t,
+            _ => null,
+          };
     final now = _clock().toUtc().toIso8601String();
     await _db.writeTransaction((tx) async {
       await tx.execute(
         "UPDATE shifts SET status = 'closed', counted_cash_minor = ?, "
-        'expected_cash_minor = ?, closed_by = ?, closed_at = ? WHERE id = ?',
+        'expected_cash_minor = ?, closed_by = ?, closed_at = ?, '
+        'close_reason = ?, close_note = ? WHERE id = ?',
         [
           counted.amountMinor,
           expected.amountMinor,
           _currentUserId(),
           now,
+          why,
+          text,
           shift.id,
         ],
       );
@@ -185,6 +199,8 @@ final class PowerSyncShiftRepository implements ShiftRepository {
         'id': shift.id,
         'counted_cash_minor': counted.amountMinor,
         'closed_at': now,
+        'reason': ?why,
+        'note': ?text,
       });
     });
     return Ok(expected);

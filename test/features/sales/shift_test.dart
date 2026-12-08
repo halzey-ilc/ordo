@@ -125,7 +125,12 @@ void main() {
     expect(summary.checks, 1);
     expect(summary.expectedCash, _som(5700));
 
-    final closed = await shifts.closeShift(shift, _som(5600));
+    final closed = await shifts.closeShift(
+      shift,
+      _som(5600),
+      reason: CloseReason.expense,
+      note: ' такси ',
+    );
     expect(closed.valueOrNull, _som(5700));
     expect(await shifts.watchOpenShift('l1').first, isNull);
 
@@ -145,6 +150,8 @@ void main() {
     expect(docs[1]['shift_id'], shift.id);
     expect(docs[2]['shift_id'], shift.id);
     expect(docs[4]['counted_cash_minor'], 560000);
+    expect(docs[4]['reason'], 'expense');
+    expect(docs[4]['note'], 'такси');
   });
 
   test(
@@ -276,5 +283,21 @@ void main() {
     );
     expect(draft.valueOrNull?.exchangeUsed, _som(900));
     expect(draft.valueOrNull?.change, const Money.zero(Currency.kgs));
+  });
+  test('касса сошлась: причина не сохраняется', () async {
+    await shifts.openShift(location, _som(5000));
+    final shift = (await shifts.watchOpenShift('l1').first)!;
+
+    await shifts.closeShift(
+      shift,
+      _som(5000),
+      reason: CloseReason.unknown,
+      note: 'лишнее',
+    );
+
+    final doc = (await documents()).last;
+    expect(doc['kind'], 'shift_close');
+    expect(doc.containsKey('reason'), isFalse);
+    expect(doc.containsKey('note'), isFalse);
   });
 }

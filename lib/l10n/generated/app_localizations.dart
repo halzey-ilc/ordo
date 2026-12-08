@@ -4557,6 +4557,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'следующий {date}'**
   String moneyNextDue(String date);
+
+  /// closeCountLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Насчитали наличными'**
+  String get closeCountLabel;
+
+  /// closeReasonTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Почему не сошлось?'**
+  String get closeReasonTitle;
+
+  /// closeReasonChange
+  ///
+  /// In ru, this message translates to:
+  /// **'Сдача'**
+  String get closeReasonChange;
+
+  /// closeReasonExpense
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход без чека'**
+  String get closeReasonExpense;
+
+  /// closeReasonReceipt
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка в чеке'**
+  String get closeReasonReceipt;
+
+  /// closeReasonUnknown
+  ///
+  /// In ru, this message translates to:
+  /// **'Не знаю'**
+  String get closeReasonUnknown;
+
+  /// closeNoteHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Пара слов для владельца'**
+  String get closeNoteHint;
+
+  /// closeShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Не хватает {amount}'**
+  String closeShort(String amount);
+
+  /// closeOver
+  ///
+  /// In ru, this message translates to:
+  /// **'Лишние {amount}'**
+  String closeOver(String amount);
+
+  /// closeDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена закрыта'**
+  String get closeDone;
+
+  /// closeDoneMismatch
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена закрыта. Владелец увидит расхождение и причину'**
+  String get closeDoneMismatch;
+
+  /// closeByMethod
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплаты за смену'**
+  String get closeByMethod;
 }
 
 class _AppLocalizationsDelegate

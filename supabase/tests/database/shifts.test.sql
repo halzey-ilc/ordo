@@ -1,7 +1,7 @@
 -- Смены, возвраты, расходы.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(13);
 
 -- Продавец 002 работает в ЦУМе (точка 30..01).
 set local role authenticated;
@@ -79,7 +79,7 @@ select throws_ok(
 -- Ожидается: 5 000 + 1 800 − 900 − 200 = 5 700 сом. Насчитали 5 600.
 select is(
   public.post_shift_close('{"id": "af000000-0000-0000-0000-000000000001",
-    "counted_cash_minor": 560000}'),
+    "counted_cash_minor": 560000, "reason": "expense", "note": " такси "}'),
   570000::bigint, 'сервер сам посчитал ожидаемые наличные'
 );
 select is(
@@ -98,6 +98,17 @@ select is(
    where kind = 'cash_mismatch'
      and entity_id = 'af000000-0000-0000-0000-000000000001'),
   1, 'расхождение — тревога владельцу'
+);
+select is(
+  (select payload ->> 'reason' from public.alerts
+   where kind = 'cash_mismatch'
+     and entity_id = 'af000000-0000-0000-0000-000000000001'),
+  'expense', 'причина расхождения в тревоге'
+);
+select is(
+  (select close_note from public.shifts
+   where id = 'af000000-0000-0000-0000-000000000001'),
+  'такси', 'комментарий к закрытию без пробелов по краям'
 );
 select is(
   (select sum(qty)::integer from public.stock_movements

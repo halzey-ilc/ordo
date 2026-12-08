@@ -2540,4 +2540,45 @@ class AppLocalizationsRu extends AppLocalizations {
   String moneyNextDue(String date) {
     return 'следующий $date';
   }
+
+  @override
+  String get closeCountLabel => 'Насчитали наличными';
+
+  @override
+  String get closeReasonTitle => 'Почему не сошлось?';
+
+  @override
+  String get closeReasonChange => 'Сдача';
+
+  @override
+  String get closeReasonExpense => 'Расход без чека';
+
+  @override
+  String get closeReasonReceipt => 'Ошибка в чеке';
+
+  @override
+  String get closeReasonUnknown => 'Не знаю';
+
+  @override
+  String get closeNoteHint => 'Пара слов для владельца';
+
+  @override
+  String closeShort(String amount) {
+    return 'Не хватает $amount';
+  }
+
+  @override
+  String closeOver(String amount) {
+    return 'Лишние $amount';
+  }
+
+  @override
+  String get closeDone => 'Смена закрыта';
+
+  @override
+  String get closeDoneMismatch =>
+      'Смена закрыта. Владелец увидит расхождение и причину';
+
+  @override
+  String get closeByMethod => 'Оплаты за смену';
 }

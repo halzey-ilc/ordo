@@ -55,6 +55,18 @@ final class ShiftSummary {
       openingCash + cashSales + cashDebtPayments - cashRefunds - expenses;
 }
 
+/// Почему касса не сошлась при закрытии смены (`shifts.close_reason`).
+enum CloseReason {
+  change('change'),
+  expense('expense'),
+  receiptError('receipt_error'),
+  unknown('unknown');
+
+  new(this.code);
+
+  final String code;
+}
+
 enum ExpenseCategory {
   rent('rent'),
   salary('salary'),
@@ -213,8 +225,14 @@ abstract interface class ShiftRepository {
     Money openingCash,
   );
 
-  /// Возвращает ожидаемую сумму наличных.
-  Future<Result<Money, ShiftFailure>> closeShift(Shift shift, Money counted);
+  /// Возвращает ожидаемую сумму наличных. [reason] и [note] сохраняются,
+  /// только если касса не сошлась.
+  Future<Result<Money, ShiftFailure>> closeShift(
+    Shift shift,
+    Money counted, {
+    CloseReason? reason,
+    String? note,
+  });
 
   Future<Result<String, ShiftFailure>> addExpense(
     WorkLocation location,

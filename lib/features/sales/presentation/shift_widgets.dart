@@ -14,11 +14,13 @@ import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/shift.dart';
 import 'package:ordo/features/sales/presentation/cashier_screen.dart';
 import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
+import 'package:ordo/features/sales/presentation/close_shift_screen.dart';
 import 'package:ordo/features/sales/presentation/shift_view_model.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-String _methodLabel(AppLocalizations l10n, String code) => switch (code) {
+/// Название способа оплаты по коду из базы.
+String shiftMethodLabel(AppLocalizations l10n, String code) => switch (code) {
   'cash' => l10n.payCash,
   'mbank' => l10n.payMbank,
   'odengi' => l10n.payOdengi,
@@ -284,7 +286,7 @@ class ShiftCard extends ConsumerWidget {
         if (summary != null)
           for (final MapEntry(:key, :value) in summary.byMethod.entries)
             OrdoRow(
-              title: _methodLabel(l10n, key),
+              title: shiftMethodLabel(l10n, key),
               trailing: Text(
                 value.format(),
                 style: OrdoTypography.callout.copyWith(color: OrdoColors.muted),
@@ -299,7 +301,11 @@ class ShiftCard extends ConsumerWidget {
               OrdoButton.small(
                 label: l10n.shiftClose,
                 variant: OrdoButtonVariant.primary,
-                onPressed: () => _close(context, ref, shift, summary),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CloseShiftScreen(shift: shift),
+                  ),
+                ),
               ),
               OrdoButton.small(
                 label: l10n.expenseAdd,
@@ -315,63 +321,6 @@ class ShiftCard extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _close(
-    BuildContext context,
-    WidgetRef ref,
-    Shift shift,
-    ShiftSummary? summary,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final counted = await _askAmount(
-      context,
-      title: l10n.shiftCloseTitle,
-      label: l10n.shiftCounted,
-      action: l10n.shiftClose,
-      hint: l10n.shiftCountHint,
-    );
-    if (counted == null || !context.mounted) return;
-    final result = await ref
-        .read(shiftRepositoryProvider)
-        .closeShift(shift, counted);
-    if (!context.mounted) return;
-    switch (result) {
-      case Ok(value: final expected):
-        final diff = counted - expected;
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(diff.isZero ? l10n.shiftBalanced : l10n.shiftMismatch),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Line(l10n.shiftExpected, expected.format()),
-                _Line(l10n.shiftCounted, counted.format()),
-                if (!diff.isZero)
-                  _Line(
-                    diff.isNegative ? l10n.shiftShort : l10n.shiftOver,
-                    (diff.isNegative ? -diff : diff).format(),
-                    color: OrdoColors.danger,
-                  ),
-                if (!diff.isZero) ...[
-                  const SizedBox(height: OrdoSpacing.sm),
-                  Text(l10n.shiftOwnerNotified, style: OrdoTypography.caption),
-                ],
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.commonClose),
-              ),
-            ],
-          ),
-        );
-      case Err(:final failure):
-        _toast(context, shiftFailureText(l10n, failure));
-    }
   }
 }
 
@@ -642,7 +591,7 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
           ),
           const SizedBox(height: OrdoSpacing.md),
           for (final MapEntry(:key, :value) in sale.payments.entries)
-            _Line(_methodLabel(l10n, key), value.format()),
+            _Line(shiftMethodLabel(l10n, key), value.format()),
           if (sale.refunded.isPositive)
             _Line(
               l10n.refundTotal,
