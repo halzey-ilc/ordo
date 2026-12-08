@@ -2506,4 +2506,38 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get goodsEmptyText =>
       'Примите партию: отсканируйте коробки или сфотографируйте накладную';
+
+  @override
+  String get reportsTitle => 'Отчёты';
+
+  @override
+  String get reportsDay => 'День';
+
+  @override
+  String get reportsWeek => 'Неделя';
+
+  @override
+  String get reportsMonth => 'Месяц';
+
+  @override
+  String get reportsRevenue => 'Выручка';
+
+  @override
+  String reportsVsPrevious(String change) {
+    return '$change к прошлому периоду';
+  }
+
+  @override
+  String get reportsNoPrevious => 'Прошлого периода для сравнения нет';
+
+  @override
+  String get reportsByDay => 'По дням';
+
+  @override
+  String get moneyPaymentsDue => 'Платежи';
+
+  @override
+  String moneyNextDue(String date) {
+    return 'следующий $date';
+  }
 }

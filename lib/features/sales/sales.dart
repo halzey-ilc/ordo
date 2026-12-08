@@ -9,6 +9,7 @@ export 'domain/shift.dart' show Shift, ShiftSummary;
 export 'presentation/cashier_screen.dart' show CashierScreen;
 export 'presentation/cashier_view_model.dart' show cashierViewModelProvider;
 export 'presentation/debts_screen.dart' show DebtsScreen;
+export 'presentation/reports_screen.dart' show ReportsScreen;
 export 'presentation/sale_sheets.dart' show showScannerSheet, showTradeInSheet;
 export 'presentation/shift_view_model.dart'
     show currentShiftProvider, shiftSummaryProvider;

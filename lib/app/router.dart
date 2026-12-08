@@ -35,6 +35,7 @@ abstract final class AppRoutes {
   static const more = '/more';
   static const people = '/people';
   static const torg = '/torg';
+  static const reports = '/reports';
   static const receipt = '/receipt';
   static const market = '/market';
   static const shopMarket = '/shop-market';
@@ -196,7 +197,9 @@ GoRouter appRouter(Ref ref) {
               routes: [
                 GoRoute(
                   path: AppRoutes.debts,
-                  builder: (context, state) => const DebtsScreen(),
+                  builder: (context, state) => DebtsScreen(
+                    onReports: () => context.push(AppRoutes.reports),
+                  ),
                 ),
               ],
             ),
@@ -225,6 +228,10 @@ GoRouter appRouter(Ref ref) {
             marketPath: AppRoutes.market,
             showcasePath: isDev ? AppRoutes.devComponents : null,
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.reports,
+          builder: (context, state) => const ReportsScreen(),
         ),
         GoRoute(
           path: AppRoutes.torg,

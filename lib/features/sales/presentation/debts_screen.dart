@@ -19,9 +19,12 @@ Stream<List<DebtSummary>> openDebts(Ref ref) =>
 
 enum _DebtFilter { all, overdue, today }
 
-/// Долги и рассрочки: кто сколько должен, просрочки, платежи сегодня.
+/// «Деньги»: кто сколько должен, просрочки и платежи сегодня. Напоминание
+/// уходит в WhatsApp одним касанием, отчёты — ссылкой справа сверху.
 class DebtsScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.onReports, super.key});
+
+  final VoidCallback? onReports;
 
   @override
   ConsumerState<DebtsScreen> createState() => _DebtsScreenState();
@@ -44,108 +47,121 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
     };
     Money sum(Iterable<Money> items) => Money.sum(items, Currency.kgs);
     final clients = debts.map((d) => d.customerName).toSet().length;
+    final onDark = OrdoTypography.footnote.copyWith(
+      color: OrdoColors.onPrimaryMuted,
+    );
 
     return Scaffold(
       backgroundColor: OrdoColors.background,
-      appBar: AppBar(
-        backgroundColor: OrdoColors.background,
-        titleSpacing: OrdoSpacing.screen,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: OrdoSpacing.tabBarClearance),
           children: [
-            Text(l10n.debtsTitle, style: OrdoTypography.title),
-            Text(
-              l10n.debtsClients(clients),
-              style: OrdoTypography.caption.copyWith(color: OrdoColors.muted),
-            ),
-          ],
-        ),
-      ),
-      body: OrdoLazyList(
-        padding: const EdgeInsets.fromLTRB(
-          OrdoSpacing.screen,
-          OrdoSpacing.xs,
-          OrdoSpacing.screen,
-          OrdoSpacing.xl,
-        ),
-        header: [
-          Container(
-            padding: const EdgeInsets.all(OrdoSpacing.lg),
-            decoration: const BoxDecoration(
-              color: OrdoColors.graphite,
-              borderRadius: OrdoRadii.xlAll,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.debtsToReceive,
-                  style: OrdoTypography.caption.copyWith(
-                    color: OrdoColors.muted,
-                  ),
-                ),
-                const SizedBox(height: OrdoSpacing.xxs),
-                Text(
-                  sum(debts.map((d) => d.rest)).format(),
-                  style: OrdoTypography.headline.copyWith(
-                    color: OrdoColors.onGraphite,
-                  ),
-                ),
-                const SizedBox(height: OrdoSpacing.md),
-                Row(
-                  children: [
-                    _DarkStat(
-                      label: l10n.debtsOverdue,
-                      value: sum(overdue.map((d) => d.nextAmount ?? d.rest))
-                          .format(),
-                      color: OrdoColors.danger,
-                    ),
-                    _DarkStat(
-                      label: l10n.debtsToday,
-                      value: sum(dueToday.map((d) => d.nextAmount ?? d.rest))
-                          .format(),
-                      color: OrdoColors.accent,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: OrdoSpacing.md),
-          OrdoSegmentedControl<_DebtFilter>(
-            segments: [
-              OrdoSegment(value: _DebtFilter.all, label: l10n.debtsTabAll),
-              OrdoSegment(
-                value: _DebtFilter.overdue,
-                label: l10n.debtsTabOverdue,
-              ),
-              OrdoSegment(value: _DebtFilter.today, label: l10n.debtsTabToday),
-            ],
-            selected: _filter,
-            onChanged: (f) => setState(() => _filter = f),
-          ),
-          const SizedBox(height: OrdoSpacing.md),
-          if (shown.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(OrdoSpacing.xl),
-              child: Text(
-                l10n.debtsEmpty,
-                textAlign: TextAlign.center,
-                style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
+              padding: const EdgeInsets.fromLTRB(
+                OrdoSpacing.xlg,
+                OrdoSpacing.lg,
+                OrdoSpacing.sm,
+                OrdoSpacing.md,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.moneyTitle,
+                        style: OrdoTypography.largeTitle,
+                      ),
+                    ),
+                  ),
+                  if (widget.onReports case final open?)
+                    TextButton.icon(
+                      onPressed: open,
+                      icon: const Icon(Icons.bar_chart),
+                      label: Text(l10n.moneyReports),
+                    ),
+                ],
               ),
             ),
-        ],
-        itemCount: shown.length,
-        itemBuilder: (_, i) => Padding(
-          padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
-          child: _DebtTile(debt: shown[i], today: today),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: OrdoSpacing.lg),
+              padding: const EdgeInsets.all(OrdoSpacing.xlg),
+              decoration: const BoxDecoration(
+                color: OrdoColors.primary,
+                borderRadius: OrdoRadii.heroAll,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.moneyOwedToYou, style: onDark),
+                  Text(
+                    sum(debts.map((d) => d.rest)).format(),
+                    style: OrdoTypography.display.copyWith(
+                      color: OrdoColors.onGraphite,
+                    ),
+                  ),
+                  Text(l10n.debtsClients(clients), style: onDark),
+                  const SizedBox(height: OrdoSpacing.lg),
+                  Row(
+                    children: [
+                      _HeroStat(
+                        label: l10n.debtsOverdue,
+                        value: sum(overdue.map((d) => d.nextAmount ?? d.rest))
+                            .format(),
+                        color: OrdoColors.dangerOnDark,
+                      ),
+                      _HeroStat(
+                        label: l10n.debtsToday,
+                        value: sum(dueToday.map((d) => d.nextAmount ?? d.rest))
+                            .format(),
+                        color: OrdoColors.accent,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: OrdoSpacing.lg),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.lg),
+              child: OrdoSegmentedControl<_DebtFilter>(
+                segments: [
+                  OrdoSegment(value: _DebtFilter.all, label: l10n.debtsTabAll),
+                  OrdoSegment(
+                    value: _DebtFilter.overdue,
+                    label: l10n.debtsTabOverdue,
+                  ),
+                  OrdoSegment(
+                    value: _DebtFilter.today,
+                    label: l10n.debtsTabToday,
+                  ),
+                ],
+                selected: _filter,
+                onChanged: (f) => setState(() => _filter = f),
+              ),
+            ),
+            const SizedBox(height: OrdoSpacing.md),
+            if (shown.isEmpty)
+              OrdoEmptyState(
+                icon: Icons.handshake_outlined,
+                title: l10n.debtsEmpty,
+              )
+            else
+              OrdoGroup(
+                children: [
+                  for (final debt in shown) _DebtTile(debt: debt, today: today),
+                ],
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _DarkStat extends StatelessWidget {
+class _HeroStat extends StatelessWidget {
   const new({required this.label, required this.value, required this.color});
 
   final String label;
@@ -159,14 +175,17 @@ class _DarkStat extends StatelessWidget {
       children: [
         Text(
           label,
-          style: OrdoTypography.caption.copyWith(color: OrdoColors.muted),
+          style: OrdoTypography.footnote.copyWith(
+            color: OrdoColors.onPrimaryMuted,
+          ),
         ),
-        Text(value, style: OrdoTypography.amountSmall.copyWith(color: color)),
+        Text(value, style: OrdoTypography.head.copyWith(color: color)),
       ],
     ),
   );
 }
 
+/// Должник: имя, что купил, сколько осталось и «Напомнить» прямо в строке.
 class _DebtTile extends ConsumerWidget {
   const new({required this.debt, required this.today});
 
@@ -178,112 +197,65 @@ class _DebtTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final overdue = debt.overdue(today);
     final dueToday = debt.dueToday(today);
-    final (status, color) = overdue
-        ? (l10n.debtStatusOverdue, OrdoColors.danger)
+    final material = MaterialLocalizations.of(context);
+    final badge = overdue
+        ? OrdoBadge(l10n.debtStatusOverdue, tone: OrdoBadgeTone.danger)
         : dueToday
-        ? (l10n.debtStatusToday, OrdoColors.warning)
-        : (l10n.debtStatusOk, OrdoColors.success);
+        ? OrdoBadge(l10n.debtStatusToday, tone: OrdoBadgeTone.warning)
+        : null;
     final progress = debt.principal.amountMinor == 0
         ? 0.0
         : debt.paid.amountMinor / debt.principal.amountMinor;
-    final initials = debt.customerName
-        .split(' ')
-        .where((w) => w.isNotEmpty)
-        .take(2)
-        .map((w) => w[0].toUpperCase())
-        .join();
-    final material = MaterialLocalizations.of(context);
 
-    return OrdoCard(
+    return OrdoRow(
+      leading: OrdoAvatar(debt.customerName),
+      title: debt.customerName,
+      subtitle: [
+        ?debt.item,
+        if (debt.installment) l10n.debtSteps(debt.paidSteps, debt.totalSteps),
+        if (debt.nextDue case final due?)
+          l10n.moneyNextDue(material.formatShortDate(due)),
+      ].join(' · '),
       onTap: () => _pay(context, ref),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: OrdoColors.surfaceSunken,
-                foregroundColor: OrdoColors.graphite,
-                child: Text(initials, style: OrdoTypography.label),
-              ),
-              const SizedBox(width: OrdoSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(debt.customerName, style: OrdoTypography.label),
-                    Text(
-                      [
-                        ?debt.item,
-                        if (debt.installment)
-                          l10n.debtSteps(debt.paidSteps, debt.totalSteps),
-                      ].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: OrdoTypography.caption.copyWith(
-                        color: OrdoColors.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: OrdoSpacing.sm,
-                  vertical: OrdoSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.14),
-                  borderRadius: OrdoRadii.pillAll,
-                ),
-                child: Text(
-                  status,
-                  style: OrdoTypography.caption.copyWith(color: color),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: OrdoSpacing.md),
-          ClipRRect(
-            borderRadius: OrdoRadii.pillAll,
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: OrdoColors.surfaceSunken,
+          Text(
+            debt.rest.format(),
+            style: OrdoTypography.head.copyWith(
               color: overdue ? OrdoColors.danger : OrdoColors.graphite,
             ),
           ),
-          const SizedBox(height: OrdoSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.debtRestOf(
-                        debt.rest.format(),
-                        debt.principal.format(),
-                      ),
-                      style: OrdoTypography.bodySmall,
-                    ),
-                    if (debt.nextDue case final due?)
-                      Text(
-                        l10n.debtNextDue(material.formatShortDate(due)),
-                        style: OrdoTypography.caption.copyWith(
-                          color: OrdoColors.muted,
-                        ),
-                      ),
-                  ],
+          if (badge != null) ...[
+            const SizedBox(height: OrdoSpacing.xxs),
+            badge,
+          ],
+        ],
+      ),
+      below: Padding(
+        padding: const EdgeInsets.only(top: OrdoSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: OrdoRadii.pillAll,
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 4,
+                  backgroundColor: OrdoColors.surfaceSunken,
+                  color: overdue ? OrdoColors.danger : OrdoColors.primary,
                 ),
               ),
-              TextButton(
-                onPressed: () => _remind(context),
-                child: Text(l10n.debtRemind),
-              ),
-            ],
-          ),
-        ],
+            ),
+            const SizedBox(width: OrdoSpacing.md),
+            OrdoButton.small(
+              label: l10n.debtRemind,
+              icon: Icons.chat_outlined,
+              onPressed: () => _remind(context),
+            ),
+          ],
+        ),
       ),
     );
   }

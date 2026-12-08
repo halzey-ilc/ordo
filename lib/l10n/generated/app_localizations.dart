@@ -4497,6 +4497,66 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Примите партию: отсканируйте коробки или сфотографируйте накладную'**
   String get goodsEmptyText;
+
+  /// reportsTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёты'**
+  String get reportsTitle;
+
+  /// reportsDay
+  ///
+  /// In ru, this message translates to:
+  /// **'День'**
+  String get reportsDay;
+
+  /// reportsWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get reportsWeek;
+
+  /// reportsMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get reportsMonth;
+
+  /// reportsRevenue
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка'**
+  String get reportsRevenue;
+
+  /// reportsVsPrevious
+  ///
+  /// In ru, this message translates to:
+  /// **'{change} к прошлому периоду'**
+  String reportsVsPrevious(String change);
+
+  /// reportsNoPrevious
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошлого периода для сравнения нет'**
+  String get reportsNoPrevious;
+
+  /// reportsByDay
+  ///
+  /// In ru, this message translates to:
+  /// **'По дням'**
+  String get reportsByDay;
+
+  /// moneyPaymentsDue
+  ///
+  /// In ru, this message translates to:
+  /// **'Платежи'**
+  String get moneyPaymentsDue;
+
+  /// moneyNextDue
+  ///
+  /// In ru, this message translates to:
+  /// **'следующий {date}'**
+  String moneyNextDue(String date);
 }
 
 class _AppLocalizationsDelegate
