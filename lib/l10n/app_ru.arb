@@ -179,11 +179,11 @@
   "@syncStatusLoading": {
     "description": "Индикатор: первая загрузка данных с сервера"
   },
-  "syncStatusOffline": "Нет связи, работаем локально",
+  "syncStatusOffline": "Без сети, всё сохраняется на телефоне",
   "@syncStatusOffline": {
     "description": "Индикатор: нет сети, неотправленных изменений нет"
   },
-  "syncStatusOfflinePending": "Нет связи. Ждут отправки: {count}",
+  "syncStatusOfflinePending": "Сохранено на телефоне: {count}. Отправим, когда появится связь",
   "@syncStatusOfflinePending": {
     "description": "Индикатор: нет сети, есть неотправленные изменения",
     "placeholders": {

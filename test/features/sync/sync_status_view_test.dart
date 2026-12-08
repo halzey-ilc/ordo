@@ -43,7 +43,7 @@ void main() {
     await expectLabel(
       tester,
       const SyncState(isOnline: false, hasSynced: true, pendingUploads: 2),
-      'Нет связи. Ждут отправки: 2',
+      'Сохранено на телефоне: 2. Отправим, когда появится связь',
     );
   });
 
@@ -51,7 +51,7 @@ void main() {
     await expectLabel(
       tester,
       const SyncState(isOnline: false, hasSynced: true, pendingUploads: 0),
-      'Нет связи, работаем локально',
+      'Без сети, всё сохраняется на телефоне',
     );
   });
 

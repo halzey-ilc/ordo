@@ -360,9 +360,9 @@ class SalesHistoryScreen extends ConsumerWidget {
       ),
       body: sales.isEmpty
           ? Center(
-              child: Text(
-                l10n.salesHistoryEmpty,
-                style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
+              child: OrdoEmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: l10n.salesHistoryEmpty,
               ),
             )
           : ListView.separated(

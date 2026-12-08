@@ -8,6 +8,7 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Строка состояния синхронизации: есть ли связь и сколько изменений ждут
 /// отправки. Продавцу важно видеть, что продажа сохранена, даже без сети.
+/// Офлайн — не ошибка: серый цвет и «сохранено на телефоне».
 class SyncStatusBar extends ConsumerWidget {
   const new({super.key});
 
@@ -41,9 +42,12 @@ class SyncStatusView extends StatelessWidget {
       ),
       SyncState(isOnline: false, hasPendingUploads: true) => (
         l10n.syncStatusOfflinePending(state.pendingUploads),
-        OrdoColors.warning,
+        OrdoColors.offline,
       ),
-      SyncState(isOnline: false) => (l10n.syncStatusOffline, OrdoColors.muted),
+      SyncState(isOnline: false) => (
+        l10n.syncStatusOffline,
+        OrdoColors.offline,
+      ),
       SyncState(hasPendingUploads: true) => (
         l10n.syncStatusSending(state.pendingUploads),
         OrdoColors.info,

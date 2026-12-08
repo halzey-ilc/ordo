@@ -325,13 +325,13 @@ abstract class AppLocalizations {
   /// Индикатор: нет сети, неотправленных изменений нет
   ///
   /// In ru, this message translates to:
-  /// **'Нет связи, работаем локально'**
+  /// **'Без сети, всё сохраняется на телефоне'**
   String get syncStatusOffline;
 
   /// Индикатор: нет сети, есть неотправленные изменения
   ///
   /// In ru, this message translates to:
-  /// **'Нет связи. Ждут отправки: {count}'**
+  /// **'Сохранено на телефоне: {count}. Отправим, когда появится связь'**
   String syncStatusOfflinePending(int count);
 
   /// Индикатор: связь есть, изменения отправляются

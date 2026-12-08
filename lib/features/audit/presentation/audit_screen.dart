@@ -153,14 +153,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                 ),
               )
             else if (_entries.isEmpty && _done)
-              Padding(
-                padding: const EdgeInsets.all(OrdoSpacing.lg),
-                child: Text(
-                  l10n.auditEmpty,
-                  textAlign: TextAlign.center,
-                  style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
-                ),
-              ),
+              OrdoEmptyState(icon: Icons.history, title: l10n.auditEmpty),
           ],
         ),
       ),

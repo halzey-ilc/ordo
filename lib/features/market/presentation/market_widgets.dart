@@ -32,20 +32,14 @@ class MarketErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final offline = error is MarketNetworkError;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(OrdoSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off, size: 40, color: OrdoColors.muted),
-            const SizedBox(height: OrdoSpacing.sm),
-            Text(
-              marketFailureText(l10n, error),
-              textAlign: TextAlign.center,
-              style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
-            ),
-            const SizedBox(height: OrdoSpacing.md),
+      child: SingleChildScrollView(
+        child: OrdoEmptyState(
+          icon: offline ? Icons.cloud_off : Icons.error_outline,
+          tone: offline ? OrdoStateTone.offline : OrdoStateTone.error,
+          title: marketFailureText(l10n, error),
+          actions: [
             OrdoButton.secondary(
               label: l10n.marketRetry,
               expand: false,

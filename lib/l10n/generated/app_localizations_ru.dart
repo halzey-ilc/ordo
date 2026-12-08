@@ -141,11 +141,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncStatusLoading => 'Загружаем данные';
 
   @override
-  String get syncStatusOffline => 'Нет связи, работаем локально';
+  String get syncStatusOffline => 'Без сети, всё сохраняется на телефоне';
 
   @override
   String syncStatusOfflinePending(int count) {
-    return 'Нет связи. Ждут отправки: $count';
+    return 'Сохранено на телефоне: $count. Отправим, когда появится связь';
   }
 
   @override
