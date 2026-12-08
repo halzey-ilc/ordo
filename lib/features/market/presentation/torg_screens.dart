@@ -60,27 +60,42 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // Торг — тёмное «табло»: значки строки состояния светлые.
+      AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Builder(builder: _build),
+      );
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final draft = TorgDraft.parse(_text.text);
     final requests = ref.watch(myRequestsProvider).value ?? const [];
     return Scaffold(
-      backgroundColor: OrdoColors.background,
+      backgroundColor: OrdoColors.torgBackground,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(OrdoSpacing.screen),
           children: [
-            Text('ordo торг', style: OrdoTypography.headline),
+            Text(
+              'ordo торг',
+              style: OrdoTypography.largeTitle.copyWith(
+                color: OrdoColors.torgText,
+              ),
+            ),
             Text(
               l10n.torgSubtitle,
-              style: OrdoTypography.bodySmall.copyWith(color: OrdoColors.muted),
+              style: OrdoTypography.bodySmall.copyWith(
+                color: OrdoColors.torgDim,
+              ),
             ),
             const SizedBox(height: OrdoSpacing.lg),
             Container(
               padding: const EdgeInsets.all(OrdoSpacing.lg),
-              decoration: const BoxDecoration(
-                color: OrdoColors.graphite,
+              decoration: BoxDecoration(
+                color: OrdoColors.torgSurface,
                 borderRadius: OrdoRadii.xlAll,
+                border: Border.all(color: OrdoColors.torgBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,7 +103,7 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
                   Text(
                     draft.isEmpty ? l10n.torgListening : l10n.torgUnderstood,
                     style: OrdoTypography.caption.copyWith(
-                      color: OrdoColors.accent,
+                      color: OrdoColors.torgSignal,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -98,14 +113,17 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
                     maxLines: 4,
                     maxLength: 500,
                     style: OrdoTypography.title.copyWith(
-                      color: OrdoColors.onGraphite,
+                      color: OrdoColors.torgText,
                     ),
                     decoration: InputDecoration(
                       hintText: l10n.torgHint,
                       hintStyle: OrdoTypography.body.copyWith(
-                        color: OrdoColors.muted,
+                        color: OrdoColors.torgDim,
                       ),
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
                       counterText: '',
                     ),
                     onChanged: (_) => setState(() {}),
@@ -140,7 +158,10 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
             ),
             if (requests.isNotEmpty) ...[
               const SizedBox(height: OrdoSpacing.lg),
-              Text(l10n.torgMyRequests, style: OrdoTypography.subtitle),
+              Text(
+                l10n.torgMyRequests,
+                style: OrdoTypography.head.copyWith(color: OrdoColors.torgText),
+              ),
               const SizedBox(height: OrdoSpacing.sm),
               for (final r in requests)
                 ListTile(
@@ -149,19 +170,30 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
                     r.kind == TorgKind.tradeIn
                         ? Icons.swap_horiz
                         : Icons.local_offer_outlined,
+                    color: OrdoColors.torgSignal,
                   ),
                   title: Text(
                     r.text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: OrdoTypography.label,
+                    style: OrdoTypography.label.copyWith(
+                      color: OrdoColors.torgText,
+                    ),
                   ),
-                  subtitle: Text(l10n.torgOffersCount(r.offers)),
+                  subtitle: Text(
+                    l10n.torgOffersCount(r.offers),
+                    style: OrdoTypography.footnote.copyWith(
+                      color: OrdoColors.torgDim,
+                    ),
+                  ),
                   trailing: r.bestPrice == null
                       ? null
                       : Text(
                           r.bestPrice!.format(),
-                          style: OrdoTypography.amountSmall,
+                          style: OrdoTypography.torgMono.copyWith(
+                            fontSize: 18,
+                            color: OrdoColors.torgSignal,
+                          ),
                         ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -195,8 +227,8 @@ class _Fact extends StatelessWidget {
       horizontal: OrdoSpacing.sm,
       vertical: OrdoSpacing.xxs,
     ),
-    decoration: BoxDecoration(
-      color: OrdoColors.onGraphite.withValues(alpha: 0.1),
+    decoration: const BoxDecoration(
+      color: OrdoColors.torgSurfaceRaised,
       borderRadius: OrdoRadii.pillAll,
     ),
     child: Text.rich(
@@ -204,13 +236,11 @@ class _Fact extends StatelessWidget {
         children: [
           TextSpan(
             text: '$label ',
-            style: OrdoTypography.caption.copyWith(color: OrdoColors.muted),
+            style: OrdoTypography.caption.copyWith(color: OrdoColors.torgDim),
           ),
           TextSpan(
             text: value,
-            style: OrdoTypography.caption.copyWith(
-              color: OrdoColors.onGraphite,
-            ),
+            style: OrdoTypography.caption.copyWith(color: OrdoColors.torgText),
           ),
         ],
       ),
@@ -356,22 +386,22 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
     final chosen = _offers.elementAtOrNull(_selected ?? 0);
     final tradeIn = widget.kind == TorgKind.tradeIn;
     return Scaffold(
-      backgroundColor: OrdoColors.graphite,
+      backgroundColor: OrdoColors.torgBackground,
       appBar: AppBar(
-        backgroundColor: OrdoColors.graphite,
-        foregroundColor: OrdoColors.onGraphite,
+        backgroundColor: OrdoColors.torgBackground,
+        foregroundColor: OrdoColors.torgText,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               done ? l10n.torgDone : l10n.torgRunning,
-              style: OrdoTypography.caption.copyWith(color: OrdoColors.accent),
+              style: OrdoTypography.caption.copyWith(
+                color: OrdoColors.torgSignal,
+              ),
             ),
             Text(
               widget.title,
-              style: OrdoTypography.title.copyWith(
-                color: OrdoColors.onGraphite,
-              ),
+              style: OrdoTypography.title.copyWith(color: OrdoColors.torgText),
             ),
           ],
         ),
@@ -390,8 +420,8 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                     child: CircularProgressIndicator(
                       value: _left / _duration,
                       strokeWidth: 6,
-                      color: OrdoColors.accent,
-                      backgroundColor: OrdoColors.onGraphite.withValues(
+                      color: OrdoColors.torgSignal,
+                      backgroundColor: OrdoColors.torgSurface.withValues(
                         alpha: 0.1,
                       ),
                     ),
@@ -401,14 +431,14 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                     children: [
                       Text(
                         '${_offers.length}',
-                        style: OrdoTypography.headline.copyWith(
-                          color: OrdoColors.onGraphite,
+                        style: OrdoTypography.torgMono.copyWith(
+                          color: OrdoColors.torgText,
                         ),
                       ),
                       Text(
                         l10n.torgOffersShort,
                         style: OrdoTypography.caption.copyWith(
-                          color: OrdoColors.muted,
+                          color: OrdoColors.torgDim,
                         ),
                       ),
                     ],
@@ -421,13 +451,13 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
           if (_error case final error?)
             Text(
               marketFailureText(l10n, error),
-              style: OrdoTypography.body.copyWith(color: OrdoColors.danger),
+              style: OrdoTypography.body.copyWith(color: OrdoColors.torgDanger),
             ),
           if (_offers.isEmpty && _error == null)
             Text(
               done ? l10n.torgNoOffers : l10n.torgWaiting,
               textAlign: TextAlign.center,
-              style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
+              style: OrdoTypography.body.copyWith(color: OrdoColors.torgDim),
             ),
           for (final (i, offer) in _offers.indexed)
             Padding(
@@ -437,12 +467,12 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(OrdoSpacing.md),
                   decoration: BoxDecoration(
-                    color: OrdoColors.onGraphite.withValues(alpha: 0.06),
+                    color: OrdoColors.torgSurface,
                     borderRadius: OrdoRadii.lgAll,
                     border: Border.all(
                       color: i == (_selected ?? 0)
-                          ? OrdoColors.accent
-                          : OrdoColors.transparent,
+                          ? OrdoColors.torgSignal
+                          : OrdoColors.torgBorder,
                       width: 2,
                     ),
                   ),
@@ -460,7 +490,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                             Text(
                               [offer.shopName, ?offer.locationName].join(' · '),
                               style: OrdoTypography.label.copyWith(
-                                color: OrdoColors.onGraphite,
+                                color: OrdoColors.torgText,
                               ),
                             ),
                             Text(
@@ -470,7 +500,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                                 if (offer.byAgent) l10n.torgByAgent,
                               ].join(' · '),
                               style: OrdoTypography.caption.copyWith(
-                                color: OrdoColors.muted,
+                                color: OrdoColors.torgDim,
                               ),
                             ),
                           ],
@@ -481,15 +511,18 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                         children: [
                           Text(
                             offer.price.format(),
-                            style: OrdoTypography.amountSmall.copyWith(
-                              color: OrdoColors.onGraphite,
+                            style: OrdoTypography.torgMono.copyWith(
+                              fontSize: 20,
+                              color: offer == best
+                                  ? OrdoColors.torgSignal
+                                  : OrdoColors.torgText,
                             ),
                           ),
                           if (offer == best)
                             Text(
                               l10n.torgBest,
                               style: OrdoTypography.caption.copyWith(
-                                color: OrdoColors.accent,
+                                color: OrdoColors.torgSuccess,
                               ),
                             ),
                         ],
@@ -517,7 +550,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                           l10n.torgToPay((chosen.price - t).format()),
                           textAlign: TextAlign.center,
                           style: OrdoTypography.body.copyWith(
-                            color: OrdoColors.onGraphite,
+                            color: OrdoColors.torgText,
                           ),
                         ),
                       ),

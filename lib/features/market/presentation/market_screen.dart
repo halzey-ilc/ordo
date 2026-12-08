@@ -26,6 +26,7 @@ class _MarketScreenState extends State<MarketScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final torg = _tab == 1;
     return Scaffold(
       body: IndexedStack(
         index: _tab,
@@ -39,11 +40,17 @@ class _MarketScreenState extends State<MarketScreen> {
           const PurchasesScreen(),
         ],
       ),
+      // На вкладке Торга панель тоже тёмная, как и сам экран.
       bottomNavigationBar: NavigationBar(
-        backgroundColor: OrdoColors.surface,
-        indicatorColor: OrdoColors.accent,
+        backgroundColor: torg ? OrdoColors.torgSurface : OrdoColors.surface,
+        indicatorColor: torg ? OrdoColors.torgSignal : OrdoColors.accent,
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
+        labelTextStyle: WidgetStatePropertyAll(
+          OrdoTypography.footnote.copyWith(
+            color: torg ? OrdoColors.torgDim : OrdoColors.muted,
+          ),
+        ),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.storefront_outlined),
