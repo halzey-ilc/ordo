@@ -32,6 +32,7 @@ ThemeData buildOrdoTheme() {
   );
 
   return ThemeData(
+    fontFamily: OrdoTypography.family,
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: OrdoColors.background,

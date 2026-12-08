@@ -1,9 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
 
 /// Шрифты и стили текста, система F.
 ///
-/// Шрифт системный: SF Pro на iOS, на Android — системный гротеск. Цифры
+/// Шрифт: SF Pro на iOS (системный), Inter на Android и остальных. Цифры
 /// везде одной ширины (`tnum`): суммы не «прыгают» при обновлении.
 /// Межстрочный 1,3–1,4, в списках вес 600 вместо 700 — меньше шума.
 /// Минимальный размер текста 13 px.
@@ -12,6 +13,12 @@ abstract final class OrdoTypography {
   static const FontWeight medium = FontWeight.w500;
   static const FontWeight semibold = FontWeight.w600;
   static const FontWeight bold = FontWeight.w700;
+
+  /// Семейство шрифта: на iOS `null` — системный SF Pro, иначе Inter из
+  /// assets/fonts/inter.
+  static final String? family = defaultTargetPlatform == TargetPlatform.iOS
+      ? null
+      : 'Inter';
 
   /// Цифры одной ширины.
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
@@ -22,6 +29,7 @@ abstract final class OrdoTypography {
     FontWeight weight, {
     double letterSpacing = 0,
   }) => TextStyle(
+    fontFamily: family,
     fontSize: size,
     height: height / size,
     fontWeight: weight,
