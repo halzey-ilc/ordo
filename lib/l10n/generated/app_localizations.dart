@@ -4401,6 +4401,102 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Распечатать'**
   String get salePrint;
+
+  /// goodsTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары'**
+  String get goodsTitle;
+
+  /// goodsSummary
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт. · на {amount}'**
+  String goodsSummary(String count, String amount);
+
+  /// goodsCount
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт.'**
+  String goodsCount(int count);
+
+  /// goodsFilterAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get goodsFilterAll;
+
+  /// goodsFilterInStock
+  ///
+  /// In ru, this message translates to:
+  /// **'В наличии'**
+  String get goodsFilterInStock;
+
+  /// goodsFilterLow
+  ///
+  /// In ru, this message translates to:
+  /// **'Мало'**
+  String get goodsFilterLow;
+
+  /// goodsFilterStale
+  ///
+  /// In ru, this message translates to:
+  /// **'Залежался'**
+  String get goodsFilterStale;
+
+  /// goodsFilterTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Trade-in'**
+  String get goodsFilterTradeIn;
+
+  /// goodsBadgeLow
+  ///
+  /// In ru, this message translates to:
+  /// **'Мало'**
+  String get goodsBadgeLow;
+
+  /// goodsBadgeOut
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноль'**
+  String get goodsBadgeOut;
+
+  /// goodsBadgeStale
+  ///
+  /// In ru, this message translates to:
+  /// **'Залежался'**
+  String get goodsBadgeStale;
+
+  /// goodsDaysOnShelf
+  ///
+  /// In ru, this message translates to:
+  /// **'лежит {count} дн.'**
+  String goodsDaysOnShelf(int count);
+
+  /// goodsFromTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'из trade-in: {count}'**
+  String goodsFromTradeIn(int count);
+
+  /// goodsOutOfStock
+  ///
+  /// In ru, this message translates to:
+  /// **'нет в наличии'**
+  String get goodsOutOfStock;
+
+  /// goodsEmptyTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Склад пока пуст'**
+  String get goodsEmptyTitle;
+
+  /// goodsEmptyText
+  ///
+  /// In ru, this message translates to:
+  /// **'Примите партию: отсканируйте коробки или сфотографируйте накладную'**
+  String get goodsEmptyText;
 }
 
 class _AppLocalizationsDelegate

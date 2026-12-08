@@ -25,7 +25,11 @@ void main() {
     ('onGraphite / graphite', OrdoColors.onGraphite, OrdoColors.graphite),
     ('onGraphite / primary', OrdoColors.onGraphite, OrdoColors.primary),
     ('onPrimaryMuted / primary', OrdoColors.onPrimaryMuted, OrdoColors.primary),
-    ('primary / primaryContainer', OrdoColors.primary, OrdoColors.primaryContainer),
+    (
+      'primary / primaryContainer',
+      OrdoColors.primary,
+      OrdoColors.primaryContainer,
+    ),
     ('primary / surface', OrdoColors.primary, OrdoColors.surface),
     ('primary / background', OrdoColors.primary, OrdoColors.background),
     ('mutedOnDark / night', OrdoColors.mutedOnDark, OrdoColors.night),
@@ -44,10 +48,18 @@ void main() {
     ('danger / container', OrdoColors.danger, OrdoColors.dangerContainer),
     ('offline / container', OrdoColors.offline, OrdoColors.offlineContainer),
     ('surface / danger', OrdoColors.surface, OrdoColors.danger),
-    ('torgText / torgBackground', OrdoColors.torgText, OrdoColors.torgBackground),
+    (
+      'torgText / torgBackground',
+      OrdoColors.torgText,
+      OrdoColors.torgBackground,
+    ),
     ('torgDim / torgSurface', OrdoColors.torgDim, OrdoColors.torgSurface),
     ('torgSignal / torgSurface', OrdoColors.torgSignal, OrdoColors.torgSurface),
-    ('torgBackground / torgSignal', OrdoColors.torgBackground, OrdoColors.torgSignal),
+    (
+      'torgBackground / torgSignal',
+      OrdoColors.torgBackground,
+      OrdoColors.torgSignal,
+    ),
   ];
 
   for (final (name, text, background) in textPairs) {

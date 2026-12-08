@@ -32,7 +32,35 @@ final class CatalogProduct {
     this.brand,
     this.minPrice,
     this.photoPath,
+    this.onHand = 0,
+    this.oldestReceivedAt,
+    this.tradeInCount = 0,
   });
+
+  /// Сколько штук на всех точках.
+  final int onHand;
+
+  /// Когда принят самый давний телефон, который ещё на складе.
+  final DateTime? oldestReceivedAt;
+
+  /// Сколько телефонов на складе пришли через trade-in.
+  final int tradeInCount;
+
+  /// Остаток кончается: пора заказывать.
+  static const lowStock = 3;
+
+  /// После стольких дней на складе товар считается залежавшимся.
+  static const staleDays = 30;
+
+  bool get isOut => onHand <= 0;
+  bool get isLow => onHand > 0 && onHand <= lowStock;
+
+  /// Сколько дней лежит самый давний экземпляр. `null` — не телефон.
+  int? daysOnShelf(DateTime now) => oldestReceivedAt == null
+      ? null
+      : now.difference(oldestReceivedAt!).inDays;
+
+  bool isStale(DateTime now) => (daysOnShelf(now) ?? 0) >= staleDays;
 
   final String id;
   final String name;
@@ -56,11 +84,24 @@ final class CatalogProduct {
       other.tracking == tracking &&
       other.variantCount == variantCount &&
       other.minPrice == minPrice &&
-      other.photoPath == photoPath;
+      other.photoPath == photoPath &&
+      other.onHand == onHand &&
+      other.oldestReceivedAt == oldestReceivedAt &&
+      other.tradeInCount == tradeInCount;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, brand, tracking, variantCount, minPrice, photoPath);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    brand,
+    tracking,
+    variantCount,
+    minPrice,
+    photoPath,
+    onHand,
+    oldestReceivedAt,
+    tradeInCount,
+  );
 }
 
 /// Категория каталога.

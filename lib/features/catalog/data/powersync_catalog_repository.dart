@@ -34,7 +34,9 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
   static const _productsQuery = '''
     SELECT p.id, p.name, p.brand, p.tracking, p.category_id, p.photo_path,
            coalesce(a.variant_count, 0) AS variant_count,
-           a.min_price_minor, a.currency, a.currency_count, a.haystack
+           a.min_price_minor, a.currency, a.currency_count, a.haystack,
+           coalesce(s.on_hand, 0) AS on_hand,
+           u.oldest_received_at, coalesce(u.trade_ins, 0) AS trade_ins
     FROM products p
     LEFT JOIN (
       SELECT product_id,
@@ -50,6 +52,21 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
       WHERE archived_at IS NULL
       GROUP BY product_id
     ) a ON a.product_id = p.id
+    LEFT JOIN (
+      SELECT v.product_id, sum(b.qty) AS on_hand
+      FROM stock_balances b
+      JOIN product_variants v ON v.id = b.variant_id
+      GROUP BY v.product_id
+    ) s ON s.product_id = p.id
+    LEFT JOIN (
+      SELECT v.product_id,
+             min(su.received_at) AS oldest_received_at,
+             sum(su.condition = 'used') AS trade_ins
+      FROM serial_units su
+      JOIN product_variants v ON v.id = su.variant_id
+      WHERE su.status = 'in_stock'
+      GROUP BY v.product_id
+    ) u ON u.product_id = p.id
     WHERE p.archived_at IS NULL
     ORDER BY p.name
   ''';
@@ -385,6 +402,12 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
       tracking: ProductTracking.fromCode(row['tracking']! as String),
       variantCount: variantCount,
       photoPath: row['photo_path'] as String?,
+      onHand: row['on_hand'] as int? ?? 0,
+      oldestReceivedAt: switch (row['oldest_received_at']) {
+        final String at => DateTime.tryParse(at),
+        _ => null,
+      },
+      tradeInCount: row['trade_ins'] as int? ?? 0,
       minPrice: minPriceMinor != null && currency != null && singleCurrency
           ? Money(minPriceMinor, currency)
           : null,

@@ -2449,4 +2449,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get salePrint => 'Распечатать';
+
+  @override
+  String get goodsTitle => 'Товары';
+
+  @override
+  String goodsSummary(String count, String amount) {
+    return '$count шт. · на $amount';
+  }
+
+  @override
+  String goodsCount(int count) {
+    return '$count шт.';
+  }
+
+  @override
+  String get goodsFilterAll => 'Все';
+
+  @override
+  String get goodsFilterInStock => 'В наличии';
+
+  @override
+  String get goodsFilterLow => 'Мало';
+
+  @override
+  String get goodsFilterStale => 'Залежался';
+
+  @override
+  String get goodsFilterTradeIn => 'Trade-in';
+
+  @override
+  String get goodsBadgeLow => 'Мало';
+
+  @override
+  String get goodsBadgeOut => 'Ноль';
+
+  @override
+  String get goodsBadgeStale => 'Залежался';
+
+  @override
+  String goodsDaysOnShelf(int count) {
+    return 'лежит $count дн.';
+  }
+
+  @override
+  String goodsFromTradeIn(int count) {
+    return 'из trade-in: $count';
+  }
+
+  @override
+  String get goodsOutOfStock => 'нет в наличии';
+
+  @override
+  String get goodsEmptyTitle => 'Склад пока пуст';
+
+  @override
+  String get goodsEmptyText =>
+      'Примите партию: отсканируйте коробки или сфотографируйте накладную';
 }

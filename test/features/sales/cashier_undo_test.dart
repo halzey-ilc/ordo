@@ -68,8 +68,7 @@ void main() {
           ]),
         ),
       ],
-    );
-    container.listen(currentLocationProvider, (_, _) {});
+    )..listen(currentLocationProvider, (_, _) {});
     await container.read(workLocationsProvider.future);
   });
 
@@ -92,9 +91,7 @@ void main() {
 
     final state = container.read(cashierViewModelProvider);
     expect(state.lines.single.qty, 2);
-    final refunded = await db.get(
-      'SELECT SUM(amount_minor) AS s FROM refunds',
-    );
+    final refunded = await db.get('SELECT SUM(amount_minor) AS s FROM refunds');
     expect(refunded['s'], 180000);
   });
 }

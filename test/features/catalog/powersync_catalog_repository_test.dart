@@ -245,4 +245,38 @@ void main() {
     expect(list.single.variantCount, 2);
     expect(list.single.minPrice, isNull);
   });
+  test('остаток, самая старая единица и trade-in по товару', () async {
+    await db.execute(
+      'INSERT INTO products (id, org_id, name, tracking) '
+      "VALUES ('p', ?, 'iPhone 13', 'serial')",
+      [_org],
+    );
+    await db.execute(
+      'INSERT INTO product_variants '
+      '(id, org_id, product_id, price_currency, sale_price_minor) VALUES '
+      "('v1', ?, 'p', 'KGS', 100), ('v2', ?, 'p', 'KGS', 200)",
+      [_org, _org],
+    );
+    await db.execute(
+      'INSERT INTO stock_balances (id, org_id, location_id, variant_id, qty) '
+      "VALUES ('b1', ?, 'l1', 'v1', 2), ('b2', ?, 'l2', 'v2', 1)",
+      [_org, _org],
+    );
+    await db.execute(
+      'INSERT INTO serial_units '
+      '(id, org_id, variant_id, condition, status, received_at) VALUES '
+      "('u1', ?, 'v1', 'new', 'in_stock', '2026-10-01T10:00:00Z'), "
+      "('u2', ?, 'v1', 'used', 'in_stock', '2026-11-20T10:00:00Z'), "
+      "('u3', ?, 'v2', 'used', 'sold', '2026-09-01T10:00:00Z')",
+      [_org, _org, _org],
+    );
+
+    final product = (await repository.watchProducts().first).single;
+
+    expect(product.onHand, 3);
+    expect(product.tradeInCount, 1);
+    expect(product.oldestReceivedAt, DateTime.utc(2026, 10, 1, 10));
+    expect(product.isLow, isTrue);
+    expect(product.isStale(DateTime.utc(2026, 12, 5)), isTrue);
+  });
 }

@@ -11,19 +11,31 @@ part 'catalog_view_model.g.dart';
 /// Фильтр списка товаров.
 @immutable
 final class CatalogFilter {
-  const new({this.categoryId, this.query = ''});
+  const new({this.categoryId, this.query = '', this.stock = StockFilter.all});
 
   final String? categoryId;
   final String query;
+  final StockFilter stock;
+
+  CatalogFilter copyWith({
+    String? Function()? categoryId,
+    String? query,
+    StockFilter? stock,
+  }) => CatalogFilter(
+    categoryId: categoryId == null ? this.categoryId : categoryId(),
+    query: query ?? this.query,
+    stock: stock ?? this.stock,
+  );
 
   @override
   bool operator ==(Object other) =>
       other is CatalogFilter &&
       other.categoryId == categoryId &&
-      other.query == query;
+      other.query == query &&
+      other.stock == stock;
 
   @override
-  int get hashCode => Object.hash(categoryId, query);
+  int get hashCode => Object.hash(categoryId, query, stock);
 }
 
 /// Текущий фильтр каталога: категория и строка поиска.
@@ -33,10 +45,11 @@ class CatalogFilterState extends _$CatalogFilterState {
   CatalogFilter build() => const CatalogFilter();
 
   void setCategory(String? categoryId) =>
-      state = CatalogFilter(categoryId: categoryId, query: state.query);
+      state = state.copyWith(categoryId: () => categoryId);
 
-  void setQuery(String query) =>
-      state = CatalogFilter(categoryId: state.categoryId, query: query);
+  void setQuery(String query) => state = state.copyWith(query: query);
+
+  void setStock(StockFilter stock) => state = state.copyWith(stock: stock);
 }
 
 /// Список товаров. Источник — локальная база, поэтому список обновляется
@@ -46,8 +59,25 @@ Stream<List<CatalogProduct>> catalogProducts(Ref ref) {
   final filter = ref.watch(catalogFilterStateProvider);
   return ref
       .watch(catalogRepositoryProvider)
-      .watchProducts(categoryId: filter.categoryId, query: filter.query);
+      .watchProducts(categoryId: filter.categoryId, query: filter.query)
+      .map((items) {
+        final now = DateTime.now();
+        return [
+          for (final p in items)
+            if (switch (filter.stock) {
+              StockFilter.all => true,
+              StockFilter.inStock => !p.isOut,
+              StockFilter.low => p.isLow || p.isOut,
+              StockFilter.stale => p.isStale(now),
+              StockFilter.tradeIn => p.tradeInCount > 0,
+            })
+              p,
+        ];
+      });
 }
+
+/// Быстрый фильтр по остаткам на экране «Товары».
+enum StockFilter { all, inStock, low, stale, tradeIn }
 
 @riverpod
 Stream<List<Category>> catalogCategories(Ref ref) =>

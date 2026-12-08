@@ -82,7 +82,7 @@ final class CashierViewModelProvider
   }
 }
 
-String _$cashierViewModelHash() => r'bbeed014f4a0d0d0bf0fb5652a551622aeee5566';
+String _$cashierViewModelHash() => r'83ac25f856df634d692c7f6d026d9374f9fba297';
 
 /// Касса: чек живёт, пока открыто приложение, и переживает переход
 /// между вкладками.

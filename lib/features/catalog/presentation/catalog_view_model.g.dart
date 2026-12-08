@@ -45,7 +45,7 @@ final class CatalogFilterStateProvider
 }
 
 String _$catalogFilterStateHash() =>
-    r'b2b164c71a422812faca83576ac8044488a4410d';
+    r'ac9ae9bacb5dac4890f949de361854525aaf7375';
 
 /// Текущий фильтр каталога: категория и строка поиска.
 
@@ -114,7 +114,7 @@ final class CatalogProductsProvider
   }
 }
 
-String _$catalogProductsHash() => r'554af6ff8d55046bbbfb49903edf637554201189';
+String _$catalogProductsHash() => r'ae1c9b5ab57e741094f5f31679854303f487f189';
 
 @ProviderFor(catalogCategories)
 final catalogCategoriesProvider = CatalogCategoriesProvider._();
