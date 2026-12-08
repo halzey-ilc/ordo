@@ -1730,5 +1730,19 @@
   "closeDoneMismatch": "Смена закрыта. Владелец увидит расхождение и причину",
   "@closeDoneMismatch": {"description":"closeDoneMismatch"},
   "closeByMethod": "Оплаты за смену",
-  "@closeByMethod": {"description":"closeByMethod"}
+  "@closeByMethod": {"description":"closeByMethod"},
+  "unitHistory": "История",
+  "@unitHistory": {"description":"unitHistory"},
+  "unitEventReceived": "Пришёл на склад",
+  "@unitEventReceived": {"description":"unitEventReceived"},
+  "unitEventTradeIn": "Принят в trade-in",
+  "@unitEventTradeIn": {"description":"unitEventTradeIn"},
+  "unitEventTransferSent": "Отправлен в другую точку",
+  "@unitEventTransferSent": {"description":"unitEventTransferSent"},
+  "unitEventTransferReceived": "Принят в точке",
+  "@unitEventTransferReceived": {"description":"unitEventTransferReceived"},
+  "unitEventSold": "Продан",
+  "@unitEventSold": {"description":"unitEventSold"},
+  "unitEventReturned": "Возврат",
+  "@unitEventReturned": {"description":"unitEventReturned"}
 }

@@ -311,3 +311,78 @@ abstract class _$ReceiptViewModel extends $Notifier<ReceiptState> {
     return element.handleCreate(ref, build);
   }
 }
+
+@ProviderFor(unitHistory)
+final unitHistoryProvider = UnitHistoryFamily._();
+
+final class UnitHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<UnitEvent>>,
+          List<UnitEvent>,
+          Stream<List<UnitEvent>>
+        >
+    with $FutureModifier<List<UnitEvent>>, $StreamProvider<List<UnitEvent>> {
+  UnitHistoryProvider._({
+    required UnitHistoryFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'unitHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$unitHistoryHash();
+
+  @override
+  String toString() {
+    return r'unitHistoryProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<UnitEvent>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<UnitEvent>> create(Ref ref) {
+    final argument = this.argument as String;
+    return unitHistory(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is UnitHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$unitHistoryHash() => r'0e4beedb197034f96c56700420de877e098c2758';
+
+final class UnitHistoryFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<UnitEvent>>, String> {
+  UnitHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'unitHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  UnitHistoryProvider call(String unitId) =>
+      UnitHistoryProvider._(argument: unitId, from: this);
+
+  @override
+  String toString() => r'unitHistoryProvider';
+}

@@ -224,3 +224,50 @@ final class NoWorkLocation extends StockFailure {
   @override
   String get debugMessage => 'Нет точки для работы';
 }
+
+/// Что происходило с телефоном.
+enum UnitEventKind {
+  received,
+  tradeIn,
+  transferSent,
+  transferReceived,
+  sold,
+  returned,
+}
+
+/// Событие в истории телефона (F-06b): приход, trade-in, перемещение,
+/// продажа, возврат. Собирается из документов, которые есть на устройстве.
+@immutable
+final class UnitEvent {
+  const new({
+    required this.kind,
+    required this.at,
+    this.amount,
+    this.place,
+    this.person,
+  });
+
+  final UnitEventKind kind;
+  final DateTime at;
+
+  /// Цена продажи, сумма возврата или оценка trade-in.
+  final Money? amount;
+
+  /// Точка: куда пришёл, откуда и куда переехал.
+  final String? place;
+
+  /// Покупатель или тот, кто сдал телефон в trade-in.
+  final String? person;
+
+  @override
+  bool operator ==(Object other) =>
+      other is UnitEvent &&
+      other.kind == kind &&
+      other.at == at &&
+      other.amount == amount &&
+      other.place == place &&
+      other.person == person;
+
+  @override
+  int get hashCode => Object.hash(kind, at, amount, place, person);
+}

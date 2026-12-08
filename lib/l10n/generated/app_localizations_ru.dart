@@ -2581,4 +2581,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get closeByMethod => 'Оплаты за смену';
+
+  @override
+  String get unitHistory => 'История';
+
+  @override
+  String get unitEventReceived => 'Пришёл на склад';
+
+  @override
+  String get unitEventTradeIn => 'Принят в trade-in';
+
+  @override
+  String get unitEventTransferSent => 'Отправлен в другую точку';
+
+  @override
+  String get unitEventTransferReceived => 'Принят в точке';
+
+  @override
+  String get unitEventSold => 'Продан';
+
+  @override
+  String get unitEventReturned => 'Возврат';
 }

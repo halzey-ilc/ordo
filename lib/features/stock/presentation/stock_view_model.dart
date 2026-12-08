@@ -369,3 +369,7 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     return result;
   }
 }
+
+@riverpod
+Stream<List<UnitEvent>> unitHistory(Ref ref, String unitId) =>
+    ref.watch(stockRepositoryProvider).watchUnitHistory(unitId);

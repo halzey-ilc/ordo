@@ -16,6 +16,9 @@ abstract interface class StockRepository {
 
   Stream<SerialUnit?> watchUnit(String unitId);
 
+  /// История телефона, от старых событий к новым.
+  Stream<List<UnitEvent>> watchUnitHistory(String unitId);
+
   /// Остаток варианта в точке (у телефонов — штук на складе).
   Stream<int> watchQty(String locationId, String variantId);
 

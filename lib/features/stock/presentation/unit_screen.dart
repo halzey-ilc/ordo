@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
@@ -21,6 +22,7 @@ class UnitScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final unit = ref.watch(serialUnitProvider(unitId)).value;
     final seesCosts = ref.watch(seesCostsProvider).value ?? false;
+    final history = ref.watch(unitHistoryProvider(unitId)).value ?? const [];
     if (unit == null) {
       return const Scaffold(backgroundColor: OrdoColors.background);
     }
@@ -170,6 +172,11 @@ class UnitScreen extends ConsumerWidget {
               ),
             ),
           ],
+          if (history.isNotEmpty) ...[
+            const SizedBox(height: OrdoSpacing.sm),
+            OrdoSectionHeader(l10n.unitHistory),
+            _Timeline(events: history),
+          ],
         ],
       ),
       bottomNavigationBar: onHand
@@ -307,4 +314,110 @@ class _Price extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// История телефона: точки на линии, последняя — акцентом.
+class _Timeline extends StatelessWidget {
+  const new({required this.events});
+
+  final List<UnitEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final dates = DateFormat('d MMM yyyy, HH:mm', 'ru');
+    return Container(
+      padding: const EdgeInsets.all(OrdoSpacing.lg),
+      decoration: const BoxDecoration(
+        color: OrdoColors.surface,
+        borderRadius: OrdoRadii.lgAll,
+      ),
+      child: Column(
+        children: [
+          for (final (i, event) in events.indexed)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 20,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i == events.length - 1
+                                ? OrdoColors.accent
+                                : OrdoColors.primary,
+                          ),
+                        ),
+                        if (i < events.length - 1)
+                          const Expanded(
+                            child: VerticalDivider(
+                              width: 2,
+                              thickness: 2,
+                              color: OrdoColors.border,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: OrdoSpacing.md),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        bottom: i < events.length - 1 ? OrdoSpacing.lg : 0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _title(l10n, event.kind),
+                                  style: OrdoTypography.head,
+                                ),
+                              ),
+                              if (event.amount case final amount?)
+                                Text(
+                                  amount.format(),
+                                  style: OrdoTypography.head,
+                                ),
+                            ],
+                          ),
+                          Text(
+                            [
+                              dates.format(event.at.toLocal()),
+                              ?event.place,
+                              ?event.person,
+                            ].join(' · '),
+                            style: OrdoTypography.footnote.copyWith(
+                              color: OrdoColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _title(AppLocalizations l10n, UnitEventKind kind) =>
+      switch (kind) {
+        UnitEventKind.received => l10n.unitEventReceived,
+        UnitEventKind.tradeIn => l10n.unitEventTradeIn,
+        UnitEventKind.transferSent => l10n.unitEventTransferSent,
+        UnitEventKind.transferReceived => l10n.unitEventTransferReceived,
+        UnitEventKind.sold => l10n.unitEventSold,
+        UnitEventKind.returned => l10n.unitEventReturned,
+      };
 }

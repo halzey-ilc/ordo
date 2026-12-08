@@ -4629,6 +4629,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Оплаты за смену'**
   String get closeByMethod;
+
+  /// unitHistory
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get unitHistory;
+
+  /// unitEventReceived
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришёл на склад'**
+  String get unitEventReceived;
+
+  /// unitEventTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Принят в trade-in'**
+  String get unitEventTradeIn;
+
+  /// unitEventTransferSent
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправлен в другую точку'**
+  String get unitEventTransferSent;
+
+  /// unitEventTransferReceived
+  ///
+  /// In ru, this message translates to:
+  /// **'Принят в точке'**
+  String get unitEventTransferReceived;
+
+  /// unitEventSold
+  ///
+  /// In ru, this message translates to:
+  /// **'Продан'**
+  String get unitEventSold;
+
+  /// unitEventReturned
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат'**
+  String get unitEventReturned;
 }
 
 class _AppLocalizationsDelegate

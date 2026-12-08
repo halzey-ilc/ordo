@@ -198,5 +198,75 @@ void main() {
       ]);
       expect(result.failureOrNull, isA<SerialNeedsImei>());
     });
+
+    test('история телефона: приход, перемещение, продажа, возврат', () async {
+      await db.writeTransaction((tx) async {
+        await tx.execute(
+          'INSERT INTO locations (id, org_id, name, is_active) '
+          "VALUES ('l2', ?, 'Дордой', 1)",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO serial_units (id, org_id, variant_id, location_id, '
+          "condition, status, received_at) VALUES ('u1', ?, 'v1', 'l1', "
+          "'new', 'in_stock', '2026-11-01T09:00:00Z')",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO transfers (id, org_id, from_location_id, '
+          'to_location_id, status, sent_at, received_at) VALUES '
+          "('t1', ?, 'l2', 'l1', 'received', '2026-11-02T09:00:00Z', "
+          "'2026-11-02T15:00:00Z')",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO transfer_lines (id, org_id, transfer_id, variant_id, '
+          "serial_unit_id, qty) VALUES ('tl1', ?, 't1', 'v1', 'u1', 1)",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO contacts (id, org_id, kind, name) '
+          "VALUES ('c1', ?, 'customer', 'Азамат')",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO sales (id, org_id, location_id, customer_id, status, '
+          "currency, total_minor, completed_at) VALUES ('s1', ?, 'l1', 'c1', "
+          "'completed', 'KGS', 6799000, '2026-11-10T12:00:00Z')",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO sale_lines (id, org_id, sale_id, variant_id, '
+          'serial_unit_id, qty, currency, total_minor) VALUES '
+          "('sl1', ?, 's1', 'v1', 'u1', 1, 'KGS', 6799000)",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO refunds (id, org_id, sale_id, location_id, currency, '
+          "amount_minor, created_at) VALUES ('r1', ?, 's1', 'l1', 'KGS', "
+          "6799000, '2026-11-11T10:00:00Z')",
+          [_org],
+        );
+        await tx.execute(
+          'INSERT INTO refund_lines (id, org_id, refund_id, sale_line_id, '
+          "qty, amount_minor) VALUES ('rl1', ?, 'r1', 'sl1', 1, 6799000)",
+          [_org],
+        );
+      });
+
+      final history = await repository.watchUnitHistory('u1').first;
+
+      expect(history.map((e) => e.kind), [
+        UnitEventKind.received,
+        UnitEventKind.transferSent,
+        UnitEventKind.transferReceived,
+        UnitEventKind.sold,
+        UnitEventKind.returned,
+      ]);
+      expect(history.first.place, 'Дордой');
+      expect(history[1].place, 'Дордой → ЦУМ');
+      expect(history[3].person, 'Азамат');
+      expect(history[3].amount, Money.major(67990, Currency.kgs));
+    });
   });
 }

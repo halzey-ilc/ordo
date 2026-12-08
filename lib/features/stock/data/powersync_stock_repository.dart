@@ -176,6 +176,91 @@ final class PowerSyncStockRepository implements StockRepository {
       )
       .asyncMap((_) => _loadUnit(unitId));
 
+  @override
+  Stream<List<UnitEvent>> watchUnitHistory(String unitId) => _db
+      .watch(_unitHistoryQuery, parameters: List.filled(6, unitId))
+      .map(
+        (rows) => [
+          for (final row in rows)
+            if (_unitEventKinds[row['kind']] case final kind?)
+              UnitEvent(
+                kind: kind,
+                at: DateTime.parse(row['at'] as String),
+                amount: switch ((row['amount'], row['currency'])) {
+                  (final int minor, final String code) => Money(
+                    minor,
+                    Currency.fromCode(code) ?? Currency.kgs,
+                  ),
+                  _ => null,
+                },
+                place: row['place'] as String?,
+                person: row['person'] as String?,
+              ),
+        ],
+      );
+
+  static const Map<String, UnitEventKind> _unitEventKinds = {
+    'received': UnitEventKind.received,
+    'trade_in': UnitEventKind.tradeIn,
+    'transfer_sent': UnitEventKind.transferSent,
+    'transfer_received': UnitEventKind.transferReceived,
+    'sold': UnitEventKind.sold,
+    'returned': UnitEventKind.returned,
+  };
+
+  // Приход — только если телефон не пришёл через trade-in: тогда первым
+  // событием будет сам trade-in. Точка прихода — откуда его впервые
+  // перевезли, иначе та, где он сейчас.
+  static const _unitHistoryQuery = '''
+    SELECT 'received' AS kind, u.received_at AS at, NULL AS amount,
+           NULL AS currency, l.name AS place, NULL AS person
+    FROM serial_units u
+    LEFT JOIN locations l ON l.id = coalesce((
+      SELECT tr.from_location_id FROM transfer_lines tl
+      JOIN transfers tr ON tr.id = tl.transfer_id
+      WHERE tl.serial_unit_id = u.id ORDER BY tr.sent_at LIMIT 1
+    ), u.location_id)
+    WHERE u.id = ?1 AND u.received_at IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM trade_ins t WHERE t.serial_unit_id = u.id)
+    UNION ALL
+    SELECT 'trade_in', t.created_at, t.valuation_minor, t.currency, l.name,
+           c.name
+    FROM trade_ins t
+    LEFT JOIN locations l ON l.id = t.location_id
+    LEFT JOIN contacts c ON c.id = t.customer_id
+    WHERE t.serial_unit_id = ?2
+    UNION ALL
+    SELECT 'transfer_sent', tr.sent_at, NULL, NULL,
+           coalesce(lf.name, '') || ' → ' || coalesce(lt.name, ''), NULL
+    FROM transfer_lines tl
+    JOIN transfers tr ON tr.id = tl.transfer_id
+    LEFT JOIN locations lf ON lf.id = tr.from_location_id
+    LEFT JOIN locations lt ON lt.id = tr.to_location_id
+    WHERE tl.serial_unit_id = ?3 AND tr.sent_at IS NOT NULL
+    UNION ALL
+    SELECT 'transfer_received', tr.received_at, NULL, NULL, lt.name, NULL
+    FROM transfer_lines tl
+    JOIN transfers tr ON tr.id = tl.transfer_id
+    LEFT JOIN locations lt ON lt.id = tr.to_location_id
+    WHERE tl.serial_unit_id = ?4 AND tr.received_at IS NOT NULL
+    UNION ALL
+    SELECT 'sold', coalesce(s.completed_at, s.created_at), sl.total_minor,
+           sl.currency, l.name, c.name
+    FROM sale_lines sl
+    JOIN sales s ON s.id = sl.sale_id
+    LEFT JOIN locations l ON l.id = s.location_id
+    LEFT JOIN contacts c ON c.id = s.customer_id
+    WHERE sl.serial_unit_id = ?5 AND s.cancelled_at IS NULL
+    UNION ALL
+    SELECT 'returned', r.created_at, rl.amount_minor, r.currency, l.name, NULL
+    FROM refund_lines rl
+    JOIN refunds r ON r.id = rl.refund_id
+    JOIN sale_lines sl ON sl.id = rl.sale_line_id
+    LEFT JOIN locations l ON l.id = r.location_id
+    WHERE sl.serial_unit_id = ?6
+    ORDER BY at
+  ''';
+
   Future<SerialUnit?> _loadUnit(String unitId) async {
     final row = await _db.getOptional(
       '''
