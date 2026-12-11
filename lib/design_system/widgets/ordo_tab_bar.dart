@@ -211,7 +211,7 @@ class OrdoCircleButton extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: dark ? const Color(0x24FFFFFF) : OrdoColors.surface,
+              color: dark ? OrdoColors.glassOnDark : OrdoColors.surface,
               shape: BoxShape.circle,
             ),
             child: Icon(

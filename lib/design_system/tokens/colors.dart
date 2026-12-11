@@ -83,6 +83,10 @@ abstract final class OrdoColors {
   /// Прозрачный: фон второстепенной кнопки.
   static const transparent = Color(0x00000000);
 
+  /// Полупрозрачная белая подложка на камере: кнопки и переключатели
+  /// поверх видео.
+  static const glassOnDark = Color(0x24FFFFFF);
+
   /// Затемнение под шторками.
   static const scrim = Color(0x73050F0E);
 

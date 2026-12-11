@@ -550,16 +550,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scannerTorch => 'Фонарик';
 
   @override
-  String receiptAddedCount(int count) {
-    return 'Приход · добавлено $count';
-  }
-
-  @override
-  String receiptLocation(String name) {
-    return 'Точка: $name';
-  }
-
-  @override
   String get receiptModeBarcode => 'Штрихкод';
 
   @override
@@ -572,16 +562,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get receiptManualImei => 'IMEI вручную';
 
   @override
-  String get receiptModel => 'Модель для IMEI';
-
-  @override
   String get receiptModelHint => 'Отсканируйте коробку или выберите модель';
 
   @override
   String get receiptPickModel => 'Выбрать модель';
-
-  @override
-  String get receiptChangeModel => 'Сменить';
 
   @override
   String get receiptFound => 'Найдено в каталоге';
@@ -638,14 +622,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get receiptRemove => 'Убрать';
-
-  @override
-  String receiptPost(int count) {
-    return 'Провести приход · $count';
-  }
-
-  @override
-  String get receiptPosting => 'Проводим';
 
   @override
   String receiptPosted(int count) {
@@ -2727,4 +2703,113 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reportsUnknownItem => 'Товар без названия';
+
+  @override
+  String receiptBatchCount(int count) {
+    return 'Пачка · $count шт';
+  }
+
+  @override
+  String get receiptScannedNext => 'Считано. Наводите на следующую коробку';
+
+  @override
+  String get receiptAimImei => 'Наведите на IMEI на коробке';
+
+  @override
+  String get receiptAimBarcode => 'Наведите на штрихкод товара';
+
+  @override
+  String get receiptTitle => 'Приход';
+
+  @override
+  String get receiptTitleImei => 'Приход по IMEI';
+
+  @override
+  String get receiptEmptyHint =>
+      'Сканируйте коробки подряд: каждая встанет в список';
+
+  @override
+  String receiptMore(int count) {
+    return 'и ещё $count · все на проверке';
+  }
+
+  @override
+  String get receiptManualEntry => 'Ввести вручную';
+
+  @override
+  String get receiptManualAdd => 'Добавить';
+
+  @override
+  String receiptDone(int count) {
+    return 'Готово · $count';
+  }
+
+  @override
+  String get receiptRepeatTitle => 'Уже на складе';
+
+  @override
+  String get receiptErrorTitle => 'Не добавлено';
+
+  @override
+  String get receiptRepeat => 'Повтор';
+
+  @override
+  String receiptImeiTail(String tail) {
+    return '…$tail';
+  }
+
+  @override
+  String get receiptBackToScanner => 'Сканер';
+
+  @override
+  String get receiptReviewTitle => 'Проверьте приход';
+
+  @override
+  String receiptReviewLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count строк',
+      few: '$count строки',
+      one: '$count строка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get receiptReviewReady => 'Всё верно';
+
+  @override
+  String get receiptReviewCheck => 'Проверить';
+
+  @override
+  String receiptReviewNeedsLook(int count) {
+    return 'Нужен взгляд · $count';
+  }
+
+  @override
+  String receiptReviewAllGood(int count) {
+    return 'Всё верно · $count';
+  }
+
+  @override
+  String receiptReviewQtyAt(int count, String price) {
+    return '$count шт · по $price';
+  }
+
+  @override
+  String receiptReviewNoCost(int count) {
+    return 'Нет закупочной цены · $count шт';
+  }
+
+  @override
+  String get receiptReviewTotal => 'Итого по закупке';
+
+  @override
+  String receiptAccept(int count) {
+    return 'Принять $count шт';
+  }
+
+  @override
+  String get receiptRepeatBatchTitle => 'Уже в приходе';
 }

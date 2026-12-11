@@ -1060,18 +1060,6 @@ abstract class AppLocalizations {
   /// **'Фонарик'**
   String get scannerTorch;
 
-  /// Счётчик прихода
-  ///
-  /// In ru, this message translates to:
-  /// **'Приход · добавлено {count}'**
-  String receiptAddedCount(int count);
-
-  /// Точка прихода
-  ///
-  /// In ru, this message translates to:
-  /// **'Точка: {name}'**
-  String receiptLocation(String name);
-
   /// Режим: штрихкод
   ///
   /// In ru, this message translates to:
@@ -1096,12 +1084,6 @@ abstract class AppLocalizations {
   /// **'IMEI вручную'**
   String get receiptManualImei;
 
-  /// Подпись модели серии
-  ///
-  /// In ru, this message translates to:
-  /// **'Модель для IMEI'**
-  String get receiptModel;
-
   /// Модель не выбрана
   ///
   /// In ru, this message translates to:
@@ -1113,12 +1095,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выбрать модель'**
   String get receiptPickModel;
-
-  /// Смена модели
-  ///
-  /// In ru, this message translates to:
-  /// **'Сменить'**
-  String get receiptChangeModel;
 
   /// Товар найден
   ///
@@ -1215,18 +1191,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Убрать'**
   String get receiptRemove;
-
-  /// Кнопка проведения
-  ///
-  /// In ru, this message translates to:
-  /// **'Провести приход · {count}'**
-  String receiptPost(int count);
-
-  /// Идёт проведение
-  ///
-  /// In ru, this message translates to:
-  /// **'Проводим'**
-  String get receiptPosting;
 
   /// Приход проведён
   ///
@@ -4833,6 +4797,168 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Товар без названия'**
   String get reportsUnknownItem;
+
+  /// Счётчик пачки над камерой
+  ///
+  /// In ru, this message translates to:
+  /// **'Пачка · {count} шт'**
+  String receiptBatchCount(int count);
+
+  /// Подсказка после удачного скана
+  ///
+  /// In ru, this message translates to:
+  /// **'Считано. Наводите на следующую коробку'**
+  String get receiptScannedNext;
+
+  /// Подсказка в режиме IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на IMEI на коробке'**
+  String get receiptAimImei;
+
+  /// Подсказка в режиме штрихкода
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите на штрихкод товара'**
+  String get receiptAimBarcode;
+
+  /// Заголовок шторки прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход'**
+  String get receiptTitle;
+
+  /// Заголовок шторки в режиме IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход по IMEI'**
+  String get receiptTitleImei;
+
+  /// Пустой список прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканируйте коробки подряд: каждая встанет в список'**
+  String get receiptEmptyHint;
+
+  /// Скрытые строки прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'и ещё {count} · все на проверке'**
+  String receiptMore(int count);
+
+  /// Ручной ввод кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести вручную'**
+  String get receiptManualEntry;
+
+  /// Кнопка ручного ввода
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get receiptManualAdd;
+
+  /// Перейти к проверке прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово · {count}'**
+  String receiptDone(int count);
+
+  /// Повторный IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже на складе'**
+  String get receiptRepeatTitle;
+
+  /// Ошибка скана
+  ///
+  /// In ru, this message translates to:
+  /// **'Не добавлено'**
+  String get receiptErrorTitle;
+
+  /// Значок повторного IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'Повтор'**
+  String get receiptRepeat;
+
+  /// Хвост IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'…{tail}'**
+  String receiptImeiTail(String tail);
+
+  /// Назад к сканеру
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканер'**
+  String get receiptBackToScanner;
+
+  /// Заголовок проверки прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте приход'**
+  String get receiptReviewTitle;
+
+  /// Число строк прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} строка} few{{count} строки} other{{count} строк}}'**
+  String receiptReviewLines(int count);
+
+  /// Плитка готовых строк
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё верно'**
+  String get receiptReviewReady;
+
+  /// Плитка строк на проверку
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить'**
+  String get receiptReviewCheck;
+
+  /// Раздел строк без цены
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужен взгляд · {count}'**
+  String receiptReviewNeedsLook(int count);
+
+  /// Раздел готовых строк
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё верно · {count}'**
+  String receiptReviewAllGood(int count);
+
+  /// Количество и цена
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт · по {price}'**
+  String receiptReviewQtyAt(int count, String price);
+
+  /// Строка без цены
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет закупочной цены · {count} шт'**
+  String receiptReviewNoCost(int count);
+
+  /// Итог прихода
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого по закупке'**
+  String get receiptReviewTotal;
+
+  /// Провести приход
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять {count} шт'**
+  String receiptAccept(int count);
+
+  /// IMEI повторно в текущей пачке
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже в приходе'**
+  String get receiptRepeatBatchTitle;
 }
 
 class _AppLocalizationsDelegate
