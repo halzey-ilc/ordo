@@ -50,7 +50,7 @@ final class ShopStartRequestProvider
   }
 }
 
-String _$shopStartRequestHash() => r'3ac214a389220330a584676c21369c82f6f06210';
+String _$shopStartRequestHash() => r'62ddf967fc55da3e8e676426a23b58355aa54297';
 
 /// Выбор владельца на последнем шаге регистрации. Экран регистрации
 /// закрывается раньше, чем приходит магазин, поэтому выбор живёт отдельно
