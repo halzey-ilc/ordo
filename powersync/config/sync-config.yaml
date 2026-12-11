@@ -72,6 +72,9 @@ streams:
       - SELECT * FROM chats WHERE id IN my_chats
       - SELECT * FROM chat_members WHERE chat_id IN my_chats
       - SELECT * FROM chat_messages WHERE chat_id IN my_chats
+      # Группа этажа (0020_floor_deals.sql): карточки товара и сделки.
+      - SELECT * FROM chat_offers WHERE chat_id IN my_chats
+      - SELECT * FROM interstore_deals WHERE chat_id IN my_chats
 
   # Команда и тревоги: только владельцу и администраторам.
   team:
@@ -84,6 +87,8 @@ streams:
           JOIN memberships ON profiles.id = memberships.user_id
         WHERE memberships.org_id IN manager_orgs
       - SELECT * FROM alerts WHERE org_id IN manager_orgs AND resolved_at IS NULL
+      # Долги магазинам по сделкам группы этажа («Мы должны» в «Деньгах»).
+      - SELECT * FROM interstore_deals WHERE buyer_org_id IN manager_orgs AND status = 'open'
 
   # Данные точек продавца. Те же запросы, что в manager_locations, но фильтр
   # по назначенным точкам. Два потока вместо OR: каждый проще и дешевле.

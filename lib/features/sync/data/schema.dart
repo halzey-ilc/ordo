@@ -449,6 +449,7 @@ const ordoSchema = Schema([
     Column.text('last_message_at'),
     Column.text('last_message'),
     Column.text('last_sender_id'),
+    Column.text('invite_code'),
   ]),
   Table(
     'chat_members',
@@ -472,12 +473,59 @@ const ordoSchema = Schema([
       Column.text('sender_id'),
       Column.text('body'),
       Column.text('created_at'),
+      Column.text('kind'),
+      Column.text('ref_id'),
     ],
     indexes: [
       Index('chat_time', [
         IndexedColumn('chat_id'),
         IndexedColumn('created_at'),
       ]),
+    ],
+  ),
+  // Группа этажа (0020_floor_deals.sql): карточки товара и сделки между
+  // магазинами. Пишет только сервер, устройство читает.
+  Table(
+    'chat_offers',
+    [
+      Column.text('chat_id'),
+      Column.text('org_id'),
+      Column.text('location_id'),
+      Column.text('variant_id'),
+      Column.text('title'),
+      Column.text('org_name'),
+      Column.text('location_name'),
+      Column.integer('qty'),
+      Column.integer('qty_left'),
+      Column.integer('price_minor'),
+      Column.text('currency'),
+      Column.text('created_by'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('chat', [IndexedColumn('chat_id')]),
+    ],
+  ),
+  Table(
+    'interstore_deals',
+    [
+      Column.text('chat_id'),
+      Column.text('offer_id'),
+      Column.text('seller_org_id'),
+      Column.text('seller_org_name'),
+      Column.text('buyer_org_id'),
+      Column.text('buyer_org_name'),
+      Column.text('title'),
+      Column.integer('qty'),
+      Column.integer('amount_minor'),
+      Column.integer('paid_minor'),
+      Column.text('currency'),
+      Column.text('status'),
+      Column.text('taken_by'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('chat', [IndexedColumn('chat_id')]),
     ],
   ),
   Table('alerts', [

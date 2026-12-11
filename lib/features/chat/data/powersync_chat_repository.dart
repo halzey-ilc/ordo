@@ -49,7 +49,7 @@ final class PowerSyncChatRepository implements ChatRepository {
   // Последнее сообщение берём из локальных строк, а не из chats.last_message:
   // своё сообщение видно в списке сразу, до ответа сервера.
   static const _summarySql = '''
-    SELECT c.id, c.kind, c.title, c.created_at, me.is_buyer,
+    SELECT c.id, c.kind, c.title, c.created_at, c.invite_code, me.is_buyer,
       (SELECT group_concat(COALESCE(o.display_name, ''), char(31))
          FROM chat_members o
          WHERE o.chat_id = c.id AND o.user_id <> me.user_id) AS others,
@@ -88,6 +88,7 @@ final class PowerSyncChatRepository implements ChatRepository {
       lastMessageAt: _time(row['last_at']),
       lastFromMe: row['last_sender'] == me,
       createdAt: _time(row['created_at']),
+      inviteCode: row['invite_code'] as String?,
     );
   }
 
@@ -119,7 +120,7 @@ final class PowerSyncChatRepository implements ChatRepository {
         .watch(
           '''
           SELECT x.id, x.chat_id, x.sender_id, x.body, x.created_at,
-                 m.display_name, m.is_buyer
+                 x.kind, x.ref_id, m.display_name, m.is_buyer
           FROM chat_messages x
           LEFT JOIN chat_members m
             ON m.chat_id = x.chat_id AND m.user_id = x.sender_id
@@ -140,6 +141,8 @@ final class PowerSyncChatRepository implements ChatRepository {
                 mine: row['sender_id'] == me,
                 senderName: row['display_name'] as String?,
                 fromBuyer: row['is_buyer'] == 1,
+                kind: MessageKind.fromCode(row['kind'] as String?),
+                refId: row['ref_id'] as String?,
               ),
           ],
         );

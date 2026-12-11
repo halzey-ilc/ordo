@@ -6,9 +6,10 @@ import 'package:ordo/features/chat/data/chat_providers.dart';
 import 'package:ordo/features/chat/presentation/chat_screen.dart';
 import 'package:ordo/features/chat/presentation/chat_view_model.dart';
 import 'package:ordo/features/chat/presentation/chat_widgets.dart';
+import 'package:ordo/features/chat/presentation/floor_setup.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-enum _Mode { direct, group }
+enum _Mode { direct, group, floor }
 
 /// Новый чат (F-23): личный — одним нажатием на коллегу, группа — отметить
 /// людей и дать название.
@@ -82,6 +83,7 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
               segments: [
                 OrdoSegment(value: _Mode.direct, label: l10n.chatDirect),
                 OrdoSegment(value: _Mode.group, label: l10n.chatGroup),
+                OrdoSegment(value: _Mode.floor, label: l10n.chatFloor),
               ],
               selected: _mode,
               onChanged: (mode) => setState(() => _mode = mode),
@@ -95,66 +97,71 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
                 onChanged: (_) => setState(() {}),
               ),
             ],
-            OrdoSectionHeader(l10n.chatMyTeam),
-            ...switch (contacts) {
-              AsyncData(:final value) when value.isEmpty => [
-                OrdoEmptyState(
-                  icon: Icons.group_add_outlined,
-                  title: l10n.chatNoContacts,
-                  message: l10n.chatNoContactsHint,
-                ),
-              ],
-              AsyncData(:final value) => [
-                OrdoGroup(
-                  margin: EdgeInsets.zero,
-                  children: [
-                    for (final c in value)
-                      OrdoRow(
-                        leading: OrdoAvatar(c.name ?? l10n.chatNoName),
-                        title: c.name ?? l10n.chatNoName,
-                        subtitle: '${_roleText(l10n, c.role)} · ${c.orgName}',
-                        trailing: group
-                            ? Checkbox(
-                                value: _picked.contains(c.userId),
-                                onChanged: (_) => _toggle(c.userId),
-                              )
-                            : null,
-                        onTap: _busy
-                            ? null
-                            : group
-                            ? () => _toggle(c.userId)
-                            : () => _create([
-                                c.userId,
-                              ], c.name ?? l10n.chatNoName),
+            if (_mode == _Mode.floor) const FloorSetup(),
+            if (_mode != _Mode.floor) ...[
+              OrdoSectionHeader(l10n.chatMyTeam),
+              ...switch (contacts) {
+                AsyncData(:final value) when value.isEmpty => [
+                  OrdoEmptyState(
+                    icon: Icons.group_add_outlined,
+                    title: l10n.chatNoContacts,
+                    message: l10n.chatNoContactsHint,
+                  ),
+                ],
+                AsyncData(:final value) => [
+                  OrdoGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      for (final c in value)
+                        OrdoRow(
+                          leading: OrdoAvatar(c.name ?? l10n.chatNoName),
+                          title: c.name ?? l10n.chatNoName,
+                          subtitle: '${_roleText(l10n, c.role)} · ${c.orgName}',
+                          trailing: group
+                              ? Checkbox(
+                                  value: _picked.contains(c.userId),
+                                  onChanged: (_) => _toggle(c.userId),
+                                )
+                              : null,
+                          onTap: _busy
+                              ? null
+                              : group
+                              ? () => _toggle(c.userId)
+                              : () => _create([
+                                  c.userId,
+                                ], c.name ?? l10n.chatNoName),
+                        ),
+                    ],
+                  ),
+                ],
+                AsyncError(:final error) => [
+                  OrdoEmptyState(
+                    icon: Icons.cloud_off_outlined,
+                    tone: OrdoStateTone.offline,
+                    title: chatErrorText(l10n, error),
+                    actions: [
+                      OrdoButton.secondary(
+                        label: l10n.marketRetry,
+                        onPressed: () => ref.invalidate(chatContactsProvider),
                       ),
-                  ],
+                    ],
+                  ),
+                ],
+                _ => [
+                  const Padding(
+                    padding: EdgeInsets.all(OrdoSpacing.xl),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+              },
+              const SizedBox(height: OrdoSpacing.md),
+              Text(
+                l10n.chatNoClientsInGroups,
+                style: OrdoTypography.footnote.copyWith(
+                  color: OrdoColors.muted,
                 ),
-              ],
-              AsyncError(:final error) => [
-                OrdoEmptyState(
-                  icon: Icons.cloud_off_outlined,
-                  tone: OrdoStateTone.offline,
-                  title: chatErrorText(l10n, error),
-                  actions: [
-                    OrdoButton.secondary(
-                      label: l10n.marketRetry,
-                      onPressed: () => ref.invalidate(chatContactsProvider),
-                    ),
-                  ],
-                ),
-              ],
-              _ => [
-                const Padding(
-                  padding: EdgeInsets.all(OrdoSpacing.xl),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ],
-            },
-            const SizedBox(height: OrdoSpacing.md),
-            Text(
-              l10n.chatNoClientsInGroups,
-              style: OrdoTypography.footnote.copyWith(color: OrdoColors.muted),
-            ),
+              ),
+            ],
             const SizedBox(height: OrdoSpacing.lg),
           ],
         ),

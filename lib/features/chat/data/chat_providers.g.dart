@@ -49,3 +49,45 @@ final class ChatRepositoryProvider
 }
 
 String _$chatRepositoryHash() => r'5682c2290453b9c14bf2a53d18989120f46a8379';
+
+@ProviderFor(floorRepository)
+final floorRepositoryProvider = FloorRepositoryProvider._();
+
+final class FloorRepositoryProvider
+    extends
+        $FunctionalProvider<FloorRepository, FloorRepository, FloorRepository>
+    with $Provider<FloorRepository> {
+  FloorRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'floorRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$floorRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<FloorRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FloorRepository create(Ref ref) {
+    return floorRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FloorRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FloorRepository>(value),
+    );
+  }
+}
+
+String _$floorRepositoryHash() => r'38bac4fae7e7d630a0ca270c0693b590e9d9a5d7';

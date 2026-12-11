@@ -4,6 +4,7 @@ import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/core/share/whatsapp.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/sales/data/sale_providers.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
 import 'package:ordo/features/sales/presentation/cashier_screen.dart';
@@ -154,6 +155,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                   for (final debt in shown) _DebtTile(debt: debt, today: today),
                 ],
               ),
+            const FloorPayablesSection(),
           ],
         ),
       ),

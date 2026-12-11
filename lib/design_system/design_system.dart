@@ -21,6 +21,7 @@ export 'widgets/ordo_group.dart';
 export 'widgets/ordo_lazy_list.dart';
 export 'widgets/ordo_segmented_control.dart';
 export 'widgets/ordo_space_switcher.dart';
+export 'widgets/ordo_stepper.dart';
 export 'widgets/ordo_summary_card.dart';
 export 'widgets/ordo_tab_bar.dart';
 export 'widgets/ordo_text_field.dart';

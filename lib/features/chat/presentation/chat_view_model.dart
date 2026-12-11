@@ -1,6 +1,7 @@
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/chat/data/chat_providers.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
+import 'package:ordo/features/chat/domain/floor.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'chat_view_model.g.dart';
@@ -28,3 +29,16 @@ Future<List<ChatContact>> chatContacts(Ref ref) async =>
       Ok(:final value) => value,
       Err(:final failure) => throw failure,
     };
+
+@riverpod
+Stream<Map<String, ChatOffer>> chatOffers(Ref ref, String chatId) =>
+    ref.watch(floorRepositoryProvider).watchOffers(chatId);
+
+@riverpod
+Stream<Map<String, InterstoreDeal>> chatDeals(Ref ref, String chatId) =>
+    ref.watch(floorRepositoryProvider).watchDeals(chatId);
+
+/// «Мы должны» магазинам по сделкам группы этажа.
+@riverpod
+Stream<List<InterstoreDeal>> floorPayables(Ref ref) =>
+    ref.watch(floorRepositoryProvider).watchPayables();

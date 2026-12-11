@@ -1,13 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/data/chat_providers.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
+import 'package:ordo/features/chat/domain/floor.dart';
+import 'package:ordo/features/chat/presentation/chat_bubble.dart';
 import 'package:ordo/features/chat/presentation/chat_view_model.dart';
 import 'package:ordo/features/chat/presentation/chat_widgets.dart';
+import 'package:ordo/features/chat/presentation/floor_sheets.dart';
+import 'package:ordo/features/chat/presentation/floor_widgets.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Переписка (F-21 глазами магазина, F-24 глазами покупателя).
@@ -62,6 +66,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final title = chat == null ? widget.fallbackTitle : chatTitle(l10n, chat);
     // Имена авторов нужны там, где пишут больше двух людей.
     final showNames = chat != null && chat.kind != ChatKind.direct;
+    final floor = chat?.kind == ChatKind.floor;
+    final offers = floor
+        ? ref.watch(chatOffersProvider(widget.chatId)).value ?? const {}
+        : const <String, ChatOffer>{};
+    final deals = floor
+        ? ref.watch(chatDealsProvider(widget.chatId)).value ?? const {}
+        : const <String, InterstoreDeal>{};
     return Scaffold(
       backgroundColor: OrdoColors.background,
       body: SafeArea(
@@ -69,6 +80,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           children: [
             _Header(chat: chat, title: title),
             const Divider(height: 1, color: OrdoColors.border),
+            if (floor) const FloorPinned(),
             Expanded(
               child: messages.isEmpty
                   ? Center(
@@ -94,8 +106,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         final previous = index + 1 < messages.length
                             ? messages[messages.length - 2 - index]
                             : null;
-                        return _Bubble(
-                          key: ValueKey(message.id),
+                        final key = ValueKey(message.id);
+                        switch (message.kind) {
+                          case MessageKind.offer:
+                            final offer = offers[message.refId];
+                            if (offer == null) return SizedBox.shrink(key: key);
+                            return OfferCard(
+                              key: key,
+                              offer: offer,
+                              message: message,
+                              onTake: () =>
+                                  unawaited(showTakeSheet(context, offer)),
+                            );
+                          case MessageKind.deal:
+                            final deal = deals[message.refId];
+                            if (deal == null) return SizedBox.shrink(key: key);
+                            return DealNote(key: key, deal: deal);
+                          case MessageKind.text:
+                        }
+                        return ChatBubble(
+                          key: key,
                           message: message,
                           showName:
                               showNames &&
@@ -105,7 +135,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       },
                     ),
             ),
-            _Composer(controller: _text, onSend: _send),
+            ChatComposer(
+              controller: _text,
+              onSend: _send,
+              attachLabel: l10n.chatOfferAdd,
+              onAttach: floor
+                  ? () => unawaited(showPostOfferSheet(context, widget.chatId))
+                  : null,
+            ),
           ],
         ),
       ),
@@ -151,7 +188,12 @@ class _Header extends StatelessWidget {
                 ),
                 if (chat != null)
                   Text(
-                    chatSubtitle(l10n, chat),
+                    switch (chat.inviteCode) {
+                      final code? =>
+                        '${chatSubtitle(l10n, chat)} · '
+                            '${l10n.chatFloorCode(code)}',
+                      null => chatSubtitle(l10n, chat),
+                    },
                     style: OrdoTypography.footnote.copyWith(
                       color: OrdoColors.muted,
                     ),
@@ -159,157 +201,22 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
+          if (chat?.inviteCode case final code?)
+            IconButton(
+              tooltip: l10n.chatFloorCode(code),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: code));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(content: Text(l10n.chatFloorCodeCopied)),
+                  );
+              },
+              icon: const Icon(Icons.copy_outlined, color: OrdoColors.primary),
+            ),
         ],
       ),
     );
   }
 }
-
-class _Bubble extends StatelessWidget {
-  const new({required this.message, required this.showName, super.key});
-
-  final ChatMessage message;
-  final bool showName;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final mine = message.mine;
-    final foreground = mine ? OrdoColors.onGraphite : OrdoColors.graphite;
-    const radius = Radius.circular(OrdoRadii.lg);
-    return LayoutBuilder(
-      builder: (context, constraints) => Align(
-        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-        child: ConstrainedBox(
-          // Ширина списка, а не экрана: на планшете список может быть уже.
-          constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.8),
-          child: Container(
-            margin: const EdgeInsets.only(top: OrdoSpacing.sm),
-            padding: const EdgeInsets.fromLTRB(
-              OrdoSpacing.md,
-              OrdoSpacing.sm,
-              OrdoSpacing.md,
-              OrdoSpacing.xs + 2,
-            ),
-            decoration: BoxDecoration(
-              color: mine ? OrdoColors.primary : OrdoColors.surface,
-              // Хвостик со стороны автора, как в привычных мессенджерах.
-              borderRadius: BorderRadius.only(
-                topLeft: radius,
-                topRight: radius,
-                bottomLeft: mine
-                    ? radius
-                    : const Radius.circular(OrdoRadii.sm / 2),
-                bottomRight: mine
-                    ? const Radius.circular(OrdoRadii.sm / 2)
-                    : radius,
-              ),
-            ),
-            // По ширине текста, а не всей строки: время прижато вправо
-            // внутри пузыря и не растягивает его.
-            child: IntrinsicWidth(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (showName)
-                    Text(
-                      message.fromBuyer
-                          ? l10n.chatBuyer
-                          : message.senderName ?? l10n.chatNoName,
-                      style: OrdoTypography.footnote.copyWith(
-                        color: OrdoColors.primary,
-                        fontWeight: OrdoTypography.semibold,
-                      ),
-                    ),
-                  Text(
-                    message.body,
-                    style: OrdoTypography.body.copyWith(color: foreground),
-                  ),
-                  Text(
-                    DateFormat.Hm('ru').format(message.createdAt),
-                    textAlign: TextAlign.right,
-                    style: OrdoTypography.caption.copyWith(
-                      color: mine
-                          ? OrdoColors.onPrimaryMuted
-                          : OrdoColors.muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Поле «Сообщение» и круглая кнопка отправки.
-class _Composer extends StatelessWidget {
-  const new({required this.controller, required this.onSend});
-
-  final TextEditingController controller;
-  final VoidCallback onSend;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      color: OrdoColors.surface,
-      padding: const EdgeInsets.fromLTRB(
-        OrdoSpacing.screen,
-        OrdoSpacing.sm,
-        OrdoSpacing.sm,
-        OrdoSpacing.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              minLines: 1,
-              maxLines: 5,
-              maxLength: 2000,
-              textCapitalization: TextCapitalization.sentences,
-              style: OrdoTypography.body,
-              decoration: InputDecoration(
-                hintText: l10n.chatMessageHint,
-                counterText: '',
-                filled: true,
-                fillColor: OrdoColors.background,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: OrdoSpacing.lg,
-                  vertical: OrdoSpacing.md,
-                ),
-                border: _noBorder,
-                enabledBorder: _noBorder,
-                focusedBorder: _noBorder,
-              ),
-            ),
-          ),
-          const SizedBox(width: OrdoSpacing.sm),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => IconButton.filled(
-              tooltip: l10n.chatSend,
-              onPressed: controller.text.trim().isEmpty ? null : onSend,
-              style: IconButton.styleFrom(
-                backgroundColor: OrdoColors.accent,
-                foregroundColor: OrdoColors.graphite,
-                minimumSize: const Size.square(OrdoSizes.controlSmall),
-              ),
-              icon: const Icon(Icons.arrow_upward),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-const _noBorder = OutlineInputBorder(
-  borderRadius: OrdoRadii.pillAll,
-  borderSide: BorderSide.none,
-);

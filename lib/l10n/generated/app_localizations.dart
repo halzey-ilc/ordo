@@ -5433,6 +5433,222 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ещё'**
   String get marketMore;
+
+  /// Вид нового чата: группа продавцов этажа
+  ///
+  /// In ru, this message translates to:
+  /// **'Этаж'**
+  String get chatFloor;
+
+  /// Поле
+  ///
+  /// In ru, this message translates to:
+  /// **'Название группы этажа'**
+  String get chatFloorName;
+
+  /// Подсказка поля
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, 3 этаж ЦУМ'**
+  String get chatFloorNameHint;
+
+  /// Пояснение
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавцы разных магазинов на этаже. Соседи входят по коду — вы делитесь им сами.'**
+  String get chatFloorHelp;
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать группу этажа'**
+  String get chatFloorCreate;
+
+  /// Кнопка и заголовок
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по коду'**
+  String get chatFloorJoin;
+
+  /// Поле кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Код группы'**
+  String get chatFloorCodeHint;
+
+  /// Код группы этажа
+  ///
+  /// In ru, this message translates to:
+  /// **'Код для входа: {code}'**
+  String chatFloorCode(String code);
+
+  /// Сообщение
+  ///
+  /// In ru, this message translates to:
+  /// **'Код скопирован'**
+  String get chatFloorCodeCopied;
+
+  /// Ошибка входа
+  ///
+  /// In ru, this message translates to:
+  /// **'Такого кода нет. Проверьте у соседа'**
+  String get chatFloorUnknownCode;
+
+  /// Плашка в группе этажа
+  ///
+  /// In ru, this message translates to:
+  /// **'Закреплено'**
+  String get chatFloorPinned;
+
+  /// Правило группы этажа
+  ///
+  /// In ru, this message translates to:
+  /// **'Обмен между своими — только карточкой товара, долг считается сам'**
+  String get chatFloorRule;
+
+  /// Кнопка выложить карточку
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар для своих'**
+  String get chatOfferAdd;
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать товар'**
+  String get chatOfferPick;
+
+  /// Поле
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько штук'**
+  String get chatOfferQty;
+
+  /// Поле
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена для своих, сом'**
+  String get chatOfferPrice;
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Выложить в группу'**
+  String get chatOfferPost;
+
+  /// Остаток и точка в карточке
+  ///
+  /// In ru, this message translates to:
+  /// **'{qty} шт · {place}'**
+  String chatOfferPlace(int qty, String place);
+
+  /// Метка цены
+  ///
+  /// In ru, this message translates to:
+  /// **'для своих'**
+  String get chatOfferForOwn;
+
+  /// Автор карточки
+  ///
+  /// In ru, this message translates to:
+  /// **'{shop} · со склада'**
+  String chatOfferFrom(String shop);
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать'**
+  String get chatOfferTake;
+
+  /// Метка
+  ///
+  /// In ru, this message translates to:
+  /// **'Разобрали'**
+  String get chatOfferSoldOut;
+
+  /// Метка
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш товар'**
+  String get chatOfferYours;
+
+  /// Заголовок шторки
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать у {shop}'**
+  String chatTakeTitle(String shop);
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать {count} шт · {amount}'**
+  String chatTakeConfirm(int count, String amount);
+
+  /// Пояснение
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар придёт к вам приходом по этой цене, а долг {shop} запишется сам.'**
+  String chatTakeNote(String shop);
+
+  /// Сделка в чате
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} забрал {qty} шт'**
+  String chatDealTaken(String name, int qty);
+
+  /// Имя, если неизвестно
+  ///
+  /// In ru, this message translates to:
+  /// **'Сосед'**
+  String get chatDealSomeone;
+
+  /// Сделка в чате
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемещение оформлено: {qty} шт → {shop}.'**
+  String chatDealDone(int qty, String shop);
+
+  /// Долг по сделке
+  ///
+  /// In ru, this message translates to:
+  /// **'{buyer} должен {seller} {amount}'**
+  String chatDealOwes(String buyer, String seller, String amount);
+
+  /// Сделка оплачена
+  ///
+  /// In ru, this message translates to:
+  /// **'{buyer} рассчитался с {seller}'**
+  String chatDealPaid(String buyer, String seller);
+
+  /// Ошибка
+  ///
+  /// In ru, this message translates to:
+  /// **'Столько уже нет: карточку разобрали или товар продан'**
+  String get chatErrorNotInStock;
+
+  /// Ошибка
+  ///
+  /// In ru, this message translates to:
+  /// **'Это товар вашего магазина'**
+  String get chatErrorOwnShop;
+
+  /// Ошибка
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте количество и цену'**
+  String get chatErrorInvalid;
+
+  /// Раздел в «Деньгах»
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы должны магазинам'**
+  String get moneyOweShops;
+
+  /// Строка долга магазину
+  ///
+  /// In ru, this message translates to:
+  /// **'{title} · {qty} шт'**
+  String moneyOweShopLine(String title, int qty);
 }
 
 class _AppLocalizationsDelegate

@@ -10,7 +10,11 @@ enum ChatKind {
   group('group'),
 
   /// Покупатель из Ordo Market пишет магазину.
-  customer('customer');
+  customer('customer'),
+
+  /// Группа продавцов разных магазинов этажа: вход по коду, карточки
+  /// товара «для своих» и сделки между магазинами (F-22).
+  floor('floor');
 
   new(this.code);
 
@@ -34,10 +38,14 @@ final class ChatSummary {
     this.lastMessageAt,
     this.lastFromMe = false,
     this.createdAt,
+    this.inviteCode,
   });
 
   final String id;
   final ChatKind kind;
+
+  /// Код входа в группу этажа: им делятся с соседями по этажу.
+  final String? inviteCode;
 
   /// Название группы или магазина (у чата покупателя).
   final String? title;
@@ -62,13 +70,31 @@ final class ChatSummary {
   /// Как назвать чат в списке. `null` — покупатель без имени: экран
   /// подставит «Покупатель».
   String? get displayTitle => switch (kind) {
-    ChatKind.group => title,
+    ChatKind.group || ChatKind.floor => title,
     ChatKind.customer => iAmBuyer ? title : null,
     ChatKind.direct => otherNames.nonNulls.firstOrNull,
   };
 
   /// Для сортировки: пустой чат — по времени создания.
   DateTime? get activityAt => lastMessageAt ?? createdAt;
+}
+
+/// Что за сообщение: текст или карточка от сервера.
+enum MessageKind {
+  text('text'),
+
+  /// Карточка товара «для своих» в группе этажа.
+  offer('offer'),
+
+  /// Сделка между магазинами по карточке.
+  deal('deal');
+
+  new(this.code);
+
+  final String code;
+
+  static MessageKind fromCode(String? code) =>
+      values.firstWhere((k) => k.code == code, orElse: () => text);
 }
 
 /// Сообщение в переписке.
@@ -83,6 +109,8 @@ final class ChatMessage {
     required this.mine,
     this.senderName,
     this.fromBuyer = false,
+    this.kind = MessageKind.text,
+    this.refId,
   });
 
   final String id;
@@ -95,6 +123,10 @@ final class ChatMessage {
   /// Имя автора на момент входа в чат. `null` — покупатель или без имени.
   final String? senderName;
   final bool fromBuyer;
+  final MessageKind kind;
+
+  /// id карточки или сделки для [MessageKind.offer] и [MessageKind.deal].
+  final String? refId;
 }
 
 /// Коллега, с которым можно начать чат.
@@ -165,6 +197,38 @@ final class ChatInvalid extends ChatFailure {
 
   @override
   String get debugMessage => message;
+}
+
+/// Ожидаемые ошибки сделки и карточки.
+final class FloorRejected extends ChatFailure {
+  const new(this.reason);
+
+  final FloorRejection reason;
+
+  @override
+  String get debugMessage => reason.name;
+}
+
+/// Почему сервер не принял карточку или сделку.
+enum FloorRejection {
+  /// Столько нет на складе или в карточке уже разобрали.
+  notInStock,
+
+  /// Свою карточку не забирают.
+  ownShop,
+
+  /// Код группы не найден.
+  unknownCode,
+
+  /// Прочее: неверная цена, количество.
+  invalid;
+
+  static FloorRejection fromMessage(String message) => switch (message) {
+    'offer_not_in_stock' || 'offer_not_enough' => notInStock,
+    'offer_own_shop' => ownShop,
+    'floor_code_unknown' => unknownCode,
+    _ => invalid,
+  };
 }
 
 /// Переписка. Сообщения пишутся в локальную базу и уходят через очередь

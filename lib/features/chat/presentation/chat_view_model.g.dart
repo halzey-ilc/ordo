@@ -292,3 +292,204 @@ final class ChatContactsProvider
 }
 
 String _$chatContactsHash() => r'17b25ae69c0dd573bbf6a35deb071f32d53f80a1';
+
+@ProviderFor(chatOffers)
+final chatOffersProvider = ChatOffersFamily._();
+
+final class ChatOffersProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, ChatOffer>>,
+          Map<String, ChatOffer>,
+          Stream<Map<String, ChatOffer>>
+        >
+    with
+        $FutureModifier<Map<String, ChatOffer>>,
+        $StreamProvider<Map<String, ChatOffer>> {
+  ChatOffersProvider._({
+    required ChatOffersFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chatOffersProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatOffersHash();
+
+  @override
+  String toString() {
+    return r'chatOffersProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<String, ChatOffer>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<String, ChatOffer>> create(Ref ref) {
+    final argument = this.argument as String;
+    return chatOffers(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatOffersProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chatOffersHash() => r'9ea10d51b8a539f368fe2caec770518f9468bbd6';
+
+final class ChatOffersFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Map<String, ChatOffer>>, String> {
+  ChatOffersFamily._()
+    : super(
+        retry: null,
+        name: r'chatOffersProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ChatOffersProvider call(String chatId) =>
+      ChatOffersProvider._(argument: chatId, from: this);
+
+  @override
+  String toString() => r'chatOffersProvider';
+}
+
+@ProviderFor(chatDeals)
+final chatDealsProvider = ChatDealsFamily._();
+
+final class ChatDealsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, InterstoreDeal>>,
+          Map<String, InterstoreDeal>,
+          Stream<Map<String, InterstoreDeal>>
+        >
+    with
+        $FutureModifier<Map<String, InterstoreDeal>>,
+        $StreamProvider<Map<String, InterstoreDeal>> {
+  ChatDealsProvider._({
+    required ChatDealsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chatDealsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatDealsHash();
+
+  @override
+  String toString() {
+    return r'chatDealsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<String, InterstoreDeal>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<String, InterstoreDeal>> create(Ref ref) {
+    final argument = this.argument as String;
+    return chatDeals(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatDealsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chatDealsHash() => r'537341b41718aa836611aabfb5fc46627834cde6';
+
+final class ChatDealsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<Stream<Map<String, InterstoreDeal>>, String> {
+  ChatDealsFamily._()
+    : super(
+        retry: null,
+        name: r'chatDealsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ChatDealsProvider call(String chatId) =>
+      ChatDealsProvider._(argument: chatId, from: this);
+
+  @override
+  String toString() => r'chatDealsProvider';
+}
+
+/// «Мы должны» магазинам по сделкам группы этажа.
+
+@ProviderFor(floorPayables)
+final floorPayablesProvider = FloorPayablesProvider._();
+
+/// «Мы должны» магазинам по сделкам группы этажа.
+
+final class FloorPayablesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<InterstoreDeal>>,
+          List<InterstoreDeal>,
+          Stream<List<InterstoreDeal>>
+        >
+    with
+        $FutureModifier<List<InterstoreDeal>>,
+        $StreamProvider<List<InterstoreDeal>> {
+  /// «Мы должны» магазинам по сделкам группы этажа.
+  FloorPayablesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'floorPayablesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$floorPayablesHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<InterstoreDeal>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<InterstoreDeal>> create(Ref ref) {
+    return floorPayables(ref);
+  }
+}
+
+String _$floorPayablesHash() => r'd274145652644588fc4a0ee0fea0b7e70478c5df';

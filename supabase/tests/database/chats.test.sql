@@ -104,7 +104,8 @@ select ok(
 
 select is(
   (select count(*)::integer from pg_publication_tables
-   where pubname = 'powersync' and tablename like 'chat%'),
+   where pubname = 'powersync'
+     and tablename in ('chats', 'chat_members', 'chat_messages')),
   3, 'чаты публикуются для PowerSync'
 );
 

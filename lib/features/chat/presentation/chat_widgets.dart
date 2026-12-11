@@ -9,7 +9,7 @@ String chatTitle(AppLocalizations l10n, ChatSummary chat) =>
     chat.displayTitle ??
     switch (chat.kind) {
       ChatKind.customer => l10n.chatBuyer,
-      ChatKind.group => l10n.chatGroup,
+      ChatKind.group || ChatKind.floor => l10n.chatGroup,
       ChatKind.direct => l10n.chatNoName,
     };
 
@@ -18,7 +18,8 @@ String chatSubtitle(AppLocalizations l10n, ChatSummary chat) =>
     switch (chat.kind) {
       ChatKind.customer when chat.iAmBuyer => l10n.chatShopReplies,
       ChatKind.customer => l10n.chatFromMarket,
-      ChatKind.group => l10n.chatMembers(chat.otherNames.length + 1),
+      ChatKind.group ||
+      ChatKind.floor => l10n.chatMembers(chat.otherNames.length + 1),
       ChatKind.direct => l10n.chatColleague,
     };
 
@@ -49,6 +50,7 @@ class ChatAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (chat.kind) {
     ChatKind.group => const OrdoIconTile(Icons.groups_outlined),
+    ChatKind.floor => const OrdoIconTile(Icons.storefront_outlined),
     ChatKind.customer when chat.displayTitle == null => const OrdoIconTile(
       Icons.shopping_bag_outlined,
       color: OrdoColors.accent,

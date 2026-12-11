@@ -3115,4 +3115,137 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get marketMore => 'Ещё';
+
+  @override
+  String get chatFloor => 'Этаж';
+
+  @override
+  String get chatFloorName => 'Название группы этажа';
+
+  @override
+  String get chatFloorNameHint => 'Например, 3 этаж ЦУМ';
+
+  @override
+  String get chatFloorHelp =>
+      'Продавцы разных магазинов на этаже. Соседи входят по коду — вы делитесь им сами.';
+
+  @override
+  String get chatFloorCreate => 'Создать группу этажа';
+
+  @override
+  String get chatFloorJoin => 'Войти по коду';
+
+  @override
+  String get chatFloorCodeHint => 'Код группы';
+
+  @override
+  String chatFloorCode(String code) {
+    return 'Код для входа: $code';
+  }
+
+  @override
+  String get chatFloorCodeCopied => 'Код скопирован';
+
+  @override
+  String get chatFloorUnknownCode => 'Такого кода нет. Проверьте у соседа';
+
+  @override
+  String get chatFloorPinned => 'Закреплено';
+
+  @override
+  String get chatFloorRule =>
+      'Обмен между своими — только карточкой товара, долг считается сам';
+
+  @override
+  String get chatOfferAdd => 'Товар для своих';
+
+  @override
+  String get chatOfferPick => 'Выбрать товар';
+
+  @override
+  String get chatOfferQty => 'Сколько штук';
+
+  @override
+  String get chatOfferPrice => 'Цена для своих, сом';
+
+  @override
+  String get chatOfferPost => 'Выложить в группу';
+
+  @override
+  String chatOfferPlace(int qty, String place) {
+    return '$qty шт · $place';
+  }
+
+  @override
+  String get chatOfferForOwn => 'для своих';
+
+  @override
+  String chatOfferFrom(String shop) {
+    return '$shop · со склада';
+  }
+
+  @override
+  String get chatOfferTake => 'Забрать';
+
+  @override
+  String get chatOfferSoldOut => 'Разобрали';
+
+  @override
+  String get chatOfferYours => 'Ваш товар';
+
+  @override
+  String chatTakeTitle(String shop) {
+    return 'Забрать у $shop';
+  }
+
+  @override
+  String chatTakeConfirm(int count, String amount) {
+    return 'Забрать $count шт · $amount';
+  }
+
+  @override
+  String chatTakeNote(String shop) {
+    return 'Товар придёт к вам приходом по этой цене, а долг $shop запишется сам.';
+  }
+
+  @override
+  String chatDealTaken(String name, int qty) {
+    return '$name забрал $qty шт';
+  }
+
+  @override
+  String get chatDealSomeone => 'Сосед';
+
+  @override
+  String chatDealDone(int qty, String shop) {
+    return 'Перемещение оформлено: $qty шт → $shop.';
+  }
+
+  @override
+  String chatDealOwes(String buyer, String seller, String amount) {
+    return '$buyer должен $seller $amount';
+  }
+
+  @override
+  String chatDealPaid(String buyer, String seller) {
+    return '$buyer рассчитался с $seller';
+  }
+
+  @override
+  String get chatErrorNotInStock =>
+      'Столько уже нет: карточку разобрали или товар продан';
+
+  @override
+  String get chatErrorOwnShop => 'Это товар вашего магазина';
+
+  @override
+  String get chatErrorInvalid => 'Проверьте количество и цену';
+
+  @override
+  String get moneyOweShops => 'Мы должны магазинам';
+
+  @override
+  String moneyOweShopLine(String title, int qty) {
+    return '$title · $qty шт';
+  }
 }
