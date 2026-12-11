@@ -2521,26 +2521,8 @@ abstract class AppLocalizations {
   /// shopMarketTitle
   ///
   /// In ru, this message translates to:
-  /// **'Витрина и Торг'**
+  /// **'Магазин в Market'**
   String get shopMarketTitle;
-
-  /// shopMarketAsBuyer
-  ///
-  /// In ru, this message translates to:
-  /// **'Как видит покупатель'**
-  String get shopMarketAsBuyer;
-
-  /// shopMarketOrders
-  ///
-  /// In ru, this message translates to:
-  /// **'Брони'**
-  String get shopMarketOrders;
-
-  /// shopMarketSettings
-  ///
-  /// In ru, this message translates to:
-  /// **'Витрина'**
-  String get shopMarketSettings;
 
   /// shopMarketNoOrders
   ///
@@ -2590,12 +2572,6 @@ abstract class AppLocalizations {
   /// **'лучшая {amount}'**
   String shopMarketBest(String amount);
 
-  /// shopMarketWon
-  ///
-  /// In ru, this message translates to:
-  /// **'покупатель выбрал нас'**
-  String get shopMarketWon;
-
   /// shopMarketPerk
   ///
   /// In ru, this message translates to:
@@ -2611,7 +2587,7 @@ abstract class AppLocalizations {
   /// shopMarketShowcaseOn
   ///
   /// In ru, this message translates to:
-  /// **'Витрина включена'**
+  /// **'Витрина видна покупателям'**
   String get shopMarketShowcaseOn;
 
   /// shopMarketShowcaseOff
@@ -2620,23 +2596,11 @@ abstract class AppLocalizations {
   /// **'Витрина скрыта'**
   String get shopMarketShowcaseOff;
 
-  /// shopMarketStats
-  ///
-  /// In ru, this message translates to:
-  /// **'Броней за сутки: {orders} · выдано за неделю: {sold}'**
-  String shopMarketStats(int orders, int sold);
-
   /// shopMarketAutoHint
   ///
   /// In ru, this message translates to:
   /// **'На витрине всё, что есть на складе. Продали на кассе — товар исчезает с маркета сам'**
   String get shopMarketAutoHint;
-
-  /// shopMarketShowcase
-  ///
-  /// In ru, this message translates to:
-  /// **'Показывать товары на Ordo Market'**
-  String get shopMarketShowcase;
 
   /// shopMarketAgent
   ///
@@ -2649,30 +2613,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сразу предлагает цену на запросы покупателей'**
   String get shopMarketAgentHint;
-
-  /// shopMarketDiscount
-  ///
-  /// In ru, this message translates to:
-  /// **'Уступать в торге до {pct}%'**
-  String shopMarketDiscount(int pct);
-
-  /// shopMarketNeverBelowMin
-  ///
-  /// In ru, this message translates to:
-  /// **'Никогда ниже минимальной цены'**
-  String get shopMarketNeverBelowMin;
-
-  /// shopMarketGift
-  ///
-  /// In ru, this message translates to:
-  /// **'Подарок вместо скидки'**
-  String get shopMarketGift;
-
-  /// shopMarketGiftHint
-  ///
-  /// In ru, this message translates to:
-  /// **'Чехол в подарок'**
-  String get shopMarketGiftHint;
 
   /// shiftOpen
   ///
@@ -5649,6 +5589,192 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{title} · {qty} шт'**
   String moneyOweShopLine(String title, int qty);
+
+  /// Кнопка: витрина глазами покупателя
+  ///
+  /// In ru, this message translates to:
+  /// **'Как видят'**
+  String get shopMarketHowSeen;
+
+  /// Статистика витрины
+  ///
+  /// In ru, this message translates to:
+  /// **'{items, plural, one{{items} товар} few{{items} товара} other{{items} товаров}} · броней за сутки: {orders}'**
+  String shopMarketItems(int items, int orders);
+
+  /// Строка
+  ///
+  /// In ru, this message translates to:
+  /// **'Брони покупателей'**
+  String get shopMarketOrdersRow;
+
+  /// Раздел
+  ///
+  /// In ru, this message translates to:
+  /// **'Запросы Торга · {count}'**
+  String shopMarketRequests(int count);
+
+  /// Запрос с бюджетом
+  ///
+  /// In ru, this message translates to:
+  /// **'{model} · потолок {amount}'**
+  String shopMarketCeiling(String model, String amount);
+
+  /// Цена агента
+  ///
+  /// In ru, this message translates to:
+  /// **'агент предлагает {amount}'**
+  String shopMarketAgentOffers(String amount);
+
+  /// Таймер раунда
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {time}'**
+  String shopMarketTimeLeft(String time);
+
+  /// Кнопка одобрить цену агента
+  ///
+  /// In ru, this message translates to:
+  /// **'Отдать за {amount}'**
+  String shopMarketGive(String amount);
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Своя цена'**
+  String get shopMarketOwnPrice;
+
+  /// Выигранный запрос
+  ///
+  /// In ru, this message translates to:
+  /// **'продано за {amount}'**
+  String shopMarketSoldFor(String amount);
+
+  /// Метка
+  ///
+  /// In ru, this message translates to:
+  /// **'Выиграли'**
+  String get shopMarketWonBadge;
+
+  /// Раздел
+  ///
+  /// In ru, this message translates to:
+  /// **'Правила агента'**
+  String get shopMarketRules;
+
+  /// Правило
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимальная маржа'**
+  String get shopMarketMinMargin;
+
+  /// Правило
+  ///
+  /// In ru, this message translates to:
+  /// **'Скидка не больше'**
+  String get shopMarketMaxDiscount;
+
+  /// Правило
+  ///
+  /// In ru, this message translates to:
+  /// **'Подарки'**
+  String get shopMarketGifts;
+
+  /// Правило
+  ///
+  /// In ru, this message translates to:
+  /// **'Спрашивать меня от'**
+  String get shopMarketAskFrom;
+
+  /// Значение правила
+  ///
+  /// In ru, this message translates to:
+  /// **'нет'**
+  String get shopMarketNone;
+
+  /// Значение правила
+  ///
+  /// In ru, this message translates to:
+  /// **'никогда'**
+  String get shopMarketNever;
+
+  /// Процент
+  ///
+  /// In ru, this message translates to:
+  /// **'{pct}%'**
+  String shopMarketPct(int pct);
+
+  /// Пояснение
+  ///
+  /// In ru, this message translates to:
+  /// **'Агент не опустится ниже закупки плюс этот процент. Закупку видит только сервер.'**
+  String get shopMarketMarginHint;
+
+  /// Пояснение
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько сом можно уступить от ценника. Ниже минимальной цены — никогда.'**
+  String get shopMarketDiscountHint;
+
+  /// Подсказка
+  ///
+  /// In ru, this message translates to:
+  /// **'чехол, стекло'**
+  String get shopMarketGiftsHint;
+
+  /// Пояснение
+  ///
+  /// In ru, this message translates to:
+  /// **'С этой цены агент не отвечает сам, а ждёт вашего «Отдать за». Пусто — отвечает всегда.'**
+  String get shopMarketAskHint;
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get shopMarketSave;
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить агента на пробном торге'**
+  String get shopMarketTry;
+
+  /// Поле
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель, например iPhone 15 Pro 256'**
+  String get shopMarketTryHint;
+
+  /// Кнопка
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить'**
+  String get shopMarketTryRun;
+
+  /// Результат
+  ///
+  /// In ru, this message translates to:
+  /// **'Такого товара нет в наличии — агент промолчит'**
+  String get shopMarketTryNone;
+
+  /// Результат
+  ///
+  /// In ru, this message translates to:
+  /// **'Агент ответит {amount}'**
+  String shopMarketTryResult(String amount);
+
+  /// Результат
+  ///
+  /// In ru, this message translates to:
+  /// **'{product} · ценник {sale}'**
+  String shopMarketTryFrom(String product, String sale);
+
+  /// Результат
+  ///
+  /// In ru, this message translates to:
+  /// **'Это выше порога: агент спросит вас'**
+  String get shopMarketTryAsk;
 }
 
 class _AppLocalizationsDelegate

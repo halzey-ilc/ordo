@@ -1390,16 +1390,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportTradeIn => 'Сдан в trade-in';
 
   @override
-  String get shopMarketTitle => 'Витрина и Торг';
-
-  @override
-  String get shopMarketAsBuyer => 'Как видит покупатель';
-
-  @override
-  String get shopMarketOrders => 'Брони';
-
-  @override
-  String get shopMarketSettings => 'Витрина';
+  String get shopMarketTitle => 'Магазин в Market';
 
   @override
   String get shopMarketNoOrders => 'Броней пока нет';
@@ -1432,31 +1423,20 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get shopMarketWon => 'покупатель выбрал нас';
-
-  @override
   String get shopMarketPerk => 'Бонус (необязательно)';
 
   @override
   String get shopMarketSend => 'Предложить';
 
   @override
-  String get shopMarketShowcaseOn => 'Витрина включена';
+  String get shopMarketShowcaseOn => 'Витрина видна покупателям';
 
   @override
   String get shopMarketShowcaseOff => 'Витрина скрыта';
 
   @override
-  String shopMarketStats(int orders, int sold) {
-    return 'Броней за сутки: $orders · выдано за неделю: $sold';
-  }
-
-  @override
   String get shopMarketAutoHint =>
       'На витрине всё, что есть на складе. Продали на кассе — товар исчезает с маркета сам';
-
-  @override
-  String get shopMarketShowcase => 'Показывать товары на Ordo Market';
 
   @override
   String get shopMarketAgent => 'Агент отвечает в Торге сам';
@@ -1464,20 +1444,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get shopMarketAgentHint =>
       'Сразу предлагает цену на запросы покупателей';
-
-  @override
-  String shopMarketDiscount(int pct) {
-    return 'Уступать в торге до $pct%';
-  }
-
-  @override
-  String get shopMarketNeverBelowMin => 'Никогда ниже минимальной цены';
-
-  @override
-  String get shopMarketGift => 'Подарок вместо скидки';
-
-  @override
-  String get shopMarketGiftHint => 'Чехол в подарок';
 
   @override
   String get shiftOpen => 'Открыть смену';
@@ -3248,4 +3214,128 @@ class AppLocalizationsRu extends AppLocalizations {
   String moneyOweShopLine(String title, int qty) {
     return '$title · $qty шт';
   }
+
+  @override
+  String get shopMarketHowSeen => 'Как видят';
+
+  @override
+  String shopMarketItems(int items, int orders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items товаров',
+      few: '$items товара',
+      one: '$items товар',
+    );
+    return '$_temp0 · броней за сутки: $orders';
+  }
+
+  @override
+  String get shopMarketOrdersRow => 'Брони покупателей';
+
+  @override
+  String shopMarketRequests(int count) {
+    return 'Запросы Торга · $count';
+  }
+
+  @override
+  String shopMarketCeiling(String model, String amount) {
+    return '$model · потолок $amount';
+  }
+
+  @override
+  String shopMarketAgentOffers(String amount) {
+    return 'агент предлагает $amount';
+  }
+
+  @override
+  String shopMarketTimeLeft(String time) {
+    return 'осталось $time';
+  }
+
+  @override
+  String shopMarketGive(String amount) {
+    return 'Отдать за $amount';
+  }
+
+  @override
+  String get shopMarketOwnPrice => 'Своя цена';
+
+  @override
+  String shopMarketSoldFor(String amount) {
+    return 'продано за $amount';
+  }
+
+  @override
+  String get shopMarketWonBadge => 'Выиграли';
+
+  @override
+  String get shopMarketRules => 'Правила агента';
+
+  @override
+  String get shopMarketMinMargin => 'Минимальная маржа';
+
+  @override
+  String get shopMarketMaxDiscount => 'Скидка не больше';
+
+  @override
+  String get shopMarketGifts => 'Подарки';
+
+  @override
+  String get shopMarketAskFrom => 'Спрашивать меня от';
+
+  @override
+  String get shopMarketNone => 'нет';
+
+  @override
+  String get shopMarketNever => 'никогда';
+
+  @override
+  String shopMarketPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get shopMarketMarginHint =>
+      'Агент не опустится ниже закупки плюс этот процент. Закупку видит только сервер.';
+
+  @override
+  String get shopMarketDiscountHint =>
+      'Сколько сом можно уступить от ценника. Ниже минимальной цены — никогда.';
+
+  @override
+  String get shopMarketGiftsHint => 'чехол, стекло';
+
+  @override
+  String get shopMarketAskHint =>
+      'С этой цены агент не отвечает сам, а ждёт вашего «Отдать за». Пусто — отвечает всегда.';
+
+  @override
+  String get shopMarketSave => 'Сохранить';
+
+  @override
+  String get shopMarketTry => 'Проверить агента на пробном торге';
+
+  @override
+  String get shopMarketTryHint => 'Модель, например iPhone 15 Pro 256';
+
+  @override
+  String get shopMarketTryRun => 'Проверить';
+
+  @override
+  String get shopMarketTryNone =>
+      'Такого товара нет в наличии — агент промолчит';
+
+  @override
+  String shopMarketTryResult(String amount) {
+    return 'Агент ответит $amount';
+  }
+
+  @override
+  String shopMarketTryFrom(String product, String sale) {
+    return '$product · ценник $sale';
+  }
+
+  @override
+  String get shopMarketTryAsk => 'Это выше порога: агент спросит вас';
 }

@@ -135,4 +135,99 @@ void main() {
       expect(passport.history.single.kind, 'sold');
     });
   });
+  group('Агент Торга (F-10)', () {
+    final calls = <(String, Map<String, Object?>)>[];
+    Object? reply;
+    late MarketRepository repository;
+
+    setUp(() {
+      calls.clear();
+      repository = MarketRepository(
+        rpc: (function, params) async {
+          calls.add((function, params));
+          return reply;
+        },
+        newId: () => 'id-1',
+      );
+    });
+
+    test('цена агента выше порога ждёт «Отдать за», таймер раунда', () {
+      final created = DateTime.utc(2026, 12, 11, 10);
+      final request = ShopRequest.fromRow({
+        'id': 'r1',
+        'text': 'iPhone 15 Pro',
+        'kind': 'buy',
+        'query': const {'model': 'iPhone 15 Pro 256'},
+        'created_at': created.toIso8601String(),
+        'status': 'open',
+        'target_price_minor': 9500000,
+        'my_price_minor': 9340000,
+        'my_status': 'suggested',
+        'my_by_agent': true,
+        'my_perk': 'чехол',
+        'my_product': 'iPhone 15 Pro 256 ГБ',
+      });
+      expect(request.awaitingApproval, isTrue);
+      expect(request.won, isFalse);
+      expect(request.myByAgent, isTrue);
+      expect(request.model, 'iPhone 15 Pro 256');
+      expect(
+        request.leftIn(created.add(const Duration(seconds: 22))),
+        const Duration(seconds: 38),
+      );
+      expect(
+        request.leftIn(created.add(const Duration(hours: 1))),
+        Duration.zero,
+      );
+    });
+
+    test('правила агента читаются и уходят на сервер', () async {
+      final settings = MarketSettings.fromRow(const {
+        'showcase_enabled': true,
+        'agent_enabled': true,
+        'gift': 'чехол, стекло',
+        'min_margin_pct': 5,
+        'max_discount_minor': 200000,
+        'ask_from_minor': 9000000,
+        'showcase_items': 214,
+      });
+      expect(settings.askFrom, Money.major(90000, Currency.kgs));
+      expect(settings.showcaseItems, 214);
+      final never = settings.copyWith(askFrom: () => null);
+      expect(never.askFrom, isNull);
+      expect(never.gift, 'чехол, стекло');
+
+      reply = null;
+      await repository.saveSettings('org', never.copyWith(minMarginPct: 7));
+      final p = calls.single.$2['p']! as Map;
+      expect(p['min_margin_pct'], 7);
+      expect(p['max_discount_minor'], 200000);
+      expect(p['ask_from_minor'], isNull);
+    });
+
+    test('«Отдать за» и пробный торг', () async {
+      reply = null;
+      expect(
+        (await repository.approveOffer(requestId: 'r1', orgId: 'org')).isOk,
+        isTrue,
+      );
+      expect(calls.single.$1, 'torg_approve_offer');
+
+      reply = [
+        {
+          'product': 'iPhone 15 128 ГБ',
+          'price_minor': 6620000,
+          'sale_price_minor': 6799000,
+          'perk': 'чехол',
+          'needs_approval': false,
+        },
+      ];
+      final trial = (await repository.tryAgent('org', 'iPhone 15')).valueOrNull;
+      expect(trial!.price, Money.major(66200, Currency.kgs));
+      expect(trial.needsApproval, isFalse);
+
+      reply = <Object?>[];
+      expect((await repository.tryAgent('org', 'Nokia')).valueOrNull, isNull);
+    });
+  });
 }

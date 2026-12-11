@@ -469,10 +469,14 @@ final class ShopRequest {
     this.myPrice,
     this.myStatus,
     this.bestPrice,
+    this.myByAgent = false,
+    this.myPerk,
+    this.myProduct,
   });
 
   factory fromRow(Map<String, Object?> row) {
     final query = row['query'];
+    final product = row['my_product'] as String?;
     return ShopRequest(
       id: row['id']! as String,
       text: row['text'] as String? ?? '',
@@ -490,8 +494,14 @@ final class ShopRequest {
       bestPrice: row['best_price_minor'] == null
           ? null
           : moneyFrom(row['best_price_minor'], 'KGS'),
+      myByAgent: row['my_by_agent'] == true,
+      myPerk: row['my_perk'] as String?,
+      myProduct: product == null || product.isEmpty ? null : product,
     );
   }
+
+  /// Сколько длится живой раунд торга у покупателя.
+  static const roundLength = Duration(seconds: 60);
 
   final String id;
   final String text;
@@ -504,12 +514,63 @@ final class ShopRequest {
   final String? myStatus;
   final Money? bestPrice;
 
+  /// Нашу цену поставил агент, а не человек.
+  final bool myByAgent;
+
+  /// Подарок к нашей цене: «чехол, стекло».
+  final String? myPerk;
+
+  /// Что мы предложили: «iPhone 15 Pro 256 ГБ».
+  final String? myProduct;
+
   /// Наша цена сейчас лучшая.
   bool get leading =>
       myPrice != null && bestPrice != null && myPrice == bestPrice;
+
+  /// Агент нашёл цену, но она выше порога: ждёт «Отдать за».
+  bool get awaitingApproval => myStatus == 'suggested';
+
+  /// Покупатель выбрал наше предложение.
+  bool get won => myStatus == 'accepted';
+
+  /// Запрос ещё принимает цены.
+  bool get open => status == 'open';
+
+  /// Сколько осталось до конца живого раунда; ноль — раунд прошёл, но
+  /// запрос открыт до вечера и цену ещё можно дать.
+  Duration leftIn(DateTime now) {
+    final left = createdAt.add(roundLength).difference(now);
+    return left.isNegative ? Duration.zero : left;
+  }
 }
 
-/// Витрина и агент магазина.
+/// Что агент ответил бы на модель прямо сейчас: пробный торг.
+@immutable
+final class AgentTrial {
+  const new({
+    required this.product,
+    required this.price,
+    required this.salePrice,
+    required this.needsApproval,
+    this.perk,
+  });
+
+  factory fromRow(Map<String, Object?> row) => AgentTrial(
+    product: row['product'] as String? ?? '',
+    price: moneyFrom(row['price_minor'], 'KGS'),
+    salePrice: moneyFrom(row['sale_price_minor'], 'KGS'),
+    needsApproval: row['needs_approval'] == true,
+    perk: row['perk'] as String?,
+  );
+
+  final String product;
+  final Money price;
+  final Money salePrice;
+  final bool needsApproval;
+  final String? perk;
+}
+
+/// Витрина и правила агента магазина (F-10).
 @immutable
 final class MarketSettings {
   const new({
@@ -519,6 +580,10 @@ final class MarketSettings {
     this.gift,
     this.ordersToday = 0,
     this.soldWeek = 0,
+    this.minMarginPct = 5,
+    this.maxDiscount = const Money(200000, Currency.kgs),
+    this.askFrom,
+    this.showcaseItems = 0,
   });
 
   factory fromRow(Map<String, Object?> row) => MarketSettings(
@@ -528,27 +593,55 @@ final class MarketSettings {
     gift: row['gift'] as String?,
     ordersToday: (row['orders_today'] as num?)?.toInt() ?? 0,
     soldWeek: (row['sold_week'] as num?)?.toInt() ?? 0,
+    minMarginPct: (row['min_margin_pct'] as num?)?.toInt() ?? 5,
+    maxDiscount: moneyFrom(row['max_discount_minor'] ?? 200000, 'KGS'),
+    askFrom: row['ask_from_minor'] == null
+        ? null
+        : moneyFrom(row['ask_from_minor'], 'KGS'),
+    showcaseItems: (row['showcase_items'] as num?)?.toInt() ?? 0,
   );
 
   final bool showcaseEnabled;
   final bool agentEnabled;
+
+  /// Старое правило в процентах; агент теперь считает скидку в сомах.
   final int maxDiscountPct;
+
+  /// Подарки к цене: «чехол, стекло».
   final String? gift;
   final int ordersToday;
   final int soldWeek;
 
+  /// Агент не опускается ниже закупки плюс этот процент.
+  final int minMarginPct;
+
+  /// Скидка от ценника не больше этой суммы.
+  final Money maxDiscount;
+
+  /// С этой цены агент спрашивает владельца. `null` — никогда.
+  final Money? askFrom;
+
+  /// Сколько товаров сейчас на витрине.
+  final int showcaseItems;
+
   MarketSettings copyWith({
     bool? showcaseEnabled,
     bool? agentEnabled,
-    int? maxDiscountPct,
     String? gift,
+    int? minMarginPct,
+    Money? maxDiscount,
+    Money? Function()? askFrom,
   }) => MarketSettings(
     showcaseEnabled: showcaseEnabled ?? this.showcaseEnabled,
     agentEnabled: agentEnabled ?? this.agentEnabled,
-    maxDiscountPct: maxDiscountPct ?? this.maxDiscountPct,
+    maxDiscountPct: maxDiscountPct,
     gift: gift ?? this.gift,
     ordersToday: ordersToday,
     soldWeek: soldWeek,
+    minMarginPct: minMarginPct ?? this.minMarginPct,
+    maxDiscount: maxDiscount ?? this.maxDiscount,
+    askFrom: askFrom == null ? this.askFrom : askFrom(),
+    showcaseItems: showcaseItems,
   );
 }
 

@@ -194,8 +194,29 @@ final class MarketRepository {
       'agent_enabled': settings.agentEnabled,
       'max_discount_pct': settings.maxDiscountPct,
       'gift': settings.gift,
+      'min_margin_pct': settings.minMarginPct,
+      'max_discount_minor': settings.maxDiscount.amountMinor,
+      'ask_from_minor': settings.askFrom?.amountMinor,
     },
   }, (_) {});
+
+  /// «Отдать за …»: цена агента выше порога уходит покупателю.
+  Future<Result<void, MarketFailure>> approveOffer({
+    required String requestId,
+    required String orgId,
+  }) => _call('torg_approve_offer', {
+    'p': {'request_id': requestId, 'org_id': orgId},
+  }, (_) {});
+
+  /// Пробный торг: что агент ответил бы на модель. `null` — такого товара
+  /// в наличии нет.
+  Future<Result<AgentTrial?, MarketFailure>> tryAgent(
+    String orgId,
+    String model,
+  ) => _call('torg_agent_try', {
+    'p_org': orgId,
+    'p_model': model,
+  }, (data) => _rows(data).map(AgentTrial.fromRow).firstOrNull);
 
   Future<Result<ItemPassport, MarketFailure>> passport(String imei) => _call(
     'item_passport',

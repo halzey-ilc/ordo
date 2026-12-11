@@ -28,8 +28,8 @@ select is(
 );
 select is(
   (select price_minor from public.torg_offers('ac000000-0000-0000-0000-000000000001')),
-  6590000::bigint,
-  'агент уступил 3% с округлением и не ниже минимальной цены'
+  6620000::bigint,
+  'агент не опускается ниже закупки с маржой 5% (0021_agent_rules.sql)'
 );
 select is(
   (select perk from public.torg_offers('ac000000-0000-0000-0000-000000000001')),
@@ -45,7 +45,7 @@ select * from public.market_place_order(jsonb_build_object(
   'offer_id', (select id from public.torg_offers('ac000000-0000-0000-0000-000000000001'))
 ));
 select is(
-  (select total_minor from placed), 6590000::bigint,
+  (select total_minor from placed), 6620000::bigint,
   'бронь по цене из торга'
 );
 select is(
