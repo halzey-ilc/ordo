@@ -1,4 +1,5 @@
 import 'package:ordo/core/money/money.dart';
+import 'package:ordo/features/sales/data/sales_row_utils.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
 
 /// Собирает лидеров периода из строк чеков и возвратов.
@@ -20,7 +21,7 @@ SalesLeaders buildSalesLeaders({
       sellers[id] ?? (minor: 0, checks: 0, refunds: 0);
 
   for (final row in lines) {
-    final at = _parseUtc(row['completed_at']);
+    final at = parseUtc(row['completed_at']);
     if (at == null || at.isBefore(start)) continue;
     final variantId = row['variant_id'] as String? ?? '';
     final name = [row['product'], row['variant']]
@@ -47,7 +48,7 @@ SalesLeaders buildSalesLeaders({
     }
   }
   for (final row in refunds) {
-    final at = _parseUtc(row['created_at']);
+    final at = parseUtc(row['created_at']);
     final by = row['created_by'] as String?;
     if (at == null || at.isBefore(start) || by == null) continue;
     final s = seller(by);
@@ -83,6 +84,3 @@ SalesLeaders buildSalesLeaders({
     sellers: topSellers.take(limit).toList(),
   );
 }
-
-DateTime? _parseUtc(Object? value) =>
-    value is String ? DateTime.tryParse(value)?.toUtc() : null;
