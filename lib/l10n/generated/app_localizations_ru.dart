@@ -2662,4 +2662,69 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingReceiveFirst => 'Сначала принять товар';
+
+  @override
+  String get reportsTopProducts => 'Что продаётся';
+
+  @override
+  String get reportsTopSellers => 'Продавцы';
+
+  @override
+  String reportsQty(int count) {
+    return '$count шт';
+  }
+
+  @override
+  String reportsChecks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count чеков',
+      few: '$count чека',
+      one: '$count чек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportsRefundsDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count отмен за день',
+      few: '$count отмены за день',
+      one: '$count отмена за день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportsRefundsWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count отмен за неделю',
+      few: '$count отмены за неделю',
+      one: '$count отмена за неделю',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportsRefundsMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count отмен за месяц',
+      few: '$count отмены за месяц',
+      one: '$count отмена за месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsNoName => 'Без имени';
+
+  @override
+  String get reportsUnknownItem => 'Товар без названия';
 }

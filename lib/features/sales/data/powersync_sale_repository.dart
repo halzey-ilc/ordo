@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/sales/data/powersync_shift_repository.dart';
+import 'package:ordo/features/sales/data/sales_leaders_mapper.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/sale_draft.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
@@ -639,6 +640,62 @@ final class PowerSyncSaleRepository implements SaleRepository {
             daily: daily,
             profit: sees && profit != null ? Money(profit, Currency.kgs) : null,
             previousRevenue: Money(before, Currency.kgs),
+          );
+        });
+  }
+
+  @override
+  Stream<SalesLeaders> watchLeaders({
+    required DateTime from,
+    String? locationId,
+    int limit = 5,
+  }) {
+    final start = from.toUtc();
+    // Даты в базе бывают в разных записях (с «T» и с пробелом), поэтому
+    // SQL отбирает с запасом в сутки по индексу, а точную границу и суммы
+    // считаем здесь. За месяц это сотни строк.
+    final bound = _date(start.subtract(const Duration(days: 1)));
+    return _db
+        .watch(
+          '''
+          SELECT s.id, s.seller_id, s.total_minor, s.completed_at,
+                 sl.variant_id, sl.qty, sl.total_minor AS line_minor,
+                 p.name AS product, v.name AS variant
+          FROM sales s
+          CROSS JOIN sale_lines sl ON sl.sale_id = s.id
+          LEFT JOIN product_variants v ON v.id = sl.variant_id
+          LEFT JOIN products p ON p.id = v.product_id
+          WHERE s.status = 'completed' AND s.completed_at >= ?
+            AND (? IS NULL OR s.location_id = ?)
+          ''',
+          parameters: [bound, locationId, locationId],
+          triggerOnTables: const [
+            'sales',
+            'sale_lines',
+            'refunds',
+            'profiles',
+            'products',
+            'product_variants',
+          ],
+        )
+        .asyncMap((lines) async {
+          final refunds = await _db.getAll(
+            'SELECT created_by, created_at FROM refunds '
+            'WHERE created_at >= ? AND (? IS NULL OR location_id = ?)',
+            [bound, locationId, locationId],
+          );
+          final names = {
+            for (final row in await _db.getAll(
+              'SELECT id, full_name FROM profiles',
+            ))
+              row['id']! as String: row['full_name'] as String?,
+          };
+          return buildSalesLeaders(
+            lines: lines,
+            refunds: refunds,
+            names: names,
+            start: start,
+            limit: limit,
           );
         });
   }

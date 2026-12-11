@@ -79,6 +79,47 @@ final class SalesStats {
       : Money(revenue.amountMinor ~/ checks, revenue.currency);
 }
 
+/// Товар в отчёте «Что продаётся»: модель с вариантом, «iPhone 15 128 ГБ».
+@immutable
+final class TopProduct {
+  const new({required this.name, required this.qty, required this.revenue});
+
+  final String name;
+  final int qty;
+  final Money revenue;
+}
+
+/// Продавец в отчёте: выручка, чеки и отмены за период.
+@immutable
+final class TopSeller {
+  const new({
+    required this.sellerId,
+    required this.revenue,
+    required this.checks,
+    required this.refunds,
+    this.name,
+  });
+
+  final String sellerId;
+
+  /// `null` — имя не заполнено в профиле.
+  final String? name;
+  final Money revenue;
+  final int checks;
+
+  /// Возвраты и отмены, которые провёл продавец: повод присмотреться.
+  final int refunds;
+}
+
+/// Лидеры периода для отчёта F-09.
+@immutable
+final class SalesLeaders {
+  const new({this.products = const [], this.sellers = const []});
+
+  final List<TopProduct> products;
+  final List<TopSeller> sellers;
+}
+
 /// Сигнал «Контроль смены»: что владельцу стоит проверить.
 @immutable
 final class ShiftAlert {
@@ -133,6 +174,14 @@ abstract interface class SaleRepository {
     required DateTime from,
     required int days,
     String? locationId,
+  });
+
+  /// Что продаётся и кто продаёт с [from] до сейчас, по точке или всему
+  /// магазину. В каждом списке не больше [limit] строк, лучшие сверху.
+  Stream<SalesLeaders> watchLeaders({
+    required DateTime from,
+    String? locationId,
+    int limit = 5,
   });
 
   /// Нерешённые тревоги, новые сверху.

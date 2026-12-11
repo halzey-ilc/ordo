@@ -4779,6 +4779,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сначала принять товар'**
   String get onboardingReceiveFirst;
+
+  /// Раздел отчёта: топ товаров
+  ///
+  /// In ru, this message translates to:
+  /// **'Что продаётся'**
+  String get reportsTopProducts;
+
+  /// Раздел отчёта: продавцы
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавцы'**
+  String get reportsTopSellers;
+
+  /// Сколько штук продано
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт'**
+  String reportsQty(int count);
+
+  /// Число чеков продавца
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} чек} few{{count} чека} other{{count} чеков}}'**
+  String reportsChecks(int count);
+
+  /// Отмены продавца за день
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} отмена за день} few{{count} отмены за день} other{{count} отмен за день}}'**
+  String reportsRefundsDay(int count);
+
+  /// Отмены продавца за неделю
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} отмена за неделю} few{{count} отмены за неделю} other{{count} отмен за неделю}}'**
+  String reportsRefundsWeek(int count);
+
+  /// Отмены продавца за месяц
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} отмена за месяц} few{{count} отмены за месяц} other{{count} отмен за месяц}}'**
+  String reportsRefundsMonth(int count);
+
+  /// Продавец без имени в профиле
+  ///
+  /// In ru, this message translates to:
+  /// **'Без имени'**
+  String get reportsNoName;
+
+  /// Товар без названия
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар без названия'**
+  String get reportsUnknownItem;
 }
 
 class _AppLocalizationsDelegate

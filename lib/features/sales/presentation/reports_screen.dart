@@ -6,6 +6,7 @@ import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/sales/data/sale_providers.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
+import 'package:ordo/features/sales/presentation/report_leaders.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -34,6 +35,15 @@ Stream<SalesStats> reportStats(Ref ref, ReportPeriod period) {
       );
 }
 
+@riverpod
+Stream<SalesLeaders> reportLeaders(Ref ref, ReportPeriod period) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  return ref
+      .watch(saleRepositoryProvider)
+      .watchLeaders(from: today.subtract(Duration(days: period.days - 1)));
+}
+
 /// Изменение выручки к прошлому такому же периоду, в процентах.
 /// `null` — сравнивать не с чем.
 int? revenueChangePercent(SalesStats stats) {
@@ -58,6 +68,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final stats = ref.watch(reportStatsProvider(_period)).value;
+    final leaders = ref.watch(reportLeadersProvider(_period)).value;
     final change = stats == null ? null : revenueChangePercent(stats);
     final onDark = OrdoTypography.footnote.copyWith(
       color: OrdoColors.onPrimaryMuted,
@@ -144,6 +155,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
               child: _Bars(values: stats.daily),
             ),
+          ],
+          if (leaders != null && leaders.products.isNotEmpty) ...[
+            OrdoSectionHeader(l10n.reportsTopProducts),
+            ReportTopProducts(products: leaders.products),
+          ],
+          if (leaders != null && leaders.sellers.isNotEmpty) ...[
+            OrdoSectionHeader(l10n.reportsTopSellers),
+            ReportTopSellers(sellers: leaders.sellers, period: _period),
           ],
         ],
       ),
