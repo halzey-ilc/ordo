@@ -5,13 +5,26 @@
 
 ## Запуск
 
-Сервер локально (Docker в WSL, см. ADR 0001 и 0003):
+Сервер локально.
+
+На Маке всё работает в Linux-виртуалке Colima (ADR 0004): Flutter, Supabase
+CLI и Docker. Порты 54321 и 8080 видны на `127.0.0.1` Мака.
+
+```sh
+tool/powersync.sh setup   # один раз: ключ подписи JWT
+tool/supabase.sh start
+tool/supabase.sh db reset # схема и демо-данные
+tool/powersync.sh up
+tool/vm.sh flutter test   # любая команда в папке проекта внутри виртуалки
+```
+
+На Windows (Docker в WSL, ADR 0001 и 0003):
 
 ```powershell
-.	oolpowersync.ps1 setup   # один раз: ключ подписи JWT
-.	oolsupabase.ps1 start
-.	oolsupabase.ps1 db reset # схема и демо-данные
-.	oolpowersync.ps1 up
+.\tool\powersync.ps1 setup
+.\tool\supabase.ps1 start
+.\tool\supabase.ps1 db reset
+.\tool\powersync.ps1 up
 ```
 
 WSL останавливает Docker, когда в нём нет ни одного процесса: держите открытым
