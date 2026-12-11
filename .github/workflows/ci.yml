@@ -1,0 +1,51 @@
+# Проверки на каждый пуш и пулл-реквест: то же, что перед коммитом локально.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Flutter · format, analyze, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Формат
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Анализатор
+        run: flutter analyze
+      - name: Тесты
+        run: flutter test
+
+  database:
+    name: Supabase · миграции и pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      # Ключ подписи JWT для PowerSync в репозиторий не попадает: для тестов
+      # базы хватает временного.
+      - name: Ключ подписи
+        run: |
+          echo '[]' > supabase/signing_keys.json
+          supabase gen signing-key --algorithm ES256 --append
+      - name: Запуск базы
+        run: supabase db start
+      - name: Тесты базы
+        run: supabase test db
