@@ -74,8 +74,15 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
     return Scaffold(
       backgroundColor: OrdoColors.torgBackground,
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.all(OrdoSpacing.screen),
+          // Снизу висит плавающая панель вкладок маркета.
+          padding: const EdgeInsets.fromLTRB(
+            OrdoSpacing.screen,
+            OrdoSpacing.screen,
+            OrdoSpacing.screen,
+            OrdoSpacing.tabBarClearance,
+          ),
           children: [
             Text(
               'ordo торг',
@@ -642,7 +649,17 @@ class _TradeInOnlineScreenState extends ConsumerState<TradeInOnlineScreen> {
         child: ListView(
           padding: const EdgeInsets.all(OrdoSpacing.screen),
           children: [
-            Text(l10n.tradeInOnlineTitle, style: OrdoTypography.headline),
+            // Экран открывается с главной маркета, а не вкладкой: нужен
+            // явный путь назад.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.chevron_left),
+                label: Text(l10n.marketBack),
+              ),
+            ),
+            Text(l10n.tradeInOnlineTitle, style: OrdoTypography.largeTitle),
             Text(
               l10n.tradeInOnlineSubtitle,
               style: OrdoTypography.bodySmall.copyWith(color: OrdoColors.muted),

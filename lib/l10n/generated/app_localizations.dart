@@ -2074,12 +2074,6 @@ abstract class AppLocalizations {
   /// **'Торг'**
   String get marketTorg;
 
-  /// marketPurchases
-  ///
-  /// In ru, this message translates to:
-  /// **'Покупки'**
-  String get marketPurchases;
-
   /// marketMyShop
   ///
   /// In ru, this message translates to:
@@ -2110,12 +2104,6 @@ abstract class AppLocalizations {
   /// **'Аксессуары'**
   String get marketAccessories;
 
-  /// marketAvailableNow
-  ///
-  /// In ru, this message translates to:
-  /// **'В наличии сейчас'**
-  String get marketAvailableNow;
-
   /// marketShops
   ///
   /// In ru, this message translates to:
@@ -2134,23 +2122,11 @@ abstract class AppLocalizations {
   /// **'{count} шт.'**
   String marketItems(int count);
 
-  /// marketCompare
-  ///
-  /// In ru, this message translates to:
-  /// **'{shops} маг. · {count} шт. в наличии'**
-  String marketCompare(int shops, int count);
-
   /// marketFrom
   ///
   /// In ru, this message translates to:
   /// **'от'**
   String get marketFrom;
-
-  /// marketWhereToBuy
-  ///
-  /// In ru, this message translates to:
-  /// **'Где купить'**
-  String get marketWhereToBuy;
 
   /// marketWarranty
   ///
@@ -2169,30 +2145,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'осталось {count}'**
   String marketLeft(int count);
-
-  /// marketInstallment
-  ///
-  /// In ru, this message translates to:
-  /// **'Рассрочка 12 мес.'**
-  String get marketInstallment;
-
-  /// marketPerMonth
-  ///
-  /// In ru, this message translates to:
-  /// **'{amount}/мес'**
-  String marketPerMonth(String amount);
-
-  /// marketBuy
-  ///
-  /// In ru, this message translates to:
-  /// **'Забронировать · {price}'**
-  String marketBuy(String price);
-
-  /// marketShopItems
-  ///
-  /// In ru, this message translates to:
-  /// **'В наличии: {count} шт.'**
-  String marketShopItems(int count);
 
   /// marketRetry
   ///
@@ -2241,18 +2193,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Что-то пошло не так. Попробуйте ещё раз'**
   String get marketErrorUnexpected;
-
-  /// torgBannerTitle
-  ///
-  /// In ru, this message translates to:
-  /// **'Скажи, что ищешь'**
-  String get torgBannerTitle;
-
-  /// torgBannerText
-  ///
-  /// In ru, this message translates to:
-  /// **'Магазины поторгуются за вас за минуту'**
-  String get torgBannerText;
 
   /// torgSubtitle
   ///
@@ -2493,12 +2433,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Код {code}'**
   String orderCodeLine(String code);
-
-  /// purchasesTitle
-  ///
-  /// In ru, this message translates to:
-  /// **'Мои покупки'**
-  String get purchasesTitle;
 
   /// purchasesEmpty
   ///
@@ -5097,6 +5031,174 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Считать дальше'**
   String get opsCountKeepGoing;
+
+  /// Надзаголовок маркета
+  ///
+  /// In ru, this message translates to:
+  /// **'Market · Бишкек'**
+  String get marketCity;
+
+  /// Вкладка и заголовок поиска
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти'**
+  String get marketFind;
+
+  /// Вкладка и заголовок «Мои»
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои'**
+  String get marketMine;
+
+  /// Кнопка назад в маркете
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get marketBack;
+
+  /// Подпись под поиском
+  ///
+  /// In ru, this message translates to:
+  /// **'Живое наличие в {count, plural, one{{count} магазине} other{{count} магазинах}}'**
+  String marketLiveStock(int count);
+
+  /// Раздел популярного
+  ///
+  /// In ru, this message translates to:
+  /// **'Чаще всего ищут'**
+  String get marketPopular;
+
+  /// Раздел результатов поиска
+  ///
+  /// In ru, this message translates to:
+  /// **'Нашли'**
+  String get marketResults;
+
+  /// Раздел trade-in на главной
+  ///
+  /// In ru, this message translates to:
+  /// **'Продать свой'**
+  String get marketSellOwn;
+
+  /// Строка trade-in
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценить телефон для trade-in'**
+  String get marketTradeInTitle;
+
+  /// Подсказка trade-in
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины назовут цену, без поездки'**
+  String get marketTradeInHint;
+
+  /// Сколько магазинов
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} магазин} few{{count} магазина} other{{count} магазинов}}'**
+  String marketShopsCount(int count);
+
+  /// Товар и цена брони
+  ///
+  /// In ru, this message translates to:
+  /// **'{title} · {price}'**
+  String marketOrderLine(String title, String price);
+
+  /// Подпись кода брони
+  ///
+  /// In ru, this message translates to:
+  /// **'код'**
+  String get marketCode;
+
+  /// Диапазон цен
+  ///
+  /// In ru, this message translates to:
+  /// **'{from} – {to}'**
+  String marketPriceRange(String from, String to);
+
+  /// Сортировка по цене
+  ///
+  /// In ru, this message translates to:
+  /// **'Дешевле'**
+  String get marketSortCheaper;
+
+  /// Сортировка по количеству
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше в наличии'**
+  String get marketSortInStock;
+
+  /// Бейдж лучшей цены
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучшая'**
+  String get marketBest;
+
+  /// Ссылка на магазин
+  ///
+  /// In ru, this message translates to:
+  /// **'О магазине {name}'**
+  String marketAboutShop(String name);
+
+  /// Пояснение наличия
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличие обновляется с кассы магазина.'**
+  String get marketLiveHint;
+
+  /// Кнопка брони
+  ///
+  /// In ru, this message translates to:
+  /// **'Забронировать за {price}'**
+  String marketBookFor(String price);
+
+  /// Раздел витрины магазина
+  ///
+  /// In ru, this message translates to:
+  /// **'Что есть сейчас · {count} шт'**
+  String marketShopNow(int count);
+
+  /// Строка оплаты брони
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата при получении'**
+  String get orderPayTitle;
+
+  /// Раздел паспорта вещи
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить телефон'**
+  String get marketCheckPhone;
+
+  /// Пустые «Мои»
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся брони, гарантии и покупки'**
+  String get marketMineEmptyHint;
+
+  /// Раздел гарантий
+  ///
+  /// In ru, this message translates to:
+  /// **'Гарантии'**
+  String get marketWarranties;
+
+  /// Строка гарантии
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} · IMEI …{tail}'**
+  String marketWarrantyItem(String name, String tail);
+
+  /// Срок гарантии
+  ///
+  /// In ru, this message translates to:
+  /// **'до {date} · {shop}'**
+  String marketWarrantyTill(String date, String shop);
+
+  /// Раздел истории
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупки'**
+  String get marketHistory;
 }
 
 class _AppLocalizationsDelegate

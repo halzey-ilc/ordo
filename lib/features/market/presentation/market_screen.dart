@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/market/presentation/market_browse.dart';
-import 'package:ordo/features/market/presentation/order_screen.dart';
+import 'package:ordo/features/market/presentation/market_home.dart';
+import 'package:ordo/features/market/presentation/my_market_screen.dart';
 import 'package:ordo/features/market/presentation/torg_screens.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Ordo Market для покупателя: Главная, Торг, Trade-in, Покупки.
+/// Ordo Market для покупателя: «Найти», «Торг», «Мои» на плавающей панели.
+/// Trade-in открывается с главной: это не отдельное место, а одно действие.
 class MarketScreen extends StatefulWidget {
   const new({this.onExit, this.initialTab = 0, super.key});
 
@@ -28,48 +29,31 @@ class _MarketScreenState extends State<MarketScreen> {
     final l10n = AppLocalizations.of(context);
     final torg = _tab == 1;
     return Scaffold(
+      backgroundColor: torg ? OrdoColors.torgBackground : OrdoColors.background,
+      extendBody: true,
       body: IndexedStack(
         index: _tab,
         children: [
-          MarketHome(
-            onTorg: () => setState(() => _tab = 1),
-            onExit: widget.onExit,
-          ),
+          MarketHome(onExit: widget.onExit),
           const TorgScreen(),
-          const TradeInOnlineScreen(),
-          const PurchasesScreen(),
+          MyMarketScreen(onExit: widget.onExit),
         ],
       ),
-      // На вкладке Торга панель тоже тёмная, как и сам экран.
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: torg ? OrdoColors.torgSurface : OrdoColors.surface,
-        indicatorColor: torg ? OrdoColors.torgSignal : OrdoColors.accent,
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        labelTextStyle: WidgetStatePropertyAll(
-          OrdoTypography.footnote.copyWith(
-            color: torg ? OrdoColors.torgDim : OrdoColors.muted,
-          ),
-        ),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.storefront_outlined),
-            selectedIcon: const Icon(Icons.storefront),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.local_offer_outlined),
-            selectedIcon: const Icon(Icons.local_offer),
+      bottomNavigationBar: OrdoTabBar(
+        dark: torg,
+        selected: _tab,
+        onSelected: (i) => setState(() => _tab = i),
+        tabs: [
+          OrdoTab(icon: Icons.search, label: l10n.marketFind),
+          OrdoTab(
+            icon: Icons.local_offer_outlined,
+            selectedIcon: Icons.local_offer,
             label: l10n.marketTorg,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.swap_horiz),
-            label: l10n.homeTradeIn,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.shopping_bag_outlined),
-            selectedIcon: const Icon(Icons.shopping_bag),
-            label: l10n.marketPurchases,
+          OrdoTab(
+            icon: Icons.shopping_bag_outlined,
+            selectedIcon: Icons.shopping_bag,
+            label: l10n.marketMine,
           ),
         ],
       ),

@@ -29,8 +29,12 @@ class OrdoTabBar extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.action,
+    this.dark = false,
     super.key,
   });
+
+  /// Тёмное табло Ordo Торга: панель не должна светиться на чёрном экране.
+  final bool dark;
 
   final List<OrdoTab> tabs;
   final int selected;
@@ -63,7 +67,8 @@ class OrdoTabBar extends StatelessWidget {
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                   child: Container(
-                    color: OrdoColors.surface.withValues(alpha: 0.94),
+                    color: (dark ? OrdoColors.torgSurface : OrdoColors.surface)
+                        .withValues(alpha: 0.94),
                     padding: const EdgeInsets.all(OrdoSpacing.xs),
                     child: Row(
                       children: [
@@ -72,6 +77,7 @@ class OrdoTabBar extends StatelessWidget {
                             child: _TabButton(
                               tab: tabs[i],
                               selected: i == selected,
+                              dark: dark,
                               onTap: () => onSelected(i),
                             ),
                           ),
@@ -90,15 +96,26 @@ class OrdoTabBar extends StatelessWidget {
 }
 
 class _TabButton extends StatelessWidget {
-  const new({required this.tab, required this.selected, required this.onTap});
+  const new({
+    required this.tab,
+    required this.selected,
+    required this.dark,
+    required this.onTap,
+  });
 
   final OrdoTab tab;
   final bool selected;
+  final bool dark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? OrdoColors.primary : OrdoColors.graphite;
+    final color = switch ((dark, selected)) {
+      (true, true) => OrdoColors.torgSignal,
+      (true, false) => OrdoColors.torgDim,
+      (false, true) => OrdoColors.primary,
+      (false, false) => OrdoColors.graphite,
+    };
     return Semantics(
       selected: selected,
       button: true,
@@ -111,9 +128,11 @@ class _TabButton extends StatelessWidget {
           duration: OrdoMotion.of(context, OrdoMotion.fast),
           curve: OrdoMotion.curve,
           decoration: BoxDecoration(
-            color: selected
-                ? OrdoColors.primaryContainer
-                : OrdoColors.transparent,
+            color: !selected
+                ? OrdoColors.transparent
+                : dark
+                ? OrdoColors.torgSurfaceRaised
+                : OrdoColors.primaryContainer,
             borderRadius: OrdoRadii.xlAll,
           ),
           child: Column(

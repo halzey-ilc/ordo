@@ -1141,9 +1141,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketTorg => 'Торг';
 
   @override
-  String get marketPurchases => 'Покупки';
-
-  @override
   String get marketMyShop => 'Мой магазин';
 
   @override
@@ -1159,9 +1156,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketAccessories => 'Аксессуары';
 
   @override
-  String get marketAvailableNow => 'В наличии сейчас';
-
-  @override
   String get marketShops => 'Магазины';
 
   @override
@@ -1174,15 +1168,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String marketCompare(int shops, int count) {
-    return '$shops маг. · $count шт. в наличии';
-  }
-
-  @override
   String get marketFrom => 'от';
-
-  @override
-  String get marketWhereToBuy => 'Где купить';
 
   @override
   String marketWarranty(int months) {
@@ -1195,24 +1181,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String marketLeft(int count) {
     return 'осталось $count';
-  }
-
-  @override
-  String get marketInstallment => 'Рассрочка 12 мес.';
-
-  @override
-  String marketPerMonth(String amount) {
-    return '$amount/мес';
-  }
-
-  @override
-  String marketBuy(String price) {
-    return 'Забронировать · $price';
-  }
-
-  @override
-  String marketShopItems(int count) {
-    return 'В наличии: $count шт.';
   }
 
   @override
@@ -1240,12 +1208,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get marketErrorUnexpected => 'Что-то пошло не так. Попробуйте ещё раз';
-
-  @override
-  String get torgBannerTitle => 'Скажи, что ищешь';
-
-  @override
-  String get torgBannerText => 'Магазины поторгуются за вас за минуту';
 
   @override
   String get torgSubtitle => 'Напишите, что нужно — магазины предложат цену';
@@ -1383,9 +1345,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String orderCodeLine(String code) {
     return 'Код $code';
   }
-
-  @override
-  String get purchasesTitle => 'Мои покупки';
 
   @override
   String get purchasesEmpty => 'Пока нет покупок';
@@ -2899,4 +2858,119 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get opsCountKeepGoing => 'Считать дальше';
+
+  @override
+  String get marketCity => 'Market · Бишкек';
+
+  @override
+  String get marketFind => 'Найти';
+
+  @override
+  String get marketMine => 'Мои';
+
+  @override
+  String get marketBack => 'Назад';
+
+  @override
+  String marketLiveStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count магазинах',
+      one: '$count магазине',
+    );
+    return 'Живое наличие в $_temp0';
+  }
+
+  @override
+  String get marketPopular => 'Чаще всего ищут';
+
+  @override
+  String get marketResults => 'Нашли';
+
+  @override
+  String get marketSellOwn => 'Продать свой';
+
+  @override
+  String get marketTradeInTitle => 'Оценить телефон для trade-in';
+
+  @override
+  String get marketTradeInHint => 'Магазины назовут цену, без поездки';
+
+  @override
+  String marketShopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count магазинов',
+      few: '$count магазина',
+      one: '$count магазин',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marketOrderLine(String title, String price) {
+    return '$title · $price';
+  }
+
+  @override
+  String get marketCode => 'код';
+
+  @override
+  String marketPriceRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get marketSortCheaper => 'Дешевле';
+
+  @override
+  String get marketSortInStock => 'Больше в наличии';
+
+  @override
+  String get marketBest => 'Лучшая';
+
+  @override
+  String marketAboutShop(String name) {
+    return 'О магазине $name';
+  }
+
+  @override
+  String get marketLiveHint => 'Наличие обновляется с кассы магазина.';
+
+  @override
+  String marketBookFor(String price) {
+    return 'Забронировать за $price';
+  }
+
+  @override
+  String marketShopNow(int count) {
+    return 'Что есть сейчас · $count шт';
+  }
+
+  @override
+  String get orderPayTitle => 'Оплата при получении';
+
+  @override
+  String get marketCheckPhone => 'Проверить телефон';
+
+  @override
+  String get marketMineEmptyHint => 'Здесь появятся брони, гарантии и покупки';
+
+  @override
+  String get marketWarranties => 'Гарантии';
+
+  @override
+  String marketWarrantyItem(String name, String tail) {
+    return '$name · IMEI …$tail';
+  }
+
+  @override
+  String marketWarrantyTill(String date, String shop) {
+    return 'до $date · $shop';
+  }
+
+  @override
+  String get marketHistory => 'Покупки';
 }

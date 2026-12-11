@@ -92,6 +92,30 @@ final class MarketProduct {
 
   int get qty => offers.fold(0, (sum, o) => sum + o.qty);
 
+  /// Самая высокая цена среди магазинов: правая граница «74 900 – 79 500».
+  Money get maxPrice => offers.last.price;
+
+  /// Самая длинная гарантия среди магазинов, `null` — никто не указал.
+  int? get warrantyMonths {
+    final months = offers.map((o) => o.warrantyMonths).nonNulls;
+    return months.isEmpty ? null : months.reduce((a, b) => a > b ? a : b);
+  }
+
+  /// Предложения в нужном порядке. Дешёвые первыми — как хранятся.
+  List<MarketOffer> sorted(MarketSort sort) => switch (sort) {
+    MarketSort.cheaper => offers,
+    // При равном количестве дешёвый выше: сортировка устойчивая.
+    MarketSort.inStock => [...offers]..sort((a, b) => b.qty.compareTo(a.qty)),
+  };
+
+  /// «Чаще всего ищут»: пока поисковой статистики нет, популярность —
+  /// сколько магазинов держат товар; при равенстве — сколько штук.
+  static List<MarketProduct> popular(List<MarketProduct> products) =>
+      [...products]..sort((a, b) {
+        final byShops = b.shops.compareTo(a.shops);
+        return byShops != 0 ? byShops : b.qty.compareTo(a.qty);
+      });
+
   static List<MarketProduct> group(List<MarketOffer> offers) {
     final groups = <String, List<MarketOffer>>{};
     for (final offer in offers) {
@@ -102,6 +126,15 @@ final class MarketProduct {
         MarketProduct(offers: list..sort((a, b) => a.price.compareTo(b.price))),
     ]..sort((a, b) => a.best.price.compareTo(b.best.price));
   }
+}
+
+/// Порядок магазинов на экране товара.
+enum MarketSort {
+  /// Дешёвые первыми.
+  cheaper,
+
+  /// Где больше штук: выбор цвета и шанс, что не раскупят до прихода.
+  inStock,
 }
 
 enum OrderStatus {
