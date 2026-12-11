@@ -1693,9 +1693,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get opsCountHint => 'Пересчитать полку и выровнять остатки';
 
   @override
-  String get opsIncoming => 'Ждут приёмки';
-
-  @override
   String opsIncomingFrom(String from, String to) {
     return '$from → $to';
   }
@@ -1772,12 +1769,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get opsNote => 'Комментарий';
 
   @override
-  String get opsCountHelp =>
-      'Сканируйте всё, что лежит на полке. Штучный товар можно считать кнопками.';
-
-  @override
   String opsCountProgress(int counted, int expected) {
-    return 'Посчитано $counted из $expected';
+    return '$counted из $expected';
   }
 
   @override
@@ -2812,4 +2805,98 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get receiptRepeatBatchTitle => 'Уже в приходе';
+
+  @override
+  String get opsBack => 'Назад';
+
+  @override
+  String opsImeiTail(String tail) {
+    return 'IMEI …$tail';
+  }
+
+  @override
+  String get opsLess => 'Меньше';
+
+  @override
+  String get opsMore => 'Больше';
+
+  @override
+  String opsScannedCount(int count) {
+    return 'Добавлено · $count';
+  }
+
+  @override
+  String get opsScanHint => 'Наводите на штрихкоды и IMEI подряд';
+
+  @override
+  String opsIncomingCount(int count) {
+    return 'Ждут приёмки · $count';
+  }
+
+  @override
+  String get opsActions => 'Что сделать';
+
+  @override
+  String opsFrom(String name) {
+    return 'Из точки: $name';
+  }
+
+  @override
+  String opsSendCount(int count) {
+    return 'Отправить $count шт';
+  }
+
+  @override
+  String opsWriteOffCount(int count) {
+    return 'Списать $count шт';
+  }
+
+  @override
+  String get opsNoTargets => 'Других точек нет. Добавьте точку в «Люди»';
+
+  @override
+  String opsItemsSection(int count) {
+    return 'Товары · $count';
+  }
+
+  @override
+  String get opsScanImei => 'Это коробка телефона. Сканируйте IMEI';
+
+  @override
+  String get opsCountFilterAll => 'Все';
+
+  @override
+  String get opsCountFilterMissing => 'Не найдено';
+
+  @override
+  String get opsCountFilterDiff => 'Расхождения';
+
+  @override
+  String get opsCountFilterEmpty => 'Здесь пусто: всё найдено';
+
+  @override
+  String get opsCountMarked => 'Отмечено';
+
+  @override
+  String get opsCountShort => 'Не хватает';
+
+  @override
+  String get opsCountExtra => 'Лишнее';
+
+  @override
+  String opsCountQtySum(int count, String amount) {
+    return '$count шт · $amount';
+  }
+
+  @override
+  String opsCountOf(int counted, int expected) {
+    return '$counted из $expected';
+  }
+
+  @override
+  String get opsCountConfirmHint =>
+      'Остатки выровняются по пересчёту. Суммы — по цене продажи.';
+
+  @override
+  String get opsCountKeepGoing => 'Считать дальше';
 }

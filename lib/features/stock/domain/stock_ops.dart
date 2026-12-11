@@ -78,6 +78,14 @@ final class CountItem {
 
   int get delta => counted - expected;
 
+  /// Как строка выглядит в ревизии сейчас.
+  CountStatus get status => switch (delta) {
+    0 => CountStatus.matched,
+    > 0 => CountStatus.extra,
+    _ when counted == 0 => CountStatus.pending,
+    _ => CountStatus.short,
+  };
+
   CountItem withCounted(int value) => CountItem(
     variant: variant,
     expected: expected,
@@ -86,6 +94,30 @@ final class CountItem {
     imei: imei,
   );
 }
+
+/// Состояние строки ревизии.
+enum CountStatus {
+  /// Ещё не отмечено ни одной штуки.
+  pending,
+
+  /// Отмечено, но меньше, чем по учёту.
+  short,
+
+  /// Сходится с учётом.
+  matched,
+
+  /// Больше, чем по учёту.
+  extra,
+}
+
+/// Сколько отмечено из ожидаемого: для полоски прогресса ревизии.
+({int counted, int expected}) countProgress(List<CountItem> items) => (
+  counted: items.fold(
+    0,
+    (sum, i) => sum + (i.counted < i.expected ? i.counted : i.expected),
+  ),
+  expected: items.fold(0, (sum, i) => sum + i.expected),
+);
 
 /// Итог ревизии в штуках и сомах по цене продажи.
 @immutable

@@ -3052,12 +3052,6 @@ abstract class AppLocalizations {
   /// **'Пересчитать полку и выровнять остатки'**
   String get opsCountHint;
 
-  /// opsIncoming
-  ///
-  /// In ru, this message translates to:
-  /// **'Ждут приёмки'**
-  String get opsIncoming;
-
   /// opsIncomingFrom
   ///
   /// In ru, this message translates to:
@@ -3202,16 +3196,10 @@ abstract class AppLocalizations {
   /// **'Комментарий'**
   String get opsNote;
 
-  /// opsCountHelp
-  ///
-  /// In ru, this message translates to:
-  /// **'Сканируйте всё, что лежит на полке. Штучный товар можно считать кнопками.'**
-  String get opsCountHelp;
-
   /// opsCountProgress
   ///
   /// In ru, this message translates to:
-  /// **'Посчитано {counted} из {expected}'**
+  /// **'{counted} из {expected}'**
   String opsCountProgress(int counted, int expected);
 
   /// opsCountFinish
@@ -4959,6 +4947,156 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Уже в приходе'**
   String get receiptRepeatBatchTitle;
+
+  /// Назад
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get opsBack;
+
+  /// Хвост IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI …{tail}'**
+  String opsImeiTail(String tail);
+
+  /// Уменьшить количество
+  ///
+  /// In ru, this message translates to:
+  /// **'Меньше'**
+  String get opsLess;
+
+  /// Увеличить количество
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше'**
+  String get opsMore;
+
+  /// Счётчик в шторке сканера
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено · {count}'**
+  String opsScannedCount(int count);
+
+  /// Подсказка в шторке сканера
+  ///
+  /// In ru, this message translates to:
+  /// **'Наводите на штрихкоды и IMEI подряд'**
+  String get opsScanHint;
+
+  /// Раздел входящих перемещений
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждут приёмки · {count}'**
+  String opsIncomingCount(int count);
+
+  /// Раздел действий склада
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сделать'**
+  String get opsActions;
+
+  /// Откуда перемещение или списание
+  ///
+  /// In ru, this message translates to:
+  /// **'Из точки: {name}'**
+  String opsFrom(String name);
+
+  /// Отправить перемещение
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить {count} шт'**
+  String opsSendCount(int count);
+
+  /// Провести списание
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать {count} шт'**
+  String opsWriteOffCount(int count);
+
+  /// Нет точки назначения
+  ///
+  /// In ru, this message translates to:
+  /// **'Других точек нет. Добавьте точку в «Люди»'**
+  String get opsNoTargets;
+
+  /// Раздел строк документа
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары · {count}'**
+  String opsItemsSection(int count);
+
+  /// Скан коробки вместо IMEI
+  ///
+  /// In ru, this message translates to:
+  /// **'Это коробка телефона. Сканируйте IMEI'**
+  String get opsScanImei;
+
+  /// Фильтр ревизии: все
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get opsCountFilterAll;
+
+  /// Фильтр ревизии: не найдено
+  ///
+  /// In ru, this message translates to:
+  /// **'Не найдено'**
+  String get opsCountFilterMissing;
+
+  /// Фильтр ревизии: расхождения
+  ///
+  /// In ru, this message translates to:
+  /// **'Расхождения'**
+  String get opsCountFilterDiff;
+
+  /// Пустой фильтр ревизии
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь пусто: всё найдено'**
+  String get opsCountFilterEmpty;
+
+  /// Подпись прогресса ревизии
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмечено'**
+  String get opsCountMarked;
+
+  /// Недостача в плите
+  ///
+  /// In ru, this message translates to:
+  /// **'Не хватает'**
+  String get opsCountShort;
+
+  /// Излишек в плите
+  ///
+  /// In ru, this message translates to:
+  /// **'Лишнее'**
+  String get opsCountExtra;
+
+  /// Количество и сумма
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} шт · {amount}'**
+  String opsCountQtySum(int count, String amount);
+
+  /// Отмечено из ожидаемого в строке
+  ///
+  /// In ru, this message translates to:
+  /// **'{counted} из {expected}'**
+  String opsCountOf(int counted, int expected);
+
+  /// Пояснение итога ревизии
+  ///
+  /// In ru, this message translates to:
+  /// **'Остатки выровняются по пересчёту. Суммы — по цене продажи.'**
+  String get opsCountConfirmHint;
+
+  /// Вернуться к ревизии
+  ///
+  /// In ru, this message translates to:
+  /// **'Считать дальше'**
+  String get opsCountKeepGoing;
 }
 
 class _AppLocalizationsDelegate
