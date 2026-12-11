@@ -343,7 +343,7 @@ abstract class AppLocalizations {
   /// Заголовок экрана входа
   ///
   /// In ru, this message translates to:
-  /// **'Вход'**
+  /// **'Вход по номеру'**
   String get signInTitle;
 
   /// Подпись поля номера телефона
@@ -355,7 +355,7 @@ abstract class AppLocalizations {
   /// Пример номера в пустом поле
   ///
   /// In ru, this message translates to:
-  /// **'0555 123 456'**
+  /// **'555 12 34 56'**
   String get signInPhoneHint;
 
   /// Кнопка: отправить SMS с кодом
@@ -363,12 +363,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Получить код'**
   String get signInRequestCode;
-
-  /// Подсказка на шаге ввода кода
-  ///
-  /// In ru, this message translates to:
-  /// **'Код отправлен на {phone}'**
-  String signInCodeSent(String phone);
 
   /// Подпись поля кода
   ///
@@ -381,12 +375,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Войти'**
   String get signInSubmit;
-
-  /// Кнопка: вернуться к вводу номера
-  ///
-  /// In ru, this message translates to:
-  /// **'Изменить номер'**
-  String get signInChangePhone;
 
   /// Ошибка: номер не введён
   ///
@@ -562,41 +550,17 @@ abstract class AppLocalizations {
   /// **'Ваш магазин'**
   String get onboardingTitle;
 
-  /// Подзаголовок онбординга
-  ///
-  /// In ru, this message translates to:
-  /// **'Пара полей, и можно работать'**
-  String get onboardingSubtitle;
-
-  /// Поле имени владельца
-  ///
-  /// In ru, this message translates to:
-  /// **'Ваше имя'**
-  String get onboardingOwnerName;
-
   /// Поле названия магазина
   ///
   /// In ru, this message translates to:
-  /// **'Название магазина'**
+  /// **'Название на витрине'**
   String get onboardingShopName;
 
   /// Пример названия магазина
   ///
   /// In ru, this message translates to:
-  /// **'Мобильный мир'**
+  /// **'Smart Point'**
   String get onboardingShopNameHint;
-
-  /// Подпись выбора ниши
-  ///
-  /// In ru, this message translates to:
-  /// **'Чем торгуете'**
-  String get onboardingNiche;
-
-  /// Недоступная пока ниша
-  ///
-  /// In ru, this message translates to:
-  /// **'{niche} — скоро'**
-  String onboardingNicheSoon(String niche);
 
   /// Ниша: техника
   ///
@@ -625,32 +589,14 @@ abstract class AppLocalizations {
   /// Поле названия точки
   ///
   /// In ru, this message translates to:
-  /// **'Первая точка'**
+  /// **'Название точки'**
   String get onboardingLocationName;
 
   /// Пример точки
   ///
   /// In ru, this message translates to:
-  /// **'ЦУМ, 2 этаж, место 45'**
+  /// **'Дордой, контейнер 12'**
   String get onboardingLocationNameHint;
-
-  /// Поле адреса точки
-  ///
-  /// In ru, this message translates to:
-  /// **'Адрес (необязательно)'**
-  String get onboardingLocationAddress;
-
-  /// Кнопка создания магазина
-  ///
-  /// In ru, this message translates to:
-  /// **'Создать магазин'**
-  String get onboardingCreate;
-
-  /// Кнопка во время создания
-  ///
-  /// In ru, this message translates to:
-  /// **'Создаём магазин'**
-  String get onboardingCreating;
 
   /// Ошибка: нет названия магазина
   ///
@@ -4671,6 +4617,168 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Возврат'**
   String get unitEventReturned;
+
+  /// Подзаголовок входа
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришлём код в SMS. Пароль не нужен — ни вам, ни продавцам.'**
+  String get signInSubtitle;
+
+  /// Слово-знак рядом с логотипом
+  ///
+  /// In ru, this message translates to:
+  /// **'ordo'**
+  String get signInWordmark;
+
+  /// Подсказка под клетками кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Код вставится сам из SMS'**
+  String get signInCodeAutofill;
+
+  /// Таймер до повторной отправки кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё раз через {time}'**
+  String signInResendIn(String time);
+
+  /// Повторная отправка кода
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить ещё раз'**
+  String get signInResend;
+
+  /// Согласие с условиями
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажимая «Войти», вы принимаете условия и политику данных'**
+  String get signInTerms;
+
+  /// Ошибка: код не полный
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите все 6 цифр'**
+  String get signInErrorCodeIncomplete;
+
+  /// Назад на шаг
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get onboardingBack;
+
+  /// Номер шага
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {step} из {total}'**
+  String onboardingStepOf(int step, int total);
+
+  /// Заголовок выбора ниши
+  ///
+  /// In ru, this message translates to:
+  /// **'Что вы продаёте?'**
+  String get onboardingNicheTitle;
+
+  /// Пояснение выбора ниши
+  ///
+  /// In ru, this message translates to:
+  /// **'От этого зависят поля товара и касса. Поменять можно потом.'**
+  String get onboardingNicheSubtitle;
+
+  /// Значок недоступной ниши
+  ///
+  /// In ru, this message translates to:
+  /// **'Скоро'**
+  String get onboardingNicheSoon;
+
+  /// Пояснение ниши техники
+  ///
+  /// In ru, this message translates to:
+  /// **'Учёт по IMEI, trade-in, гарантия, рассрочка'**
+  String get nicheElectronicsHint;
+
+  /// Пояснение ниши одежды
+  ///
+  /// In ru, this message translates to:
+  /// **'Размеры, цвета, сезонность'**
+  String get nicheClothingHint;
+
+  /// Пояснение ниши рынка
+  ///
+  /// In ru, this message translates to:
+  /// **'Опт и розница, долги поставщиков'**
+  String get nicheMarketHint;
+
+  /// Пояснение ниши продуктов
+  ///
+  /// In ru, this message translates to:
+  /// **'Сроки годности, весовой товар'**
+  String get nicheGroceryHint;
+
+  /// Переход к следующему шагу
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше'**
+  String get onboardingNext;
+
+  /// Подпись выбора места
+  ///
+  /// In ru, this message translates to:
+  /// **'Где находится'**
+  String get onboardingPlace;
+
+  /// Чип ЦУМ
+  ///
+  /// In ru, this message translates to:
+  /// **'ЦУМ'**
+  String get onboardingPlaceTsum;
+
+  /// Чип Old Bishkek
+  ///
+  /// In ru, this message translates to:
+  /// **'Old Bishkek'**
+  String get onboardingPlaceOldBishkek;
+
+  /// Чип другого места
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get onboardingPlaceOther;
+
+  /// Поле этажа и бутика
+  ///
+  /// In ru, this message translates to:
+  /// **'Этаж и бутик'**
+  String get onboardingSpot;
+
+  /// Пример этажа и бутика
+  ///
+  /// In ru, this message translates to:
+  /// **'3 этаж, бутик 314'**
+  String get onboardingSpotHint;
+
+  /// Подсказка под этажом
+  ///
+  /// In ru, this message translates to:
+  /// **'По этому адресу покупатели найдут вас на схеме этажа в Market'**
+  String get onboardingSpotHelper;
+
+  /// Подсказка о приглашении продавца
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавца пригласите в разделе «Люди»: он войдёт по номеру и сразу увидит кассу. Закупочные цены и прибыль ему не видны.'**
+  String get onboardingInviteLater;
+
+  /// Создать магазин и открыть кассу
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть кассу'**
+  String get onboardingOpenCashier;
+
+  /// Создать магазин и открыть приход
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала принять товар'**
+  String get onboardingReceiveFirst;
 }
 
 class _AppLocalizationsDelegate

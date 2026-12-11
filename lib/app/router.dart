@@ -7,6 +7,7 @@ import 'package:ordo/app/env.dart';
 import 'package:ordo/app/more_screen.dart';
 import 'package:ordo/app/people_screen.dart';
 import 'package:ordo/app/placeholder_screen.dart';
+import 'package:ordo/app/shop_start_launcher.dart';
 import 'package:ordo/design_system/showcase/components_showcase_screen.dart';
 import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/catalog/catalog.dart';
@@ -125,9 +126,13 @@ GoRouter appRouter(Ref ref) {
               JoinScreen(onBack: () => context.go(AppRoutes.onboarding)),
         ),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => AppShell(
-            shell: shell,
-            onNewSale: () => context.push(AppRoutes.cashier),
+          builder: (context, state, shell) => ShopStartLauncher(
+            cashierPath: AppRoutes.cashier,
+            receiptPath: AppRoutes.receipt,
+            child: AppShell(
+              shell: shell,
+              onNewSale: () => context.push(AppRoutes.cashier),
+            ),
           ),
           branches: [
             StatefulShellBranch(

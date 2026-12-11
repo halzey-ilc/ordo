@@ -154,30 +154,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get signInTitle => 'Вход';
+  String get signInTitle => 'Вход по номеру';
 
   @override
   String get signInPhoneLabel => 'Номер телефона';
 
   @override
-  String get signInPhoneHint => '0555 123 456';
+  String get signInPhoneHint => '555 12 34 56';
 
   @override
   String get signInRequestCode => 'Получить код';
-
-  @override
-  String signInCodeSent(String phone) {
-    return 'Код отправлен на $phone';
-  }
 
   @override
   String get signInCodeLabel => 'Код из SMS';
 
   @override
   String get signInSubmit => 'Войти';
-
-  @override
-  String get signInChangePhone => 'Изменить номер';
 
   @override
   String get signInErrorPhoneEmpty => 'Введите номер';
@@ -285,24 +277,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingTitle => 'Ваш магазин';
 
   @override
-  String get onboardingSubtitle => 'Пара полей, и можно работать';
+  String get onboardingShopName => 'Название на витрине';
 
   @override
-  String get onboardingOwnerName => 'Ваше имя';
-
-  @override
-  String get onboardingShopName => 'Название магазина';
-
-  @override
-  String get onboardingShopNameHint => 'Мобильный мир';
-
-  @override
-  String get onboardingNiche => 'Чем торгуете';
-
-  @override
-  String onboardingNicheSoon(String niche) {
-    return '$niche — скоро';
-  }
+  String get onboardingShopNameHint => 'Smart Point';
 
   @override
   String get nicheElectronics => 'Техника и аксессуары';
@@ -317,19 +295,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nicheGrocery => 'Продукты';
 
   @override
-  String get onboardingLocationName => 'Первая точка';
+  String get onboardingLocationName => 'Название точки';
 
   @override
-  String get onboardingLocationNameHint => 'ЦУМ, 2 этаж, место 45';
-
-  @override
-  String get onboardingLocationAddress => 'Адрес (необязательно)';
-
-  @override
-  String get onboardingCreate => 'Создать магазин';
-
-  @override
-  String get onboardingCreating => 'Создаём магазин';
+  String get onboardingLocationNameHint => 'Дордой, контейнер 12';
 
   @override
   String get onboardingErrorShopName => 'Введите название магазина';
@@ -2602,4 +2571,95 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unitEventReturned => 'Возврат';
+
+  @override
+  String get signInSubtitle =>
+      'Пришлём код в SMS. Пароль не нужен — ни вам, ни продавцам.';
+
+  @override
+  String get signInWordmark => 'ordo';
+
+  @override
+  String get signInCodeAutofill => 'Код вставится сам из SMS';
+
+  @override
+  String signInResendIn(String time) {
+    return 'Ещё раз через $time';
+  }
+
+  @override
+  String get signInResend => 'Отправить ещё раз';
+
+  @override
+  String get signInTerms =>
+      'Нажимая «Войти», вы принимаете условия и политику данных';
+
+  @override
+  String get signInErrorCodeIncomplete => 'Введите все 6 цифр';
+
+  @override
+  String get onboardingBack => 'Назад';
+
+  @override
+  String onboardingStepOf(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get onboardingNicheTitle => 'Что вы продаёте?';
+
+  @override
+  String get onboardingNicheSubtitle =>
+      'От этого зависят поля товара и касса. Поменять можно потом.';
+
+  @override
+  String get onboardingNicheSoon => 'Скоро';
+
+  @override
+  String get nicheElectronicsHint =>
+      'Учёт по IMEI, trade-in, гарантия, рассрочка';
+
+  @override
+  String get nicheClothingHint => 'Размеры, цвета, сезонность';
+
+  @override
+  String get nicheMarketHint => 'Опт и розница, долги поставщиков';
+
+  @override
+  String get nicheGroceryHint => 'Сроки годности, весовой товар';
+
+  @override
+  String get onboardingNext => 'Дальше';
+
+  @override
+  String get onboardingPlace => 'Где находится';
+
+  @override
+  String get onboardingPlaceTsum => 'ЦУМ';
+
+  @override
+  String get onboardingPlaceOldBishkek => 'Old Bishkek';
+
+  @override
+  String get onboardingPlaceOther => 'Другое';
+
+  @override
+  String get onboardingSpot => 'Этаж и бутик';
+
+  @override
+  String get onboardingSpotHint => '3 этаж, бутик 314';
+
+  @override
+  String get onboardingSpotHelper =>
+      'По этому адресу покупатели найдут вас на схеме этажа в Market';
+
+  @override
+  String get onboardingInviteLater =>
+      'Продавца пригласите в разделе «Люди»: он войдёт по номеру и сразу увидит кассу. Закупочные цены и прибыль ему не видны.';
+
+  @override
+  String get onboardingOpenCashier => 'Открыть кассу';
+
+  @override
+  String get onboardingReceiveFirst => 'Сначала принять товар';
 }

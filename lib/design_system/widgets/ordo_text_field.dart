@@ -22,6 +22,9 @@ class OrdoTextField extends StatelessWidget {
     this.onSubmitted,
     this.autofocus = false,
     this.enabled = true,
+    this.prefixText,
+    this.autofillHints,
+    this.large = false,
     super.key,
   });
 
@@ -42,6 +45,15 @@ class OrdoTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
   final bool enabled;
+
+  /// Неизменяемое начало значения, например код страны `+996`.
+  final String? prefixText;
+
+  /// Подсказки системе автозаполнения: телефон, код из SMS.
+  final Iterable<String>? autofillHints;
+
+  /// Крупный полужирный текст: номер телефона на экране входа.
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +77,18 @@ class OrdoTextField extends StatelessWidget {
           onSubmitted: onSubmitted,
           autofocus: autofocus,
           enabled: enabled,
-          style: OrdoTypography.body,
+          autofillHints: autofillHints,
+          style: large ? OrdoTypography.title2 : OrdoTypography.body,
           decoration: InputDecoration(
+            prefixText: prefixText == null ? null : '$prefixText  ',
+            prefixStyle: (large ? OrdoTypography.title2 : OrdoTypography.body)
+                .copyWith(color: OrdoColors.muted),
             hintText: hint,
             errorText: errorText,
             helperText: helperText,
+            // Подсказки и ошибки переносятся, а не обрезаются многоточием.
+            helperMaxLines: 3,
+            errorMaxLines: 3,
           ),
         ),
       ],

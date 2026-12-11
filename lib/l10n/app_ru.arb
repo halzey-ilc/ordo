@@ -202,7 +202,7 @@
     }
   },
 
-  "signInTitle": "Вход",
+  "signInTitle": "Вход по номеру",
   "@signInTitle": {
     "description": "Заголовок экрана входа"
   },
@@ -210,23 +210,13 @@
   "@signInPhoneLabel": {
     "description": "Подпись поля номера телефона"
   },
-  "signInPhoneHint": "0555 123 456",
+  "signInPhoneHint": "555 12 34 56",
   "@signInPhoneHint": {
     "description": "Пример номера в пустом поле"
   },
   "signInRequestCode": "Получить код",
   "@signInRequestCode": {
     "description": "Кнопка: отправить SMS с кодом"
-  },
-  "signInCodeSent": "Код отправлен на {phone}",
-  "@signInCodeSent": {
-    "description": "Подсказка на шаге ввода кода",
-    "placeholders": {
-      "phone": {
-        "type": "String",
-        "example": "+996 555 123 456"
-      }
-    }
   },
   "signInCodeLabel": "Код из SMS",
   "@signInCodeLabel": {
@@ -235,10 +225,6 @@
   "signInSubmit": "Войти",
   "@signInSubmit": {
     "description": "Кнопка: проверить код и войти"
-  },
-  "signInChangePhone": "Изменить номер",
-  "@signInChangePhone": {
-    "description": "Кнопка: вернуться к вводу номера"
   },
   "signInErrorPhoneEmpty": "Введите номер",
   "@signInErrorPhoneEmpty": {
@@ -366,21 +352,10 @@
 
   "onboardingTitle": "Ваш магазин",
   "@onboardingTitle": {"description": "Заголовок онбординга"},
-  "onboardingSubtitle": "Пара полей, и можно работать",
-  "@onboardingSubtitle": {"description": "Подзаголовок онбординга"},
-  "onboardingOwnerName": "Ваше имя",
-  "@onboardingOwnerName": {"description": "Поле имени владельца"},
-  "onboardingShopName": "Название магазина",
+  "onboardingShopName": "Название на витрине",
   "@onboardingShopName": {"description": "Поле названия магазина"},
-  "onboardingShopNameHint": "Мобильный мир",
+  "onboardingShopNameHint": "Smart Point",
   "@onboardingShopNameHint": {"description": "Пример названия магазина"},
-  "onboardingNiche": "Чем торгуете",
-  "@onboardingNiche": {"description": "Подпись выбора ниши"},
-  "onboardingNicheSoon": "{niche} — скоро",
-  "@onboardingNicheSoon": {
-    "description": "Недоступная пока ниша",
-    "placeholders": {"niche": {"type": "String", "example": "Одежда"}}
-  },
   "nicheElectronics": "Техника и аксессуары",
   "@nicheElectronics": {"description": "Ниша: техника"},
   "nicheClothing": "Одежда",
@@ -389,16 +364,10 @@
   "@nicheMarket": {"description": "Ниша: рынок"},
   "nicheGrocery": "Продукты",
   "@nicheGrocery": {"description": "Ниша: продукты"},
-  "onboardingLocationName": "Первая точка",
+  "onboardingLocationName": "Название точки",
   "@onboardingLocationName": {"description": "Поле названия точки"},
-  "onboardingLocationNameHint": "ЦУМ, 2 этаж, место 45",
+  "onboardingLocationNameHint": "Дордой, контейнер 12",
   "@onboardingLocationNameHint": {"description": "Пример точки"},
-  "onboardingLocationAddress": "Адрес (необязательно)",
-  "@onboardingLocationAddress": {"description": "Поле адреса точки"},
-  "onboardingCreate": "Создать магазин",
-  "@onboardingCreate": {"description": "Кнопка создания магазина"},
-  "onboardingCreating": "Создаём магазин",
-  "@onboardingCreating": {"description": "Кнопка во время создания"},
   "onboardingErrorShopName": "Введите название магазина",
   "@onboardingErrorShopName": {"description": "Ошибка: нет названия магазина"},
   "onboardingErrorLocationName": "Введите название точки",
@@ -1744,5 +1713,59 @@
   "unitEventSold": "Продан",
   "@unitEventSold": {"description":"unitEventSold"},
   "unitEventReturned": "Возврат",
-  "@unitEventReturned": {"description":"unitEventReturned"}
+  "@unitEventReturned": {"description":"unitEventReturned"},
+  "signInSubtitle": "Пришлём код в SMS. Пароль не нужен — ни вам, ни продавцам.",
+  "@signInSubtitle": {"description": "Подзаголовок входа"},
+  "signInWordmark": "ordo",
+  "@signInWordmark": {"description": "Слово-знак рядом с логотипом"},
+  "signInCodeAutofill": "Код вставится сам из SMS",
+  "@signInCodeAutofill": {"description": "Подсказка под клетками кода"},
+  "signInResendIn": "Ещё раз через {time}",
+  "@signInResendIn": {"description": "Таймер до повторной отправки кода", "placeholders": {"time": {"type": "String", "example": "0:42"}}},
+  "signInResend": "Отправить ещё раз",
+  "@signInResend": {"description": "Повторная отправка кода"},
+  "signInTerms": "Нажимая «Войти», вы принимаете условия и политику данных",
+  "@signInTerms": {"description": "Согласие с условиями"},
+  "signInErrorCodeIncomplete": "Введите все 6 цифр",
+  "@signInErrorCodeIncomplete": {"description": "Ошибка: код не полный"},
+  "onboardingBack": "Назад",
+  "@onboardingBack": {"description": "Назад на шаг"},
+  "onboardingStepOf": "Шаг {step} из {total}",
+  "@onboardingStepOf": {"description": "Номер шага", "placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}},
+  "onboardingNicheTitle": "Что вы продаёте?",
+  "@onboardingNicheTitle": {"description": "Заголовок выбора ниши"},
+  "onboardingNicheSubtitle": "От этого зависят поля товара и касса. Поменять можно потом.",
+  "@onboardingNicheSubtitle": {"description": "Пояснение выбора ниши"},
+  "onboardingNicheSoon": "Скоро",
+  "@onboardingNicheSoon": {"description": "Значок недоступной ниши"},
+  "nicheElectronicsHint": "Учёт по IMEI, trade-in, гарантия, рассрочка",
+  "@nicheElectronicsHint": {"description": "Пояснение ниши техники"},
+  "nicheClothingHint": "Размеры, цвета, сезонность",
+  "@nicheClothingHint": {"description": "Пояснение ниши одежды"},
+  "nicheMarketHint": "Опт и розница, долги поставщиков",
+  "@nicheMarketHint": {"description": "Пояснение ниши рынка"},
+  "nicheGroceryHint": "Сроки годности, весовой товар",
+  "@nicheGroceryHint": {"description": "Пояснение ниши продуктов"},
+  "onboardingNext": "Дальше",
+  "@onboardingNext": {"description": "Переход к следующему шагу"},
+  "onboardingPlace": "Где находится",
+  "@onboardingPlace": {"description": "Подпись выбора места"},
+  "onboardingPlaceTsum": "ЦУМ",
+  "@onboardingPlaceTsum": {"description": "Чип ЦУМ"},
+  "onboardingPlaceOldBishkek": "Old Bishkek",
+  "@onboardingPlaceOldBishkek": {"description": "Чип Old Bishkek"},
+  "onboardingPlaceOther": "Другое",
+  "@onboardingPlaceOther": {"description": "Чип другого места"},
+  "onboardingSpot": "Этаж и бутик",
+  "@onboardingSpot": {"description": "Поле этажа и бутика"},
+  "onboardingSpotHint": "3 этаж, бутик 314",
+  "@onboardingSpotHint": {"description": "Пример этажа и бутика"},
+  "onboardingSpotHelper": "По этому адресу покупатели найдут вас на схеме этажа в Market",
+  "@onboardingSpotHelper": {"description": "Подсказка под этажом"},
+  "onboardingInviteLater": "Продавца пригласите в разделе «Люди»: он войдёт по номеру и сразу увидит кассу. Закупочные цены и прибыль ему не видны.",
+  "@onboardingInviteLater": {"description": "Подсказка о приглашении продавца"},
+  "onboardingOpenCashier": "Открыть кассу",
+  "@onboardingOpenCashier": {"description": "Создать магазин и открыть кассу"},
+  "onboardingReceiveFirst": "Сначала принять товар",
+  "@onboardingReceiveFirst": {"description": "Создать магазин и открыть приход"}
 }

@@ -8,18 +8,21 @@ part of 'onboarding_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Создание магазина. После успеха экран сам не уходит: маршрутизатор
-/// увидит членство, когда оно придёт синхронизацией.
+/// Регистрация магазина: ниша, затем магазин и точка. После успеха экран
+/// сам не уходит: маршрутизатор увидит членство, когда оно придёт
+/// синхронизацией, а [shopStartRequestProvider] подскажет, что открыть первым.
 
 @ProviderFor(OnboardingViewModel)
 final onboardingViewModelProvider = OnboardingViewModelProvider._();
 
-/// Создание магазина. После успеха экран сам не уходит: маршрутизатор
-/// увидит членство, когда оно придёт синхронизацией.
+/// Регистрация магазина: ниша, затем магазин и точка. После успеха экран
+/// сам не уходит: маршрутизатор увидит членство, когда оно придёт
+/// синхронизацией, а [shopStartRequestProvider] подскажет, что открыть первым.
 final class OnboardingViewModelProvider
     extends $NotifierProvider<OnboardingViewModel, OnboardingState> {
-  /// Создание магазина. После успеха экран сам не уходит: маршрутизатор
-  /// увидит членство, когда оно придёт синхронизацией.
+  /// Регистрация магазина: ниша, затем магазин и точка. После успеха экран
+  /// сам не уходит: маршрутизатор увидит членство, когда оно придёт
+  /// синхронизацией, а [shopStartRequestProvider] подскажет, что открыть первым.
   OnboardingViewModelProvider._()
     : super(
         from: null,
@@ -48,10 +51,11 @@ final class OnboardingViewModelProvider
 }
 
 String _$onboardingViewModelHash() =>
-    r'19e3aad0926b222c143cca3b486bb8c88625a01f';
+    r'168e85645f7d18cc4ae814d6412e9fc2de4065a1';
 
-/// Создание магазина. После успеха экран сам не уходит: маршрутизатор
-/// увидит членство, когда оно придёт синхронизацией.
+/// Регистрация магазина: ниша, затем магазин и точка. После успеха экран
+/// сам не уходит: маршрутизатор увидит членство, когда оно придёт
+/// синхронизацией, а [shopStartRequestProvider] подскажет, что открыть первым.
 
 abstract class _$OnboardingViewModel extends $Notifier<OnboardingState> {
   OnboardingState build();

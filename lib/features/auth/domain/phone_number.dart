@@ -11,7 +11,9 @@ final class PhoneNumber {
   const new _(this.e164);
 
   static const countryCode = '996';
-  static const _nationalLength = 9;
+
+  /// Цифр после кода страны.
+  static const nationalLength = 9;
 
   /// `+996555000001`.
   final String e164;
@@ -28,7 +30,7 @@ final class PhoneNumber {
     final national = switch (body.length) {
       12 when body.startsWith(countryCode) => body.substring(3),
       10 when body.startsWith('0') => body.substring(1),
-      _nationalLength => body,
+      nationalLength => body,
       _ => null,
     };
     if (national == null) return Err(PhoneNumberInvalid(input));
