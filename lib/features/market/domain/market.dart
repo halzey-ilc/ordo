@@ -170,9 +170,11 @@ final class MarketOrder {
     this.completedAt,
     this.warrantyMonths,
     this.imei,
+    this.orgId,
   });
 
   factory fromRow(Map<String, Object?> row) => MarketOrder(
+    orgId: row['org_id'] as String?,
     id: row['id']! as String,
     status: OrderStatus.fromCode(row['status'] as String?),
     code: row['code'] as String? ?? '',
@@ -201,6 +203,9 @@ final class MarketOrder {
   final String variantName;
   final int? warrantyMonths;
   final String? imei;
+
+  /// Магазин брони: написать ему. `null` — старый сервер без поля.
+  final String? orgId;
 
   String get title =>
       variantName.isEmpty ? productName : '$productName · $variantName';

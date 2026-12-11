@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/market/data/market_providers.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_cards.dart';
@@ -110,6 +111,19 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                   leading: ShopAvatar(name: order.shopName),
                   title: order.shopName,
                   subtitle: order.locationAddress ?? order.locationName,
+                  trailing: switch (order.orgId) {
+                    final org? => OrdoButton.small(
+                      label: l10n.marketWrite,
+                      onPressed: () => openShopChat(
+                        context,
+                        ref,
+                        orgId: org,
+                        shopName: order.shopName,
+                        orderId: order.id,
+                      ),
+                    ),
+                    null => null,
+                  },
                 ),
                 if (order.status.isOpen)
                   OrdoRow(

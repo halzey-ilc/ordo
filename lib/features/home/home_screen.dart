@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/app/space_sheet.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/home/alerts_screen.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/stock/stock.dart';
@@ -106,6 +107,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ref,
                           onSpace: widget.onSpace,
                         ),
+                      ),
+                    ),
+                  ),
+                  OrdoCircleButton(
+                    icon: Icons.chat_bubble_outline,
+                    semanticLabel: l10n.chatTitle,
+                    badge: switch (ref.watch(chatUnreadProvider)) {
+                      0 => null,
+                      final n => OrdoCounter(n),
+                    },
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ChatsScreen(backLabel: l10n.navToday),
                       ),
                     ),
                   ),

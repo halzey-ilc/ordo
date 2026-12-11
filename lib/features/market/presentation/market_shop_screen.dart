@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_cards.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
@@ -39,6 +40,14 @@ class MarketShopScreen extends ConsumerWidget {
                 const SizedBox(width: OrdoSpacing.md),
                 Expanded(child: Text(name, style: OrdoTypography.title1)),
               ],
+            ),
+            const SizedBox(height: OrdoSpacing.md),
+            OrdoButton(
+              label: l10n.marketWrite,
+              icon: Icons.chat_bubble_outline,
+              variant: OrdoButtonVariant.tonal,
+              onPressed: () =>
+                  openShopChat(context, ref, orgId: orgId, shopName: name),
             ),
             ...switch (result) {
               AsyncData(:final value) => _content(l10n, value),

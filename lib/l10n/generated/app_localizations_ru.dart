@@ -2953,9 +2953,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get orderPayTitle => 'Оплата при получении';
 
   @override
-  String get marketCheckPhone => 'Проверить телефон';
-
-  @override
   String get marketMineEmptyHint => 'Здесь появятся брони, гарантии и покупки';
 
   @override
@@ -2973,4 +2970,149 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get marketHistory => 'Покупки';
+
+  @override
+  String get chatTitle => 'Сообщения';
+
+  @override
+  String get chatBack => 'Назад';
+
+  @override
+  String get chatNew => 'Новый чат';
+
+  @override
+  String get chatFilterAll => 'Все';
+
+  @override
+  String get chatFilterClients => 'Клиенты';
+
+  @override
+  String get chatFilterTeam => 'Команда';
+
+  @override
+  String get chatEmpty => 'Пока нет переписки';
+
+  @override
+  String get chatEmptyHint =>
+      'Напишите коллеге или дождитесь покупателя из Market';
+
+  @override
+  String get chatEmptyBuyerHint =>
+      'Напишите магазину со страницы магазина или брони';
+
+  @override
+  String get chatClientsNote =>
+      'Клиенты пишут вам из Ordo Market. Их номер виден только после покупки.';
+
+  @override
+  String get chatBuyer => 'Покупатель';
+
+  @override
+  String get chatGroup => 'Группа';
+
+  @override
+  String get chatNoName => 'Без имени';
+
+  @override
+  String get chatShopReplies => 'Магазин ответит здесь';
+
+  @override
+  String get chatFromMarket => 'Пишет из Market';
+
+  @override
+  String chatMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count участников',
+      few: '$count участника',
+      one: '$count участник',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatColleague => 'Коллега';
+
+  @override
+  String get chatYesterday => 'вчера';
+
+  @override
+  String chatYou(String text) {
+    return 'Вы: $text';
+  }
+
+  @override
+  String get chatMarketBadge => 'Market';
+
+  @override
+  String get chatErrorOffline =>
+      'Нет связи. Попробуйте, когда появится интернет';
+
+  @override
+  String get chatErrorNotAllowed => 'Нет доступа к этому чату';
+
+  @override
+  String get chatErrorOther => 'Не получилось. Попробуйте ещё раз';
+
+  @override
+  String get chatNoMessages => 'Напишите первое сообщение';
+
+  @override
+  String get chatMessageHint => 'Сообщение';
+
+  @override
+  String get chatSend => 'Отправить';
+
+  @override
+  String get chatDirect => 'Личный';
+
+  @override
+  String get chatGroupName => 'Название группы';
+
+  @override
+  String get chatGroupNameHint => 'Например, Смена ЦУМ';
+
+  @override
+  String get chatMyTeam => 'Моя команда';
+
+  @override
+  String get chatNoContacts => 'В команде пока никого';
+
+  @override
+  String get chatNoContactsHint => 'Пригласите продавца в «Люди»';
+
+  @override
+  String get chatNoClientsInGroups =>
+      'Клиентов в группы добавить нельзя — они пишут вам лично из Ordo Market.';
+
+  @override
+  String chatCreateGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человек',
+      few: '$count человека',
+      one: '$count человек',
+    );
+    return 'Создать группу · $_temp0';
+  }
+
+  @override
+  String get chatRoleOwner => 'владелец';
+
+  @override
+  String get chatRoleAdmin => 'администратор';
+
+  @override
+  String get chatRoleSeller => 'продавец';
+
+  @override
+  String get marketWrite => 'Написать';
+
+  @override
+  String get marketChatsHint => 'Переписка с магазинами';
+
+  @override
+  String get marketMore => 'Ещё';
 }

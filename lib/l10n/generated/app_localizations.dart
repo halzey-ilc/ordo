@@ -5164,12 +5164,6 @@ abstract class AppLocalizations {
   /// **'Оплата при получении'**
   String get orderPayTitle;
 
-  /// Раздел паспорта вещи
-  ///
-  /// In ru, this message translates to:
-  /// **'Проверить телефон'**
-  String get marketCheckPhone;
-
   /// Пустые «Мои»
   ///
   /// In ru, this message translates to:
@@ -5199,6 +5193,246 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Покупки'**
   String get marketHistory;
+
+  /// Заголовок списка чатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщения'**
+  String get chatTitle;
+
+  /// Назад из чатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get chatBack;
+
+  /// Новый чат
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый чат'**
+  String get chatNew;
+
+  /// Фильтр чатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get chatFilterAll;
+
+  /// Фильтр чатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиенты'**
+  String get chatFilterClients;
+
+  /// Фильтр чатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Команда'**
+  String get chatFilterTeam;
+
+  /// Пустой список чатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет переписки'**
+  String get chatEmpty;
+
+  /// Подсказка пустых чатов
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите коллеге или дождитесь покупателя из Market'**
+  String get chatEmptyHint;
+
+  /// Подсказка покупателю
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите магазину со страницы магазина или брони'**
+  String get chatEmptyBuyerHint;
+
+  /// Пояснение про клиентов
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиенты пишут вам из Ordo Market. Их номер виден только после покупки.'**
+  String get chatClientsNote;
+
+  /// Покупатель без имени
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупатель'**
+  String get chatBuyer;
+
+  /// Группа
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа'**
+  String get chatGroup;
+
+  /// Участник без имени
+  ///
+  /// In ru, this message translates to:
+  /// **'Без имени'**
+  String get chatNoName;
+
+  /// Подзаголовок у покупателя
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин ответит здесь'**
+  String get chatShopReplies;
+
+  /// Подзаголовок клиента
+  ///
+  /// In ru, this message translates to:
+  /// **'Пишет из Market'**
+  String get chatFromMarket;
+
+  /// Участники группы
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} участник} few{{count} участника} other{{count} участников}}'**
+  String chatMembers(int count);
+
+  /// Подзаголовок личного чата
+  ///
+  /// In ru, this message translates to:
+  /// **'Коллега'**
+  String get chatColleague;
+
+  /// Вчера
+  ///
+  /// In ru, this message translates to:
+  /// **'вчера'**
+  String get chatYesterday;
+
+  /// Своё последнее сообщение
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы: {text}'**
+  String chatYou(String text);
+
+  /// Бейдж клиента
+  ///
+  /// In ru, this message translates to:
+  /// **'Market'**
+  String get chatMarketBadge;
+
+  /// Ошибка сети
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Попробуйте, когда появится интернет'**
+  String get chatErrorOffline;
+
+  /// Нет прав
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к этому чату'**
+  String get chatErrorNotAllowed;
+
+  /// Другая ошибка
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получилось. Попробуйте ещё раз'**
+  String get chatErrorOther;
+
+  /// Пустая переписка
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите первое сообщение'**
+  String get chatNoMessages;
+
+  /// Поле сообщения
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение'**
+  String get chatMessageHint;
+
+  /// Кнопка отправки
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get chatSend;
+
+  /// Режим нового чата
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный'**
+  String get chatDirect;
+
+  /// Поле названия
+  ///
+  /// In ru, this message translates to:
+  /// **'Название группы'**
+  String get chatGroupName;
+
+  /// Пример названия
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Смена ЦУМ'**
+  String get chatGroupNameHint;
+
+  /// Раздел контактов
+  ///
+  /// In ru, this message translates to:
+  /// **'Моя команда'**
+  String get chatMyTeam;
+
+  /// Нет коллег
+  ///
+  /// In ru, this message translates to:
+  /// **'В команде пока никого'**
+  String get chatNoContacts;
+
+  /// Подсказка без коллег
+  ///
+  /// In ru, this message translates to:
+  /// **'Пригласите продавца в «Люди»'**
+  String get chatNoContactsHint;
+
+  /// Пояснение про группы
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиентов в группы добавить нельзя — они пишут вам лично из Ordo Market.'**
+  String get chatNoClientsInGroups;
+
+  /// Кнопка группы
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать группу · {count, plural, one{{count} человек} few{{count} человека} other{{count} человек}}'**
+  String chatCreateGroup(int count);
+
+  /// Роль
+  ///
+  /// In ru, this message translates to:
+  /// **'владелец'**
+  String get chatRoleOwner;
+
+  /// Роль
+  ///
+  /// In ru, this message translates to:
+  /// **'администратор'**
+  String get chatRoleAdmin;
+
+  /// Роль
+  ///
+  /// In ru, this message translates to:
+  /// **'продавец'**
+  String get chatRoleSeller;
+
+  /// Написать магазину
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать'**
+  String get marketWrite;
+
+  /// Строка сообщений в «Мои»
+  ///
+  /// In ru, this message translates to:
+  /// **'Переписка с магазинами'**
+  String get marketChatsHint;
+
+  /// Раздел в «Мои»
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё'**
+  String get marketMore;
 }
 
 class _AppLocalizationsDelegate

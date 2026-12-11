@@ -96,6 +96,7 @@ final class MarketRepository {
           productName: offer.productName,
           variantName: offer.variantName,
           warrantyMonths: offer.warrantyMonths,
+          orgId: offer.orgId,
         ),
       ),
       Err(:final failure) => Err(failure),

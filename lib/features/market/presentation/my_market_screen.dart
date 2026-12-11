@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_cards.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
@@ -51,10 +52,28 @@ class MyMarketScreen extends ConsumerWidget {
                   ),
                 ],
               },
-              OrdoSectionHeader(l10n.marketCheckPhone),
+              OrdoSectionHeader(l10n.marketMore),
               OrdoGroup(
                 margin: EdgeInsets.zero,
                 children: [
+                  OrdoRow(
+                    leading: const OrdoIconTile(Icons.chat_bubble_outline),
+                    title: l10n.chatTitle,
+                    subtitle: l10n.marketChatsHint,
+                    trailing: switch (ref.watch(chatUnreadProvider)) {
+                      0 => null,
+                      final n => OrdoCounter(n, accent: true),
+                    },
+                    chevron: true,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ChatsScreen(
+                          backLabel: l10n.marketMine,
+                          canCreate: false,
+                        ),
+                      ),
+                    ),
+                  ),
                   OrdoRow(
                     leading: const OrdoIconTile(Icons.fact_check_outlined),
                     title: l10n.passportTitle,

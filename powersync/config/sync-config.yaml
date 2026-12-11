@@ -62,6 +62,17 @@ streams:
           JOIN memberships ON membership_locations.membership_id = memberships.id
         WHERE memberships.user_id = auth.user_id()
 
+  # Чаты, где пользователь участник: переписка доступна без сети, новые
+  # сообщения приходят потоком. Участников назначает сервер (0019_chats.sql).
+  chats:
+    auto_subscribe: true
+    with:
+      my_chats: SELECT chat_id FROM chat_members WHERE user_id = auth.user_id()
+    queries:
+      - SELECT * FROM chats WHERE id IN my_chats
+      - SELECT * FROM chat_members WHERE chat_id IN my_chats
+      - SELECT * FROM chat_messages WHERE chat_id IN my_chats
+
   # Команда и тревоги: только владельцу и администраторам.
   team:
     auto_subscribe: true

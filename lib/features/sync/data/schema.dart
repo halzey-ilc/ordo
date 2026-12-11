@@ -437,6 +437,49 @@ const ordoSchema = Schema([
       Index('transfer', [IndexedColumn('transfer_id')]),
     ],
   ),
+  // Чаты (0019_chats.sql). Сообщения пишутся локально и уходят документом.
+  Table('chats', [
+    Column.text('kind'),
+    Column.text('title'),
+    Column.text('org_id'),
+    Column.text('buyer_id'),
+    Column.text('order_id'),
+    Column.text('created_by'),
+    Column.text('created_at'),
+    Column.text('last_message_at'),
+    Column.text('last_message'),
+    Column.text('last_sender_id'),
+  ]),
+  Table(
+    'chat_members',
+    [
+      Column.text('chat_id'),
+      Column.text('user_id'),
+      Column.text('display_name'),
+      Column.integer('is_buyer'),
+      Column.text('last_read_at'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('chat', [IndexedColumn('chat_id')]),
+      Index('user', [IndexedColumn('user_id')]),
+    ],
+  ),
+  Table(
+    'chat_messages',
+    [
+      Column.text('chat_id'),
+      Column.text('sender_id'),
+      Column.text('body'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('chat_time', [
+        IndexedColumn('chat_id'),
+        IndexedColumn('created_at'),
+      ]),
+    ],
+  ),
   Table('alerts', [
     Column.text('org_id'),
     Column.text('kind'),
