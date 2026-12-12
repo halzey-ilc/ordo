@@ -49,6 +49,8 @@ streams:
       - SELECT * FROM custom_fields WHERE org_id IN member_orgs
       - SELECT * FROM contacts WHERE org_id IN member_orgs
       - SELECT * FROM fx_rates WHERE org_id IN member_orgs
+      # Пути к фото телефонов; сами файлы качаются, когда их открывают.
+      - SELECT * FROM unit_photos WHERE org_id IN member_orgs
 
   # Свой профиль, свои членства и настройки уведомлений.
   me:
@@ -57,6 +59,11 @@ streams:
       - SELECT * FROM profiles WHERE id = auth.user_id()
       - SELECT * FROM memberships WHERE user_id = auth.user_id()
       - SELECT * FROM notification_settings WHERE user_id = auth.user_id()
+      # Продавец видит только свои штрафы (0022_fines.sql).
+      - |
+        SELECT fines.* FROM fines
+          JOIN memberships ON fines.membership_id = memberships.id
+        WHERE memberships.user_id = auth.user_id() AND memberships.is_active = 1
       - |
         SELECT membership_locations.* FROM membership_locations
           JOIN memberships ON membership_locations.membership_id = memberships.id
@@ -87,6 +94,7 @@ streams:
           JOIN memberships ON profiles.id = memberships.user_id
         WHERE memberships.org_id IN manager_orgs
       - SELECT * FROM alerts WHERE org_id IN manager_orgs AND resolved_at IS NULL
+      - SELECT * FROM fines WHERE org_id IN manager_orgs
       # Долги магазинам по сделкам группы этажа («Мы должны» в «Деньгах»).
       - SELECT * FROM interstore_deals WHERE buyer_org_id IN manager_orgs AND status = 'open'
 
@@ -155,13 +163,11 @@ streams:
       - SELECT * FROM refunds WHERE org_id IN manager_orgs
       - SELECT * FROM refund_lines WHERE org_id IN manager_orgs
       - SELECT * FROM trade_ins WHERE org_id IN manager_orgs
-      - SELECT * FROM debts WHERE status = 'open' AND org_id IN manager_orgs
-      - |
-        SELECT * FROM debt_payments WHERE debt_id IN (
-          SELECT id FROM debts WHERE status = 'open' AND org_id IN manager_orgs)
-      - |
-        SELECT * FROM installment_schedule WHERE debt_id IN (
-          SELECT id FROM debts WHERE status = 'open' AND org_id IN manager_orgs)
+      # Руководителю — и закрытые долги: иначе последний платёж, который долг
+      # погасил, пропадал бы из «Денег».
+      - SELECT * FROM debts WHERE org_id IN manager_orgs
+      - SELECT * FROM debt_payments WHERE org_id IN manager_orgs
+      - SELECT * FROM installment_schedule WHERE org_id IN manager_orgs
       - SELECT * FROM receipts WHERE status = 'draft' AND org_id IN manager_orgs
       - |
         SELECT * FROM receipt_lines WHERE receipt_id IN (

@@ -3,6 +3,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(16);
 
+-- В локальной базе могут быть живые чаты: тест начинает с пустых, откат их вернёт.
+delete from public.interstore_deals;
+delete from public.chats;
+
 -- Владелец 001 и продавец 002 — один магазин, 003 — покупатель без магазина.
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "10000000-0000-0000-0000-000000000001", "role": "authenticated"}';
