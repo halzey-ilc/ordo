@@ -12,7 +12,7 @@ import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/sales/data/sale_providers.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/shift.dart';
-import 'package:ordo/features/sales/presentation/cashier_screen.dart';
+import 'package:ordo/features/sales/presentation/cashier_actions.dart';
 import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
 import 'package:ordo/features/sales/presentation/close_shift_screen.dart';
 import 'package:ordo/features/sales/presentation/shift_view_model.dart';
@@ -119,7 +119,7 @@ Future<void> addExpenseFlow(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final location = ref.read(currentLocationProvider);
   if (location == null) return;
-  final picked = await showModalBottomSheet<(ExpenseCategory, Money, String)>(
+  final picked = await showOrdoSheet<(ExpenseCategory, Money, String)>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -240,7 +240,7 @@ class ShiftCard extends ConsumerWidget {
         children: [
           OrdoRow(
             leading: const OrdoIconTile(
-              Icons.lock_clock_outlined,
+              OrdoIcons.lockClockOutlined,
               color: OrdoColors.offline,
             ),
             title: l10n.shiftClosed,
@@ -271,7 +271,10 @@ class ShiftCard extends ConsumerWidget {
       margin: EdgeInsets.zero,
       children: [
         OrdoRow(
-          leading: const OrdoIconTile(Icons.person, color: OrdoColors.success),
+          leading: const OrdoIconTile(
+            OrdoIcons.person,
+            color: OrdoColors.success,
+          ),
           title: l10n.shiftOpenSince(time),
           emphasized: true,
           subtitle: '${l10n.homeChecks} ${summary?.checks ?? 0}',
@@ -361,7 +364,7 @@ class SalesHistoryScreen extends ConsumerWidget {
       body: sales.isEmpty
           ? Center(
               child: OrdoEmptyState(
-                icon: Icons.receipt_long_outlined,
+                icon: OrdoIcons.receiptLongOutlined,
                 title: l10n.salesHistoryEmpty,
               ),
             )
@@ -571,7 +574,7 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
                                               _refund[line.id]! - 1,
                                         )
                                       : null,
-                                  icon: const Icon(Icons.remove),
+                                  icon: const Icon(OrdoIcons.remove),
                                 ),
                               Checkbox(
                                 value: (_refund[line.id] ?? 0) > 0,
@@ -643,61 +646,6 @@ class _SaleDetailsScreenState extends ConsumerState<SaleDetailsScreen> {
                 ),
               ),
             ),
-    );
-  }
-}
-
-/// Расходы за месяц.
-class ExpensesScreen extends ConsumerWidget {
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final expenses = ref.watch(recentExpensesProvider).value ?? const [];
-    final total = Money.sum(expenses.map((e) => e.amount), Currency.kgs);
-    final dates = MaterialLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: OrdoColors.background,
-      appBar: AppBar(
-        backgroundColor: OrdoColors.background,
-        title: Text(l10n.expensesTitle, style: OrdoTypography.title),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: OrdoColors.accent,
-        foregroundColor: OrdoColors.graphite,
-        onPressed: () => addExpenseFlow(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.expenseAdd),
-      ),
-      body: OrdoLazyList(
-        padding: const EdgeInsets.all(OrdoSpacing.screen),
-        header: [
-          _Line(l10n.expensesMonth, total.format()),
-          const SizedBox(height: OrdoSpacing.sm),
-        ],
-        itemCount: expenses.length,
-        itemBuilder: (_, i) {
-          final e = expenses[i];
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              expenseLabel(l10n, e.category),
-              style: OrdoTypography.label,
-            ),
-            subtitle: Text(
-              [
-                dates.formatMediumDate(e.spentAt.toLocal()),
-                ?e.note,
-              ].join(' · '),
-            ),
-            trailing: Text(
-              e.amount.format(),
-              style: OrdoTypography.amountSmall,
-            ),
-          );
-        },
-      ),
     );
   }
 }

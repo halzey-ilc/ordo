@@ -43,7 +43,7 @@ class OrdoSegmentedControl<T> extends StatelessWidget {
       padding: const EdgeInsets.all(_inset),
       decoration: const BoxDecoration(
         color: OrdoColors.surfaceSunken,
-        borderRadius: OrdoRadii.smAll,
+        borderRadius: OrdoRadii.pillAll,
       ),
       child: Stack(
         children: [
@@ -59,7 +59,7 @@ class OrdoSegmentedControl<T> extends StatelessWidget {
                   child: const DecoratedBox(
                     decoration: BoxDecoration(
                       color: OrdoColors.surface,
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                      borderRadius: OrdoRadii.pillAll,
                       boxShadow: OrdoShadows.thumb,
                     ),
                   ),

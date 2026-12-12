@@ -1,14 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
+import 'package:ordo/design_system/tokens/gradients.dart';
 import 'package:ordo/design_system/tokens/motion.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
+import 'package:ordo/design_system/tokens/shadows.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
+import 'package:ordo/design_system/widgets/ordo_shine.dart';
 import 'package:ordo/design_system/widgets/pressable.dart';
 
 /// Вид кнопки.
 enum OrdoButtonVariant {
-  /// Главное действие экрана: шафран с «рогом». Одна на экран.
+  /// Главное действие экрана: шафран со свечением. Одна на экран.
   accent,
 
   /// Обычное тёмное действие: бирюза, белый текст. «Позвонить».
@@ -43,6 +46,7 @@ class OrdoButton extends StatelessWidget {
     this.icon,
     this.expand = true,
     this.loading = false,
+    this.shine = false,
     super.key,
   });
 
@@ -55,7 +59,8 @@ class OrdoButton extends StatelessWidget {
     this.size = OrdoButtonSize.regular,
     super.key,
   }) : variant = OrdoButtonVariant.plain,
-       loading = false;
+       loading = false,
+       shine = false;
 
   /// Малая кнопка в строке: «Позвонить», «Напомнить».
   const new small({
@@ -63,10 +68,11 @@ class OrdoButton extends StatelessWidget {
     required this.onPressed,
     this.variant = OrdoButtonVariant.tonal,
     this.icon,
+    this.loading = false,
     super.key,
   }) : size = OrdoButtonSize.small,
        expand = false,
-       loading = false;
+       shine = false;
 
   final String label;
 
@@ -85,10 +91,14 @@ class OrdoButton extends StatelessWidget {
   /// Действие выполняется: вместо подписи крутится индикатор, нажать нельзя.
   final bool loading;
 
+  /// По кнопке пробегает блик. Только там, где решается покупка: блик на
+  /// каждом экране перестают замечать.
+  final bool shine;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
-    final (background, foreground) = _colors();
+    final (background, gradient, foreground) = _colors();
     final small = size == OrdoButtonSize.small;
     final height = small ? OrdoSizes.controlSmall : OrdoSizes.control;
     final style = (small ? OrdoTypography.label : OrdoTypography.head).copyWith(
@@ -108,18 +118,14 @@ class OrdoButton extends StatelessWidget {
                 const SizedBox(width: OrdoSpacing.sm),
               ],
               Flexible(
-                child: Text(
-                  label,
-                  style: style,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+                // Сумму на кнопке нельзя обрезать: лучше чуть мельче.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, style: style, maxLines: 1),
                 ),
               ),
             ],
           );
-    final radius = variant == OrdoButtonVariant.accent
-        ? OrdoRadii.horn(height / 2)
-        : BorderRadius.circular(height / 2);
     return Semantics(
       label: loading ? label : null,
       child: Pressable(
@@ -127,31 +133,54 @@ class OrdoButton extends StatelessWidget {
         child: AnimatedOpacity(
           opacity: onPressed == null ? 0.38 : 1,
           duration: OrdoMotion.of(context, OrdoMotion.fast),
-          child: AnimatedContainer(
-            duration: OrdoMotion.of(context, OrdoMotion.fast),
-            curve: OrdoMotion.curve,
-            height: height,
-            constraints: BoxConstraints(minWidth: height),
-            padding: EdgeInsets.symmetric(
-              horizontal: small ? 18 : OrdoSpacing.xl,
+          child: OrdoShine(
+            active: shine && enabled,
+            child: AnimatedContainer(
+              duration: OrdoMotion.of(context, OrdoMotion.fast),
+              curve: OrdoMotion.curve,
+              height: height,
+              constraints: BoxConstraints(minWidth: height),
+              padding: EdgeInsets.symmetric(
+                horizontal: small ? 18 : OrdoSpacing.xl,
+              ),
+              decoration: BoxDecoration(
+                color: background,
+                gradient: gradient,
+                borderRadius: OrdoRadii.pillAll,
+                boxShadow: variant == OrdoButtonVariant.accent && enabled
+                    ? OrdoShadows.accent
+                    : null,
+              ),
+              child: Center(widthFactor: expand ? null : 1, child: content),
             ),
-            decoration: BoxDecoration(color: background, borderRadius: radius),
-            child: Center(widthFactor: expand ? null : 1, child: content),
           ),
         ),
       ),
     );
   }
 
-  (Color, Color) _colors() => switch (variant) {
-    OrdoButtonVariant.accent => (OrdoColors.accent, OrdoColors.graphite),
-    OrdoButtonVariant.primary => (OrdoColors.primary, OrdoColors.onGraphite),
+  (Color?, Gradient?, Color) _colors() => switch (variant) {
+    OrdoButtonVariant.accent => (
+      null,
+      OrdoGradients.accent,
+      OrdoColors.graphite,
+    ),
+    OrdoButtonVariant.primary => (
+      null,
+      OrdoGradients.primary,
+      OrdoColors.onGraphite,
+    ),
     OrdoButtonVariant.tonal => (
       OrdoColors.primaryContainer,
+      null,
       OrdoColors.primary,
     ),
-    OrdoButtonVariant.plain => (OrdoColors.surface, OrdoColors.primary),
-    OrdoButtonVariant.danger => (OrdoColors.dangerContainer, OrdoColors.danger),
+    OrdoButtonVariant.plain => (OrdoColors.surface, null, OrdoColors.primary),
+    OrdoButtonVariant.danger => (
+      OrdoColors.dangerContainer,
+      null,
+      OrdoColors.danger,
+    ),
   };
 }
 

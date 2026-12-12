@@ -52,8 +52,8 @@ class CountSummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(OrdoSpacing.xlg),
       decoration: const BoxDecoration(
-        color: OrdoColors.primary,
-        borderRadius: OrdoRadii.heroAll,
+        gradient: OrdoGradients.primary,
+        borderRadius: OrdoRadii.xlAll,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,10 +164,13 @@ class CountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (icon, color) = switch (item.status) {
-      CountStatus.pending => (Icons.radio_button_unchecked, OrdoColors.border),
-      CountStatus.short => (Icons.remove, OrdoColors.warning),
-      CountStatus.matched => (Icons.check, OrdoColors.success),
-      CountStatus.extra => (Icons.add, OrdoColors.warning),
+      CountStatus.pending => (
+        OrdoIcons.radioButtonUnchecked,
+        OrdoColors.border,
+      ),
+      CountStatus.short => (OrdoIcons.remove, OrdoColors.warning),
+      CountStatus.matched => (OrdoIcons.check, OrdoColors.success),
+      CountStatus.extra => (OrdoIcons.add, OrdoColors.warning),
     };
     const radius = Radius.circular(OrdoRadii.lg);
     final imei = item.imei;
@@ -216,7 +219,7 @@ class CountRow extends StatelessWidget {
 /// `true` — провести.
 Future<bool> showCountConfirm(BuildContext context, CountResult result) async {
   final l10n = AppLocalizations.of(context);
-  final ok = await showModalBottomSheet<bool>(
+  final ok = await showOrdoSheet<bool>(
     context: context,
     backgroundColor: OrdoColors.background,
     shape: const RoundedRectangleBorder(borderRadius: OrdoRadii.sheetTop),

@@ -116,7 +116,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> {
       opsToast(context, l10n.opsNoUnits);
       return;
     }
-    final unit = await showModalBottomSheet<MoveItem>(
+    final unit = await showOrdoSheet<MoveItem>(
       context: context,
       backgroundColor: OrdoColors.background,
       shape: const RoundedRectangleBorder(borderRadius: OrdoRadii.sheetTop),
@@ -130,7 +130,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> {
               children: [
                 for (final u in free)
                   OrdoRow(
-                    leading: const OrdoIconTile(Icons.smartphone),
+                    leading: const OrdoIconTile(OrdoIcons.smartphone),
                     title: u.imei ?? '',
                     subtitle: u.variant.title,
                     onTap: () => Navigator.of(context).pop(u),
@@ -240,7 +240,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> {
             children: [
               OrdoButton(
                 label: l10n.opsScan,
-                icon: Icons.qr_code_scanner,
+                icon: OrdoIcons.qrCodeScanner,
                 variant: OrdoButtonVariant.tonal,
                 onPressed: () =>
                     showOpsScanner(context, onCode: _onCode, count: _units),
@@ -248,7 +248,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> {
               const SizedBox(height: OrdoSpacing.sm),
               OrdoButton(
                 label: l10n.opsPick,
-                icon: Icons.search,
+                icon: OrdoIcons.search,
                 variant: OrdoButtonVariant.plain,
                 onPressed: _pick,
               ),
@@ -274,8 +274,8 @@ class _MoveScreenState extends ConsumerState<MoveScreen> {
                           key: ValueKey(item.key),
                           leading: OrdoIconTile(
                             item.isUnit
-                                ? Icons.smartphone
-                                : Icons.inventory_2_outlined,
+                                ? OrdoIcons.smartphone
+                                : OrdoIcons.inventory2Outlined,
                           ),
                           title: item.variant.title,
                           subtitle: item.imei == null

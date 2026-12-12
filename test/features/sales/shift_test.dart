@@ -133,6 +133,8 @@ void main() {
     );
     expect(closed.valueOrNull, _som(5700));
     expect(await shifts.watchOpenShift('l1').first, isNull);
+    final since = DateTime.utc(2026, 12, 4);
+    expect(await shifts.watchLastCheck('l1', since).first, isFalse);
 
     final again =
         (await shifts.watchSales(from: DateTime.utc(2026, 12, 5)).first).single;
@@ -288,6 +290,8 @@ void main() {
     await shifts.openShift(location, _som(5000));
     final shift = (await shifts.watchOpenShift('l1').first)!;
 
+    final since = DateTime.utc(2026, 12, 4);
+    expect(await shifts.watchLastCheck('l1', since).first, isNull);
     await shifts.closeShift(
       shift,
       _som(5000),
@@ -295,6 +299,7 @@ void main() {
       note: 'лишнее',
     );
 
+    expect(await shifts.watchLastCheck('l1', since).first, isTrue);
     final doc = (await documents()).last;
     expect(doc['kind'], 'shift_close');
     expect(doc.containsKey('reason'), isFalse);

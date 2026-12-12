@@ -1,21 +1,37 @@
 import 'package:flutter/widgets.dart';
 
-/// Цвета Ordo, система F: бирюза «Көк» и шафран из варианта E, тёмное
-/// «табло» Ordo Торг из варианта A. Любой цвет в интерфейсе берётся отсюда,
+/// Пара цветов пузыря и цвет подписи на нём.
+enum OrdoBubbleTone {
+  teal(Color(0xFF16665E), Color(0xFF0B4A45), Color(0xFFFFFFFF)),
+  saffron(Color(0xFFFFD35C), Color(0xFFF2A900), Color(0xFF1F1700)),
+  mint(Color(0xFFB9F0D6), Color(0xFF7FD3AE), Color(0xFF0C2B22)),
+  coral(Color(0xFFFFB59E), Color(0xFFF58A6B), Color(0xFF35110A)),
+  sky(Color(0xFFBFD9F2), Color(0xFF8DB6DE), Color(0xFF0E2438)),
+  sand(Color(0xFFE6DFCF), Color(0xFFC9BEA5), Color(0xFF2C2617));
+
+  new(this.light, this.base, this.text);
+
+  final Color light;
+  final Color base;
+  final Color text;
+}
+
+/// Цвета Ordo: тёплый светлый фон, бирюза «Көк», шафран, тёмное «табло»
+/// Ordo Торг и ночной экран помощника. Любой цвет в интерфейсе берётся отсюда,
 /// «магических» значений в виджетах нет.
 ///
 /// Пары «текст на фоне» проверяются тестом на контраст не ниже 4,5:1
 /// (`test/design_system/tokens/colors_test.dart`). Добавляя новую пару,
 /// добавьте её и в тест.
 abstract final class OrdoColors {
-  /// Фон экранов: холодный светлый, под бирюзу.
-  static const background = Color(0xFFF1F4F3);
+  /// Фон экранов: тёплый светлый, белые карточки на нём читаются без теней.
+  static const background = Color(0xFFF4F3EF);
 
   /// Поверхность групп, карточек и полей.
   static const surface = Color(0xFFFFFFFF);
 
   /// Утопленная поверхность: трек переключателя, кнопка микрофона.
-  static const surfaceSunken = Color(0xFFEEF3F1);
+  static const surfaceSunken = Color(0xFFECEAE4);
 
   /// Основной текст и почти чёрные элементы.
   static const graphite = Color(0xFF111917);
@@ -31,7 +47,13 @@ abstract final class OrdoColors {
   static const primaryPressed = Color(0xFF083A36);
 
   /// Светлая бирюза: тональная кнопка, выбранная вкладка, аватар.
-  static const primaryContainer = Color(0xFFE3EDEB);
+  static const primaryContainer = Color(0xFFE1EEEA);
+
+  /// Приглушённая бирюза: вторая точка на полосе остатков. Не для текста.
+  static const primarySoft = Color(0xFF9FC9BF);
+
+  /// Верх бирюзового перехода на кнопках и плитах.
+  static const primaryLight = Color(0xFF16665E);
 
   /// Вторичный текст на бирюзовой плите.
   static const onPrimaryMuted = Color(0xFFCFE3E0);
@@ -40,11 +62,15 @@ abstract final class OrdoColors {
   /// никогда не цвет текста на белом (контраст около 1,8:1).
   static const accent = Color(0xFFF6B40E);
 
+  /// Края шафранового перехода главной кнопки.
+  static const accentTop = Color(0xFFFFC93C);
+  static const accentBottom = Color(0xFFF2A900);
+
   /// Шафран при нажатии.
   static const accentPressed = Color(0xFFDDA109);
 
   /// Второстепенный текст: подписи, подсказки.
-  static const muted = Color(0xFF5E6B69);
+  static const muted = Color(0xFF5C6461);
 
   /// Второстепенный текст на тёмном экране.
   static const mutedOnDark = Color(0xFF9DB0AD);
@@ -53,7 +79,10 @@ abstract final class OrdoColors {
   static const onGraphite = Color(0xFFFFFFFF);
 
   /// Тонкие границы и разделители. Не для текста.
-  static const border = Color(0xFFD5DDDB);
+  static const border = Color(0xFFDEDCD4);
+
+  /// Стрелка «дальше» в строке.
+  static const chevron = Color(0xFFB8B7B0);
 
   /// Успех: продажа проведена, касса сходится.
   static const success = Color(0xFF1E7A4C);
@@ -81,6 +110,41 @@ abstract final class OrdoColors {
   static const dangerOnDark = Color(0xFFFF8A7E);
 
   /// Прозрачный: фон второстепенной кнопки.
+  /// Цвета аватаров. На каждом белый текст читается (контраст от 4.5:1).
+  static const avatars = [
+    Color(0xFF0B6E63),
+    Color(0xFFA85509),
+    Color(0xFF5B4BB7),
+    Color(0xFF1F6FB2),
+    Color(0xFFB23A48),
+    Color(0xFF9C2F7A),
+    Color(0xFF2F7A3D),
+  ];
+
+  /// Счета в «Деньгах»: наличные, МБанк, О!Деньги, карта.
+  static const accountCash = Color(0xFF2F7A3D);
+  static const accountMbank = Color(0xFF0B8A70);
+  static const accountOdengi = Color(0xFFC2267B);
+  static const accountCard = Color(0xFF2A62B8);
+
+  /// Фон переписки и свой пузырь.
+  static const chatBackground = Color(0xFFE6EDE7);
+
+  /// Фон, на котором показывают товар.
+  static const stage = Color(0xFFD3DAD7);
+  static const chatDots = Color(0xFFD3DED7);
+  static const chatMine = Color(0xFFD5F0DE);
+
+  /// Плитки «Прикрепить»: у каждого действия свой цвет, чтобы находить его
+  /// взглядом, а не читать подписи.
+  static const tileBlue = Color(0xFFE5F0FF);
+  static const onTileBlue = Color(0xFF2A62B8);
+  static const tileViolet = Color(0xFFEFEAFB);
+  static const onTileViolet = Color(0xFF5B4FD1);
+
+  /// Пустая отметка поверх фото: видна и на светлом, и на тёмном снимке.
+  static const photoCheck = Color(0x2E000000);
+
   static const transparent = Color(0x00000000);
 
   /// Полупрозрачная белая подложка на камере: кнопки и переключатели
@@ -103,4 +167,28 @@ abstract final class OrdoColors {
   static const torgSignal = Color(0xFFFFB000);
   static const torgSuccess = Color(0xFF4ADE80);
   static const torgDanger = Color(0xFFFF6B5E);
+
+  /// Товар в центре арены: тёмная бронза и светлый контур.
+  static const torgCore = Color(0xFF3A3214);
+  static const torgCoreDeep = Color(0xFF14110A);
+  static const torgCoreLine = Color(0xFFFFD36A);
+
+  /// Кружки магазинов на арене: на каждом читается тёмная подпись.
+  static const torgShops = [
+    Color(0xFF9FE8C4),
+    Color(0xFFC9D8FF),
+    Color(0xFFFFD9C2),
+    Color(0xFFE3D3FF),
+    Color(0xFFD9E3DF),
+  ];
+
+  // Помощник: ночной экран с живой сферой.
+
+  static const assistantTop = Color(0xFF15302B);
+  static const assistantBase = Color(0xFF0A1311);
+  static const assistantSurface = Color(0xFF1B2925);
+  static const assistantMuted = Color(0xFFB4C4BF);
+  static const assistantMint = Color(0xFF9FE8C4);
+  static const assistantDeep = Color(0xFF16867A);
+  static const assistantLine = Color(0x1AFFFFFF);
 }

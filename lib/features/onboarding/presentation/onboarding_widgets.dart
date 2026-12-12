@@ -26,7 +26,7 @@ class OnboardingStepHeader extends StatelessWidget {
               if (onBack != null)
                 TextButton.icon(
                   onPressed: onBack,
-                  icon: const Icon(Icons.chevron_left, size: OrdoSizes.icon),
+                  icon: const Icon(OrdoIcons.chevronLeft, size: OrdoSizes.icon),
                   label: Text(l10n.onboardingBack),
                 ),
               const Spacer(),
@@ -151,7 +151,7 @@ class NicheCard extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
-                    Icons.check,
+                    OrdoIcons.check,
                     size: OrdoSpacing.lg,
                     color: OrdoColors.onGraphite,
                   ),

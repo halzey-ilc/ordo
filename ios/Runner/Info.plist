@@ -4,8 +4,14 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера сканирует штрихкоды и читает IMEI с наклеек.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Микрофон нужен для голосовых, видео-кружков и команд помощнику.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Помощник понимает команды голосом.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Фото товара можно выбрать из галереи.</string>
+	<string>Последние фото показываем, чтобы приложить их к сообщению или товару.</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

@@ -34,7 +34,7 @@ class FloorPinned extends StatelessWidget {
       child: Row(
         children: [
           const Icon(
-            Icons.push_pin_outlined,
+            OrdoIcons.pushPinOutlined,
             size: 18,
             color: OrdoColors.primary,
           ),
@@ -101,7 +101,7 @@ class OfferCard extends StatelessWidget {
             const SizedBox(height: OrdoSpacing.sm),
             Row(
               children: [
-                const OrdoIconTile(Icons.smartphone_outlined),
+                const OrdoIconTile(OrdoIcons.smartphoneOutlined),
                 const SizedBox(width: OrdoSpacing.md),
                 Expanded(
                   child: Column(

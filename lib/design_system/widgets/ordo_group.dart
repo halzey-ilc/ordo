@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
+import 'package:ordo/design_system/tokens/gradients.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
@@ -76,6 +77,51 @@ class OrdoGroup extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+    );
+  }
+}
+
+/// Строка длинной группы внутри ленивого списка: выглядит как часть
+/// [OrdoGroup], но строится только видимая. Десятки строк — [OrdoGroup],
+/// сотни и тысячи — `ListView.builder` с этой обёрткой.
+class OrdoGroupItem extends StatelessWidget {
+  const new({
+    required this.index,
+    required this.count,
+    required this.child,
+    super.key,
+  });
+
+  final int index;
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = Radius.circular(OrdoRadii.lg);
+    final last = index == count - 1;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
+      decoration: BoxDecoration(
+        color: OrdoColors.surface,
+        borderRadius: BorderRadius.vertical(
+          top: index == 0 ? radius : Radius.zero,
+          bottom: last ? radius : Radius.zero,
+        ),
+      ),
+      child: last
+          ? child
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                child,
+                Container(
+                  height: 0.5,
+                  margin: const EdgeInsets.only(left: OrdoSpacing.lg),
+                  color: OrdoColors.border,
+                ),
+              ],
+            ),
     );
   }
 }
@@ -202,7 +248,7 @@ class _ChevronPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFB8C2C0)
+      ..color = OrdoColors.chevron
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
@@ -247,20 +293,45 @@ class OrdoIconTile extends StatelessWidget {
 
 /// Круглый аватар с инициалами: «ЭА».
 class OrdoAvatar extends StatelessWidget {
-  const new(this.name, {this.size = 40, this.accent = false, super.key});
+  const new(
+    this.name, {
+    this.size = 40,
+    this.accent = false,
+    this.colorful = false,
+    this.self = false,
+    this.image,
+    super.key,
+  });
+
+  /// Фото человека; пока его нет — инициалы.
+  final ImageProvider? image;
+
+  /// Вошедший человек: бирюзовый.
+  final bool self;
 
   /// Полное имя: берутся первые буквы двух слов.
   final String name;
 
   final double size;
 
+  /// Свой цвет у каждого имени: в длинном списке человека узнают по цвету.
+  final bool colorful;
+
   /// Шафрановый — для себя, например продавец на смене в кассе.
   final bool accent;
+
+  /// Своя свёртка, а не hashCode: цвет не меняется между запусками.
+  static Color colorOf(String name) =>
+      OrdoColors.avatars[name.codeUnits.fold(
+            7,
+            (a, b) => (a * 31 + b) & 0xFFFFFF,
+          ) %
+          OrdoColors.avatars.length];
 
   static String initials(String name) {
     final parts = name
         .trim()
-        .split(RegExp(r'\s+'))
+        .split(RegExp(r'[\s()«»"]+'))
         .where((p) => p.isNotEmpty)
         .take(2);
     final letters = parts.map((p) => p.characters.first.toUpperCase()).join();
@@ -273,14 +344,30 @@ class OrdoAvatar extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: accent ? OrdoColors.accent : OrdoColors.primaryContainer,
+      gradient: colorful && !accent
+          ? OrdoGradients.avatar(colorOf(name))
+          : null,
+      color: accent
+          ? OrdoColors.accent
+          : colorful
+          ? null
+          : self
+          ? OrdoColors.primary
+          : OrdoColors.primaryContainer,
+      image: image == null
+          ? null
+          : DecorationImage(image: image!, fit: BoxFit.cover),
       shape: BoxShape.circle,
     ),
     child: ExcludeSemantics(
       child: Text(
-        initials(name),
+        image == null ? initials(name) : '',
         style: OrdoTypography.label.copyWith(
-          color: accent ? OrdoColors.graphite : OrdoColors.primary,
+          color: accent
+              ? OrdoColors.graphite
+              : colorful || self
+              ? OrdoColors.onGraphite
+              : OrdoColors.primary,
           fontSize: size * 0.375,
         ),
       ),

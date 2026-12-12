@@ -4,6 +4,8 @@ import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/catalog/data/catalog_providers.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
+import 'package:ordo/features/catalog/domain/product_stock.dart';
+import 'package:ordo/features/catalog/domain/stock_pace.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'catalog_view_model.g.dart';
@@ -52,32 +54,85 @@ class CatalogFilterState extends _$CatalogFilterState {
   void setStock(StockFilter stock) => state = state.copyWith(stock: stock);
 }
 
-/// Список товаров. Источник — локальная база, поэтому список обновляется
-/// сам и при синхронизации, и при правке товара офлайн.
+/// Весь каталог. Источник — локальная база, поэтому список обновляется сам
+/// и при синхронизации, и при правке товара офлайн.
 @riverpod
-Stream<List<CatalogProduct>> catalogProducts(Ref ref) {
+Stream<List<CatalogProduct>> catalogAll(Ref ref) =>
+    ref.watch(catalogRepositoryProvider).watchProducts();
+
+/// Товары под текущим фильтром. Фильтруем в памяти: на 10 000 товаров это
+/// миллисекунды, а запрос к базе на каждую букву — треть секунды.
+@riverpod
+AsyncValue<List<CatalogProduct>> catalogProducts(Ref ref) {
   final filter = ref.watch(catalogFilterStateProvider);
+  final words = CatalogProduct.searchWords(filter.query);
+  final now = DateTime.now();
   return ref
-      .watch(catalogRepositoryProvider)
-      .watchProducts(categoryId: filter.categoryId, query: filter.query)
-      .map((items) {
-        final now = DateTime.now();
-        return [
+      .watch(catalogAllProvider)
+      .whenData(
+        (items) => [
           for (final p in items)
-            if (switch (filter.stock) {
-              StockFilter.all => true,
-              StockFilter.inStock => !p.isOut,
-              StockFilter.low => p.isLow || p.isOut,
-              StockFilter.stale => p.isStale(now),
-              StockFilter.tradeIn => p.tradeInCount > 0,
-            })
+            if ((filter.categoryId == null ||
+                    p.categoryId == filter.categoryId) &&
+                p.matches(words) &&
+                filter.stock.has(p, now))
               p,
-        ];
-      });
+        ],
+      );
+}
+
+/// Где лежит открытый товар.
+@riverpod
+Stream<ProductStock> productStock(Ref ref, String id) =>
+    ref.watch(catalogRepositoryProvider).watchProductStock(id);
+
+/// Темп продаж и остатки по точкам.
+@riverpod
+Stream<StockPace> stockPace(Ref ref) =>
+    ref.watch(catalogRepositoryProvider).watchStockPace();
+
+/// Что делать с запасом товара. Ищем по названию: отчёт о продажах сводит
+/// строки чеков, и id товара в нём нет. `null` — товара в каталоге нет или
+/// его берут слишком редко для прогноза.
+@riverpod
+StockAdvice? stockAdvice(Ref ref, String productName) {
+  final pace = ref.watch(stockPaceProvider).value;
+  final product = ref
+      .watch(catalogAllProvider)
+      .value
+      ?.where((p) => p.name == productName)
+      .firstOrNull;
+  if (pace == null || product == null) return null;
+  return pace.advice(product);
+}
+
+/// Сколько товаров под каждым фильтром: числа на чипах склада.
+@riverpod
+Map<StockFilter, int> stockFilterCounts(Ref ref) {
+  final items = ref.watch(catalogAllProvider).value ?? const [];
+  final now = DateTime.now();
+  return {
+    for (final f in StockFilter.values)
+      f: items.where((p) => f.has(p, now)).length,
+  };
 }
 
 /// Быстрый фильтр по остаткам на экране «Товары».
-enum StockFilter { all, inStock, low, stale, tradeIn }
+enum StockFilter {
+  all,
+  low,
+  stale,
+  tradeIn,
+  inStock;
+
+  bool has(CatalogProduct p, DateTime now) => switch (this) {
+    StockFilter.all => true,
+    StockFilter.inStock => !p.isOut,
+    StockFilter.low => p.isLow || p.isOut,
+    StockFilter.stale => p.isStale(now),
+    StockFilter.tradeIn => p.tradeInCount > 0,
+  };
+}
 
 @riverpod
 Stream<List<Category>> catalogCategories(Ref ref) =>

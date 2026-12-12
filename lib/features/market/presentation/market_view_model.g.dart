@@ -479,3 +479,327 @@ final class MarketSettingsFamily extends $Family
   @override
   String toString() => r'marketSettingsProvider';
 }
+
+@ProviderFor(shopHours)
+final shopHoursProvider = ShopHoursProvider._();
+
+final class ShopHoursProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, ShopHours>>,
+          Map<String, ShopHours>,
+          FutureOr<Map<String, ShopHours>>
+        >
+    with
+        $FutureModifier<Map<String, ShopHours>>,
+        $FutureProvider<Map<String, ShopHours>> {
+  ShopHoursProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shopHoursProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shopHoursHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, ShopHours>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, ShopHours>> create(Ref ref) {
+    return shopHours(ref);
+  }
+}
+
+String _$shopHoursHash() => r'dc12d699e20256a4b7d525d4a3c54f33b940d464';
+
+@ProviderFor(shopContact)
+final shopContactProvider = ShopContactFamily._();
+
+final class ShopContactProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ShopContact>,
+          ShopContact,
+          FutureOr<ShopContact>
+        >
+    with $FutureModifier<ShopContact>, $FutureProvider<ShopContact> {
+  ShopContactProvider._({
+    required ShopContactFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'shopContactProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$shopContactHash();
+
+  @override
+  String toString() {
+    return r'shopContactProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ShopContact> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ShopContact> create(Ref ref) {
+    final argument = this.argument as String;
+    return shopContact(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ShopContactProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$shopContactHash() => r'bc609a83ca8439e51aaee42ba85cecadca2907d8';
+
+final class ShopContactFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ShopContact>, String> {
+  ShopContactFamily._()
+    : super(
+        retry: null,
+        name: r'shopContactProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ShopContactProvider call(String orgId) =>
+      ShopContactProvider._(argument: orgId, from: this);
+
+  @override
+  String toString() => r'shopContactProvider';
+}
+
+/// Телефон покупателя по его брони: сервер отдаёт номер вместе с бронью.
+
+@ProviderFor(orderPhone)
+final orderPhoneProvider = OrderPhoneFamily._();
+
+/// Телефон покупателя по его брони: сервер отдаёт номер вместе с бронью.
+
+final class OrderPhoneProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, FutureOr<String?>>
+    with $FutureModifier<String?>, $FutureProvider<String?> {
+  /// Телефон покупателя по его брони: сервер отдаёт номер вместе с бронью.
+  OrderPhoneProvider._({
+    required OrderPhoneFamily super.from,
+    required (String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'orderPhoneProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$orderPhoneHash();
+
+  @override
+  String toString() {
+    return r'orderPhoneProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String?> create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return orderPhone(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrderPhoneProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$orderPhoneHash() => r'62cf82e7688468ee0fffd9311b406d93f4eb2dde';
+
+/// Телефон покупателя по его брони: сервер отдаёт номер вместе с бронью.
+
+final class OrderPhoneFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<String?>, (String, String)> {
+  OrderPhoneFamily._()
+    : super(
+        retry: null,
+        name: r'orderPhoneProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Телефон покупателя по его брони: сервер отдаёт номер вместе с бронью.
+
+  OrderPhoneProvider call(String orgId, String orderId) =>
+      OrderPhoneProvider._(argument: (orgId, orderId), from: this);
+
+  @override
+  String toString() => r'orderPhoneProvider';
+}
+
+@ProviderFor(marketFeed)
+final marketFeedProvider = MarketFeedProvider._();
+
+final class MarketFeedProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<MarketEvent>>,
+          List<MarketEvent>,
+          FutureOr<List<MarketEvent>>
+        >
+    with
+        $FutureModifier<List<MarketEvent>>,
+        $FutureProvider<List<MarketEvent>> {
+  MarketFeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'marketFeedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$marketFeedHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<MarketEvent>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<MarketEvent>> create(Ref ref) {
+    return marketFeed(ref);
+  }
+}
+
+String _$marketFeedHash() => r'4a233a4c47be3084fbf6e4c2bb0b412b83678777';
+
+/// Ключ — id вариантов через запятую: список сравнивался бы по ссылке, и
+/// экран запрашивал бы историю на каждой перерисовке.
+
+@ProviderFor(priceHistory)
+final priceHistoryProvider = PriceHistoryFamily._();
+
+/// Ключ — id вариантов через запятую: список сравнивался бы по ссылке, и
+/// экран запрашивал бы историю на каждой перерисовке.
+
+final class PriceHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<PricePoint>>,
+          List<PricePoint>,
+          FutureOr<List<PricePoint>>
+        >
+    with $FutureModifier<List<PricePoint>>, $FutureProvider<List<PricePoint>> {
+  /// Ключ — id вариантов через запятую: список сравнивался бы по ссылке, и
+  /// экран запрашивал бы историю на каждой перерисовке.
+  PriceHistoryProvider._({
+    required PriceHistoryFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'priceHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$priceHistoryHash();
+
+  @override
+  String toString() {
+    return r'priceHistoryProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<PricePoint>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<PricePoint>> create(Ref ref) {
+    final argument = this.argument as String;
+    return priceHistory(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PriceHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$priceHistoryHash() => r'94ec2d0d76e064b9329c62f507a2e2829d709812';
+
+/// Ключ — id вариантов через запятую: список сравнивался бы по ссылке, и
+/// экран запрашивал бы историю на каждой перерисовке.
+
+final class PriceHistoryFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<PricePoint>>, String> {
+  PriceHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'priceHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Ключ — id вариантов через запятую: список сравнивался бы по ссылке, и
+  /// экран запрашивал бы историю на каждой перерисовке.
+
+  PriceHistoryProvider call(String variantIds) =>
+      PriceHistoryProvider._(argument: variantIds, from: this);
+
+  @override
+  String toString() => r'priceHistoryProvider';
+}

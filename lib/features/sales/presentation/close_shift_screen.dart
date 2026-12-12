@@ -105,8 +105,8 @@ class _CloseShiftScreenState extends ConsumerState<CloseShiftScreen> {
             margin: const EdgeInsets.symmetric(horizontal: OrdoSpacing.lg),
             padding: const EdgeInsets.all(OrdoSpacing.xlg),
             decoration: const BoxDecoration(
-              color: OrdoColors.primary,
-              borderRadius: OrdoRadii.heroAll,
+              gradient: OrdoGradients.primary,
+              borderRadius: OrdoRadii.xlAll,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

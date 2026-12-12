@@ -1,16 +1,16 @@
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
+import 'package:ordo/features/catalog/domain/product_stock.dart';
+import 'package:ordo/features/catalog/domain/stock_pace.dart';
 
 /// Каталог организации. Читает и пишет только локальную базу: работает
 /// без сети, на сервер изменения уходят через синхронизацию.
 abstract interface class CatalogRepository {
   /// Активные товары по алфавиту; новый список при каждом изменении.
-  ///
-  /// [query] ищет по названию, бренду, варианту, артикулу и штрихкоду.
-  Stream<List<CatalogProduct>> watchProducts({
-    String? categoryId,
-    String query = '',
-  });
+  Stream<List<CatalogProduct>> watchProducts();
+
+  /// Темп продаж и остатки по точкам для экрана «Склад».
+  Stream<StockPace> watchStockPace();
 
   Stream<List<Category>> watchCategories();
 
@@ -19,6 +19,9 @@ abstract interface class CatalogRepository {
 
   /// `null` — товара нет или он в архиве.
   Stream<ProductDetails?> watchProduct(String id);
+
+  /// Остатки товара по точкам и его телефоны в продаже.
+  Stream<ProductStock> watchProductStock(String id);
 
   /// Может ли текущий пользователь менять каталог.
   Stream<bool> watchCanEdit();

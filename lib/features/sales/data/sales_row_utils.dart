@@ -11,6 +11,15 @@ String? sqlDate(DateTime? d) => d == null
 DateTime? parseUtc(Object? value) =>
     value is String ? DateTime.tryParse(value)?.toUtc() : null;
 
+/// Дата без времени (`YYYY-MM-DD`): календарный день, а не момент.
+///
+/// Через [parseUtc] её нельзя: в Бишкеке полночь по UTC — ещё вчера, и
+/// долг считался бы просроченным на день раньше.
+DateTime? parseDay(Object? value) {
+  final day = value is String ? DateTime.tryParse(value) : null;
+  return day == null ? null : DateTime.utc(day.year, day.month, day.day);
+}
+
 /// JSON-объект из текстовой колонки; битый или пустой — пустая карта.
 Map<String, Object?> decodeJsonObject(Object? value) {
   if (value is! String || value.isEmpty) return const {};

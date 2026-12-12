@@ -59,7 +59,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   onPressed: back,
-                  icon: const Icon(Icons.arrow_back),
+                  icon: const Icon(OrdoIcons.arrowBack),
                 ),
               ),
             const SizedBox(height: OrdoSpacing.md),

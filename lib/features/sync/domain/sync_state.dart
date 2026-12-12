@@ -32,6 +32,10 @@ final class SyncState {
 
   bool get hasPendingUploads => pendingUploads > 0;
 
+  /// Всё отправлено и получено: показывать нечего.
+  bool get isCalm =>
+      isOnline && hasSynced && pendingUploads == 0 && rejected == 0;
+
   @override
   bool operator ==(Object other) =>
       other is SyncState &&

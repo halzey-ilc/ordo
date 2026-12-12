@@ -71,6 +71,7 @@ final class StockVariant {
     required this.minPrice,
     this.barcode,
     this.warrantyMonths,
+    this.photoPath,
   });
 
   final String variantId;
@@ -82,6 +83,9 @@ final class StockVariant {
   final Money minPrice;
   final String? barcode;
   final int? warrantyMonths;
+
+  /// Фото товара в хранилище. `null` — не добавлено.
+  final String? photoPath;
 
   /// «iPhone 15 · 128 ГБ, чёрный».
   String get title =>
@@ -233,6 +237,12 @@ enum UnitEventKind {
   transferReceived,
   sold,
   returned,
+
+  /// Бронь Маркета на этот телефон.
+  booked,
+
+  /// Бронь Маркета на такую же модель.
+  bookedModel,
 }
 
 /// Событие в истории телефона (F-06b): приход, trade-in, перемещение,
@@ -245,6 +255,8 @@ final class UnitEvent {
     this.amount,
     this.place,
     this.person,
+    this.supplier,
+    this.note,
   });
 
   final UnitEventKind kind;
@@ -256,8 +268,26 @@ final class UnitEvent {
   /// Точка: куда пришёл, откуда и куда переехал.
   final String? place;
 
-  /// Покупатель или тот, кто сдал телефон в trade-in.
+  /// Покупатель, сдавший телефон в trade-in или сотрудник, который принял
+  /// либо отправил.
   final String? person;
+
+  /// От кого пришёл.
+  final String? supplier;
+
+  /// Номер накладной или код брони.
+  final String? note;
+
+  UnitEvent copyWith({String? person, String? supplier, String? note}) =>
+      UnitEvent(
+        kind: kind,
+        at: at,
+        amount: amount,
+        place: place,
+        person: person ?? this.person,
+        supplier: supplier ?? this.supplier,
+        note: note ?? this.note,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -266,8 +296,11 @@ final class UnitEvent {
       other.at == at &&
       other.amount == amount &&
       other.place == place &&
-      other.person == person;
+      other.person == person &&
+      other.supplier == supplier &&
+      other.note == note;
 
   @override
-  int get hashCode => Object.hash(kind, at, amount, place, person);
+  int get hashCode =>
+      Object.hash(kind, at, amount, place, person, supplier, note);
 }

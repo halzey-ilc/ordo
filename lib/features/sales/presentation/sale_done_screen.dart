@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/share/whatsapp.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
-import 'package:ordo/features/sales/presentation/cashier_screen.dart';
+import 'package:ordo/features/sales/presentation/cashier_actions.dart';
 import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -112,10 +112,10 @@ class _SaleDoneScreenState extends ConsumerState<SaleDoneScreen> {
                 height: 88,
                 decoration: BoxDecoration(
                   color: OrdoColors.accent,
-                  borderRadius: OrdoRadii.horn(44),
+                  borderRadius: BorderRadius.circular(44),
                 ),
                 child: const Icon(
-                  Icons.check,
+                  OrdoIcons.check,
                   size: 48,
                   color: OrdoColors.graphite,
                 ),
@@ -151,13 +151,13 @@ class _SaleDoneScreenState extends ConsumerState<SaleDoneScreen> {
                 children: [
                   if (phone != null)
                     _DarkRow(
-                      icon: Icons.chat_outlined,
+                      icon: OrdoIcons.chatOutlined,
                       title: l10n.saleDoneWhatsApp,
                       subtitle: phone,
                       onTap: () => openWhatsApp(phone, _receipt(l10n)),
                     ),
                   for (final w in warranties)
-                    _DarkRow(icon: Icons.verified_outlined, title: w),
+                    _DarkRow(icon: OrdoIcons.verifiedOutlined, title: w),
                 ],
               ),
             ],
@@ -166,7 +166,7 @@ class _SaleDoneScreenState extends ConsumerState<SaleDoneScreen> {
               _DarkGroup(
                 children: [
                   _DarkRow(
-                    icon: Icons.undo,
+                    icon: OrdoIcons.undo,
                     title: l10n.saleUndoHint,
                     trailing: OrdoButton.small(
                       label: _undoing

@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/core/money/money.dart';
+import 'package:ordo/features/sales/data/powersync_cart_store.dart';
 import 'package:ordo/features/sales/data/powersync_sale_repository.dart';
 import 'package:ordo/features/sales/data/powersync_shift_repository.dart';
 import 'package:ordo/features/sales/data/sale_providers.dart';
+import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/sync/data/schema.dart';
@@ -62,6 +64,9 @@ void main() {
             clock: clock,
           ),
         ),
+        cartStoreProvider.overrideWithValue(
+          PowerSyncCartStore(db: db, currentUserId: () => 'u1'),
+        ),
         workLocationsProvider.overrideWith(
           (ref) => Stream.value(const [
             WorkLocation(id: 'l1', orgId: 'org-1', name: 'ЦУМ'),
@@ -93,5 +98,70 @@ void main() {
     expect(state.lines.single.qty, 2);
     final refunded = await db.get('SELECT SUM(amount_minor) AS s FROM refunds');
     expect(refunded['s'], 180000);
+  });
+
+  test('отложенный до срока чек убирается сам, бессрочный остаётся', () async {
+    final vm = container.read(cashierViewModelProvider.notifier)
+      ..addVariant(_case)
+      ..hold()
+      ..holdItem(
+        _case,
+        until: DateTime.now().add(const Duration(milliseconds: 50)),
+      );
+    final cancelled = vm.holdItem(
+      _case,
+      until: DateTime.now().add(const Duration(days: 1)),
+    );
+    expect(container.read(cashierViewModelProvider).held, hasLength(3));
+    vm.releaseHeld(cancelled);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(container.read(cashierViewModelProvider).held.single.until, isNull);
+    expect(container.read(expiredHoldsProvider), hasLength(1));
+  });
+
+  test('чеки кассы переживают закрытие приложения', () async {
+    ProviderContainer open() => ProviderContainer(
+      overrides: [
+        cartStoreProvider.overrideWithValue(
+          PowerSyncCartStore(db: db, currentUserId: () => 'u1'),
+        ),
+      ],
+    );
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 100));
+
+    final first = open()..read(cashierViewModelProvider);
+    await settle();
+    first.read(cashierViewModelProvider.notifier)
+      ..addVariant(_case)
+      ..setCustomer(const Customer(name: 'Жанара', phone: '+996555000003'))
+      ..hold()
+      ..addVariant(_case)
+      ..setQty(0, 3)
+      ..setLineTotal(0, _som(2500));
+    await settle();
+    first.dispose();
+
+    final second = open()..read(cashierViewModelProvider);
+    await settle();
+    final state = second.read(cashierViewModelProvider);
+    expect(state.held.single.customer?.name, 'Жанара');
+    expect(state.held.single.total, _som(900));
+    expect(state.lines.single.qty, 3);
+    expect(state.toPay, _som(2500));
+    second.dispose();
+
+    // Начали новый чек раньше, чем прочитался старый: целы оба.
+    final third = open();
+    third.read(cashierViewModelProvider.notifier).addVariant(_case);
+    await settle();
+    final merged = third.read(cashierViewModelProvider);
+    expect(merged.lines.single.qty, 1);
+    expect(merged.held, hasLength(2));
+    third.dispose();
+
+    // Чужой черновик на том же телефоне не виден.
+    final other = PowerSyncCartStore(db: db, currentUserId: () => 'u9');
+    expect((await other.load()).held, isEmpty);
   });
 }

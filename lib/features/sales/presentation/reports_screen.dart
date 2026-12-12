@@ -1,12 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/sales/data/sale_providers.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
+import 'package:ordo/features/sales/presentation/report_export.dart';
 import 'package:ordo/features/sales/presentation/report_leaders.dart';
+import 'package:ordo/features/sales/presentation/report_summary.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -44,6 +44,19 @@ Stream<SalesLeaders> reportLeaders(Ref ref, ReportPeriod period) {
       .watchLeaders(from: today.subtract(Duration(days: period.days - 1)));
 }
 
+/// Свой период: [days] дней с [from].
+@riverpod
+Stream<SalesStats> rangeStats(Ref ref, DateTime from, int days) =>
+    ref.watch(saleRepositoryProvider).watchStats(from: from, days: days);
+
+@riverpod
+Stream<SalesLeaders> rangeLeaders(Ref ref, DateTime from, int days) => ref
+    .watch(saleRepositoryProvider)
+    .watchLeaders(
+      from: from,
+      to: from.add(Duration(days: days)),
+    );
+
 /// Изменение выручки к прошлому такому же периоду, в процентах.
 /// `null` — сравнивать не с чем.
 int? revenueChangePercent(SalesStats stats) {
@@ -52,8 +65,8 @@ int? revenueChangePercent(SalesStats stats) {
   return ((stats.revenue.amountMinor - previous) * 100 / previous).round();
 }
 
-/// Отчёты: выручка, прибыль, чеки и средний чек за день, неделю или месяц,
-/// с разбивкой по дням.
+/// Отчёты: вывод словами, выручка по дням рядом с прошлым периодом, товары,
+/// продавцы, оплата и выгрузка.
 class ReportsScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -62,176 +75,122 @@ class ReportsScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
-  ReportPeriod _period = ReportPeriod.week;
+  /// `null` — свой период из [_custom].
+  ReportPeriod? _period = ReportPeriod.week;
+  DateTimeRange? _custom;
+
+  Future<void> _select(ReportPeriod? period) async {
+    if (period != null) {
+      setState(() => _period = period);
+      return;
+    }
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 3),
+      lastDate: now,
+      initialDateRange: _custom,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _period = null;
+      _custom = picked;
+    });
+  }
+
+  (DateTime, int) get _range {
+    if ((_period, _custom) case (null, final custom?)) {
+      // Через UTC: в дне перехода на летнее время не 24 часа.
+      DateTime day(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+      return (
+        DateUtils.dateOnly(custom.start),
+        day(custom.end).difference(day(custom.start)).inDays + 1,
+      );
+    }
+    final days = (_period ?? ReportPeriod.week).days;
+    final today = DateUtils.dateOnly(DateTime.now());
+    return (today.subtract(Duration(days: days - 1)), days);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final stats = ref.watch(reportStatsProvider(_period)).value;
-    final leaders = ref.watch(reportLeadersProvider(_period)).value;
-    final change = stats == null ? null : revenueChangePercent(stats);
-    final onDark = OrdoTypography.footnote.copyWith(
-      color: OrdoColors.onPrimaryMuted,
-    );
+    final (from, days) = _range;
+    final period = _period;
+    final stats = period == null
+        ? ref.watch(rangeStatsProvider(from, days)).value
+        : ref.watch(reportStatsProvider(period)).value;
+    final leaders = period == null
+        ? ref.watch(rangeLeadersProvider(from, days)).value
+        : ref.watch(reportLeadersProvider(period)).value;
     return Scaffold(
       backgroundColor: OrdoColors.background,
-      appBar: AppBar(title: Text(l10n.reportsTitle)),
+      appBar: AppBar(
+        backgroundColor: OrdoColors.background,
+        actions: [
+          IconButton(
+            tooltip: l10n.reportsShare,
+            icon: const Icon(OrdoIcons.iosShare, color: OrdoColors.primary),
+            onPressed: stats == null
+                ? null
+                : () => shareReportText(l10n, _title(l10n), stats, leaders),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           OrdoSpacing.lg,
-          OrdoSpacing.sm,
+          0,
           OrdoSpacing.lg,
-          OrdoSpacing.xl,
+          OrdoSpacing.xxl,
         ),
         children: [
-          OrdoSegmentedControl<ReportPeriod>(
+          Semantics(
+            header: true,
+            child: Text(l10n.reportsTitle, style: OrdoTypography.largeTitle),
+          ),
+          const SizedBox(height: OrdoSpacing.md),
+          OrdoSegmentedControl<ReportPeriod?>(
             segments: [
               OrdoSegment(value: ReportPeriod.day, label: l10n.reportsDay),
               OrdoSegment(value: ReportPeriod.week, label: l10n.reportsWeek),
               OrdoSegment(value: ReportPeriod.month, label: l10n.reportsMonth),
+              OrdoSegment(value: null, label: l10n.reportsCustom),
             ],
             selected: _period,
-            onChanged: (p) => setState(() => _period = p),
+            onChanged: _select,
           ),
-          const SizedBox(height: OrdoSpacing.lg),
-          Container(
-            padding: const EdgeInsets.all(OrdoSpacing.xlg),
-            decoration: const BoxDecoration(
-              color: OrdoColors.primary,
-              borderRadius: OrdoRadii.heroAll,
+          const SizedBox(height: OrdoSpacing.md),
+          if (stats != null)
+            ReportSummary(stats: stats, from: from, period: period),
+          if (leaders != null) ...[
+            const SizedBox(height: OrdoSpacing.md),
+            ReportLeadersCard(
+              // Свой период подписывает отмены как месяц: формулировка «за
+              // период» одна на все длины.
+              leaders: leaders,
+              period: period ?? ReportPeriod.month,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.reportsRevenue, style: onDark),
-                Text(
-                  (stats?.revenue ?? const Money.zero(Currency.kgs)).format(),
-                  style: OrdoTypography.display.copyWith(
-                    color: OrdoColors.onGraphite,
-                  ),
-                ),
-                Text(
-                  change == null
-                      ? l10n.reportsNoPrevious
-                      : l10n.reportsVsPrevious(
-                          '${change > 0 ? '+' : ''}$change%',
-                        ),
-                  style: onDark.copyWith(
-                    color: change == null
-                        ? OrdoColors.onPrimaryMuted
-                        : change < 0
-                        ? OrdoColors.dangerOnDark
-                        : OrdoColors.accent,
-                  ),
-                ),
-                const SizedBox(height: OrdoSpacing.lg),
-                Row(
-                  children: [
-                    _Stat(
-                      label: l10n.homeProfitShort,
-                      value: stats?.profit?.format() ?? '—',
-                    ),
-                    _Stat(
-                      label: l10n.homeChecksShort,
-                      value: '${stats?.checks ?? 0}',
-                    ),
-                    _Stat(
-                      label: l10n.homeAverageShort,
-                      value: stats?.averageCheck?.format() ?? '—',
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          ],
+          const SizedBox(height: OrdoSpacing.md),
+          ReportExport(
+            from: from,
+            days: days,
+            period: _period,
+            title: _title(l10n),
+            stats: stats,
+            leaders: leaders,
           ),
-          if (stats != null && stats.daily.length > 1) ...[
-            OrdoSectionHeader(l10n.reportsByDay),
-            Container(
-              height: 160,
-              padding: const EdgeInsets.all(OrdoSpacing.lg),
-              decoration: const BoxDecoration(
-                color: OrdoColors.surface,
-                borderRadius: OrdoRadii.lgAll,
-              ),
-              child: _Bars(values: stats.daily),
-            ),
-          ],
-          if (leaders != null && leaders.products.isNotEmpty) ...[
-            OrdoSectionHeader(l10n.reportsTopProducts),
-            ReportTopProducts(products: leaders.products),
-          ],
-          if (leaders != null && leaders.sellers.isNotEmpty) ...[
-            OrdoSectionHeader(l10n.reportsTopSellers),
-            ReportTopSellers(sellers: leaders.sellers, period: _period),
-          ],
         ],
       ),
     );
   }
-}
 
-class _Stat extends StatelessWidget {
-  const new({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: OrdoTypography.footnote.copyWith(
-            color: OrdoColors.onPrimaryMuted,
-          ),
-        ),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: OrdoTypography.head.copyWith(color: OrdoColors.onGraphite),
-        ),
-      ],
-    ),
-  );
-}
-
-/// Столбики выручки по дням; последний (сегодня) выделен акцентом.
-class _Bars extends StatelessWidget {
-  const new({required this.values});
-
-  final List<int> values;
-
-  @override
-  Widget build(BuildContext context) {
-    final top = math.max(1, values.fold(0, math.max));
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (var i = 0; i < values.length; i++)
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: values.length > 10 ? 1 : 4,
-              ),
-              child: FractionallySizedBox(
-                heightFactor: math.max(0.03, values[i] / top),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: i == values.length - 1
-                        ? OrdoColors.accent
-                        : OrdoColors.primary,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(4),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
+  String _title(AppLocalizations l10n) {
+    if ((_period, _custom) case (null, final custom?)) {
+      final format = DateFormat('d MMM', 'ru');
+      return '${format.format(custom.start)} – ${format.format(custom.end)}';
+    }
+    return reportPeriodName(l10n, _period);
   }
 }

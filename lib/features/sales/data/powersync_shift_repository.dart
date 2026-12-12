@@ -70,6 +70,21 @@ final class PowerSyncShiftRepository implements ShiftRepository {
       );
 
   @override
+  Stream<bool?> watchLastCheck(String locationId, DateTime since) => _db
+      .watch(
+        'SELECT counted_cash_minor, expected_cash_minor FROM shifts '
+        "WHERE location_id = ? AND status = 'closed' AND closed_at >= ? "
+        'ORDER BY closed_at DESC LIMIT 1',
+        parameters: [locationId, since.toUtc().toIso8601String()],
+      )
+      .map(
+        (rows) => rows.isEmpty
+            ? null
+            : rows.first['counted_cash_minor'] ==
+                  rows.first['expected_cash_minor'],
+      );
+
+  @override
   Stream<ShiftSummary> watchSummary(Shift shift) => _db
       .watch(
         '''

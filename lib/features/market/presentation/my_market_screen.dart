@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_cards.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
@@ -36,7 +35,7 @@ class MyMarketScreen extends ConsumerWidget {
               OrdoSpacing.tabBarClearance,
             ),
             children: [
-              MarketHeader(title: l10n.marketMine, onExit: onExit),
+              MarketHeader(title: l10n.marketTabOrders, onExit: onExit),
               ...switch (result) {
                 AsyncData(:final value) => _content(context, value),
                 AsyncError(:final error) => [
@@ -57,25 +56,7 @@ class MyMarketScreen extends ConsumerWidget {
                 margin: EdgeInsets.zero,
                 children: [
                   OrdoRow(
-                    leading: const OrdoIconTile(Icons.chat_bubble_outline),
-                    title: l10n.chatTitle,
-                    subtitle: l10n.marketChatsHint,
-                    trailing: switch (ref.watch(chatUnreadProvider)) {
-                      0 => null,
-                      final n => OrdoCounter(n, accent: true),
-                    },
-                    chevron: true,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ChatsScreen(
-                          backLabel: l10n.marketMine,
-                          canCreate: false,
-                        ),
-                      ),
-                    ),
-                  ),
-                  OrdoRow(
-                    leading: const OrdoIconTile(Icons.fact_check_outlined),
+                    leading: const OrdoIconTile(OrdoIcons.factCheckOutlined),
                     title: l10n.passportTitle,
                     subtitle: l10n.passportHint,
                     onTap: () => Navigator.of(context).push(
@@ -120,7 +101,7 @@ class MyMarketScreen extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(top: OrdoSpacing.xl),
           child: OrdoEmptyState(
-            icon: Icons.shopping_bag_outlined,
+            icon: OrdoIcons.shoppingBagOutlined,
             title: l10n.purchasesEmpty,
             message: l10n.marketMineEmptyHint,
           ),
@@ -140,7 +121,7 @@ class MyMarketScreen extends ConsumerWidget {
             for (final (order, until) in warranties)
               OrdoRow(
                 leading: const OrdoIconTile(
-                  Icons.verified_outlined,
+                  OrdoIcons.verifiedOutlined,
                   color: OrdoColors.success,
                 ),
                 title: order.imei == null

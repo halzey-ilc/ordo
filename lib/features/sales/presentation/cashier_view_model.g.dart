@@ -43,18 +43,73 @@ final class CanDiscountBelowMinProvider
 String _$canDiscountBelowMinHash() =>
     r'b5ad2e3daaa80fb359fccf26840c2c0c70f465fe';
 
-/// Касса: чек живёт, пока открыто приложение, и переживает переход
-/// между вкладками.
+/// Отложенные чеки, срок которых вышел: помощник скажет о них один раз.
+
+@ProviderFor(ExpiredHolds)
+final expiredHoldsProvider = ExpiredHoldsProvider._();
+
+/// Отложенные чеки, срок которых вышел: помощник скажет о них один раз.
+final class ExpiredHoldsProvider
+    extends $NotifierProvider<ExpiredHolds, List<HeldCart>> {
+  /// Отложенные чеки, срок которых вышел: помощник скажет о них один раз.
+  ExpiredHoldsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'expiredHoldsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$expiredHoldsHash();
+
+  @$internal
+  @override
+  ExpiredHolds create() => ExpiredHolds();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<HeldCart> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<HeldCart>>(value),
+    );
+  }
+}
+
+String _$expiredHoldsHash() => r'f09801626c5602698e657cb51beac85b9e690d98';
+
+/// Отложенные чеки, срок которых вышел: помощник скажет о них один раз.
+
+abstract class _$ExpiredHolds extends $Notifier<List<HeldCart>> {
+  List<HeldCart> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<List<HeldCart>, List<HeldCart>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<HeldCart>, List<HeldCart>>,
+              List<HeldCart>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Касса: чек переживает переход между вкладками и закрытие приложения.
 
 @ProviderFor(CashierViewModel)
 final cashierViewModelProvider = CashierViewModelProvider._();
 
-/// Касса: чек живёт, пока открыто приложение, и переживает переход
-/// между вкладками.
+/// Касса: чек переживает переход между вкладками и закрытие приложения.
 final class CashierViewModelProvider
     extends $NotifierProvider<CashierViewModel, CashierState> {
-  /// Касса: чек живёт, пока открыто приложение, и переживает переход
-  /// между вкладками.
+  /// Касса: чек переживает переход между вкладками и закрытие приложения.
   CashierViewModelProvider._()
     : super(
         from: null,
@@ -82,10 +137,9 @@ final class CashierViewModelProvider
   }
 }
 
-String _$cashierViewModelHash() => r'83ac25f856df634d692c7f6d026d9374f9fba297';
+String _$cashierViewModelHash() => r'a794d61b3bc21e8ffc48ed0bc24a9517be4367ae';
 
-/// Касса: чек живёт, пока открыто приложение, и переживает переход
-/// между вкладками.
+/// Касса: чек переживает переход между вкладками и закрытие приложения.
 
 abstract class _$CashierViewModel extends $Notifier<CashierState> {
   CashierState build();

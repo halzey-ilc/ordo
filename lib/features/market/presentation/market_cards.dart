@@ -3,17 +3,28 @@ import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_product_screen.dart';
 import 'package:ordo/features/market/presentation/order_screen.dart';
-import 'package:ordo/features/photos/photos.dart';
-import 'package:ordo/features/team/team.dart' show QrCodeView;
+import 'package:ordo/features/market/presentation/product_art.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Верх экранов маркета: «Market · Бишкек», крупный заголовок и выход в
 /// свой магазин для продавца.
 class MarketHeader extends StatelessWidget {
-  const new({required this.title, this.onExit, super.key});
+  const new({
+    required this.title,
+    this.subtitle,
+    this.onExit,
+    this.account,
+    super.key,
+  });
 
   final String title;
+
+  /// Сколько магазинов с живым наличием. `null` — просто город.
+  final String? subtitle;
   final VoidCallback? onExit;
+
+  /// Аватар с аккаунтом; вместо него у гостя — ссылка на свой магазин.
+  final Widget? account;
 
   @override
   Widget build(BuildContext context) {
@@ -23,16 +34,26 @@ class MarketHeader extends StatelessWidget {
       children: [
         Row(
           children: [
+            if (subtitle != null)
+              const Padding(
+                padding: EdgeInsets.only(right: OrdoSpacing.sm),
+                child: CircleAvatar(
+                  radius: 4,
+                  backgroundColor: OrdoColors.success,
+                ),
+              ),
             Expanded(
               child: Text(
-                l10n.marketCity,
+                subtitle ?? l10n.marketCity,
                 style: OrdoTypography.footnote.copyWith(
                   color: OrdoColors.muted,
                   fontWeight: OrdoTypography.semibold,
                 ),
               ),
             ),
-            if (onExit case final exit?)
+            if (account != null)
+              account!
+            else if (onExit case final exit?)
               TextButton(onPressed: exit, child: Text(l10n.marketMyShop)),
           ],
         ),
@@ -61,8 +82,8 @@ class ActiveOrderCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(OrdoSpacing.xlg),
         decoration: const BoxDecoration(
-          color: OrdoColors.primary,
-          borderRadius: OrdoRadii.heroAll,
+          gradient: OrdoGradients.primary,
+          borderRadius: OrdoRadii.xlAll,
         ),
         child: Row(
           children: [
@@ -118,14 +139,17 @@ class MarketProductRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return OrdoRow(
-      leading: switch (product.photoPath) {
-        final path? => ProductPhoto(path: path),
-        null => OrdoIconTile(
-          product.best.isSerial ? Icons.smartphone : Icons.headphones_outlined,
-          color: OrdoColors.primaryContainer,
-          iconColor: OrdoColors.primary,
+      leading: SizedBox.square(
+        dimension: 44,
+        child: Center(
+          child: ProductArt(
+            offer: product.best,
+            photoPath: product.photoPath,
+            height: 40,
+            iconColor: OrdoColors.muted,
+          ),
         ),
-      },
+      ),
       title: product.title,
       subtitle: l10n.marketShopsCount(product.shops),
       trailing: Column(

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/stock/presentation/scan_frame.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Звук и вибрация после скана: продавец не смотрит в экран в серии.
@@ -35,11 +36,23 @@ class CodeScanner extends StatefulWidget {
     this.paused = false,
     this.frame = const Size(260, 160),
     this.showTorch = true,
+    this.frameAlignment = Alignment.center,
+    this.batch = false,
+    this.onSeen,
     super.key,
   });
 
+  /// Сколько разных кодов увидела пачка, включая незнакомые.
+  final ValueChanged<int>? onSeen;
+
+  /// Берёт все коды кадра, а не первый: коробки лежат рядом.
+  final bool batch;
+
   /// Кнопка фонарика в углу. В кассе угол занят своими кнопками.
   final bool showTorch;
+
+  /// Где стоит рамка: в кассе снизу лежат кнопки, она чуть выше середины.
+  final Alignment frameAlignment;
 
   /// Размер рамки прицела. В кассе узкая полоса под штрихкод и IMEI.
   final Size frame;
@@ -74,6 +87,9 @@ class _CodeScannerState extends State<CodeScanner> {
   );
   String? _last;
   DateTime _lastAt = DateTime(2000);
+
+  /// Коды, уже отданные в режиме пачки.
+  final _seen = <String>{};
   bool _busy = false;
   bool _torch = false;
 
@@ -100,6 +116,10 @@ class _CodeScannerState extends State<CodeScanner> {
 
   Future<void> _onDetect(BarcodeCapture capture) async {
     if (widget.paused || _busy) return;
+    if (widget.batch) {
+      await _onBatch(capture);
+      return;
+    }
     final code = capture.barcodes
         .map((b) => b.rawValue)
         .whereType<String>()
@@ -114,6 +134,27 @@ class _CodeScannerState extends State<CodeScanner> {
     _busy = true;
     try {
       await widget.onCode(code);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _onBatch(BarcodeCapture capture) async {
+    _busy = true;
+    try {
+      final fresh = [
+        for (final b in capture.barcodes)
+          if (b.rawValue?.trim() case final code?
+              when isPlausibleCode(code) && !_seen.contains(code))
+            code,
+      ];
+      if (fresh.isEmpty) return;
+      widget.onSeen?.call({..._seen, ...fresh}.length);
+      for (final code in fresh) {
+        if (!_seen.add(code)) continue;
+        await widget.onCode(code);
+        if (!mounted) return;
+      }
     } finally {
       _busy = false;
     }
@@ -145,36 +186,29 @@ class _CodeScannerState extends State<CodeScanner> {
             ),
           ),
         ),
-        // Рамка прицела.
-        Center(
-          child: Container(
-            width: widget.frame.width,
-            height: widget.frame.height,
-            decoration: BoxDecoration(
-              borderRadius: OrdoRadii.horn(18),
-              border: Border.all(
-                color: widget.paused
-                    ? OrdoColors.accent
-                    : const Color(0xE6FFFFFF),
-                width: 3,
-              ),
-            ),
+        // Края темнее: белый текст читается и на светлой коробке.
+        const IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: OrdoGradients.camera),
           ),
+        ),
+        // Рамка прицела.
+        Align(
+          alignment: widget.frameAlignment,
+          child: ScanFrame(size: widget.frame, paused: widget.paused),
         ),
         if (widget.showTorch)
           Positioned(
-            top: OrdoSpacing.sm,
-            right: OrdoSpacing.sm,
-            child: IconButton(
-              tooltip: AppLocalizations.of(context).scannerTorch,
+            top: MediaQuery.paddingOf(context).top + OrdoSpacing.sm,
+            right: OrdoSpacing.lg,
+            child: OrdoCircleButton(
+              dark: true,
+              semanticLabel: AppLocalizations.of(context).scannerTorch,
               onPressed: () async {
                 await _controller.toggleTorch();
                 setState(() => _torch = !_torch);
               },
-              icon: Icon(
-                _torch ? Icons.flashlight_on : Icons.flashlight_off,
-                color: OrdoColors.onGraphite,
-              ),
+              icon: _torch ? OrdoIcons.flashlightOn : OrdoIcons.flashlightOff,
             ),
           ),
       ],

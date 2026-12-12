@@ -8,9 +8,29 @@ import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
+/// Короткие выводы паспорта для переписки: долг, гарантия, батарея.
+List<String> passportFacts(BuildContext context, ItemPassport p) {
+  final l10n = AppLocalizations.of(context);
+  final until = p.warrantyUntil;
+  return [
+    if (p.hasOpenDebt) l10n.passportHasDebt else l10n.passportNoDebt,
+    if (until != null && until.isAfter(DateTime.now()))
+      l10n.orderWarrantyUntil(
+        MaterialLocalizations.of(context).formatMediumDate(until),
+      )
+    else
+      l10n.passportNoWarranty,
+    if (p.batteryPct case final b?) l10n.cashierBattery(b),
+  ];
+}
+
 /// Паспорт вещи: история телефона по IMEI во всех магазинах Ordo.
 class PassportScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.attachLabel, super.key});
+
+  /// Экран открыли из переписки: найденный паспорт можно приложить, и он
+  /// вернётся результатом экрана.
+  final String? attachLabel;
 
   @override
   ConsumerState<PassportScreen> createState() => _PassportScreenState();
@@ -82,6 +102,13 @@ class _PassportScreenState extends ConsumerState<PassportScreen> {
               style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
             ),
           if (p != null && p.found) ...[
+            if (widget.attachLabel case final label?) ...[
+              OrdoButton(
+                label: label,
+                onPressed: () => Navigator.of(context).pop(p),
+              ),
+              const SizedBox(height: OrdoSpacing.md),
+            ],
             Container(
               padding: const EdgeInsets.all(OrdoSpacing.lg),
               decoration: const BoxDecoration(
@@ -170,7 +197,7 @@ class _Check extends StatelessWidget {
     child: Row(
       children: [
         Icon(
-          ok ? Icons.check_circle : Icons.error_outline,
+          ok ? OrdoIcons.checkCircle : OrdoIcons.errorOutline,
           color: ok ? OrdoColors.success : OrdoColors.warning,
           size: 20,
         ),

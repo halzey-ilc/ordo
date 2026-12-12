@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:meta/meta.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/sales/data/sale_providers.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
+import 'package:ordo/features/sales/domain/cart_store.dart';
 import 'package:ordo/features/sales/domain/sale_draft.dart';
 import 'package:ordo/features/sales/domain/shift.dart';
 import 'package:ordo/features/stock/stock.dart';
@@ -13,18 +16,6 @@ part 'cashier_view_model.g.dart';
 @riverpod
 Stream<bool> canDiscountBelowMin(Ref ref) =>
     ref.watch(saleRepositoryProvider).watchCanDiscountBelowMin();
-
-/// Чек, отложенный, пока покупатель думает.
-@immutable
-final class HeldCart {
-  const new({required this.lines, required this.heldAt, this.tradeIn});
-
-  final List<CartLine> lines;
-  final TradeIn? tradeIn;
-  final DateTime heldAt;
-
-  Money get total => Money.sum(lines.map((l) => l.total), Currency.kgs);
-}
 
 @immutable
 final class CashierState {
@@ -138,12 +129,81 @@ final class CompletedSale {
   final DateTime completedAt;
 }
 
-/// Касса: чек живёт, пока открыто приложение, и переживает переход
-/// между вкладками.
+/// Отложенные чеки, срок которых вышел: помощник скажет о них один раз.
+@Riverpod(keepAlive: true)
+class ExpiredHolds extends _$ExpiredHolds {
+  @override
+  List<HeldCart> build() => const [];
+
+  void add(List<HeldCart> carts) => state = [...state, ...carts];
+
+  void clear() => state = const [];
+}
+
+/// Касса: чек переживает переход между вкладками и закрытие приложения.
 @Riverpod(keepAlive: true)
 class CashierViewModel extends _$CashierViewModel {
+  /// Черновик уже прочитан. До этого не пишем: затёрли бы его пустым чеком.
+  bool _restored = false;
+  Timer? _expiry;
+
   @override
-  CashierState build() => const CashierState();
+  CashierState build() {
+    final store = ref.watch(cartStoreProvider);
+    _restored = false;
+    ref.onDispose(() => _expiry?.cancel());
+    listenSelf((previous, next) {
+      if (previous?.held != next.held) _expireHeld(next.held);
+      if (_restored &&
+          !next.isPosting &&
+          (previous?.lines != next.lines ||
+              previous?.tradeIn != next.tradeIn ||
+              previous?.customer != next.customer ||
+              previous?.held != next.held)) {
+        unawaited(_save(store, next));
+      }
+    });
+    unawaited(_restore(store));
+    return const CashierState();
+  }
+
+  Future<void> _save(CartStore store, CashierState value) => store.save(
+    SavedCarts(
+      // Обмен привязан к открытому старому чеку: его начинают заново.
+      current: value.lines.isEmpty || value.exchange != null
+          ? null
+          : HeldCart(
+              lines: value.lines,
+              tradeIn: value.tradeIn,
+              customer: value.customer,
+              heldAt: DateTime.now(),
+            ),
+      held: value.held,
+    ),
+  );
+
+  Future<void> _restore(CartStore store) async {
+    final saved = await store.load();
+    if (!ref.mounted) return;
+    _restored = true;
+    final current = saved.current;
+    // Пока читали, продавец мог начать новый чек: старый уходит в
+    // отложенные, ничего не теряется.
+    final busy = state.lines.isNotEmpty || state.exchange != null;
+    if (current == null && saved.held.isEmpty) {
+      if (busy) await _save(store, state);
+      return;
+    }
+    final held = [...saved.held, if (busy) ?current, ...state.held];
+    state = busy || current == null
+        ? state.copyWith(held: held)
+        : CashierState(
+            lines: current.lines,
+            tradeIn: current.tradeIn,
+            customer: current.customer,
+            held: held,
+          );
+  }
 
   /// Скан или ввод кода. Для модели телефона без IMEI экран показывает
   /// выбор единицы — [CashierScan.pickUnit] и модель.
@@ -257,6 +317,10 @@ class CashierViewModel extends _$CashierViewModel {
   void setDebtTerms(DebtTerms terms) =>
       state = state.copyWith(debtTerms: terms);
 
+  /// Один способ на весь чек.
+  void selectMethod(PaymentMethod method) =>
+      state = state.copyWith(methods: [method], amounts: const {});
+
   void toggleMethod(PaymentMethod method) {
     final methods = [...state.methods];
     if (methods.contains(method)) {
@@ -283,10 +347,70 @@ class CashierViewModel extends _$CashierViewModel {
         HeldCart(
           lines: state.lines,
           tradeIn: state.tradeIn,
+          customer: state.customer,
           heldAt: DateTime.now(),
         ),
       ],
     );
+  }
+
+  /// Отложить один товар клиенту, не трогая открытый чек.
+  /// С [until] чек сам уберётся, если клиент не придёт.
+  HeldCart holdItem(
+    StockVariant variant, {
+    String? unitId,
+    String? imei,
+    Customer? customer,
+    DateTime? until,
+  }) {
+    final cart = HeldCart(
+      lines: [
+        CartLine(
+          variant: variant,
+          unitPrice: variant.salePrice,
+          unitId: unitId,
+          imei: imei,
+        ),
+      ],
+      customer: customer,
+      heldAt: DateTime.now(),
+      until: until,
+    );
+    state = state.copyWith(held: [...state.held, cart]);
+    return cart;
+  }
+
+  /// Отменить бронь: отложенный чек больше не нужен.
+  void releaseHeld(HeldCart cart) => state = state.copyWith(
+    held: [
+      for (final h in state.held)
+        if (!identical(h, cart)) h,
+    ],
+  );
+
+  /// Убирает чеки, чей срок вышел, и ставит будильник на ближайший.
+  void _expireHeld(List<HeldCart> held) {
+    _expiry?.cancel();
+    final now = DateTime.now();
+    final late = [
+      for (final h in held)
+        if (h.until case final until? when !until.isAfter(now)) h,
+    ];
+    if (late.isNotEmpty) {
+      ref.read(expiredHoldsProvider.notifier).add(late);
+      state = state.copyWith(
+        held: [
+          for (final h in held)
+            if (!late.contains(h)) h,
+        ],
+      );
+      return;
+    }
+    final next = [for (final h in held) ?h.until]..sort();
+    if (next.isEmpty) return;
+    _expiry = Timer(next.first.difference(now), () {
+      if (ref.mounted) _expireHeld(state.held);
+    });
   }
 
   /// Вернуть отложенный чек. Текущий, если не пустой, откладывается.
@@ -298,11 +422,17 @@ class CashierViewModel extends _$CashierViewModel {
         HeldCart(
           lines: state.lines,
           tradeIn: state.tradeIn,
+          customer: state.customer,
           heldAt: DateTime.now(),
         ),
       );
     }
-    state = CashierState(lines: cart.lines, tradeIn: cart.tradeIn, held: held);
+    state = CashierState(
+      lines: cart.lines,
+      tradeIn: cart.tradeIn,
+      customer: cart.customer,
+      held: held,
+    );
   }
 
   /// Начать обмен: текущий чек откладывается, касса открывается пустой

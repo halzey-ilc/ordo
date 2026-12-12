@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Только debug-сборка: локальные Supabase и PowerSync работают по HTTP,
+<!-- Только debug и profile: локальные Supabase и PowerSync работают по HTTP,
      телефон достаёт их через adb reverse на 127.0.0.1. Release ходит
      только по HTTPS. -->
 <network-security-config>

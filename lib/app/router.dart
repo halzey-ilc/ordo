@@ -8,13 +8,17 @@ import 'package:ordo/app/more_screen.dart';
 import 'package:ordo/app/people_screen.dart';
 import 'package:ordo/app/placeholder_screen.dart';
 import 'package:ordo/app/shop_start_launcher.dart';
+import 'package:ordo/app/space_sheet.dart';
 import 'package:ordo/design_system/showcase/components_showcase_screen.dart';
+import 'package:ordo/features/assistant/assistant.dart';
 import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/catalog/catalog.dart';
+import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/home/home_screen.dart';
 import 'package:ordo/features/market/market.dart';
 import 'package:ordo/features/onboarding/onboarding.dart';
 import 'package:ordo/features/sales/sales.dart';
+import 'package:ordo/features/spreadsheet/spreadsheet.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/team/team.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -35,6 +39,10 @@ abstract final class AppRoutes {
   static const debts = '/debts';
   static const more = '/more';
   static const people = '/people';
+  static const chats = '/chats';
+  static const assistant = '/assistant';
+  static const photoReceipt = '/receipt-photo';
+  static const analytics = '/analytics';
   static const torg = '/torg';
   static const reports = '/reports';
   static const receipt = '/receipt';
@@ -89,7 +97,9 @@ GoRouter appRouter(Ref ref) {
         )
       : null;
 
+  final root = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: root,
     initialLocation: AppRoutes.home,
     refreshListenable: session,
     redirect: session == null
@@ -131,7 +141,7 @@ GoRouter appRouter(Ref ref) {
             receiptPath: AppRoutes.receipt,
             child: AppShell(
               shell: shell,
-              onNewSale: () => context.push(AppRoutes.cashier),
+              onNewSale: () => context.push('${AppRoutes.cashier}?scan=1'),
             ),
           ),
           branches: [
@@ -140,7 +150,6 @@ GoRouter appRouter(Ref ref) {
                 GoRoute(
                   path: AppRoutes.dashboard,
                   builder: (context, state) => HomeScreen(
-                    onReceipt: () => context.push(AppRoutes.receipt),
                     onTradeIn: () async {
                       final trade = await showTradeInSheet(context, null);
                       if (trade == null || !context.mounted) return;
@@ -150,6 +159,13 @@ GoRouter appRouter(Ref ref) {
                       unawaited(context.push(AppRoutes.cashier));
                     },
                     onShopMarket: () => context.push(AppRoutes.shopMarket),
+                    onAssistant: () => context.push(AppRoutes.assistant),
+                    onAnalytics: () => context.push(AppRoutes.analytics),
+                    onPhotoReceipt: () => context.push(AppRoutes.photoReceipt),
+                    onPeople: () => context.push(AppRoutes.people),
+                    onReports: () => context.push(AppRoutes.reports),
+                    onSettings: () => context.push(AppRoutes.more),
+                    onDebts: () => context.go(AppRoutes.debts),
                     onSpace: (torg) =>
                         context.push(torg ? AppRoutes.torg : AppRoutes.market),
                   ),
@@ -162,13 +178,16 @@ GoRouter appRouter(Ref ref) {
                   path: AppRoutes.catalog,
                   builder: (context, state) => CatalogScreen(
                     onOpenProduct: (id) => context.push(AppRoutes.product(id)),
-                    onAddProduct: () => context.push(AppRoutes.productNew),
-                    onReceive: () => context.push(AppRoutes.receipt),
+                    onAnalytics: () => context.push(AppRoutes.analytics),
                     onScan: () => _scanStock(context, ref),
+                    onIncoming: () => _push(context, const IncomingScreen()),
+                    onAction: (action) =>
+                        unawaited(_stockAction(context, action)),
                   ),
                   routes: [
                     GoRoute(
                       path: 'new',
+                      parentNavigatorKey: root,
                       builder: (context, state) => ProductEditorScreen(
                         initialBarcode: state.uri.queryParameters['barcode'],
                         onDone: () => context.pop(),
@@ -176,17 +195,25 @@ GoRouter appRouter(Ref ref) {
                     ),
                     GoRoute(
                       path: 'product/:id',
+                      // Поверх вкладок: своя главная кнопка внизу
+                      // и панель под ней спорили бы за палец.
+                      parentNavigatorKey: root,
                       builder: (context, state) {
                         final id = state.pathParameters['id']!;
                         return ProductScreen(
                           productId: id,
                           onEdit: () => context.push(AppRoutes.productEdit(id)),
                           onClosed: () => context.pop(),
+                          onOpenUnit: (unit) =>
+                              context.push(AppRoutes.unit(unit)),
+                          onSell: (variant) =>
+                              unawaited(_sellVariant(context, ref, variant)),
                         );
                       },
                       routes: [
                         GoRoute(
                           path: 'edit',
+                          parentNavigatorKey: root,
                           builder: (context, state) => ProductEditorScreen(
                             productId: state.pathParameters['id'],
                             onDone: () => context.pop(),
@@ -202,7 +229,7 @@ GoRouter appRouter(Ref ref) {
               routes: [
                 GoRoute(
                   path: AppRoutes.debts,
-                  builder: (context, state) => DebtsScreen(
+                  builder: (context, state) => MoneyScreen(
                     onReports: () => context.push(AppRoutes.reports),
                   ),
                 ),
@@ -211,10 +238,10 @@ GoRouter appRouter(Ref ref) {
             StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: AppRoutes.people,
-                  builder: (context, state) => PeopleScreen(
-                    onTeam: () => context.push(AppRoutes.team),
-                    onMore: () => context.push(AppRoutes.more),
+                  path: AppRoutes.chats,
+                  builder: (context, state) => ChatsScreen(
+                    isTab: true,
+                    onTorg: () => context.push(AppRoutes.shopMarket),
                   ),
                 ),
               ],
@@ -222,17 +249,41 @@ GoRouter appRouter(Ref ref) {
           ],
         ),
         GoRoute(
+          path: AppRoutes.people,
+          builder: (context, state) =>
+              PeopleScreen(onTeam: () => context.push(AppRoutes.team)),
+        ),
+        GoRoute(
+          path: AppRoutes.assistant,
+          builder: (context, state) => AssistantScreen(
+            onCashier: () => context.push(AppRoutes.cashier),
+            onReceipt: () => context.push(AppRoutes.receipt),
+            onAnalytics: () => context.push(AppRoutes.analytics),
+            onProduct: (id) => context.push(AppRoutes.product(id)),
+            onPhoto: () => context.push(AppRoutes.photoReceipt),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.photoReceipt,
+          builder: (context, state) => const PhotoReceiptScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.analytics,
+          builder: (context, state) =>
+              AnalyticsScreen(onReport: () => context.push(AppRoutes.reports)),
+        ),
+        GoRoute(
           path: AppRoutes.cashier,
-          builder: (context, state) => const CashierScreen(),
+          builder: (context, state) => CashierScreen(
+            scan: state.uri.queryParameters['scan'] == '1',
+            onReceipt: (photo) =>
+                context.pushReplacement(AppRoutes.receipt, extra: photo),
+          ),
         ),
         GoRoute(
           path: AppRoutes.more,
-          builder: (context, state) => MoreScreen(
-            teamPath: AppRoutes.team,
-            shopMarketPath: AppRoutes.shopMarket,
-            marketPath: AppRoutes.market,
-            showcasePath: isDev ? AppRoutes.devComponents : null,
-          ),
+          builder: (context, state) =>
+              MoreScreen(showcasePath: isDev ? AppRoutes.devComponents : null),
         ),
         GoRoute(
           path: AppRoutes.reports,
@@ -241,18 +292,16 @@ GoRouter appRouter(Ref ref) {
         GoRoute(
           path: AppRoutes.torg,
           builder: (context, state) => MarketScreen(
-            initialTab: 1,
-            onExit: () => context.canPop()
-                ? context.pop()
-                : context.go(AppRoutes.dashboard),
+            initialTab: MarketTab.torg,
+            onExit: () => _toShop(context),
+            account: _marketAccount(context),
           ),
         ),
         GoRoute(
           path: AppRoutes.market,
           builder: (context, state) => MarketScreen(
-            onExit: () => context.canPop()
-                ? context.pop()
-                : context.go(AppRoutes.dashboard),
+            onExit: () => _toShop(context),
+            account: _marketAccount(context),
           ),
         ),
         GoRoute(
@@ -264,6 +313,7 @@ GoRouter appRouter(Ref ref) {
         GoRoute(
           path: AppRoutes.receipt,
           builder: (context, state) => ReceiptScreen(
+            photo: state.extra as PhotoCodes?,
             onClose: () => context.pop(),
             // Код из прихода: товар заполнится по общей базе штрихкодов.
             onCreateProduct: (code) => context.push(
@@ -306,6 +356,25 @@ GoRouter appRouter(Ref ref) {
   return router;
 }
 
+Future<void> _push(BuildContext context, Widget screen) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+/// Меню «+» на складе.
+Future<void> _stockAction(
+  BuildContext context,
+  StockMenuAction action,
+) => switch (action) {
+  StockMenuAction.receive => context.push(AppRoutes.receipt),
+  StockMenuAction.photo => context.push(AppRoutes.photoReceipt),
+  StockMenuAction.product => context.push(AppRoutes.productNew),
+  StockMenuAction.transfer => _push(context, const MoveScreen(writeOff: false)),
+  StockMenuAction.writeOff => _push(context, const MoveScreen(writeOff: true)),
+  StockMenuAction.count => _push(context, const CountScreen()),
+  StockMenuAction.excel => _push(context, const SpreadsheetScreen()),
+};
+
 /// Скан на складе: телефон открывает карточку IMEI, штрихкод — товар.
 Future<void> _scanStock(BuildContext context, Ref ref) => showScannerSheet(
   context,
@@ -346,4 +415,32 @@ class _SessionListenable extends ChangeNotifier {
     unawaited(_subscription.cancel());
     super.dispose();
   }
+}
+
+/// Из Маркета — обратно в магазин.
+void _toShop(BuildContext context) =>
+    context.canPop() ? context.pop() : context.go(AppRoutes.dashboard);
+
+/// Аватар в Маркете: тот же «Аккаунт», что и на главной магазина.
+Widget _marketAccount(BuildContext context) => AccountAvatar(
+  onPressed: () => showSpaceSheet(
+    context,
+    onShop: () => _toShop(context),
+    onSpace: (torg) {
+      if (torg) unawaited(context.push(AppRoutes.torg));
+    },
+    onPeople: () => context.push(AppRoutes.people),
+    onReports: () => context.push(AppRoutes.reports),
+    onShopMarket: () => context.push(AppRoutes.shopMarket),
+    onSettings: () => context.push(AppRoutes.more),
+  ),
+);
+
+/// Товар без IMEI — в чек и сразу в кассу.
+Future<void> _sellVariant(BuildContext context, Ref ref, String id) async {
+  final all = await ref.read(stockRepositoryProvider).searchVariants('');
+  final variant = all.where((v) => v.variantId == id).firstOrNull;
+  if (variant == null || !context.mounted) return;
+  ref.read(cashierViewModelProvider.notifier).addVariant(variant);
+  unawaited(context.push(AppRoutes.cashier));
 }

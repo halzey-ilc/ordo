@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
@@ -45,6 +48,21 @@ class ReceiptCamera extends StatelessWidget {
           paused: paused,
           frame: const Size(280, 100),
         ),
+        // Свайп по камере меняет режим: большой палец не тянется к вкладкам.
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            excludeFromSemantics: true,
+            onHorizontalDragEnd: (details) {
+              final speed = details.primaryVelocity ?? 0;
+              if (speed.abs() < 200) return;
+              final next = speed < 0 ? ScanMode.imei : ScanMode.barcode;
+              if (next == mode) return;
+              unawaited(HapticFeedback.selectionClick());
+              onMode(next);
+            },
+          ),
+        ),
         SafeArea(
           bottom: false,
           child: Padding(
@@ -54,7 +72,7 @@ class ReceiptCamera extends StatelessWidget {
                 Row(
                   children: [
                     OrdoCircleButton(
-                      icon: Icons.close,
+                      icon: OrdoIcons.close,
                       semanticLabel: l10n.commonClose,
                       dark: true,
                       onPressed: onClose,

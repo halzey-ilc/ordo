@@ -58,7 +58,7 @@ final class PowerSyncTeamRepository implements TeamRepository {
   Stream<List<TeamMember>> watchMembers(String orgId) => _db
       .watch(
         '''
-        SELECT m.id, m.role, p.full_name, p.phone,
+        SELECT m.id, m.user_id, m.role, p.full_name, p.phone, p.avatar_path,
                (SELECT group_concat(l.name, char(10))
                 FROM membership_locations ml
                 JOIN locations l ON l.id = ml.location_id
@@ -77,9 +77,11 @@ final class PowerSyncTeamRepository implements TeamRepository {
             if (MemberRole.fromCode(row['role'] as String?) case final role?)
               TeamMember(
                 id: row['id']! as String,
+                userId: row['user_id'] as String?,
                 role: role,
                 name: row['full_name'] as String?,
                 phone: row['phone'] as String?,
+                avatarPath: row['avatar_path'] as String?,
                 locationNames: switch (row['location_names']) {
                   final String names => names.split('\n')..sort(),
                   _ => const [],

@@ -10,7 +10,7 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 /// Выбор варианта из каталога поиском. [serial] — только телефоны (`true`),
 /// только штучные (`false`) или все (`null`).
 Future<StockVariant?> showVariantPicker(BuildContext context, {bool? serial}) =>
-    showModalBottomSheet<StockVariant>(
+    showOrdoSheet<StockVariant>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

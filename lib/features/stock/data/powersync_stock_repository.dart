@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:logging/logging.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/domain/stock_repository.dart';
+import 'package:ordo/features/stock/domain/unit_story.dart';
 import 'package:ordo/features/sync/sync.dart';
 import 'package:powersync/powersync.dart';
 import 'package:sqlite_async/sqlite_async.dart';
@@ -14,7 +16,7 @@ import 'package:sqlite_async/sqlite_async.dart';
 const variantColumns = '''
   v.id AS variant_id, p.id AS product_id, p.name AS product_name,
   v.name AS variant_name, p.tracking, v.sale_price_minor, v.min_price_minor,
-  v.price_currency, v.barcode, v.warranty_months
+  v.price_currency, v.barcode, v.warranty_months, p.photo_path
 ''';
 
 const variantFrom = '''
@@ -37,14 +39,18 @@ StockVariant variantFromRow(Map<String, Object?> row) {
     minPrice: Money(row['min_price_minor'] as int? ?? 0, currency),
     barcode: row['barcode'] as String?,
     warrantyMonths: row['warranty_months'] as int?,
+    photoPath: row['photo_path'] as String?,
   );
 }
+
+final _log = Logger('stock');
 
 /// Склад в локальной базе PowerSync.
 final class PowerSyncStockRepository implements StockRepository {
   new({
     required this._db,
     required this._currentUserId,
+    this._rpc,
     String Function()? newId,
     DateTime Function()? clock,
   }) : _newId = newId ?? uuid.v4,
@@ -52,12 +58,19 @@ final class PowerSyncStockRepository implements StockRepository {
 
   final PowerSyncDatabase _db;
   final String? Function() _currentUserId;
+
+  /// Вызов функции сервера; `null` — только данные телефона.
+  final Future<Object?> Function(String function, Map<String, Object?> params)?
+  _rpc;
   final String Function() _newId;
   final DateTime Function() _clock;
 
   /// Каталог в памяти для поиска: поиск идёт на каждую букву, а каталог
   /// меняется редко. Сбрасывается при любой правке товаров.
   List<Map<String, Object?>>? _catalog;
+
+  /// Тексты для поиска, строка в строку с [_catalog].
+  List<String> _searchTexts = const [];
   StreamSubscription<void>? _catalogChanges;
 
   /// Отписка от изменений каталога: вызывает провайдер при выходе.
@@ -69,8 +82,34 @@ final class PowerSyncStockRepository implements StockRepository {
     _catalogChanges ??= _db
         .onChange(const ['products', 'product_variants'])
         .listen((_) => _catalog = null);
-    return _catalog ??= await _db.getAll(
+    final cached = _catalog;
+    if (cached != null) return cached;
+    final rows = await _db.getAll(
       'SELECT $variantColumns $variantFrom ORDER BY p.name, v.name',
+    );
+    _searchTexts = [for (final row in rows) _searchText(row)];
+    return _catalog = rows;
+  }
+
+  @override
+  Future<String?> lastLocationId() async {
+    final userId = _currentUserId();
+    if (userId == null) return null;
+    final row = await _db.getOptional(
+      'SELECT location_id FROM $lastLocationTable WHERE id = ?',
+      [userId],
+    );
+    return row?['location_id'] as String?;
+  }
+
+  @override
+  Future<void> rememberLocation(String locationId) async {
+    final userId = _currentUserId();
+    if (userId == null) return;
+    await _db.execute(
+      'INSERT OR REPLACE INTO $lastLocationTable (id, location_id) '
+      'VALUES (?, ?)',
+      [userId, locationId],
     );
   }
 
@@ -146,23 +185,21 @@ final class PowerSyncStockRepository implements StockRepository {
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
         .toList();
+    final texts = _searchTexts;
     return [
-      for (final row in rows)
+      for (final (i, row) in rows.indexed)
         if (serial == null || (row['tracking'] == 'serial') == serial)
-          if (_matches(row, words)) variantFromRow(row),
+          if (words.every(texts[i].contains)) variantFromRow(row),
     ];
   }
 
-  // SQLite не умеет lower() для кириллицы: фильтруем в Dart.
-  static bool _matches(Map<String, Object?> row, List<String> words) {
-    if (words.isEmpty) return true;
-    final text = [
-      row['product_name'],
-      row['variant_name'],
-      row['barcode'],
-    ].whereType<String>().join(' ').toLowerCase();
-    return words.every(text.contains);
-  }
+  // SQLite не умеет lower() для кириллицы: приводим в Dart, один раз на
+  // загрузку каталога, а не на каждую букву поиска.
+  static String _searchText(Map<String, Object?> row) => [
+    row['product_name'],
+    row['variant_name'],
+    row['barcode'],
+  ].whereType<String>().join(' ').toLowerCase();
 
   @override
   Stream<SerialUnit?> watchUnit(String unitId) => _db
@@ -198,6 +235,70 @@ final class PowerSyncStockRepository implements StockRepository {
               ),
         ],
       );
+
+  @override
+  Future<UnitStory> unitStory(String unitId) async {
+    try {
+      final json = await _rpc?.call('unit_story', {'p_unit': unitId});
+      if (json is Map<String, Object?>) return UnitStory.fromJson(json);
+    } on Object catch (e) {
+      // Нет сети или телефон ещё не дошёл до сервера: история с телефона
+      // уже на экране, дополнить её можно в следующий раз.
+      _log.fine('История телефона без сервера: $unitId', e);
+    }
+    return const UnitStory();
+  }
+
+  @override
+  Stream<List<UnitPhoto>> watchUnitPhotos(String unitId) => _db
+      .watch(
+        'SELECT path, is_box FROM unit_photos WHERE serial_unit_id = ? '
+        'ORDER BY created_at, id',
+        parameters: [unitId],
+      )
+      .map(
+        (rows) => [
+          for (final row in rows)
+            UnitPhoto(path: row['path']! as String, isBox: row['is_box'] == 1),
+        ],
+      );
+
+  @override
+  Future<void> addUnitPhoto(
+    String orgId,
+    String unitId,
+    UnitPhoto photo,
+  ) async {
+    final id = _newId();
+    await _db.writeTransaction((tx) async {
+      await tx.execute(
+        'INSERT INTO unit_photos '
+        '(id, org_id, serial_unit_id, path, is_box, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          id,
+          orgId,
+          unitId,
+          photo.path,
+          if (photo.isBox) 1 else 0,
+          _clock().toUtc().toIso8601String(),
+        ],
+      );
+      await tx.execute(
+        'INSERT INTO $documentOutboxTable (id, kind, payload) '
+        "VALUES (?, 'unit_photo', ?)",
+        [
+          _newId(),
+          jsonEncode({
+            'id': id,
+            'serial_unit_id': unitId,
+            'path': photo.path,
+            'is_box': photo.isBox,
+          }),
+        ],
+      );
+    });
+  }
 
   static const Map<String, UnitEventKind> _unitEventKinds = {
     'received': UnitEventKind.received,
@@ -356,6 +457,8 @@ final class PowerSyncStockRepository implements StockRepository {
     WorkLocation location,
     List<ReceiptLine> lines, {
     FxRate? rate,
+    String? supplier,
+    String? invoice,
   }) async {
     final currency = rate?.from ?? Currency.kgs;
     if (lines.isEmpty) return const Err(ReceiptEmpty());
@@ -456,6 +559,8 @@ final class PowerSyncStockRepository implements StockRepository {
             'location_id': location.id,
             'currency': currency.code,
             if (rate != null) 'fx_rate_micros': rate.micros,
+            'supplier': ?supplier,
+            'note': ?invoice,
             'lines': payloadLines,
           }),
         ],

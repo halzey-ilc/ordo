@@ -93,7 +93,14 @@ class ReceiptPromptCard extends ConsumerWidget {
                 },
               ),
             ],
-            PickModelPrompt(:final imei) => [
+            PickModelPrompt(:final imei, :final more) => [
+              if (more.isNotEmpty)
+                Text(
+                  l10n.receiptPickModelMore(more.length),
+                  style: OrdoTypography.subhead.copyWith(
+                    color: OrdoColors.muted,
+                  ),
+                ),
               Text(imei.display, style: OrdoTypography.subtitle),
               const SizedBox(height: OrdoSpacing.md),
               OrdoButton(label: l10n.receiptPickModel, onPressed: onPickModel),
@@ -131,12 +138,12 @@ class _QtyStepper extends StatelessWidget {
     children: [
       IconButton(
         onPressed: value > 1 ? () => onChanged(value - 1) : null,
-        icon: const Icon(Icons.remove),
+        icon: const Icon(OrdoIcons.remove),
       ),
       Text('$value', style: OrdoTypography.title),
       IconButton(
         onPressed: () => onChanged(value + 1),
-        icon: const Icon(Icons.add),
+        icon: const Icon(OrdoIcons.add),
       ),
     ],
   );
@@ -255,7 +262,7 @@ class ReceiptErrorRow extends StatelessWidget {
       color: OrdoColors.warningContainer,
       child: OrdoRow(
         leading: const OrdoIconTile(
-          Icons.priority_high,
+          OrdoIcons.priorityHigh,
           color: OrdoColors.warning,
         ),
         title: switch (error.reason) {
@@ -285,7 +292,7 @@ class ReceiptScannedRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final imei = line.imei1;
     return OrdoRow(
-      leading: const OrdoIconTile(Icons.check, color: OrdoColors.success),
+      leading: const OrdoIconTile(OrdoIcons.check, color: OrdoColors.success),
       title: imei == null
           ? line.variant.title
           : l10n.receiptImeiTail(imei.value.substring(imei.value.length - 4)),
@@ -306,7 +313,7 @@ Future<String?> showManualCodeSheet(
 }) {
   final l10n = AppLocalizations.of(context);
   final controller = TextEditingController();
-  return showModalBottomSheet<String>(
+  return showOrdoSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: OrdoColors.background,

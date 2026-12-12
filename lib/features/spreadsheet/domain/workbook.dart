@@ -137,8 +137,19 @@ List<int> encodeStock(List<StockRow> rows, {required bool withCost}) {
 
 String _two(int v) => v.toString().padLeft(2, '0');
 
-/// Продажи в .xlsx: одна строка на позицию чека, итог внизу.
-List<int> encodeSales(List<SaleRow> rows) {
+/// Таблица отчёта для Excel и PDF: ячейка — строка, число или [Money].
+typedef ReportTable = ({
+  String title,
+  List<String> header,
+  List<List<Object>> rows,
+});
+
+/// Продажи в .xlsx: одна строка на позицию чека, итог внизу. [tables] —
+/// сводки отдельными листами.
+List<int> encodeSales(
+  List<SaleRow> rows, {
+  List<ReportTable> tables = const [],
+}) {
   final book = _book(salesSheetName);
   final sheet = book[salesSheetName]
     ..appendRow([
@@ -190,6 +201,21 @@ List<int> encodeSales(List<SaleRow> rows) {
     ..setColumnWidth(0, 17)
     ..setColumnWidth(2, 32)
     ..setColumnWidth(3, 17);
+  for (final t in tables) {
+    final page = book[t.title]
+      ..setColumnWidth(0, 32)
+      ..appendRow([for (final h in t.header) TextCellValue(h)]);
+    for (final row in t.rows) {
+      page.appendRow([
+        for (final cell in row)
+          switch (cell) {
+            final Money m => _money(m),
+            final int n => IntCellValue(n),
+            _ => TextCellValue('$cell'),
+          },
+      ]);
+    }
+  }
   return book.encode()!;
 }
 

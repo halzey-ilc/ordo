@@ -69,7 +69,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(OrdoIcons.chevronLeft),
                 label: Text(l10n.marketBack),
               ),
             ),
@@ -127,14 +127,14 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                 ),
                 if (order.status.isOpen)
                   OrdoRow(
-                    leading: const OrdoIconTile(Icons.payments_outlined),
+                    leading: const OrdoIconTile(OrdoIcons.paymentsOutlined),
                     title: l10n.orderPayTitle,
                     subtitle: l10n.orderPayHint,
                   ),
                 if (order.warrantyUntil case final until?)
                   OrdoRow(
                     leading: const OrdoIconTile(
-                      Icons.verified_outlined,
+                      OrdoIcons.verifiedOutlined,
                       color: OrdoColors.success,
                     ),
                     title: l10n.orderWarrantyUntil(

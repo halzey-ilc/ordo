@@ -44,6 +44,12 @@ final class PhoneNumber {
         '${n.substring(6)}';
   }
 
+  /// Номер из базы для показа; чужой формат оставляем как есть.
+  static String display(String raw) => switch (parse(raw)) {
+    Ok(:final value) => value.formatted,
+    Err() => raw,
+  };
+
   @override
   bool operator ==(Object other) => other is PhoneNumber && other.e164 == e164;
 

@@ -1,6 +1,10 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/core/money/money.dart';
+import 'package:ordo/features/spreadsheet/domain/report_pdf.dart';
 import 'package:ordo/features/spreadsheet/domain/workbook.dart';
 
 Money _som(int v) => Money.major(v, Currency.kgs);
@@ -122,5 +126,39 @@ void main() {
     expect(rows, hasLength(4));
     expect(rows.last.first?.value.toString(), 'Итого');
     expect(rows.last[5]?.value, const IntCellValue(69790));
+  });
+
+  final tables = <ReportTable>[
+    (
+      title: 'Продавцы',
+      header: ['Название', 'Чеков', 'Сумма'],
+      rows: [
+        ['Айбек', 3, _som(1800)],
+      ],
+    ),
+  ];
+
+  test('отчёт: сводки отдельными листами', () {
+    final book = Excel.decodeBytes(encodeSales(const [], tables: tables));
+    expect(book.tables.keys, [salesSheetName, 'Продавцы']);
+    final row = book.tables['Продавцы']!.rows.last;
+    expect(row[1]?.value, const IntCellValue(3));
+    expect(row[2]?.value, const IntCellValue(1800));
+  });
+
+  test('отчёт PDF собирается с кириллицей', () async {
+    ByteData font(String name) => ByteData.sublistView(
+      File('assets/fonts/onest/Onest-$name.ttf').readAsBytesSync(),
+    );
+    final bytes = await encodeReportPdf(
+      title: 'Отчёты · Неделя',
+      summary: [('Выручка', _som(1800).format())],
+      tables: tables,
+      regular: font('Regular'),
+      bold: font('SemiBold'),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    final out = Platform.environment['PDF_OUT'];
+    if (out != null) File(out).writeAsBytesSync(bytes);
   });
 }

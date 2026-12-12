@@ -9,6 +9,29 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final _log = Logger('sync.session');
 
+/// Что делать с соединением после события входа.
+enum SyncStep { connect, disconnect, stay }
+
+/// Помнит, для кого соединение открыто.
+///
+/// Подключаемся по любому событию с сессией, а не только по входу: если токен
+/// истёк, пока приложение было закрыто, первым приходит «токен обновлён».
+/// Дальше обновления токена соединение не трогают: PowerSync сам запросит
+/// новый через resolveCredentials.
+final class SyncGate {
+  String? _user;
+
+  SyncStep next(AuthChangeEvent event, String? user) {
+    if (event == AuthChangeEvent.signedOut) {
+      _user = null;
+      return SyncStep.disconnect;
+    }
+    if (user == null || user == _user) return SyncStep.stay;
+    _user = user;
+    return SyncStep.connect;
+  }
+}
+
 /// Подключает PowerSync, когда пользователь вошёл, и отключает при выходе.
 ///
 /// При выходе локальные данные не стираются: в очереди могут быть продажи,
@@ -25,6 +48,7 @@ final class SyncSession {
   final SupabaseClient _supabase;
   final String _powerSyncUrl;
   StreamSubscription<AuthState>? _subscription;
+  final _gate = SyncGate();
 
   void start() {
     _subscription ??= _supabase.auth.onAuthStateChange.listen(
@@ -35,20 +59,16 @@ final class SyncSession {
   }
 
   Future<void> _onAuthChanged(AuthState state) async {
-    final event = state.event;
-    if (event == AuthChangeEvent.signedOut) {
-      _log.info('Отключение от синхронизации');
-      await _db.disconnect();
-      return;
+    switch (_gate.next(state.event, state.session?.user.id)) {
+      case SyncStep.stay:
+        return;
+      case SyncStep.disconnect:
+        _log.info('Отключение от синхронизации');
+        await _db.disconnect();
+        return;
+      case SyncStep.connect:
+        _log.info('Подключение к синхронизации');
     }
-    // Обновление токена соединение не трогает: PowerSync сам запросит новый
-    // через resolveCredentials.
-    final isStart =
-        event == AuthChangeEvent.initialSession ||
-        event == AuthChangeEvent.signedIn;
-    if (!isStart || state.session == null) return;
-
-    _log.info('Подключение к синхронизации');
     final connector = SupabaseConnector(
       _supabase.auth,
       CrudUploader(SupabaseRemoteWriter(_supabase), LocalRejectionStore(_db)),

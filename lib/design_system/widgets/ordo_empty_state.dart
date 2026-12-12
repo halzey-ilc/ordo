@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
-import 'package:ordo/design_system/tokens/radii.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
 
@@ -8,7 +7,7 @@ import 'package:ordo/design_system/tokens/typography.dart';
 /// Нет сети — не ошибка: серый, а не красный.
 enum OrdoStateTone { neutral, error, offline }
 
-/// Пустое состояние: значок в круге с «рогом», заголовок, объяснение и
+/// Пустое состояние: значок в круге, заголовок, объяснение и
 /// действие, которое этот экран заполнит. Пустой экран — не тупик.
 class OrdoEmptyState extends StatelessWidget {
   const new({
@@ -55,7 +54,7 @@ class OrdoEmptyState extends StatelessWidget {
             height: 120,
             decoration: BoxDecoration(
               color: background,
-              borderRadius: OrdoRadii.horn(60),
+              borderRadius: BorderRadius.circular(60),
             ),
             child: Icon(icon, size: 48, color: foreground),
           ),

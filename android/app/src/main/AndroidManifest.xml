@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Синхронизация с сервером. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Голосовые, видео-кружки и команды помощнику голосом. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Последние фото в «Прикрепить». На Android 14 человек может открыть
+         только часть снимков. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <application
         android:label="ordo"
         android:name="${applicationName}"
@@ -47,6 +53,10 @@
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
+        </intent>
+        <!-- Распознавание речи для помощника. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

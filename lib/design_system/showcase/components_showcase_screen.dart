@@ -194,7 +194,7 @@ class _ShowcaseState extends State<ComponentsShowcaseScreen> {
               OrdoAmount(_total),
               OrdoButton(
                 label: l10n.devShowcaseAddItem,
-                icon: Icons.add,
+                icon: OrdoIcons.add,
                 onPressed: () => setState(() => _total += _itemPrice),
               ),
             ],

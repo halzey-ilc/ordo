@@ -7,6 +7,7 @@ import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/presentation/code_scanner.dart';
+import 'package:ordo/features/stock/presentation/photo_codes.dart';
 import 'package:ordo/features/stock/presentation/receipt_camera.dart';
 import 'package:ordo/features/stock/presentation/receipt_review.dart';
 import 'package:ordo/features/stock/presentation/receipt_widgets.dart';
@@ -17,7 +18,15 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 /// Приход в два шага: сканер пачкой (F-04), затем проверка и проведение
 /// одним документом (F-05).
 class ReceiptScreen extends ConsumerStatefulWidget {
-  const new({required this.onClose, required this.onCreateProduct, super.key});
+  const new({
+    required this.onClose,
+    required this.onCreateProduct,
+    this.photo,
+    super.key,
+  });
+
+  /// Фото накладной из сканера: его IMEI сразу попадают в приход.
+  final PhotoCodes? photo;
 
   final VoidCallback onClose;
 
@@ -30,11 +39,37 @@ class ReceiptScreen extends ConsumerStatefulWidget {
 
 class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   final _cost = TextEditingController();
+  final _supplier = TextEditingController();
+  final _invoice = TextEditingController();
   var _reviewing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.photo case final photo?) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(_import(photo)),
+      );
+    }
+  }
+
+  Future<void> _import(PhotoCodes photo) async {
+    final (:added, :skipped) = await _vm.importPhoto(photo);
+    if (!mounted || (added == 0 && skipped == 0)) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context).receiptImported(added, skipped),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
     _cost.dispose();
+    _supplier.dispose();
+    _invoice.dispose();
     super.dispose();
   }
 
@@ -64,7 +99,12 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   Future<void> _post() async {
     final l10n = AppLocalizations.of(context);
     final count = ref.read(receiptViewModelProvider).count;
-    final result = await _vm.post();
+    String? text(TextEditingController c) =>
+        c.text.trim().isEmpty ? null : c.text.trim();
+    final result = await _vm.post(
+      supplier: text(_supplier),
+      invoice: text(_invoice),
+    );
     if (!mounted) return;
     final message = switch (result.failureOrNull) {
       null => l10n.receiptPosted(count),
@@ -87,6 +127,8 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
           if (!didPop) setState(() => _reviewing = false);
         },
         child: ReceiptReview(
+          supplier: _supplier,
+          invoice: _invoice,
           onBack: () => setState(() => _reviewing = false),
           onPost: _post,
         ),

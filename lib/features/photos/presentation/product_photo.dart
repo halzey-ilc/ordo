@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/photos/data/photo_providers.dart';
+import 'package:ordo/features/photos/data/photo_store.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Фото товара или заглушка. Картинка декодируется сразу в размер на
@@ -15,12 +17,16 @@ class ProductPhoto extends ConsumerStatefulWidget {
     required this.path,
     this.size = 48,
     this.radius = OrdoRadii.md,
+    this.placeholder,
     super.key,
   });
 
   final String? path;
   final double size;
   final double radius;
+
+  /// Что показать, пока фото нет. По умолчанию — значок коробки.
+  final Widget? placeholder;
 
   @override
   ConsumerState<ProductPhoto> createState() => _ProductPhotoState();
@@ -48,10 +54,14 @@ class _ProductPhotoState extends ConsumerState<ProductPhoto> {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = Icon(
-      Icons.inventory_2_outlined,
-      size: widget.size * 0.45,
-      color: OrdoColors.muted,
+    final placeholder = Center(
+      child:
+          widget.placeholder ??
+          Icon(
+            OrdoIcons.inventory2Outlined,
+            size: widget.size * 0.45,
+            color: OrdoColors.muted,
+          ),
     );
     final px = (widget.size * MediaQuery.devicePixelRatioOf(context)).round();
     return ClipRRect(
@@ -81,22 +91,112 @@ class _ProductPhotoState extends ConsumerState<ProductPhoto> {
   }
 }
 
-/// Снять или выбрать фото, сжать до 1280 px. `null` — отмена.
-Future<List<int>?> pickPhotoBytes(BuildContext context) async {
+/// Закрытые хранилища, откуда показываем снимки.
+enum PhotoShelf {
+  chat,
+  unit;
+
+  PhotoStore store(WidgetRef ref) => switch (this) {
+    chat => ref.read(chatPhotoStoreProvider),
+    unit => ref.read(unitPhotoStoreProvider),
+  };
+}
+
+/// Фото из переписки или карточки телефона во всю ширину места.
+/// Касание — на весь экран.
+/// Пока файл у собеседника не ушёл с телефона, на его месте заглушка;
+/// экран пробует скачать ещё раз сам.
+class StoredPhoto extends ConsumerStatefulWidget {
+  const new({
+    required this.path,
+    this.shelf = PhotoShelf.chat,
+    this.height = 200,
+    super.key,
+  });
+
+  final String path;
+  final PhotoShelf shelf;
+  final double height;
+
+  @override
+  ConsumerState<StoredPhoto> createState() => _StoredPhotoState();
+}
+
+class _StoredPhotoState extends ConsumerState<StoredPhoto> {
+  File? _file;
+  Timer? _retry;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final file = await widget.shelf.store(ref).file(widget.path);
+    if (!mounted) return;
+    if (file == null) {
+      _retry = Timer(const Duration(seconds: 15), () => unawaited(_load()));
+    } else {
+      setState(() => _file = file);
+    }
+  }
+
+  Future<void> _open(File file) => showDialog<void>(
+    context: context,
+    useSafeArea: false,
+    builder: (context) => GestureDetector(
+      onTap: () => Navigator.of(context).pop(),
+      child: ColoredBox(
+        color: OrdoColors.night,
+        child: InteractiveViewer(child: Center(child: Image.file(file))),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final file = _file;
+    final width = MediaQuery.sizeOf(context).width;
+    final px = (width * MediaQuery.devicePixelRatioOf(context)).round();
+    return SizedBox(
+      height: widget.height,
+      width: double.infinity,
+      child: file == null
+          ? const ColoredBox(
+              color: OrdoColors.surfaceSunken,
+              child: Icon(OrdoIcons.imageOutlined, color: OrdoColors.muted),
+            )
+          : GestureDetector(
+              onTap: () => _open(file),
+              child: Image.file(file, fit: BoxFit.cover, cacheWidth: px),
+            ),
+    );
+  }
+}
+
+/// Камера или галерея. `null` — отмена.
+Future<ImageSource?> pickPhotoSource(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  final source = await showModalBottomSheet<ImageSource>(
+  return showOrdoSheet<ImageSource>(
     context: context,
     builder: (context) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
+            leading: const Icon(OrdoIcons.photoCameraOutlined),
             title: Text(l10n.photoCamera),
             onTap: () => Navigator.of(context).pop(ImageSource.camera),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
+            leading: const Icon(OrdoIcons.photoLibraryOutlined),
             title: Text(l10n.photoGallery),
             onTap: () => Navigator.of(context).pop(ImageSource.gallery),
           ),
@@ -104,6 +204,11 @@ Future<List<int>?> pickPhotoBytes(BuildContext context) async {
       ),
     ),
   );
+}
+
+/// Снять или выбрать фото, сжать до 1280 px. `null` — отмена.
+Future<List<int>?> pickPhotoBytes(BuildContext context) async {
+  final source = await pickPhotoSource(context);
   if (source == null) return null;
   final picked = await ImagePicker().pickImage(
     source: source,

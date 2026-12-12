@@ -50,6 +50,47 @@ final class SaleRepositoryProvider
 
 String _$saleRepositoryHash() => r'31cc69a7d1a3b2d2788e885c90619234135e86a4';
 
+@ProviderFor(cartStore)
+final cartStoreProvider = CartStoreProvider._();
+
+final class CartStoreProvider
+    extends $FunctionalProvider<CartStore, CartStore, CartStore>
+    with $Provider<CartStore> {
+  CartStoreProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'cartStoreProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$cartStoreHash();
+
+  @$internal
+  @override
+  $ProviderElement<CartStore> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CartStore create(Ref ref) {
+    return cartStore(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CartStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CartStore>(value),
+    );
+  }
+}
+
+String _$cartStoreHash() => r'fac51a7896d4f239dcf535ede712b408d1994fcd';
+
 @ProviderFor(shiftRepository)
 final shiftRepositoryProvider = ShiftRepositoryProvider._();
 

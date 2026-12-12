@@ -97,4 +97,24 @@ void main() {
     expect(await store.file('org/p3/y.jpg'), isNull);
     expect(File('${dir.path}/photos/org/p3/y.jpg').existsSync(), isFalse);
   });
+
+  test('исчезнувшие голосовые стираются, живые и свежие остаются', () async {
+    remote.offline = true;
+    final gone = await store.save('chat', Uint8List(1), extension: 'm4a');
+    final live = await store.save('chat', Uint8List(1), extension: 'm4a');
+    final fresh = await store.save('chat', Uint8List(1), extension: 'm4a');
+    final old = DateTime.now().subtract(const Duration(hours: 2));
+    for (final path in [gone, live]) {
+      (await store.file(path))!.setLastModifiedSync(old);
+    }
+
+    await store.forgetExcept('chat', {live});
+
+    expect(store.peek(gone), isNull);
+    expect(File('${dir.path}/photos/$gone').existsSync(), isFalse);
+    expect(store.peek(live), isNotNull);
+    expect(store.peek(fresh), isNotNull);
+    // Стёртый файл больше не уйдёт на сервер.
+    expect(await queued(), 2);
+  });
 }

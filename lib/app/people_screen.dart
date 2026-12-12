@@ -2,19 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/audit/audit.dart';
+import 'package:ordo/features/fines/fines.dart';
 import 'package:ordo/features/home/alerts_screen.dart';
 import 'package:ordo/features/home/home_screen.dart';
+import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/team/team.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// «Люди»: смена, команда, тревоги и журнал. Отсюда же — склад и настройки.
+/// «Люди»: смена, команда, тревоги, штрафы и журнал.
 class PeopleScreen extends ConsumerWidget {
-  const new({required this.onTeam, required this.onMore, super.key});
+  const new({required this.onTeam, super.key});
 
   final VoidCallback onTeam;
-  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,6 +26,7 @@ class PeopleScreen extends ConsumerWidget {
         ? const <TeamMember>[]
         : ref.watch(teamMembersProvider(location.orgId)).value ?? const [];
     final alerts = ref.watch(shiftAlertsProvider).value ?? const [];
+    final fines = Fine.total(ref.watch(monthFinesProvider).value ?? const []);
 
     void push(Widget screen) =>
         Navigator.of(context)
@@ -32,6 +34,7 @@ class PeopleScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: OrdoColors.background,
+      appBar: AppBar(backgroundColor: OrdoColors.background),
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -40,7 +43,7 @@ class PeopleScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 OrdoSpacing.xlg,
-                OrdoSpacing.lg,
+                0,
                 OrdoSpacing.xlg,
                 OrdoSpacing.md,
               ),
@@ -73,7 +76,10 @@ class PeopleScreen extends ConsumerWidget {
               children: [
                 for (final member in members)
                   OrdoRow(
-                    leading: OrdoAvatar(member.name ?? member.phone ?? '?'),
+                    leading: PersonAvatar(
+                      member.name ?? member.phone ?? '?',
+                      path: member.avatarPath,
+                    ),
                     title: member.name ?? member.phone ?? l10n.teamNoName,
                     subtitle: [
                       memberRoleLabel(l10n, member.role),
@@ -90,7 +96,7 @@ class PeopleScreen extends ConsumerWidget {
               children: [
                 OrdoRow(
                   leading: const OrdoIconTile(
-                    Icons.shield_outlined,
+                    OrdoIcons.shieldOutlined,
                     color: OrdoColors.danger,
                   ),
                   title: l10n.alertsTitle,
@@ -104,25 +110,23 @@ class PeopleScreen extends ConsumerWidget {
                   chevron: true,
                   onTap: () => push(const AlertsScreen()),
                 ),
+                OrdoRow(
+                  leading: const OrdoIconTile(
+                    OrdoIcons.gavelOutlined,
+                    color: OrdoColors.warning,
+                  ),
+                  title: manager ? l10n.finesTitle : l10n.finesMine,
+                  subtitle: l10n.finesMonth,
+                  trailing: Text(fines.format(), style: OrdoTypography.callout),
+                  chevron: true,
+                  onTap: () => push(const FinesScreen()),
+                ),
                 if (manager)
                   OrdoRow(
-                    leading: const OrdoIconTile(Icons.history),
+                    leading: const OrdoIconTile(OrdoIcons.history),
                     title: l10n.auditTitle,
                     onTap: () => push(const AuditScreen()),
                   ),
-              ],
-            ),
-            OrdoSectionHeader(l10n.peopleSettings),
-            OrdoGroup(
-              children: [
-                OrdoRow(
-                  leading: const OrdoIconTile(
-                    Icons.tune,
-                    color: OrdoColors.offline,
-                  ),
-                  title: l10n.peopleTools,
-                  onTap: onMore,
-                ),
               ],
             ),
           ],

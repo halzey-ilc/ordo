@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Тени. Бирюзовый оттенок вместо чёрного: на холодном фоне так чище.
+/// Тени. Бирюзовый оттенок вместо чёрного: на светлом фоне так чище.
 abstract final class OrdoShadows {
   /// Карточка на фоне экрана. Группы в системе F плоские, тень — редкость.
   static const List<BoxShadow> card = [
@@ -10,6 +10,11 @@ abstract final class OrdoShadows {
   /// Плавающая панель: вкладки, поиск, главная кнопка. 0 8 24 / 12%.
   static const List<BoxShadow> raised = [
     BoxShadow(color: Color(0x1F0B4A45), blurRadius: 24, offset: Offset(0, 8)),
+  ];
+
+  /// Свечение под шафрановой кнопкой: 0 8 20 / 28%.
+  static const List<BoxShadow> accent = [
+    BoxShadow(color: Color(0x47F2A900), blurRadius: 20, offset: Offset(0, 8)),
   ];
 
   /// Ползунок сегментированного переключателя.

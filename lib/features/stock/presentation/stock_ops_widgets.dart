@@ -75,7 +75,7 @@ class OpsPage extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
                             onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.chevron_left),
+                            icon: const Icon(OrdoIcons.chevronLeft),
                             label: Text(backLabel ?? l10n.opsBack),
                           ),
                         ),
@@ -158,7 +158,7 @@ class OpsQtyStepper extends StatelessWidget {
         IconButton(
           tooltip: l10n.opsLess,
           onPressed: value > 0 ? () => onChanged(value - 1) : null,
-          icon: const Icon(Icons.remove, color: OrdoColors.primary),
+          icon: const Icon(OrdoIcons.remove, color: OrdoColors.primary),
         ),
         SizedBox(
           width: OrdoSpacing.xxl,
@@ -171,7 +171,7 @@ class OpsQtyStepper extends StatelessWidget {
         IconButton(
           tooltip: l10n.opsMore,
           onPressed: () => onChanged(value + 1),
-          icon: const Icon(Icons.add, color: OrdoColors.primary),
+          icon: const Icon(OrdoIcons.add, color: OrdoColors.primary),
         ),
       ],
     );
@@ -184,7 +184,7 @@ Future<void> showOpsScanner(
   BuildContext context, {
   required Future<void> Function(String code) onCode,
   required ValueListenable<int> count,
-}) => showModalBottomSheet<void>(
+}) => showOrdoSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
@@ -206,7 +206,7 @@ Future<void> showOpsScanner(
                 Row(
                   children: [
                     OrdoCircleButton(
-                      icon: Icons.close,
+                      icon: OrdoIcons.close,
                       semanticLabel: l10n.commonClose,
                       dark: true,
                       onPressed: () => Navigator.of(context).pop(),

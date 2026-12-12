@@ -4,6 +4,8 @@ import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/catalog/domain/catalog_repository.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
+import 'package:ordo/features/catalog/domain/product_stock.dart';
+import 'package:ordo/features/catalog/domain/stock_pace.dart';
 import 'package:powersync/powersync.dart';
 
 /// Каталог в локальной базе PowerSync.
@@ -72,33 +74,83 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
   ''';
 
   @override
-  Stream<List<CatalogProduct>> watchProducts({
-    String? categoryId,
-    String query = '',
-  }) {
-    final words = query
-        .toLowerCase()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .toList();
-    return _db.watch(_productsQuery).map((rows) {
-      return [
-        for (final row in rows)
-          if ((categoryId == null || row['category_id'] == categoryId) &&
-              _matches(row, words))
-            _toProduct(row),
-      ];
-    });
-  }
+  Stream<List<CatalogProduct>> watchProducts() => _db
+      .watch(_productsQuery)
+      .map((rows) => [for (final row in rows) _toProduct(row)]);
 
-  static bool _matches(Map<String, Object?> row, List<String> words) {
-    if (words.isEmpty) return true;
-    final text = [
-      row['name'],
-      row['brand'],
-      row['haystack'],
-    ].whereType<String>().join(' ').toLowerCase();
-    return words.every(text.contains);
+  @override
+  Stream<StockPace> watchStockPace() => _db
+      .watch(
+        'SELECT 1',
+        // Сводка подождёт секунду: при синхронизации таблицы меняются пачками.
+        throttle: const Duration(seconds: 1),
+        triggerOnTables: const [
+          'stock_balances',
+          'sales',
+          'sale_lines',
+          'locations',
+        ],
+      )
+      .asyncMap((_) => _loadPace());
+
+  Future<StockPace> _loadPace() async {
+    final stock = await _db.getAll('''
+      SELECT v.product_id, b.location_id, l.name, sum(b.qty) AS qty,
+             group_concat(DISTINCT v.name) AS variants,
+             sum(CASE WHEN v.price_currency = 'KGS'
+                 THEN b.qty * v.sale_price_minor ELSE 0 END) AS value_minor
+      FROM stock_balances b
+      JOIN product_variants v ON v.id = b.variant_id
+      JOIN locations l ON l.id = b.location_id
+      WHERE b.qty > 0
+      GROUP BY v.product_id, b.location_id
+    ''');
+    // Дата без времени: записи бывают и с «T», и с пробелом, а начало
+    // строки у них одинаковое.
+    final from = _clock()
+        .toUtc()
+        .subtract(const Duration(days: StockPace.windowDays))
+        .toIso8601String()
+        .substring(0, 10);
+    final sold = await _db.getAll(
+      '''
+      SELECT v.product_id, sum(sl.qty) AS qty
+      FROM sales s
+      CROSS JOIN sale_lines sl ON sl.sale_id = s.id
+      JOIN product_variants v ON v.id = sl.variant_id
+      WHERE s.status = 'completed' AND s.completed_at >= ?
+      GROUP BY v.product_id
+      ''',
+      [from],
+    );
+    final places = <String, List<PlaceStock>>{};
+    final variants = <String, Set<String>>{};
+    var value = 0;
+    for (final row in stock) {
+      value += row['value_minor'] as int? ?? 0;
+      (variants[row['product_id']! as String] ??= {}).addAll(
+        (row['variants'] as String? ?? '')
+            .split(',')
+            .map((v) => v.trim())
+            .where((v) => v.isNotEmpty),
+      );
+      (places[row['product_id']! as String] ??= []).add((
+        locationId: row['location_id']! as String,
+        name: row['name'] as String? ?? '',
+        qty: row['qty']! as int,
+      ));
+    }
+    return StockPace(
+      places: places,
+      variants: {
+        for (final e in variants.entries) e.key: e.value.toList()..sort(),
+      },
+      value: Money(value, Currency.kgs),
+      sold: {
+        for (final row in sold)
+          row['product_id']! as String: row['qty'] as int? ?? 0,
+      },
+    );
   }
 
   @override
@@ -150,6 +202,68 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
         triggerOnTables: const ['products', 'product_variants', 'categories'],
       )
       .asyncMap((_) => _loadProduct(id));
+
+  @override
+  Stream<ProductStock> watchProductStock(String id) => _db
+      .watch(
+        'SELECT 1',
+        triggerOnTables: const [
+          'stock_balances',
+          'serial_units',
+          'product_variants',
+          'locations',
+        ],
+      )
+      .asyncMap((_) => _loadStock(id));
+
+  /// Больше телефонов одной модели на экране не нужно: остальное — поиском.
+  static const _unitLimit = 100;
+
+  Future<ProductStock> _loadStock(String id) async {
+    final balances = await _db.getAll(
+      'SELECT b.variant_id, b.qty, l.name FROM product_variants v '
+      'JOIN stock_balances b ON b.variant_id = v.id '
+      'LEFT JOIN locations l ON l.id = b.location_id '
+      'WHERE v.product_id = ? AND v.archived_at IS NULL AND b.qty > 0 '
+      'ORDER BY l.name',
+      [id],
+    );
+    final units = await _db.getAll(
+      'SELECT u.id, u.variant_id, u.imei1, u.condition, u.battery_pct, '
+      'u.received_at, l.name FROM product_variants v '
+      'JOIN serial_units u ON u.variant_id = v.id '
+      'LEFT JOIN locations l ON l.id = u.location_id '
+      'WHERE v.product_id = ? AND v.archived_at IS NULL '
+      "AND u.status = 'in_stock' "
+      'ORDER BY u.received_at LIMIT $_unitLimit',
+      [id],
+    );
+    final places = <String, List<(String, int)>>{};
+    for (final row in balances) {
+      (places[row['variant_id']! as String] ??= []).add((
+        row['name'] as String? ?? '',
+        row['qty']! as int,
+      ));
+    }
+    return ProductStock(
+      places: places,
+      units: [
+        for (final row in units)
+          ModelUnit(
+            id: row['id']! as String,
+            variantId: row['variant_id']! as String,
+            place: row['name'] as String? ?? '',
+            receivedAt:
+                DateTime.tryParse(row['received_at'] as String? ?? '')
+                    ?.toUtc() ??
+                _clock().toUtc(),
+            imei: row['imei1'] as String?,
+            isUsed: row['condition'] == 'used',
+            batteryPct: row['battery_pct'] as int?,
+          ),
+      ],
+    );
+  }
 
   Future<ProductDetails?> _loadProduct(String id) async {
     final p = await _db.getOptional(
@@ -401,6 +515,13 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
       brand: row['brand'] as String?,
       tracking: ProductTracking.fromCode(row['tracking']! as String),
       variantCount: variantCount,
+      categoryId: row['category_id'] as String?,
+      // SQLite не умеет lower() для кириллицы: приводим в Dart.
+      searchText: [
+        row['name'],
+        row['brand'],
+        row['haystack'],
+      ].whereType<String>().join(' ').toLowerCase(),
       photoPath: row['photo_path'] as String?,
       onHand: row['on_hand'] as int? ?? 0,
       oldestReceivedAt: switch (row['oldest_received_at']) {

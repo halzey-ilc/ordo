@@ -67,16 +67,16 @@ abstract class _$CatalogFilterState extends $Notifier<CatalogFilter> {
   }
 }
 
-/// Список товаров. Источник — локальная база, поэтому список обновляется
-/// сам и при синхронизации, и при правке товара офлайн.
+/// Весь каталог. Источник — локальная база, поэтому список обновляется сам
+/// и при синхронизации, и при правке товара офлайн.
 
-@ProviderFor(catalogProducts)
-final catalogProductsProvider = CatalogProductsProvider._();
+@ProviderFor(catalogAll)
+final catalogAllProvider = CatalogAllProvider._();
 
-/// Список товаров. Источник — локальная база, поэтому список обновляется
-/// сам и при синхронизации, и при правке товара офлайн.
+/// Весь каталог. Источник — локальная база, поэтому список обновляется сам
+/// и при синхронизации, и при правке товара офлайн.
 
-final class CatalogProductsProvider
+final class CatalogAllProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<CatalogProduct>>,
@@ -86,8 +86,55 @@ final class CatalogProductsProvider
     with
         $FutureModifier<List<CatalogProduct>>,
         $StreamProvider<List<CatalogProduct>> {
-  /// Список товаров. Источник — локальная база, поэтому список обновляется
-  /// сам и при синхронизации, и при правке товара офлайн.
+  /// Весь каталог. Источник — локальная база, поэтому список обновляется сам
+  /// и при синхронизации, и при правке товара офлайн.
+  CatalogAllProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'catalogAllProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$catalogAllHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<CatalogProduct>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<CatalogProduct>> create(Ref ref) {
+    return catalogAll(ref);
+  }
+}
+
+String _$catalogAllHash() => r'ea64279782c7d284b417c87be7d5a73d81b01fa0';
+
+/// Товары под текущим фильтром. Фильтруем в памяти: на 10 000 товаров это
+/// миллисекунды, а запрос к базе на каждую букву — треть секунды.
+
+@ProviderFor(catalogProducts)
+final catalogProductsProvider = CatalogProductsProvider._();
+
+/// Товары под текущим фильтром. Фильтруем в памяти: на 10 000 товаров это
+/// миллисекунды, а запрос к базе на каждую букву — треть секунды.
+
+final class CatalogProductsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<CatalogProduct>>,
+          AsyncValue<List<CatalogProduct>>,
+          AsyncValue<List<CatalogProduct>>
+        >
+    with $Provider<AsyncValue<List<CatalogProduct>>> {
+  /// Товары под текущим фильтром. Фильтруем в памяти: на 10 000 товаров это
+  /// миллисекунды, а запрос к базе на каждую букву — треть секунды.
   CatalogProductsProvider._()
     : super(
         from: null,
@@ -104,17 +151,298 @@ final class CatalogProductsProvider
 
   @$internal
   @override
-  $StreamProviderElement<List<CatalogProduct>> $createElement(
+  $ProviderElement<AsyncValue<List<CatalogProduct>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<CatalogProduct>> create(Ref ref) {
+    return catalogProducts(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<CatalogProduct>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<CatalogProduct>>>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$catalogProductsHash() => r'09b89ffbec63e157171ad18448056c622c24af3c';
+
+/// Где лежит открытый товар.
+
+@ProviderFor(productStock)
+final productStockProvider = ProductStockFamily._();
+
+/// Где лежит открытый товар.
+
+final class ProductStockProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProductStock>,
+          ProductStock,
+          Stream<ProductStock>
+        >
+    with $FutureModifier<ProductStock>, $StreamProvider<ProductStock> {
+  /// Где лежит открытый товар.
+  ProductStockProvider._({
+    required ProductStockFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'productStockProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$productStockHash();
+
+  @override
+  String toString() {
+    return r'productStockProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<ProductStock> $createElement(
     $ProviderPointer pointer,
   ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<List<CatalogProduct>> create(Ref ref) {
-    return catalogProducts(ref);
+  Stream<ProductStock> create(Ref ref) {
+    final argument = this.argument as String;
+    return productStock(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProductStockProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
   }
 }
 
-String _$catalogProductsHash() => r'ae1c9b5ab57e741094f5f31679854303f487f189';
+String _$productStockHash() => r'af3ce19a2b2e7a755f7c376dbd87e5a0ccb89e54';
+
+/// Где лежит открытый товар.
+
+final class ProductStockFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<ProductStock>, String> {
+  ProductStockFamily._()
+    : super(
+        retry: null,
+        name: r'productStockProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Где лежит открытый товар.
+
+  ProductStockProvider call(String id) =>
+      ProductStockProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'productStockProvider';
+}
+
+/// Темп продаж и остатки по точкам.
+
+@ProviderFor(stockPace)
+final stockPaceProvider = StockPaceProvider._();
+
+/// Темп продаж и остатки по точкам.
+
+final class StockPaceProvider
+    extends
+        $FunctionalProvider<AsyncValue<StockPace>, StockPace, Stream<StockPace>>
+    with $FutureModifier<StockPace>, $StreamProvider<StockPace> {
+  /// Темп продаж и остатки по точкам.
+  StockPaceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'stockPaceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$stockPaceHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<StockPace> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<StockPace> create(Ref ref) {
+    return stockPace(ref);
+  }
+}
+
+String _$stockPaceHash() => r'fa13defccc2a5f3afd1c8981552de36764dc9968';
+
+/// Что делать с запасом товара. Ищем по названию: отчёт о продажах сводит
+/// строки чеков, и id товара в нём нет. `null` — товара в каталоге нет или
+/// его берут слишком редко для прогноза.
+
+@ProviderFor(stockAdvice)
+final stockAdviceProvider = StockAdviceFamily._();
+
+/// Что делать с запасом товара. Ищем по названию: отчёт о продажах сводит
+/// строки чеков, и id товара в нём нет. `null` — товара в каталоге нет или
+/// его берут слишком редко для прогноза.
+
+final class StockAdviceProvider
+    extends $FunctionalProvider<StockAdvice?, StockAdvice?, StockAdvice?>
+    with $Provider<StockAdvice?> {
+  /// Что делать с запасом товара. Ищем по названию: отчёт о продажах сводит
+  /// строки чеков, и id товара в нём нет. `null` — товара в каталоге нет или
+  /// его берут слишком редко для прогноза.
+  StockAdviceProvider._({
+    required StockAdviceFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'stockAdviceProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$stockAdviceHash();
+
+  @override
+  String toString() {
+    return r'stockAdviceProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<StockAdvice?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  StockAdvice? create(Ref ref) {
+    final argument = this.argument as String;
+    return stockAdvice(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StockAdvice? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StockAdvice?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is StockAdviceProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$stockAdviceHash() => r'6c0198fca079990605ba58ef59b132f87c36a6c6';
+
+/// Что делать с запасом товара. Ищем по названию: отчёт о продажах сводит
+/// строки чеков, и id товара в нём нет. `null` — товара в каталоге нет или
+/// его берут слишком редко для прогноза.
+
+final class StockAdviceFamily extends $Family
+    with $FunctionalFamilyOverride<StockAdvice?, String> {
+  StockAdviceFamily._()
+    : super(
+        retry: null,
+        name: r'stockAdviceProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Что делать с запасом товара. Ищем по названию: отчёт о продажах сводит
+  /// строки чеков, и id товара в нём нет. `null` — товара в каталоге нет или
+  /// его берут слишком редко для прогноза.
+
+  StockAdviceProvider call(String productName) =>
+      StockAdviceProvider._(argument: productName, from: this);
+
+  @override
+  String toString() => r'stockAdviceProvider';
+}
+
+/// Сколько товаров под каждым фильтром: числа на чипах склада.
+
+@ProviderFor(stockFilterCounts)
+final stockFilterCountsProvider = StockFilterCountsProvider._();
+
+/// Сколько товаров под каждым фильтром: числа на чипах склада.
+
+final class StockFilterCountsProvider
+    extends
+        $FunctionalProvider<
+          Map<StockFilter, int>,
+          Map<StockFilter, int>,
+          Map<StockFilter, int>
+        >
+    with $Provider<Map<StockFilter, int>> {
+  /// Сколько товаров под каждым фильтром: числа на чипах склада.
+  StockFilterCountsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'stockFilterCountsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$stockFilterCountsHash();
+
+  @$internal
+  @override
+  $ProviderElement<Map<StockFilter, int>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Map<StockFilter, int> create(Ref ref) {
+    return stockFilterCounts(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<StockFilter, int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<StockFilter, int>>(value),
+    );
+  }
+}
+
+String _$stockFilterCountsHash() => r'9d5d898ca5cb7c3f560c4717acd7e896e02fb1dc';
 
 @ProviderFor(catalogCategories)
 final catalogCategoriesProvider = CatalogCategoriesProvider._();

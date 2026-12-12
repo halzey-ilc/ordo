@@ -149,7 +149,7 @@ class _CountScreenState extends ConsumerState<CountScreen> {
             child: Padding(
               padding: const EdgeInsets.only(top: OrdoSpacing.xl),
               child: OrdoEmptyState(
-                icon: Icons.inventory_2_outlined,
+                icon: OrdoIcons.inventory2Outlined,
                 title: l10n.opsCountEmpty,
               ),
             ),
@@ -166,7 +166,7 @@ class _CountScreenState extends ConsumerState<CountScreen> {
               padding: const EdgeInsets.only(top: OrdoSpacing.md),
               child: OrdoButton(
                 label: l10n.opsScan,
-                icon: Icons.qr_code_scanner,
+                icon: OrdoIcons.qrCodeScanner,
                 variant: OrdoButtonVariant.tonal,
                 onPressed: () =>
                     showOpsScanner(context, onCode: _onCode, count: _counted),

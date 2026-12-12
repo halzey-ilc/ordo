@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/sales/data/debt_summary_mapper.dart';
+import 'package:ordo/features/sales/data/money_flow_query.dart';
 import 'package:ordo/features/sales/data/powersync_shift_repository.dart';
 import 'package:ordo/features/sales/data/sale_document.dart';
 import 'package:ordo/features/sales/data/sales_leaders_mapper.dart';
@@ -152,6 +153,39 @@ final class PowerSyncSaleRepository implements SaleRepository {
       });
 
   @override
+  Stream<List<DebtPayment>> watchDebtPayments(String debtId) => _db
+      .watch(
+        'SELECT id, method, amount_minor, currency, paid_at '
+        'FROM debt_payments WHERE debt_id = ? ORDER BY paid_at DESC',
+        parameters: [debtId],
+      )
+      .map(
+        (rows) => [
+          for (final row in rows)
+            DebtPayment(
+              id: row['id']! as String,
+              method: PaymentMethod.values.firstWhere(
+                (m) => m.code == row['method'],
+                orElse: () => PaymentMethod.cash,
+              ),
+              amount: Money(
+                row['amount_minor'] as int? ?? 0,
+                Currency.fromCode(row['currency'] as String? ?? 'KGS') ??
+                    Currency.kgs,
+              ),
+              at: parseUtc(row['paid_at']) ?? _clock().toUtc(),
+            ),
+        ],
+      );
+
+  @override
+  Stream<MoneyFlow> watchFlow({
+    required DateTime from,
+    required DateTime to,
+    String? locationId,
+  }) => watchMoneyFlow(_db, from: from, to: to, locationId: locationId);
+
+  @override
   Future<Result<String, SaleFailure>> payDebt(
     String debtId,
     PaymentMethod method,
@@ -220,6 +254,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
   }) {
     final start = from.toUtc();
     final previous = start.subtract(Duration(days: days));
+    final end = start.add(Duration(days: days));
     return _db
         .watch(
           // Прибыль — одной сводкой по строкам и только за текущий период:
@@ -260,9 +295,10 @@ final class PowerSyncSaleRepository implements SaleRepository {
           int? profit;
           var checks = 0;
           final daily = List.filled(days, 0);
+          final past = List.filled(days, 0);
           for (final row in rows) {
             final at = parseUtc(row['completed_at']);
-            if (at == null) continue;
+            if (at == null || !at.isBefore(end)) continue;
             final total = row['total_minor'] as int? ?? 0;
             if (!at.isBefore(start)) {
               revenue += total;
@@ -274,12 +310,14 @@ final class PowerSyncSaleRepository implements SaleRepository {
               }
             } else if (!at.isBefore(previous)) {
               before += total;
+              past[at.difference(previous).inDays] += total;
             }
           }
           return SalesStats(
             revenue: Money(revenue, Currency.kgs),
             checks: checks,
             daily: daily,
+            previousDaily: past,
             profit: sees && profit != null ? Money(profit, Currency.kgs) : null,
             previousRevenue: Money(before, Currency.kgs),
           );
@@ -289,6 +327,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
   @override
   Stream<SalesLeaders> watchLeaders({
     required DateTime from,
+    DateTime? to,
     String? locationId,
     int limit = 5,
   }) {
@@ -314,6 +353,7 @@ final class PowerSyncSaleRepository implements SaleRepository {
           triggerOnTables: const [
             'sales',
             'sale_lines',
+            'payments',
             'refunds',
             'profiles',
             'products',
@@ -326,6 +366,15 @@ final class PowerSyncSaleRepository implements SaleRepository {
             'WHERE created_at >= ? AND (? IS NULL OR location_id = ?)',
             [bound, locationId, locationId],
           );
+          final payments = await _db.getAll(
+            '''
+            SELECT p.method, p.amount_minor, s.completed_at
+            FROM sales s CROSS JOIN payments p ON p.sale_id = s.id
+            WHERE s.status = 'completed' AND s.completed_at >= ?
+              AND (? IS NULL OR s.location_id = ?)
+            ''',
+            [bound, locationId, locationId],
+          );
           final names = {
             for (final row in await _db.getAll(
               'SELECT id, full_name FROM profiles',
@@ -335,6 +384,8 @@ final class PowerSyncSaleRepository implements SaleRepository {
           return buildSalesLeaders(
             lines: lines,
             refunds: refunds,
+            payments: payments,
+            end: to?.toUtc(),
             names: names,
             start: start,
             limit: limit,

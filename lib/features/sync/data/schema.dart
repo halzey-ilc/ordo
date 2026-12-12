@@ -5,6 +5,19 @@ import 'package:powersync/powersync.dart';
 ///
 /// Типы: uuid, даты и jsonb — text; bigint и boolean — integer (1/0).
 const ordoSchema = Schema([
+  Table(
+    'unit_photos',
+    [
+      Column.text('org_id'),
+      Column.text('serial_unit_id'),
+      Column.text('path'),
+      Column.integer('is_box'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('unit', [IndexedColumn('serial_unit_id')]),
+    ],
+  ),
   Table('organizations', [
     Column.text('name'),
     Column.text('niche'),
@@ -24,6 +37,8 @@ const ordoSchema = Schema([
   Table('profiles', [
     Column.text('full_name'),
     Column.text('phone'),
+    Column.text('avatar_path'),
+    Column.integer('show_to_shops'),
     Column.text('created_at'),
     Column.text('updated_at'),
   ]),
@@ -450,6 +465,8 @@ const ordoSchema = Schema([
     Column.text('last_message'),
     Column.text('last_sender_id'),
     Column.text('invite_code'),
+    Column.integer('ttl_seconds'),
+    Column.text('photo_path'),
   ]),
   Table(
     'chat_members',
@@ -457,8 +474,10 @@ const ordoSchema = Schema([
       Column.text('chat_id'),
       Column.text('user_id'),
       Column.text('display_name'),
+      Column.text('avatar_path'),
       Column.integer('is_buyer'),
       Column.text('last_read_at'),
+      Column.text('hidden_at'),
       Column.text('created_at'),
     ],
     indexes: [
@@ -475,6 +494,9 @@ const ordoSchema = Schema([
       Column.text('created_at'),
       Column.text('kind'),
       Column.text('ref_id'),
+      Column.text('reply_to'),
+      Column.text('meta'),
+      Column.text('expires_at'),
     ],
     indexes: [
       Index('chat_time', [
@@ -539,6 +561,25 @@ const ordoSchema = Schema([
     Column.text('resolved_by'),
     Column.text('created_at'),
   ]),
+  // Штрафы продавцов: руководителю — все, продавцу — только свои.
+  Table(
+    'fines',
+    [
+      Column.text('org_id'),
+      Column.text('membership_id'),
+      Column.text('alert_id'),
+      Column.text('reason'),
+      Column.text('note'),
+      Column.integer('amount_minor'),
+      Column.text('currency'),
+      Column.text('status'),
+      Column.text('cancelled_at'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('created', [IndexedColumn('created_at')]),
+    ],
+  ),
   // Очередь документов на сервер: строка не хранится на устройстве, а сразу
   // уходит в очередь отправки. Сервер принимает документ одним вызовом
   // (post_receipt, post_sale, pay_debt), см. CrudUploader.
@@ -561,8 +602,14 @@ const ordoSchema = Schema([
   // появлении сети. Файл лежит в папке приложения.
   Table.localOnly(photoUploadsTable, [
     Column.text('path'),
+    // Бакет хранилища; null — фото товара.
+    Column.text('bucket'),
     Column.text('created_at'),
   ]),
+  // Непроведённые чеки кассы: id — продавец, чеки лежат одним JSON.
+  Table.localOnly(cartDraftsTable, [Column.text('payload')]),
+  // Точка, где человек работал последней: id — пользователь.
+  Table.localOnly(lastLocationTable, [Column.text('location_id')]),
 ]);
 
 /// Имя локальной таблицы отвергнутых операций.
@@ -573,3 +620,9 @@ const documentOutboxTable = 'document_outbox';
 
 /// Имя локальной очереди фото на отправку.
 const photoUploadsTable = 'photo_uploads';
+
+/// Имя локальной таблицы непроведённых чеков.
+const cartDraftsTable = 'cart_drafts';
+
+/// Имя таблицы последней рабочей точки.
+const lastLocationTable = 'last_location';

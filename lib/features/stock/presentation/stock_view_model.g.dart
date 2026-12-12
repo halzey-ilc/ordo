@@ -50,15 +50,59 @@ final class WorkLocationsProvider
 
 String _$workLocationsHash() => r'14a9cd42de851cc893d530abe60cefc325542385';
 
-/// Точка, в которой сейчас работает пользователь. По умолчанию — первая.
+/// Последняя точка с прошлого запуска. Не прочиталась — касса всё равно
+/// откроется, просто в первой точке.
+
+@ProviderFor(lastLocationId)
+final lastLocationIdProvider = LastLocationIdProvider._();
+
+/// Последняя точка с прошлого запуска. Не прочиталась — касса всё равно
+/// откроется, просто в первой точке.
+
+final class LastLocationIdProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, FutureOr<String?>>
+    with $FutureModifier<String?>, $FutureProvider<String?> {
+  /// Последняя точка с прошлого запуска. Не прочиталась — касса всё равно
+  /// откроется, просто в первой точке.
+  LastLocationIdProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lastLocationIdProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastLocationIdHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String?> create(Ref ref) {
+    return lastLocationId(ref);
+  }
+}
+
+String _$lastLocationIdHash() => r'bb6c00188928fd01fc97c345579f21f009ae69e3';
+
+/// Точка, в которой сейчас работает пользователь: выбранная, иначе
+/// последняя с прошлого запуска, иначе первая.
 
 @ProviderFor(CurrentLocation)
 final currentLocationProvider = CurrentLocationProvider._();
 
-/// Точка, в которой сейчас работает пользователь. По умолчанию — первая.
+/// Точка, в которой сейчас работает пользователь: выбранная, иначе
+/// последняя с прошлого запуска, иначе первая.
 final class CurrentLocationProvider
     extends $NotifierProvider<CurrentLocation, WorkLocation?> {
-  /// Точка, в которой сейчас работает пользователь. По умолчанию — первая.
+  /// Точка, в которой сейчас работает пользователь: выбранная, иначе
+  /// последняя с прошлого запуска, иначе первая.
   CurrentLocationProvider._()
     : super(
         from: null,
@@ -86,9 +130,10 @@ final class CurrentLocationProvider
   }
 }
 
-String _$currentLocationHash() => r'e33622f896622b03601a47a175a27f5eb40d7fe3';
+String _$currentLocationHash() => r'5fa7771ae0bd9e3d149d9afd0811db427b5be9ae';
 
-/// Точка, в которой сейчас работает пользователь. По умолчанию — первая.
+/// Точка, в которой сейчас работает пользователь: выбранная, иначе
+/// последняя с прошлого запуска, иначе первая.
 
 abstract class _$CurrentLocation extends $Notifier<WorkLocation?> {
   WorkLocation? build();
@@ -290,7 +335,7 @@ final class ReceiptViewModelProvider
   }
 }
 
-String _$receiptViewModelHash() => r'5617b77b7451eab58e5e1e5fcd86f35ef1846507';
+String _$receiptViewModelHash() => r'3af2edc56ed314b8c93647ff7a5b04b81f039d54';
 
 /// Приход: серия сканов, строки, проведение.
 
@@ -385,4 +430,153 @@ final class UnitHistoryFamily extends $Family
 
   @override
   String toString() => r'unitHistoryProvider';
+}
+
+@ProviderFor(unitStory)
+final unitStoryProvider = UnitStoryFamily._();
+
+final class UnitStoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<UnitStory>,
+          UnitStory,
+          FutureOr<UnitStory>
+        >
+    with $FutureModifier<UnitStory>, $FutureProvider<UnitStory> {
+  UnitStoryProvider._({
+    required UnitStoryFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'unitStoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$unitStoryHash();
+
+  @override
+  String toString() {
+    return r'unitStoryProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<UnitStory> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<UnitStory> create(Ref ref) {
+    final argument = this.argument as String;
+    return unitStory(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is UnitStoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$unitStoryHash() => r'fd554453b2600a684948be342fbae042aeb54548';
+
+final class UnitStoryFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<UnitStory>, String> {
+  UnitStoryFamily._()
+    : super(
+        retry: null,
+        name: r'unitStoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  UnitStoryProvider call(String unitId) =>
+      UnitStoryProvider._(argument: unitId, from: this);
+
+  @override
+  String toString() => r'unitStoryProvider';
+}
+
+@ProviderFor(unitPhotos)
+final unitPhotosProvider = UnitPhotosFamily._();
+
+final class UnitPhotosProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<UnitPhoto>>,
+          List<UnitPhoto>,
+          Stream<List<UnitPhoto>>
+        >
+    with $FutureModifier<List<UnitPhoto>>, $StreamProvider<List<UnitPhoto>> {
+  UnitPhotosProvider._({
+    required UnitPhotosFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'unitPhotosProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$unitPhotosHash();
+
+  @override
+  String toString() {
+    return r'unitPhotosProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<UnitPhoto>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<UnitPhoto>> create(Ref ref) {
+    final argument = this.argument as String;
+    return unitPhotos(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is UnitPhotosProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$unitPhotosHash() => r'82f5004b012d3f78fe3d86ba34d3cbd72effdc92';
+
+final class UnitPhotosFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<UnitPhoto>>, String> {
+  UnitPhotosFamily._()
+    : super(
+        retry: null,
+        name: r'unitPhotosProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  UnitPhotosProvider call(String unitId) =>
+      UnitPhotosProvider._(argument: unitId, from: this);
+
+  @override
+  String toString() => r'unitPhotosProvider';
 }

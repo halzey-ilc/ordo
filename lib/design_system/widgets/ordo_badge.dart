@@ -69,12 +69,24 @@ class OrdoBadge extends StatelessWidget {
 
 /// Красный счётчик на круглой кнопке: непрочитанные, тревоги.
 class OrdoCounter extends StatelessWidget {
-  const new(this.count, {this.accent = false, super.key});
+  const new(
+    this.count, {
+    this.accent = false,
+    this.calm = false,
+    this.quiet = false,
+    super.key,
+  });
 
   final int count;
 
   /// Шафрановый счётчик на тёмном фоне кассы.
   final bool accent;
+
+  /// Серый: вкладка не выбрана.
+  final bool quiet;
+
+  /// Спокойный бирюзовый: непрочитанные сообщения — не тревога.
+  final bool calm;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -83,7 +95,13 @@ class OrdoCounter extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 5),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: accent ? OrdoColors.accent : OrdoColors.danger,
+      color: accent
+          ? OrdoColors.accent
+          : quiet
+          ? OrdoColors.muted
+          : calm
+          ? OrdoColors.primary
+          : OrdoColors.danger,
       borderRadius: const BorderRadius.all(Radius.circular(10)),
       border: Border.all(color: OrdoColors.background, width: 2),
     ),

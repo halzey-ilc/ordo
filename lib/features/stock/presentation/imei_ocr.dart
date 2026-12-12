@@ -80,7 +80,7 @@ class OcrImeiButton extends StatelessWidget {
     return IconButton(
       tooltip: l10n.ocrButton,
       icon: Icon(
-        Icons.document_scanner_outlined,
+        OrdoIcons.documentScannerOutlined,
         color: dark ? OrdoColors.onGraphite : null,
       ),
       onPressed: () async {
@@ -290,7 +290,7 @@ class _LiveImeiScannerState extends State<LiveImeiScanner> {
               child: IconButton(
                 tooltip: l10n.commonClose,
                 onPressed: () => Navigator.of(context).pop(const <Imei>[]),
-                icon: const Icon(Icons.close, color: OrdoColors.onGraphite),
+                icon: const Icon(OrdoIcons.close, color: OrdoColors.onGraphite),
               ),
             ),
             Positioned(
@@ -302,7 +302,7 @@ class _LiveImeiScannerState extends State<LiveImeiScanner> {
                     tooltip: l10n.ocrFromPhoto,
                     onPressed: _fromPhoto,
                     icon: const Icon(
-                      Icons.photo_camera_outlined,
+                      OrdoIcons.photoCameraOutlined,
                       color: OrdoColors.onGraphite,
                     ),
                   ),
@@ -317,7 +317,7 @@ class _LiveImeiScannerState extends State<LiveImeiScanner> {
                             setState(() => _torch = !_torch);
                           },
                     icon: Icon(
-                      _torch ? Icons.flashlight_on : Icons.flashlight_off,
+                      _torch ? OrdoIcons.flashlightOn : OrdoIcons.flashlightOff,
                       color: OrdoColors.onGraphite,
                     ),
                   ),

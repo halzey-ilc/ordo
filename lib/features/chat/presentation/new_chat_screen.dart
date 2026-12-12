@@ -3,192 +3,224 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/data/chat_providers.dart';
+import 'package:ordo/features/chat/domain/chat.dart';
+import 'package:ordo/features/chat/presentation/broadcast_sheet.dart';
 import 'package:ordo/features/chat/presentation/chat_screen.dart';
-import 'package:ordo/features/chat/presentation/chat_view_model.dart';
 import 'package:ordo/features/chat/presentation/chat_widgets.dart';
+import 'package:ordo/features/chat/presentation/contact_list.dart';
 import 'package:ordo/features/chat/presentation/floor_setup.dart';
+import 'package:ordo/features/chat/presentation/group_form_screen.dart';
+import 'package:ordo/features/chat/presentation/incognito_widgets.dart';
+import 'package:ordo/features/chat/presentation/pick_people_screen.dart';
+import 'package:ordo/features/team/team.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-enum _Mode { direct, group, floor }
+/// Создаёт личный чат и открывает его вместо шагов «нового чата».
+Future<void> startDirectChat(
+  BuildContext context,
+  WidgetRef ref,
+  ChatContact contact, {
+  Duration? ttl,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final result = await ref
+      .read(chatRepositoryProvider)
+      .create(memberIds: [contact.userId], ttl: ttl);
+  if (!context.mounted) return;
+  switch (result) {
+    case Ok(:final value):
+      finishNewChat(
+        context,
+        ChatScreen(
+          chatId: value,
+          fallbackTitle: contact.name ?? l10n.chatNoName,
+        ),
+      );
+    case Err(:final failure):
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(chatErrorText(l10n, failure))));
+  }
+}
 
-/// Новый чат (F-23): личный — одним нажатием на коллегу, группа — отметить
-/// людей и дать название.
+/// Новый чат (F-23), первый шаг: что создаём или кому пишем. Группа,
+/// инкогнито и этаж — каждый на своих следующих экранах.
 class NewChatScreen extends ConsumerStatefulWidget {
   const new({super.key});
+
+  /// Открывает поверх вкладок, снизу вверх.
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          settings: const RouteSettings(name: newChatRoute),
+          builder: (_) => const NewChatScreen(),
+        ),
+      );
 
   @override
   ConsumerState<NewChatScreen> createState() => _NewChatScreenState();
 }
 
 class _NewChatScreenState extends ConsumerState<NewChatScreen> {
-  _Mode _mode = _Mode.direct;
-  final _picked = <String>{};
-  final _title = TextEditingController();
-  var _busy = false;
+  String _query = '';
+  bool _busy = false;
 
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  String _roleText(AppLocalizations l10n, String role) => switch (role) {
-    'owner' => l10n.chatRoleOwner,
-    'admin' => l10n.chatRoleAdmin,
-    _ => l10n.chatRoleSeller,
-  };
-
-  Future<void> _create(List<String> members, String fallbackTitle) async {
-    final l10n = AppLocalizations.of(context);
-    final title = _mode == _Mode.group ? _title.text.trim() : null;
-    setState(() => _busy = true);
-    final result = await ref
-        .read(chatRepositoryProvider)
-        .create(memberIds: members, title: title);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    switch (result) {
-      case Ok(:final value):
-        await Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => ChatScreen(
-              chatId: value,
-              fallbackTitle: title ?? fallbackTitle,
-            ),
-          ),
-        );
-      case Err(:final failure):
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(chatErrorText(l10n, failure))));
+  /// Второе касание, пока сервер отвечает, создало бы второй чат.
+  Future<void> _direct(
+    BuildContext context,
+    ChatContact c, {
+    Duration? ttl,
+  }) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await startDirectChat(context, ref, c, ttl: ttl);
+    } finally {
+      _busy = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final contacts = ref.watch(chatContactsProvider);
-    final group = _mode == _Mode.group;
-    final ready = !_busy && _picked.isNotEmpty && _title.text.trim().isNotEmpty;
+    final membership = ref.watch(myMembershipProvider).value;
     return Scaffold(
-      backgroundColor: OrdoColors.background,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
-          children: [
-            ChatBackButton(label: l10n.chatTitle),
-            Text(l10n.chatNew, style: OrdoTypography.largeTitle),
-            const SizedBox(height: OrdoSpacing.md),
-            OrdoSegmentedControl<_Mode>(
-              segments: [
-                OrdoSegment(value: _Mode.direct, label: l10n.chatDirect),
-                OrdoSegment(value: _Mode.group, label: l10n.chatGroup),
-                OrdoSegment(value: _Mode.floor, label: l10n.chatFloor),
-              ],
-              selected: _mode,
-              onChanged: (mode) => setState(() => _mode = mode),
-            ),
-            if (group) ...[
-              const SizedBox(height: OrdoSpacing.md),
-              OrdoTextField(
-                controller: _title,
-                label: l10n.chatGroupName,
-                hint: l10n.chatGroupNameHint,
-                onChanged: (_) => setState(() {}),
-              ),
-            ],
-            if (_mode == _Mode.floor) const FloorSetup(),
-            if (_mode != _Mode.floor) ...[
-              OrdoSectionHeader(l10n.chatMyTeam),
-              ...switch (contacts) {
-                AsyncData(:final value) when value.isEmpty => [
-                  OrdoEmptyState(
-                    icon: Icons.group_add_outlined,
-                    title: l10n.chatNoContacts,
-                    message: l10n.chatNoContactsHint,
-                  ),
-                ],
-                AsyncData(:final value) => [
-                  OrdoGroup(
-                    margin: EdgeInsets.zero,
-                    children: [
-                      for (final c in value)
-                        OrdoRow(
-                          leading: OrdoAvatar(c.name ?? l10n.chatNoName),
-                          title: c.name ?? l10n.chatNoName,
-                          subtitle: '${_roleText(l10n, c.role)} · ${c.orgName}',
-                          trailing: group
-                              ? Checkbox(
-                                  value: _picked.contains(c.userId),
-                                  onChanged: (_) => _toggle(c.userId),
-                                )
-                              : null,
-                          onTap: _busy
-                              ? null
-                              : group
-                              ? () => _toggle(c.userId)
-                              : () => _create([
-                                  c.userId,
-                                ], c.name ?? l10n.chatNoName),
-                        ),
-                    ],
-                  ),
-                ],
-                AsyncError(:final error) => [
-                  OrdoEmptyState(
-                    icon: Icons.cloud_off_outlined,
-                    tone: OrdoStateTone.offline,
-                    title: chatErrorText(l10n, error),
-                    actions: [
-                      OrdoButton.secondary(
-                        label: l10n.marketRetry,
-                        onPressed: () => ref.invalidate(chatContactsProvider),
-                      ),
-                    ],
-                  ),
-                ],
-                _ => [
-                  const Padding(
-                    padding: EdgeInsets.all(OrdoSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ],
-              },
-              const SizedBox(height: OrdoSpacing.md),
-              Text(
-                l10n.chatNoClientsInGroups,
-                style: OrdoTypography.footnote.copyWith(
-                  color: OrdoColors.muted,
-                ),
-              ),
-            ],
-            const SizedBox(height: OrdoSpacing.lg),
-          ],
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: l10n.chatCancel,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(OrdoIcons.close),
         ),
+        title: Text(l10n.chatNew),
       ),
-      bottomNavigationBar: group
-          ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  OrdoSpacing.screen,
-                  OrdoSpacing.sm,
-                  OrdoSpacing.screen,
-                  OrdoSpacing.lg,
-                ),
-                child: OrdoButton(
-                  label: l10n.chatCreateGroup(_picked.length + 1),
-                  loading: _busy,
-                  onPressed: ready
-                      ? () => _create(_picked.toList(), _title.text.trim())
-                      : null,
-                ),
-              ),
-            )
-          : null,
+      body: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.only(bottom: OrdoSpacing.xl),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
+            child: OrdoSearchField(
+              hint: l10n.newChatSearch,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+          ),
+          const SizedBox(height: OrdoSpacing.md),
+          // Ищут человека — действия не мешают.
+          AnimatedSize(
+            duration: OrdoMotion.of(context, OrdoMotion.base),
+            curve: OrdoMotion.curve,
+            alignment: Alignment.topCenter,
+            child: _query.trim().isNotEmpty
+                ? const SizedBox(width: double.infinity)
+                : OrdoGroup(
+                    children: [
+                      _Action(
+                        icon: OrdoIcons.groupsOutlined,
+                        color: OrdoColors.avatars[0],
+                        title: l10n.newChatGroup,
+                        hint: l10n.newChatGroupHint,
+                        onTap: () => pushNewChatStep(
+                          context,
+                          PickPeopleScreen.many(
+                            onDone: (context, people) => pushNewChatStep(
+                              context,
+                              GroupFormScreen.create(people: people),
+                            ),
+                          ),
+                        ),
+                      ),
+                      _Action(
+                        icon: OrdoIcons.storefrontOutlined,
+                        color: OrdoColors.avatars[2],
+                        title: l10n.chatFloor,
+                        hint: l10n.newChatFloorHint,
+                        onTap: () =>
+                            pushNewChatStep(context, const FloorSetupScreen()),
+                      ),
+                      _Action(
+                        icon: OrdoIcons.lockOutline,
+                        color: OrdoColors.graphite,
+                        iconColor: OrdoColors.torgSuccess,
+                        title: l10n.chatIncognito,
+                        hint: l10n.chatIncognitoHint,
+                        onTap: () => pushNewChatStep(
+                          context,
+                          PickPeopleScreen.one(
+                            title: l10n.pickPeopleOne,
+                            hint: l10n.incognitoPickHint,
+                            onPicked: (context, c) =>
+                                _direct(context, c, ttl: incognitoTtls.first),
+                          ),
+                        ),
+                      ),
+                      // Рассылка и приглашение — дело владельца и
+                      // администратора.
+                      if (membership != null && membership.role.isManager) ...[
+                        _Action(
+                          icon: OrdoIcons.campaignOutlined,
+                          color: OrdoColors.accent,
+                          iconColor: OrdoColors.graphite,
+                          title: l10n.chatBroadcast,
+                          hint: l10n.chatBroadcastHint,
+                          onTap: () =>
+                              showBroadcastSheet(context, membership.orgId),
+                        ),
+                        _Action(
+                          icon: OrdoIcons.personAddAltOutlined,
+                          color: OrdoColors.avatars[3],
+                          title: l10n.chatInvite,
+                          hint: l10n.chatInviteHint,
+                          onTap: () => showInviteSheet(
+                            context,
+                            orgId: membership.orgId,
+                            myRole: membership.role,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+          OrdoSectionHeader(l10n.chatMyTeam),
+          ContactList(query: _query, onTap: (c) => _direct(context, c)),
+        ],
+      ),
     );
   }
+}
 
-  void _toggle(String id) => setState(
-    () => _picked.contains(id) ? _picked.remove(id) : _picked.add(id),
+/// Что создать: цветной круг, название и для чего это.
+class _Action extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.hint,
+    required this.onTap,
+    this.iconColor = OrdoColors.onGraphite,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color iconColor;
+  final String title;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => OrdoRow(
+    leading: Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        gradient: OrdoGradients.avatar(color),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 22, color: iconColor),
+    ),
+    title: title,
+    subtitle: hint,
+    onTap: onTap,
   );
 }

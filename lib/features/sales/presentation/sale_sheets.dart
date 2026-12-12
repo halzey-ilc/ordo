@@ -16,7 +16,7 @@ const _sheetShape = RoundedRectangleBorder(
 );
 
 Future<T?> _sheet<T>(BuildContext context, WidgetBuilder builder) =>
-    showModalBottomSheet<T>(
+    showOrdoSheet<T>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -63,7 +63,7 @@ Future<UnitOnHand?> showUnitPicker(
     children: [
       for (final unit in units)
         ListTile(
-          leading: const Icon(Icons.smartphone),
+          leading: const Icon(OrdoIcons.smartphone),
           title: Text(switch (unit.imei) {
             final v? => Imei.parse(v).valueOrNull?.display ?? v,
             null => '—',
@@ -79,7 +79,7 @@ Future<UnitOnHand?> showUnitPicker(
 Future<void> showScannerSheet(
   BuildContext context, {
   required Future<bool> Function(String code) onCode,
-}) => showModalBottomSheet<void>(
+}) => showOrdoSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
@@ -111,7 +111,7 @@ Future<void> showScannerSheet(
             child: IconButton(
               tooltip: AppLocalizations.of(context).commonClose,
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close, color: OrdoColors.onGraphite),
+              icon: const Icon(OrdoIcons.close, color: OrdoColors.onGraphite),
             ),
           ),
         ],
@@ -181,7 +181,7 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
               IconButton.outlined(
                 tooltip: l10n.cashierLess,
                 onPressed: _qty > 1 ? () => setState(() => _qty--) : null,
-                icon: const Icon(Icons.remove),
+                icon: const Icon(OrdoIcons.remove),
               ),
               SizedBox(
                 width: 48,
@@ -194,7 +194,7 @@ class _LineEditorState extends ConsumerState<_LineEditor> {
               IconButton.outlined(
                 tooltip: l10n.cashierMore,
                 onPressed: () => setState(() => _qty++),
-                icon: const Icon(Icons.add),
+                icon: const Icon(OrdoIcons.add),
               ),
             ],
           ),
@@ -329,12 +329,12 @@ class _TradeInSheetState extends State<_TradeInSheet> {
       children: [
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.smartphone),
+          leading: const Icon(OrdoIcons.smartphone),
           title: Text(
             model?.title ?? l10n.tradeInPickModel,
             style: OrdoTypography.label,
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(OrdoIcons.chevronRight),
           onTap: () async {
             final picked = await showVariantPicker(context, serial: true);
             if (picked != null) setState(() => _model = picked);
@@ -403,7 +403,7 @@ class _HeldCarts extends ConsumerWidget {
         for (final (i, cart) in held.indexed)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.receipt_long_outlined),
+            leading: const Icon(OrdoIcons.receiptLongOutlined),
             title: Text(
               cart.lines.map((l) => l.variant.title).join(', '),
               maxLines: 1,
@@ -411,7 +411,14 @@ class _HeldCarts extends ConsumerWidget {
               style: OrdoTypography.label,
             ),
             subtitle: Text(
-              time.formatTimeOfDay(TimeOfDay.fromDateTime(cart.heldAt)),
+              [
+                time.formatTimeOfDay(TimeOfDay.fromDateTime(cart.heldAt)),
+                ?cart.customer?.name,
+                if (cart.until case final until?)
+                  l10n.cashierHeldUntil(
+                    time.formatTimeOfDay(TimeOfDay.fromDateTime(until)),
+                  ),
+              ].join(' · '),
               style: OrdoTypography.caption,
             ),
             trailing: Text(
@@ -474,7 +481,7 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
         for (final c in _found)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.person_outline),
+            leading: const Icon(OrdoIcons.personOutline),
             title: Text(c.name, style: OrdoTypography.label),
             subtitle: c.phone == null ? null : Text(c.phone!),
             onTap: () => Navigator.of(context).pop(c),
@@ -500,89 +507,6 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
                         : _phone.text.trim(),
                   ),
                 ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Сумма к оплате долга.
-Future<(PaymentMethod, Money)?> showDebtPaymentSheet(
-  BuildContext context,
-  DebtSummary debt,
-) => _sheet(context, (_) => _DebtPaymentSheet(debt: debt));
-
-class _DebtPaymentSheet extends StatefulWidget {
-  const new({required this.debt});
-
-  final DebtSummary debt;
-
-  @override
-  State<_DebtPaymentSheet> createState() => _DebtPaymentSheetState();
-}
-
-class _DebtPaymentSheetState extends State<_DebtPaymentSheet> {
-  late final _amount = TextEditingController(
-    text: '${(widget.debt.nextAmount ?? widget.debt.rest).amountMinor ~/ 100}',
-  );
-  PaymentMethod _method = PaymentMethod.cash;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final amount = parseSom(_amount.text);
-    final tooMuch = amount != null && amount > widget.debt.rest;
-    return _SheetBody(
-      title: l10n.debtPayTitle(widget.debt.customerName),
-      children: [
-        Text(
-          l10n.debtRestOf(
-            widget.debt.rest.format(),
-            widget.debt.principal.format(),
-          ),
-          style: OrdoTypography.bodySmall.copyWith(color: OrdoColors.muted),
-        ),
-        const SizedBox(height: OrdoSpacing.md),
-        OrdoTextField(
-          label: l10n.debtPayAmount,
-          controller: _amount,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          errorText: tooMuch ? l10n.debtPayTooMuch : null,
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: OrdoSpacing.md),
-        Wrap(
-          spacing: OrdoSpacing.xs,
-          runSpacing: OrdoSpacing.xs,
-          children: [
-            for (final method in PaymentMethod.values)
-              if (method != PaymentMethod.debt)
-                OrdoChip(
-                  label: switch (method) {
-                    PaymentMethod.cash => l10n.payCash,
-                    PaymentMethod.mbank => l10n.payMbank,
-                    PaymentMethod.odengi => l10n.payOdengi,
-                    PaymentMethod.card => l10n.payCard,
-                    PaymentMethod.debt => l10n.payDebt,
-                  },
-                  selected: _method == method,
-                  onSelected: (_) => setState(() => _method = method),
-                ),
-          ],
-        ),
-        const SizedBox(height: OrdoSpacing.lg),
-        OrdoButton(
-          label: l10n.debtPayAccept,
-          onPressed: amount == null || !amount.isPositive || tooMuch
-              ? null
-              : () => Navigator.of(context).pop((_method, amount)),
         ),
       ],
     );

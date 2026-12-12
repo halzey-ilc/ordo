@@ -10,6 +10,9 @@ export 'domain/product.dart'
         ProductDraft,
         ProductTracking,
         VariantDraft;
-export 'presentation/catalog_screen.dart' show CatalogScreen;
+export 'domain/stock_pace.dart' show StockAdvice;
+export 'presentation/catalog_screen.dart' show CatalogScreen, StockMenuAction;
+export 'presentation/catalog_view_model.dart'
+    show productDetailsProvider, stockAdviceProvider;
 export 'presentation/product_editor_screen.dart' show ProductEditorScreen;
 export 'presentation/product_screen.dart' show ProductScreen;

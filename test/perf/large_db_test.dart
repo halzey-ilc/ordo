@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/features/catalog/data/powersync_catalog_repository.dart';
+import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/sales/data/powersync_sale_repository.dart';
 import 'package:ordo/features/sales/data/powersync_shift_repository.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
@@ -171,6 +172,10 @@ void main() {
         () => stock.lookup('35${'1001'.padLeft(13, '0')}'),
       );
       await measure(
+        'Поиск товара в кассе, первый',
+        () => stock.searchVariants('номер 98'),
+      );
+      await measure(
         'Поиск товара в кассе',
         () => stock.searchVariants('номер 99'),
       );
@@ -179,10 +184,13 @@ void main() {
         () => catalog.watchProducts().first,
       );
       expect(all.length, _products);
-      await measure(
-        'Каталог: поиск',
-        () => catalog.watchProducts(query: 'бренд 7').first,
-      );
+      await measure('Каталог: поиск', () async {
+        final words = CatalogProduct.searchWords('бренд 7');
+        return [
+          for (final p in all)
+            if (p.matches(words)) p,
+        ];
+      });
       final now = DateTime.now();
       final week = await measure(
         'История чеков за неделю',
@@ -210,6 +218,13 @@ void main() {
             )
             .first,
       );
+      await measure(
+        'Лидеры за 30 дней',
+        () => sales
+            .watchLeaders(from: DateTime(now.year, now.month, now.day - 29))
+            .first,
+      );
+      await measure('Темп продаж склада', () => catalog.watchStockPace().first);
       final variant =
           (await stock.lookup('4600000000002') as VariantMatch).variant;
       final draft = SaleDraft.create(
@@ -238,6 +253,8 @@ void main() {
       expect(results['Скан штрихкода, 100 подряд']! / 100, lessThan(20));
       expect(results['История чеков за неделю'], lessThan(300));
       expect(results['Провести продажу'], lessThan(150));
+      expect(results['Каталог: поиск'], lessThan(50));
+      expect(results['Поиск товара в кассе'], lessThan(50));
 
       await stock.dispose();
       await db.close();

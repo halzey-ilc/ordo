@@ -49,7 +49,7 @@ final class StockRepositoryProvider
   }
 }
 
-String _$stockRepositoryHash() => r'5ee311356d50d29b31a1c047eaedfe21010e44c5';
+String _$stockRepositoryHash() => r'ffd126b3566a96b13a89cb28ccf87c4dc77905be';
 
 @ProviderFor(stockOpsRepository)
 final stockOpsRepositoryProvider = StockOpsRepositoryProvider._();

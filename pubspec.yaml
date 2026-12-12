@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  audioplayers: ^6.8.1
   camera: ^0.12.2
   cupertino_ui: ^1.1.7
   excel: ^4.0.6
@@ -26,13 +27,18 @@ dependencies:
   mobile_scanner: ^7.5.0
   path: ^1.9.1
   path_provider: ^2.1.6
+  pdf: ^3.12.0
+  photo_manager: ^3.12.0
   powersync: ^2.6.3
-  qr: ^4.0.1
+  qr: ^3.0.2
+  record: ^7.2.0
   riverpod_annotation: ^4.0.8
   share_plus: ^13.3.1
+  speech_to_text: ^7.5.0
   sqlite_async: ^0.14.8
   supabase_flutter: ^2.18.3
   url_launcher: ^6.3.3
+  video_player: ^2.14.1
 
 dev_dependencies:
   build_runner: ^2.17.1
@@ -46,19 +52,19 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
-  assets:
-    - assets/fonts/inter/OFL.txt
 
-  # Inter 4.1, SIL Open Font License (assets/fonts/inter/OFL.txt).
   fonts:
-    - family: Inter
+    # Иконки из макета: tool/build_icons.py.
+    - family: OrdoIcons
       fonts:
-        - asset: assets/fonts/inter/Inter-Regular.ttf
-        - asset: assets/fonts/inter/Inter-Medium.ttf
+        - asset: assets/fonts/icons/OrdoIcons.ttf
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/onest/Onest-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/onest/Onest-Medium.ttf
           weight: 500
-        - asset: assets/fonts/inter/Inter-SemiBold.ttf
+        - asset: assets/fonts/onest/Onest-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/inter/Inter-Bold.ttf
+        - asset: assets/fonts/onest/Onest-Bold.ttf
           weight: 700
-        - asset: assets/fonts/inter/Inter-ExtraBold.ttf
-          weight: 800

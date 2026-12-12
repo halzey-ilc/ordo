@@ -170,6 +170,81 @@ final class ChatFamily extends $Family
   String toString() => r'chatProvider';
 }
 
+@ProviderFor(chatPeople)
+final chatPeopleProvider = ChatPeopleFamily._();
+
+final class ChatPeopleProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ChatPerson>>,
+          List<ChatPerson>,
+          Stream<List<ChatPerson>>
+        >
+    with $FutureModifier<List<ChatPerson>>, $StreamProvider<List<ChatPerson>> {
+  ChatPeopleProvider._({
+    required ChatPeopleFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chatPeopleProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatPeopleHash();
+
+  @override
+  String toString() {
+    return r'chatPeopleProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<ChatPerson>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<ChatPerson>> create(Ref ref) {
+    final argument = this.argument as String;
+    return chatPeople(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatPeopleProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chatPeopleHash() => r'8c6a8d5c1474c818c926a466f6ce311bfeede524';
+
+final class ChatPeopleFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<ChatPerson>>, String> {
+  ChatPeopleFamily._()
+    : super(
+        retry: null,
+        name: r'chatPeopleProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ChatPeopleProvider call(String chatId) =>
+      ChatPeopleProvider._(argument: chatId, from: this);
+
+  @override
+  String toString() => r'chatPeopleProvider';
+}
+
 @ProviderFor(chatMessages)
 final chatMessagesProvider = ChatMessagesFamily._();
 
@@ -493,3 +568,72 @@ final class FloorPayablesProvider
 }
 
 String _$floorPayablesHash() => r'd274145652644588fc4a0ee0fea0b7e70478c5df';
+
+@ProviderFor(broadcastCount)
+final broadcastCountProvider = BroadcastCountFamily._();
+
+final class BroadcastCountProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  BroadcastCountProvider._({
+    required BroadcastCountFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'broadcastCountProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$broadcastCountHash();
+
+  @override
+  String toString() {
+    return r'broadcastCountProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    final argument = this.argument as String;
+    return broadcastCount(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is BroadcastCountProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$broadcastCountHash() => r'a889b33dd7c7c5dbe9e71cab104411a61dfd10d7';
+
+final class BroadcastCountFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int>, String> {
+  BroadcastCountFamily._()
+    : super(
+        retry: null,
+        name: r'broadcastCountProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  BroadcastCountProvider call(String orgId) =>
+      BroadcastCountProvider._(argument: orgId, from: this);
+
+  @override
+  String toString() => r'broadcastCountProvider';
+}

@@ -121,6 +121,9 @@ final class CrudUploader {
     'inventory': 'post_inventory',
     'chat_message': 'post_chat_message',
     'chat_read': 'chat_mark_read',
+    'chat_hide': 'chat_hide',
+    'unit_photo': 'post_unit_photo',
+    'profile': 'update_my_profile',
   };
 
   Future<void> _sendDocument(CrudEntry entry) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/result/result.dart';
@@ -7,7 +9,9 @@ import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/shop_agent_rules.dart';
+import 'package:ordo/features/market/presentation/shop_hours_sheet.dart';
 import 'package:ordo/features/market/presentation/shop_orders_screen.dart';
+import 'package:ordo/features/market/presentation/shop_phone_sheet.dart';
 import 'package:ordo/features/market/presentation/shop_requests.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -116,6 +120,25 @@ class _BodyState extends ConsumerState<_Body> {
                     builder: (_) => ShopOrdersScreen(orgId: org),
                   ),
                 ),
+              ),
+              OrdoRow(
+                title: l10n.shopHours,
+                subtitle: switch (ref.watch(shopHoursProvider).value?[org]) {
+                  final h? => l10n.shopHoursValue(h.opens, h.closes),
+                  null => l10n.shopHoursHint,
+                },
+                onTap: () => unawaited(showShopHoursSheet(context, org)),
+              ),
+              OrdoRow(
+                title: l10n.shopMarketPhone,
+                subtitle:
+                    ref.watch(shopContactProvider(org)).value?.phone ??
+                    (s.showcaseEnabled
+                        ? l10n.shopMarketPhoneHint
+                        : l10n.shopMarketPhoneOff),
+                onTap: s.showcaseEnabled
+                    ? () => unawaited(showShopPhoneSheet(context, org))
+                    : null,
               ),
             ],
           ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
+import 'package:ordo/design_system/tokens/icons.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
@@ -80,17 +81,17 @@ class OrdoSpaceLogo extends StatelessWidget {
       OrdoSpace.shop => (
         OrdoColors.primary,
         OrdoColors.onGraphite,
-        Icons.storefront_outlined,
+        OrdoIcons.storefrontOutlined,
       ),
       OrdoSpace.market => (
         OrdoColors.accent,
         OrdoColors.graphite,
-        Icons.shopping_bag_outlined,
+        OrdoIcons.shoppingBagOutlined,
       ),
       OrdoSpace.torg => (
         OrdoColors.torgBackground,
         OrdoColors.torgSignal,
-        Icons.show_chart,
+        OrdoIcons.showChart,
       ),
     };
     return Container(

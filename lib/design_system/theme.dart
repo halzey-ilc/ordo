@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/design_system/page_transitions.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
+import 'package:ordo/design_system/tokens/icons.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
 
-/// Тема приложения, собранная из токенов системы F.
+/// Тема приложения, собранная из токенов.
 ///
 /// Нужна для стандартных виджетов Material (поле ввода, диалоги, шторки,
 /// выделение текста), чтобы и они выглядели по-нашему. Собственные виджеты
@@ -38,6 +40,12 @@ ThemeData buildOrdoTheme() {
     scaffoldBackgroundColor: OrdoColors.background,
     // Отклик на нажатие даёт «пружинка», волна Material здесь лишняя.
     splashFactory: NoSplash.splashFactory,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: OrdoPageTransitionsBuilder(),
+        TargetPlatform.iOS: OrdoPageTransitionsBuilder(),
+      },
+    ),
     dividerColor: OrdoColors.border,
     dividerTheme: const DividerThemeData(
       color: OrdoColors.border,
@@ -54,6 +62,10 @@ ThemeData buildOrdoTheme() {
       bodyMedium: OrdoTypography.subhead,
       bodySmall: OrdoTypography.footnote,
       labelLarge: OrdoTypography.label,
+    ),
+    // Один «назад» на всех экранах: шеврон, а не стрелка Android.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const Icon(OrdoIcons.chevronLeft),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: OrdoColors.background,

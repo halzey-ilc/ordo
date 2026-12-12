@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/fines/fines.dart';
 import 'package:ordo/features/home/home_screen.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -131,13 +132,32 @@ class _AlertCard extends ConsumerWidget {
                       color: OrdoColors.muted,
                     ),
                   ),
+                  // Решение — под текстом: рядом с ним кнопки не помещались.
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: OrdoColors.danger,
+                        ),
+                        onPressed: () => showFineSheet(
+                          context,
+                          ref,
+                          alertId: alert.id,
+                          alertKind: alert.kind,
+                        ),
+                        child: Text(l10n.finesShort),
+                      ),
+                      TextButton(
+                        onPressed: () => ref
+                            .read(saleRepositoryProvider)
+                            .resolveAlert(alert.id),
+                        child: Text(l10n.alertResolve),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ),
-            TextButton(
-              onPressed: () =>
-                  ref.read(saleRepositoryProvider).resolveAlert(alert.id),
-              child: Text(l10n.alertResolve),
             ),
           ],
         ),

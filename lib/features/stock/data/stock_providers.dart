@@ -11,9 +11,11 @@ part 'stock_providers.g.dart';
 @Riverpod(keepAlive: true)
 StockRepository stockRepository(Ref ref) {
   final auth = ref.watch(authRepositoryProvider);
+  final client = ref.watch(supabaseClientProvider);
   final repository = PowerSyncStockRepository(
     db: ref.watch(powerSyncDatabaseProvider),
     currentUserId: () => auth.currentUser?.id,
+    rpc: (function, params) => client.rpc<Object?>(function, params: params),
   );
   ref.onDispose(repository.dispose);
   return repository;

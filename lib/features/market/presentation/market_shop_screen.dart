@@ -29,7 +29,7 @@ class MarketShopScreen extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(OrdoIcons.chevronLeft),
                 label: Text(l10n.marketBack),
               ),
             ),
@@ -44,7 +44,7 @@ class MarketShopScreen extends ConsumerWidget {
             const SizedBox(height: OrdoSpacing.md),
             OrdoButton(
               label: l10n.marketWrite,
-              icon: Icons.chat_bubble_outline,
+              icon: OrdoIcons.chatBubbleOutline,
               variant: OrdoButtonVariant.tonal,
               onPressed: () =>
                   openShopChat(context, ref, orgId: orgId, shopName: name),
@@ -83,7 +83,7 @@ class MarketShopScreen extends ConsumerWidget {
           child: Row(
             children: [
               const Icon(
-                Icons.place_outlined,
+                OrdoIcons.placeOutlined,
                 size: OrdoSpacing.lg,
                 color: OrdoColors.muted,
               ),

@@ -218,6 +218,10 @@ final class ExpenseInvalid extends ShiftFailure {
 abstract interface class ShiftRepository {
   Stream<Shift?> watchOpenShift(String locationId);
 
+  /// Сошлась ли касса на последнем закрытии с [since]. `null` — смену за
+  /// это время не закрывали, сверять было нечего.
+  Stream<bool?> watchLastCheck(String locationId, DateTime since);
+
   Stream<ShiftSummary> watchSummary(Shift shift);
 
   Future<Result<String, ShiftFailure>> openShift(

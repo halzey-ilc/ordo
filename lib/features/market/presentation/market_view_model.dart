@@ -40,3 +40,30 @@ Future<List<ShopRequest>> shopRequests(Ref ref, String orgId) =>
 @riverpod
 Future<MarketSettings> marketSettings(Ref ref, String orgId) =>
     ref.watch(marketRepositoryProvider).settings(orgId).then(_unwrap);
+
+@riverpod
+Future<Map<String, ShopHours>> shopHours(Ref ref) =>
+    ref.watch(marketRepositoryProvider).shopHours().then(_unwrap);
+
+@riverpod
+Future<ShopContact> shopContact(Ref ref, String orgId) =>
+    ref.watch(marketRepositoryProvider).shopContact(orgId).then(_unwrap);
+
+/// Телефон покупателя по его брони: сервер отдаёт номер вместе с бронью.
+@riverpod
+Future<String?> orderPhone(Ref ref, String orgId, String orderId) async {
+  final orders = await ref.watch(shopOrdersProvider(orgId).future);
+  return orders.where((o) => o.id == orderId).firstOrNull?.buyerPhone;
+}
+
+@riverpod
+Future<List<MarketEvent>> marketFeed(Ref ref) =>
+    ref.watch(marketRepositoryProvider).feed().then(_unwrap);
+
+/// Ключ — id вариантов через запятую: список сравнивался бы по ссылке, и
+/// экран запрашивал бы историю на каждой перерисовке.
+@riverpod
+Future<List<PricePoint>> priceHistory(Ref ref, String variantIds) => ref
+    .watch(marketRepositoryProvider)
+    .priceHistory(variantIds.split(','))
+    .then(_unwrap);

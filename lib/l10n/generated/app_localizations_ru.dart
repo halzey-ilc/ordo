@@ -193,12 +193,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signInErrorUnexpected => 'Не удалось войти. Попробуйте ещё раз';
 
   @override
-  String get catalogTitle => 'Каталог';
-
-  @override
-  String get catalogEmpty => 'Товаров пока нет';
-
-  @override
   String get catalogAddProduct => 'Добавить товар';
 
   @override
@@ -218,19 +212,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get catalogSave => 'Сохранить';
-
-  @override
-  String catalogVariants(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count варианта',
-      many: '$count вариантов',
-      few: '$count варианта',
-      one: '$count вариант',
-    );
-    return '$_temp0';
-  }
 
   @override
   String catalogPriceFrom(String price) {
@@ -604,9 +585,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get receiptCost => 'Закупка, сом';
-
-  @override
   String get receiptAddToStock => 'Добавить на склад';
 
   @override
@@ -696,16 +674,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unitMargin => 'Маржа';
 
   @override
-  String get unitSell => 'Продать';
-
-  @override
   String get commonSave => 'Сохранить';
 
   @override
   String get cashierTitle => 'Новая продажа';
-
-  @override
-  String get cashierHold => 'Отложить чек';
 
   @override
   String get cashierHeld => 'Отложенные чеки';
@@ -720,15 +692,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashierEmpty => 'Отсканируйте товар или найдите его поиском';
 
   @override
-  String get cashierAddTradeIn => 'Добавить trade-in';
-
-  @override
-  String get cashierEditTradeIn => 'Изменить trade-in';
-
-  @override
-  String get cashierPayment => 'Способ оплаты';
-
-  @override
   String get cashierPickCustomer => 'Выберите покупателя';
 
   @override
@@ -739,9 +702,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cashierToPay => 'К оплате';
-
-  @override
-  String get cashierComplete => 'Провести продажу';
 
   @override
   String get cashierNotFound => 'Товар не найден';
@@ -812,21 +772,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String cashierTradeInSum(String amount) {
-    return 'Trade-in $amount';
-  }
-
-  @override
-  String cashierGoods(String amount) {
-    return 'Товары $amount';
-  }
-
-  @override
-  String cashierDiscount(String amount) {
-    return 'Скидка $amount';
-  }
-
-  @override
   String cashierMonths(int count) {
     return '$count мес.';
   }
@@ -878,9 +823,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get saleErrorDebtPayment => 'Неверная сумма платежа';
-
-  @override
-  String get saleDoneTitle => 'Продажа проведена';
 
   @override
   String get saleDoneWhatsApp => 'Отправить чек в WhatsApp';
@@ -956,9 +898,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get debtPayAccept => 'Принять платёж';
 
   @override
-  String get debtsTitle => 'Долги и рассрочки';
-
-  @override
   String debtsClients(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -970,9 +909,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get debtsToReceive => 'К получению';
 
   @override
   String get debtsOverdue => 'Просрочено';
@@ -999,16 +935,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get debtStatusToday => 'Сегодня';
 
   @override
-  String get debtStatusOk => 'В графике';
-
-  @override
   String debtSteps(int paid, int total) {
     return '$paid из $total платежей';
-  }
-
-  @override
-  String debtNextDue(String date) {
-    return 'Следующий платёж $date';
   }
 
   @override
@@ -1026,24 +954,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeMorning => 'Доброе утро';
-
-  @override
-  String get homeDay => 'Добрый день';
-
-  @override
-  String get homeEvening => 'Добрый вечер';
-
-  @override
-  String get homeToday => 'Сегодня';
-
-  @override
-  String get homeWeek => 'Неделя';
-
-  @override
-  String get homeRevenue => 'Выручка';
-
-  @override
   String get homeProfit => 'Прибыль';
 
   @override
@@ -1058,36 +968,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String homeVsLastWeek(String pct) {
-    return '$pct к прошлой неделе';
-  }
-
-  @override
-  String get homeSale => 'Продажа';
-
-  @override
   String get homeReceipt => 'Приход';
 
   @override
   String get homeTradeIn => 'Trade-in';
 
   @override
-  String get homeDebts => 'Долги';
-
-  @override
-  String get homeControl => 'Контроль смены';
-
-  @override
   String get homeControlEmpty => 'Всё спокойно: нарушений нет';
-
-  @override
-  String get homeAllLocations => 'Все точки';
 
   @override
   String get alertSerialSoldTwice => 'Телефон продан дважды';
 
   @override
-  String get alertSaleCancelled => 'Отмена чека после оплаты';
+  String get alertSaleCancelled => 'Чек отменён после оплаты';
 
   @override
   String get alertDiscountOver => 'Скидка выше лимита';
@@ -1108,16 +1001,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeMarketText => 'Витрина, брони и Торг-запросы покупателей';
 
   @override
-  String get navHome => 'Главная';
-
-  @override
-  String get navCashier => 'Касса';
-
-  @override
   String get navStock => 'Склад';
-
-  @override
-  String get navDebts => 'Долги';
 
   @override
   String get navMore => 'Ещё';
@@ -1254,9 +1138,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get torgDone => 'ТОРГ ЗАВЕРШЁН';
 
   @override
-  String get torgOffersShort => 'предл.';
-
-  @override
   String get torgWaiting => 'Магазины смотрят запрос…';
 
   @override
@@ -1276,7 +1157,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String torgTake(String price) {
-    return 'Забронировать · $price';
+    return 'Забрать за $price';
   }
 
   @override
@@ -1479,26 +1360,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shiftCloseTitle => 'Закрытие смены';
 
   @override
-  String get shiftCounted => 'Насчитали наличных';
-
-  @override
-  String get shiftCountHint =>
-      'Пересчитайте наличные в кассе. Сумму, которая должна быть, приложение посчитает само.';
-
-  @override
   String get shiftExpected => 'Должно быть';
-
-  @override
-  String get shiftBalanced => 'Касса сошлась';
-
-  @override
-  String get shiftMismatch => 'Расхождение в кассе';
-
-  @override
-  String get shiftShort => 'Недостача';
-
-  @override
-  String get shiftOver => 'Излишек';
 
   @override
   String get shiftOwnerNotified =>
@@ -2101,13 +1963,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navToday => 'Сегодня';
 
   @override
-  String get navGoods => 'Товары';
-
-  @override
   String get navMoney => 'Деньги';
-
-  @override
-  String get navPeople => 'Люди';
 
   @override
   String get navNewSale => 'Новая продажа';
@@ -2127,16 +1983,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeRevenueToday => 'Выручка сегодня';
 
   @override
-  String get homeRevenueWeek => 'Выручка за 7 дней';
-
-  @override
   String get homeProfitShort => 'прибыль';
 
   @override
   String get homeChecksShort => 'продаж';
-
-  @override
-  String get homeAverageShort => 'чек';
 
   @override
   String get homeCashOk => 'Касса сходится до сома';
@@ -2145,17 +1995,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String homeCashExpected(String amount) {
     return 'в кассе должно быть $amount';
   }
-
-  @override
-  String homeShiftSince(String name, String time) {
-    return '$name на смене с $time';
-  }
-
-  @override
-  String get homeShiftNobody => 'Смена открыта';
-
-  @override
-  String get homeNoShift => 'Смена не открыта';
 
   @override
   String get homeNoShiftHint =>
@@ -2169,9 +2008,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeCall => 'Позвонить';
-
-  @override
-  String get homeDetails => 'Подробнее';
 
   @override
   String get homeActions => 'Быстрые действия';
@@ -2207,19 +2043,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get peopleTitle => 'Люди';
 
   @override
-  String get peopleCloseShift => 'Закрыть смену';
-
-  @override
-  String get peopleOpenShift => 'Открыть смену';
-
-  @override
   String get peopleTeam => 'Команда';
 
   @override
   String get peopleAlerts => 'Тревоги';
-
-  @override
-  String get peopleJournal => 'Журнал';
 
   @override
   String get peopleTools => 'Склад и инструменты';
@@ -2237,37 +2064,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moneyOwedToYou => 'Вам должны';
 
   @override
-  String homeShiftOpenSince(String time) {
-    return 'смена с $time';
-  }
-
-  @override
-  String get homeSwitchWeek => 'Показать за 7 дней';
-
-  @override
-  String get homeSwitchToday => 'Показать за сегодня';
-
-  @override
   String get currencySom => 'сом';
-
-  @override
-  String cashierLinesCount(int count) {
-    return 'Чек · $count поз.';
-  }
 
   @override
   String get cashierAim => 'Наведите на штрихкод или IMEI';
 
   @override
-  String get cashierPayDrag => 'Оплата · тяните разделитель';
-
-  @override
   String cashierChange(String amount) {
     return 'сдача $amount';
   }
-
-  @override
-  String get cashierActionHint => 'Товар или действие';
 
   @override
   String get cashierCustomerChip => 'Клиент';
@@ -2276,19 +2081,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashierDiscountChip => 'Скидка';
 
   @override
-  String get cashierDebtChip => 'В долг';
-
-  @override
-  String get cashierTradeInChip => 'Trade-in';
-
-  @override
   String get cashierSubmit => 'Провести';
 
   @override
   String get cashierClose => 'Закрыть кассу';
-
-  @override
-  String get cashierCameraOff => 'Камера выключена. Нажмите, чтобы включить';
 
   @override
   String get saleDoneSold => 'Продано';
@@ -2311,20 +2107,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get salePrint => 'Распечатать';
-
-  @override
-  String get goodsTitle => 'Товары';
-
-  @override
-  String goodsSummary(String count, String amount) {
-    return '$count шт. · на $amount';
-  }
-
-  @override
-  String goodsCount(int count) {
-    return '$count шт.';
-  }
+  String get goodsTitle => 'Склад';
 
   @override
   String get goodsFilterAll => 'Все';
@@ -2343,12 +2126,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get goodsBadgeLow => 'Мало';
-
-  @override
-  String get goodsBadgeOut => 'Ноль';
-
-  @override
-  String get goodsBadgeStale => 'Залежался';
 
   @override
   String goodsDaysOnShelf(int count) {
@@ -2392,12 +2169,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reportsNoPrevious => 'Прошлого периода для сравнения нет';
-
-  @override
-  String get reportsByDay => 'По дням';
-
-  @override
-  String get moneyPaymentsDue => 'Платежи';
 
   @override
   String moneyNextDue(String date) {
@@ -2556,12 +2327,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingReceiveFirst => 'Сначала принять товар';
-
-  @override
-  String get reportsTopProducts => 'Что продаётся';
-
-  @override
-  String get reportsTopSellers => 'Продавцы';
 
   @override
   String reportsQty(int count) {
@@ -2838,17 +2603,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketBack => 'Назад';
 
   @override
-  String marketLiveStock(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count магазинах',
-      one: '$count магазине',
-    );
-    return 'Живое наличие в $_temp0';
-  }
-
-  @override
   String get marketPopular => 'Чаще всего ищут';
 
   @override
@@ -2856,12 +2610,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get marketSellOwn => 'Продать свой';
-
-  @override
-  String get marketTradeInTitle => 'Оценить телефон для trade-in';
-
-  @override
-  String get marketTradeInHint => 'Магазины назовут цену, без поездки';
 
   @override
   String marketShopsCount(int count) {
@@ -2884,11 +2632,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get marketCode => 'код';
 
   @override
-  String marketPriceRange(String from, String to) {
-    return '$from – $to';
-  }
-
-  @override
   String get marketSortCheaper => 'Дешевле';
 
   @override
@@ -2904,11 +2647,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get marketLiveHint => 'Наличие обновляется с кассы магазина.';
-
-  @override
-  String marketBookFor(String price) {
-    return 'Забронировать за $price';
-  }
 
   @override
   String marketShopNow(int count) {
@@ -2945,15 +2683,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatNew => 'Новый чат';
-
-  @override
-  String get chatFilterAll => 'Все';
-
-  @override
-  String get chatFilterClients => 'Клиенты';
-
-  @override
-  String get chatFilterTeam => 'Команда';
 
   @override
   String get chatEmpty => 'Пока нет переписки';
@@ -3029,9 +2758,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatSend => 'Отправить';
-
-  @override
-  String get chatDirect => 'Личный';
 
   @override
   String get chatGroupName => 'Название группы';
@@ -3338,4 +3064,2539 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shopMarketTryAsk => 'Это выше порога: агент спросит вас';
+
+  @override
+  String get aiTitle => 'Помощник';
+
+  @override
+  String get aiShort => 'ИИ';
+
+  @override
+  String get aiIntroTitle => 'Скажите, что сделать.\nЯ сделаю';
+
+  @override
+  String get aiIntroText =>
+      'Найду товар, положу в чек, посчитаю выручку и подготовлю сообщение должнику';
+
+  @override
+  String get aiIntroNote =>
+      'Работаю без интернета. Деньги и сообщения подтверждаете только вы';
+
+  @override
+  String get aiStart => 'Начать';
+
+  @override
+  String get aiHomeText => 'Что сделать?';
+
+  @override
+  String get aiHint => 'Поручите что угодно';
+
+  @override
+  String get aiSend => 'Отправить поручение';
+
+  @override
+  String get aiAskSell => 'Оформить продажу';
+
+  @override
+  String get aiAskReceipt => 'Принять партию по фото';
+
+  @override
+  String get aiAskDebts => 'Кто просрочил долг?';
+
+  @override
+  String get aiAskWeek => 'Как прошла неделя?';
+
+  @override
+  String get aiSellPrefix => 'Оформи продажу ';
+
+  @override
+  String get aiWorking => 'Ищу на складе и в кассе';
+
+  @override
+  String get aiFoundSell => 'Что положить в чек?';
+
+  @override
+  String get aiFound => 'Вот что есть';
+
+  @override
+  String get aiOpenReceipt => 'Приход по фото';
+
+  @override
+  String get aiOpenReceiptText =>
+      'Наведите камеру на коробку: модель и IMEI впишу сам';
+
+  @override
+  String get aiOpenCamera => 'Открыть камеру';
+
+  @override
+  String get aiNoDebts => 'Долгов нет';
+
+  @override
+  String get aiRemind => 'Написать';
+
+  @override
+  String get aiUnknown => 'Пока так не умею';
+
+  @override
+  String get aiUnknownText =>
+      'Умею найти товар, положить его в чек, посчитать выручку, показать долги и принять партию';
+
+  @override
+  String get aiNotReady => 'Данные магазина ещё загружаются';
+
+  @override
+  String get aiAgain => 'Другое поручение';
+
+  @override
+  String get aiDetails => 'Посмотреть подробно';
+
+  @override
+  String get aiNoLeft => 'нет в наличии';
+
+  @override
+  String get analyticsTitle => 'Аналитика';
+
+  @override
+  String get analyticsEmpty => 'Продаж за этот период ещё нет';
+
+  @override
+  String get analyticsOther => 'Остальное';
+
+  @override
+  String get analyticsReport => 'Подробный отчёт';
+
+  @override
+  String get homeProfile => 'Люди и настройки';
+
+  @override
+  String get marketPhotoOpen => 'Открыть фото';
+
+  @override
+  String get marketPhotoClose => 'Закрыть фото';
+
+  @override
+  String aiPeriod(String days) {
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '1': 'сегодня',
+      '7': 'неделю',
+      'other': 'месяц',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String aiRevenue(String period, String amount) {
+    return 'За $period продали на $amount';
+  }
+
+  @override
+  String aiNotFound(String query) {
+    return 'Не нашёл «$query» в этой точке';
+  }
+
+  @override
+  String aiImei(String tail) {
+    return 'IMEI …$tail';
+  }
+
+  @override
+  String aiDebtsTitle(String amount) {
+    return 'Должны $amount';
+  }
+
+  @override
+  String analyticsTip(String qty, String price) {
+    return 'Продано $qty шт, в среднем по $price';
+  }
+
+  @override
+  String marketPhotoOf(String index, String count) {
+    return '$index из $count';
+  }
+
+  @override
+  String get auditFine => 'Штраф';
+
+  @override
+  String get finesTitle => 'Штрафы';
+
+  @override
+  String get finesMine => 'Мои штрафы';
+
+  @override
+  String get finesMonth => 'За этот месяц';
+
+  @override
+  String get finesNone => 'Штрафов нет';
+
+  @override
+  String get finesAdd => 'Назначить штраф';
+
+  @override
+  String get finesWho => 'Кого';
+
+  @override
+  String get finesReason => 'За что';
+
+  @override
+  String get finesAmount => 'Сумма, сом';
+
+  @override
+  String get finesNote => 'Комментарий для продавца';
+
+  @override
+  String get finesNoSellers => 'В команде пока нет продавцов';
+
+  @override
+  String get finesKeep =>
+      'Запись для учёта. Из кассы и зарплаты ничего не списывается';
+
+  @override
+  String get finesSaved => 'Штраф назначен, тревога закрыта';
+
+  @override
+  String get finesSavedPlain => 'Штраф назначен';
+
+  @override
+  String get finesFailed => 'Не получилось сохранить штраф';
+
+  @override
+  String get finesCancel => 'Отменить';
+
+  @override
+  String get finesCancelAsk => 'Отменить штраф?';
+
+  @override
+  String get finesCancelText =>
+      'Запись останется в истории с пометкой «Отменён»';
+
+  @override
+  String get finesCancelled => 'Отменён';
+
+  @override
+  String get finesShort => 'Оштрафовать';
+
+  @override
+  String get finesKeepFine => 'Оставить';
+
+  @override
+  String get fineCash => 'Недостача в кассе';
+
+  @override
+  String get fineBelowMin => 'Продал ниже минимума';
+
+  @override
+  String get fineCancelledSale => 'Отмена чека';
+
+  @override
+  String get fineShortage => 'Недостача товара';
+
+  @override
+  String get fineLate => 'Опоздание';
+
+  @override
+  String get fineOther => 'Другое';
+
+  @override
+  String get aiNoFines => 'Штрафов за месяц нет';
+
+  @override
+  String aiFinesTitle(String amount) {
+    return 'Штрафы за месяц: $amount';
+  }
+
+  @override
+  String get goodsOperations => 'Операции';
+
+  @override
+  String get goodsInvoice => 'Накладная';
+
+  @override
+  String get navChats => 'Чаты';
+
+  @override
+  String get goodsAnalytics => 'Аналитика';
+
+  @override
+  String get goodsSearchHint => 'Модель, IMEI или штрихкод';
+
+  @override
+  String goodsRunsOut(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Закончится через $days дня',
+      many: 'Закончится через $days дней',
+      few: 'Закончится через $days дня',
+      one: 'Закончится через $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goodsRunsOutToday => 'Закончится сегодня';
+
+  @override
+  String goodsPace(int sold, int left) {
+    return 'За 30 дней продано $sold · осталось $left';
+  }
+
+  @override
+  String goodsOrder(int count) {
+    return 'Заказать $count';
+  }
+
+  @override
+  String goodsOrderText(String name, int count) {
+    return 'Здравствуйте! Нужен товар: $name, $count шт. Есть в наличии и по какой цене?';
+  }
+
+  @override
+  String goodsStaleTitle(int days) {
+    return 'Залежалось $days+ дней';
+  }
+
+  @override
+  String goodsStaleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товара',
+      many: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goodsStaleHint => 'Уценить или выставить в Маркете';
+
+  @override
+  String get goodsStaleOpen => 'Разобрать';
+
+  @override
+  String get goodsListTitle => 'Товары';
+
+  @override
+  String goodsListValue(String amount) {
+    return 'Товары · $amount';
+  }
+
+  @override
+  String get goodsPieces => 'шт';
+
+  @override
+  String cashierInCart(int count) {
+    return 'В чеке · $count';
+  }
+
+  @override
+  String get cashierTotal => 'Итого';
+
+  @override
+  String cashierTotalDiscount(String amount) {
+    return 'Итого · скидка $amount';
+  }
+
+  @override
+  String cashierAccept(String amount) {
+    return 'Принять $amount';
+  }
+
+  @override
+  String get cashierTakeTradeIn => 'Принять старый в trade-in';
+
+  @override
+  String get cashierSplit => 'Две оплаты';
+
+  @override
+  String get cashierHoldShort => 'Отложить';
+
+  @override
+  String get scanModeSingle => 'Один';
+
+  @override
+  String get scanModeBatch => 'Пачка';
+
+  @override
+  String get scanModeWindow => 'Окно';
+
+  @override
+  String get scanModeGallery => 'Галерея';
+
+  @override
+  String get scanSale => 'Продажа';
+
+  @override
+  String get scanReceipt => 'Приход';
+
+  @override
+  String get scanCart => 'Чек';
+
+  @override
+  String get scanBatchHint => 'Все коробки в кадре считываются разом';
+
+  @override
+  String scanFound(int count) {
+    return 'Найдено $count';
+  }
+
+  @override
+  String scanToPay(String amount) {
+    return 'К оплате · $amount';
+  }
+
+  @override
+  String get scanGalleryTitle => 'Из галереи';
+
+  @override
+  String get scanGalleryHint =>
+      'Фото коробки или накладной: найдём IMEI и штрихкоды';
+
+  @override
+  String get scanGalleryPick => 'Выбрать фото';
+
+  @override
+  String get scanGalleryEmpty =>
+      'На фото нет кодов. Попробуйте снимок ближе и ровнее';
+
+  @override
+  String scanGalleryResult(int found, int added) {
+    return 'Найдено кодов: $found, в чек: $added';
+  }
+
+  @override
+  String get scanImeiButton => 'Прочитать IMEI с наклейки';
+
+  @override
+  String get unitCopy => 'Копировать';
+
+  @override
+  String get unitCopied => 'IMEI скопирован';
+
+  @override
+  String get unitImeiValid => 'IMEI верный';
+
+  @override
+  String get unitNeverSold => 'Не продавался';
+
+  @override
+  String get unitPriceTag => 'Ценник';
+
+  @override
+  String unitSellFor(String price) {
+    return 'Продать · $price';
+  }
+
+  @override
+  String get priceTagTitle => 'Ценник';
+
+  @override
+  String get priceTagShare => 'Напечатать или отправить';
+
+  @override
+  String get priceTagHint =>
+      'Картинка уйдёт в приложение принтера, WhatsApp или галерею';
+
+  @override
+  String get reportsCustom => 'Свой';
+
+  @override
+  String reportsBetter(String period, int percent) {
+    return '$period: на $percent% лучше прошлого периода';
+  }
+
+  @override
+  String reportsWorse(String period, int percent) {
+    return '$period: на $percent% слабее прошлого периода';
+  }
+
+  @override
+  String reportsSame(String period) {
+    return '$period: на уровне прошлого периода';
+  }
+
+  @override
+  String get reportsPeriodDay => 'День';
+
+  @override
+  String get reportsPeriodWeek => 'Семь дней';
+
+  @override
+  String get reportsPeriodMonth => 'Месяц';
+
+  @override
+  String get reportsPeriodCustom => 'Период';
+
+  @override
+  String get reportsNoBefore => 'Сравнить пока не с чем: прошлый период пуст';
+
+  @override
+  String reportsBestDay(String day) {
+    return 'Лучший день: $day';
+  }
+
+  @override
+  String get reportsThis => 'этот период';
+
+  @override
+  String get reportsPast => 'прошлый';
+
+  @override
+  String get reportsTabProducts => 'Товары';
+
+  @override
+  String get reportsTabSellers => 'Продавцы';
+
+  @override
+  String get reportsTabPayments => 'Оплата';
+
+  @override
+  String get reportsEmpty => 'Продаж за период нет';
+
+  @override
+  String get reportsExportTitle => 'Выгрузить период';
+
+  @override
+  String get reportsExportHint =>
+      'Чеки, товары, IMEI и продавцы. Закупки в файле нет';
+
+  @override
+  String get reportsExcel => 'Excel';
+
+  @override
+  String get reportsShare => 'Отправить итоги';
+
+  @override
+  String reportsShareText(String period, String revenue, int checks) {
+    return 'Итоги: $period\nВыручка: $revenue\nЧеков: $checks';
+  }
+
+  @override
+  String reportsShareProfit(String profit) {
+    return 'Прибыль: $profit';
+  }
+
+  @override
+  String reportsShareTop(String name, int qty) {
+    return 'Лучший товар: $name, $qty шт';
+  }
+
+  @override
+  String get aiAskHold => 'Отложить товар клиенту';
+
+  @override
+  String get aiHoldPrefix => 'Отложи ';
+
+  @override
+  String aiStepFound(int count, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Нашёл $count вариантов',
+      few: 'Нашёл $count варианта',
+      one: 'Нашёл $count вариант',
+    );
+    return '$_temp0 · $place';
+  }
+
+  @override
+  String get aiStepHeld => 'Отложил чек на этом телефоне';
+
+  @override
+  String get aiStepMessage => 'Подготовил сообщение';
+
+  @override
+  String get aiStepCounted => 'Посчитал продажи';
+
+  @override
+  String get aiStepStock => 'Проверил запасы';
+
+  @override
+  String get aiHoldPick => 'Что отложить?';
+
+  @override
+  String aiHeld(String item) {
+    return 'Отложил: $item';
+  }
+
+  @override
+  String aiHeldFor(String item, String name) {
+    return 'Отложил $item. Клиент: $name';
+  }
+
+  @override
+  String aiHoldText(String item, String place, String price) {
+    return 'Здравствуйте! Отложили для вас $item. Цена $price. Ждём вас: $place';
+  }
+
+  @override
+  String aiHoldTextNamed(String item, String name, String place, String price) {
+    return 'Здравствуйте, $name! Отложили для вас $item. Цена $price. Ждём вас: $place';
+  }
+
+  @override
+  String get aiHoldHint =>
+      'Чек лежит в кассе, в отложенных. Сообщение отправляете вы';
+
+  @override
+  String get aiSendWhatsApp => 'Отправить в WhatsApp';
+
+  @override
+  String get aiSendTelegram => 'Отправить в Telegram';
+
+  @override
+  String get aiOpenHeld => 'Открыть кассу';
+
+  @override
+  String aiReviewLead(String name, int percent) {
+    return '$name — $percent% выручки';
+  }
+
+  @override
+  String aiReviewOrder(int days, String name, int qty) {
+    return 'Закажите $qty шт «$name»: остатка хватит дней на $days';
+  }
+
+  @override
+  String get aiReviewOrderSend => 'Отправить заказ';
+
+  @override
+  String get aiReviewNumbers => 'Откуда цифры';
+
+  @override
+  String get aiReviewText => 'Готовый текст клиентам';
+
+  @override
+  String aiReviewClient(String name, String price) {
+    return 'Здравствуйте! $name в наличии, цена от $price. Отложить для вас?';
+  }
+
+  @override
+  String get aiPilotOpen => 'Открываю продажу';
+
+  @override
+  String aiPilotSearch(String name) {
+    return 'Ищу $name';
+  }
+
+  @override
+  String aiPilotAdd(String name) {
+    return 'Кладу в чек: $name';
+  }
+
+  @override
+  String get aiPilotPay => 'Ставлю наличные';
+
+  @override
+  String get aiPilotCheck => 'Проверьте и примите';
+
+  @override
+  String get aiPilotTouch => 'Коснитесь экрана, чтобы прервать';
+
+  @override
+  String get aiPilotMoney => 'Деньги принимаете только вы';
+
+  @override
+  String get aiPilotStop => 'Стоп';
+
+  @override
+  String get aiPhoto => 'Фото коробки';
+
+  @override
+  String get photoReceiptTitle => 'Приход по фото';
+
+  @override
+  String photoReceiptFilled(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Заполнил $count полей из $total',
+      few: 'Заполнил $count поля из $total',
+      one: 'Заполнил $count поле из $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoReceiptCheck => 'Проверьте и впишите закупку: её на фото нет';
+
+  @override
+  String get photoReceiptCheckSeller => 'Проверьте перед приёмкой';
+
+  @override
+  String get photoReceiptEmpty =>
+      'Снимите наклейку на коробке: модель, память и IMEI прочитаю сам';
+
+  @override
+  String get photoReceiptTake => 'Снять';
+
+  @override
+  String get photoReceiptGallery => 'Из галереи';
+
+  @override
+  String get photoReceiptRetake => 'Переснять';
+
+  @override
+  String get photoReceiptMore => 'Ещё фото';
+
+  @override
+  String get photoReceiptPost => 'Принять на склад';
+
+  @override
+  String photoReceiptPostCount(int count) {
+    return 'Принять на склад · $count';
+  }
+
+  @override
+  String get photoReceiptModel => 'Модель';
+
+  @override
+  String get photoReceiptVariant => 'Память и цвет';
+
+  @override
+  String get photoReceiptPrice => 'Цена продажи';
+
+  @override
+  String get photoReceiptPick => 'Выбрать';
+
+  @override
+  String get photoReceiptImeiOk =>
+      'IMEI верный, на складе такого ещё нет. Цену взял из каталога.';
+
+  @override
+  String get photoReceiptImeiBusy => 'Этот IMEI уже на складе';
+
+  @override
+  String get photoReceiptImeiTwice => 'Этот IMEI уже есть в этом приходе';
+
+  @override
+  String get photoReceiptNoImei =>
+      'IMEI не прочитался. Переснимите ближе и без бликов';
+
+  @override
+  String get chatSearch => 'Имя или сообщение';
+
+  @override
+  String get chatTabAll => 'Все';
+
+  @override
+  String get chatTabDirect => 'Личные';
+
+  @override
+  String get chatTabGroups => 'Группы';
+
+  @override
+  String get chatTabClients => 'Покупатели';
+
+  @override
+  String get chatTorg => 'Торг';
+
+  @override
+  String get chatTorgHint => 'Запросы покупателей: ответьте ценой';
+
+  @override
+  String get chatNothingFound => 'Ничего не нашлось';
+
+  @override
+  String get chatToday => 'Сегодня';
+
+  @override
+  String get chatAttach => 'Прикрепить';
+
+  @override
+  String get chatAttachProduct => 'Товар';
+
+  @override
+  String get chatAttachPlace => 'Где мы';
+
+  @override
+  String get chatAttachContact => 'Контакт';
+
+  @override
+  String get chatAttachOffer => 'Для своих';
+
+  @override
+  String chatAttachProductText(String title, String price) {
+    return '$title\nЦена: $price';
+  }
+
+  @override
+  String chatAttachPlaceText(String place) {
+    return 'Мы здесь: $place';
+  }
+
+  @override
+  String chatAttachContactText(String name, String phone) {
+    return '$name, $phone';
+  }
+
+  @override
+  String get chatNoPhone => 'У клиента нет номера';
+
+  @override
+  String chatOrderBanner(String code) {
+    return 'Бронь $code';
+  }
+
+  @override
+  String get chatOrderCollected => 'Собрали';
+
+  @override
+  String get chatOrderReady => 'Собрана';
+
+  @override
+  String get newChatGroupHint => 'Смена, точка или свои люди';
+
+  @override
+  String get newChatFloorHint => 'Соседи-магазины, сделки «для своих»';
+
+  @override
+  String get newChatSearch => 'Имя или магазин';
+
+  @override
+  String get newChatGroup => 'Новая группа';
+
+  @override
+  String get marketHomeTitle => 'Маркет';
+
+  @override
+  String marketOpenShops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Бишкек · $count магазинов с живым наличием',
+      few: 'Бишкек · $count магазина с живым наличием',
+      one: 'Бишкек · $count магазин с живым наличием',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marketBestPrice => 'Лучшая цена';
+
+  @override
+  String marketHeroShops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'в $count магазинах',
+      few: 'в $count магазинах',
+      one: 'в $count магазине',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marketTorgTile => 'Назовите цену. Магазины ответят';
+
+  @override
+  String get marketSellTile => 'Оценка за минуту';
+
+  @override
+  String get marketPickToday => 'Забрать сегодня';
+
+  @override
+  String marketFromPrice(String price) {
+    return 'от $price';
+  }
+
+  @override
+  String get marketWhere => 'Где забрать';
+
+  @override
+  String get marketContact => 'Связаться';
+
+  @override
+  String get marketContactAsk => 'Спросить в чате Ordo';
+
+  @override
+  String get marketContactNote => 'В чате Ordo ваш номер скрыт';
+
+  @override
+  String marketContactText(String item, String price) {
+    return 'Здравствуйте! $item за $price ещё есть?';
+  }
+
+  @override
+  String get marketTorgShort => 'Торг';
+
+  @override
+  String marketBookShort(String price) {
+    return 'Забронировать · $price';
+  }
+
+  @override
+  String marketCheaperThan(String amount) {
+    return 'На $amount дешевле самой дорогой';
+  }
+
+  @override
+  String get torgBestNow => 'Лучшая цена прямо сейчас';
+
+  @override
+  String torgUnderBudget(String amount) {
+    return '−$amount от вашего потолка';
+  }
+
+  @override
+  String torgOverBudget(String amount) {
+    return '+$amount к вашему потолку';
+  }
+
+  @override
+  String get accountTitle => 'Аккаунт';
+
+  @override
+  String get accountDone => 'Готово';
+
+  @override
+  String get accountWhere => 'Где работаем';
+
+  @override
+  String get accountShopNow => 'Магазин · сейчас';
+
+  @override
+  String get accountMarket => 'Маркет';
+
+  @override
+  String get accountMarketTitle => 'Купить как покупатель';
+
+  @override
+  String get accountMarketHint => 'Цены всех магазинов';
+
+  @override
+  String get accountSwitch => 'Переключить точку';
+
+  @override
+  String get accountManage => 'Управление';
+
+  @override
+  String get accountPeople => 'Люди и смены';
+
+  @override
+  String get accountShowcase => 'Витрина и агент Торга';
+
+  @override
+  String get accountSettings => 'Настройки';
+
+  @override
+  String get chatYouShort => 'Вы';
+
+  @override
+  String get chatPending => 'Ждёт связи';
+
+  @override
+  String get chatSent => 'Отправлено';
+
+  @override
+  String get chatRead => 'Прочитано';
+
+  @override
+  String get chatReply => 'Ответить';
+
+  @override
+  String get chatReplyCancel => 'Не отвечать';
+
+  @override
+  String get chatCopy => 'Скопировать';
+
+  @override
+  String chatAttachPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано $count фото',
+      one: 'Выбрано $count фото',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatAttachCamera => 'Камера';
+
+  @override
+  String get chatAttachGallery => 'Галерея';
+
+  @override
+  String chatAttachRemove(int number) {
+    return 'Убрать фото $number';
+  }
+
+  @override
+  String get chatAttachCaption => 'Подпись к фото';
+
+  @override
+  String chatAttachSend(int count) {
+    return 'Отправить $count';
+  }
+
+  @override
+  String get chatAttachOrder => 'Бронь';
+
+  @override
+  String get chatNoOrders => 'Открытых броней нет';
+
+  @override
+  String chatWhatsApp(String name) {
+    return 'Написать в WhatsApp: $name';
+  }
+
+  @override
+  String chatCall(String name) {
+    return 'Позвонить: $name';
+  }
+
+  @override
+  String get chatTabIncognito => 'Инкогнито';
+
+  @override
+  String get chatIncognito => 'Инкогнито-чат';
+
+  @override
+  String get chatIncognitoHint => 'Сообщения исчезают по таймеру';
+
+  @override
+  String chatIncognitoLine(String time) {
+    return 'инкогнито · исчезают через $time';
+  }
+
+  @override
+  String get chatIncognitoRules =>
+      'Сообщения исчезают по таймеру\nНельзя переслать и скопировать\nНе попадает в журнал и отчёты';
+
+  @override
+  String get chatIncognitoTimer => 'Через сколько исчезают сообщения';
+
+  @override
+  String chatIncognitoPreview(String time) {
+    return 'Инкогнито · исчезают через $time';
+  }
+
+  @override
+  String chatTtlHours(int count) {
+    return '$count ч';
+  }
+
+  @override
+  String chatTtlDays(int count) {
+    return '$count дн';
+  }
+
+  @override
+  String get chatPhoto => 'Фото';
+
+  @override
+  String get chatBroadcast => 'Рассылка покупателям';
+
+  @override
+  String get chatBroadcastHint =>
+      'Новинки и скидки тем, кто писал или брал у вас';
+
+  @override
+  String get chatBroadcastText => 'Что написать';
+
+  @override
+  String get chatBroadcastExample =>
+      'Например: привезли iPhone 16, в эту неделю чехол в подарок';
+
+  @override
+  String get chatBroadcastNote =>
+      'Сообщение придёт каждому в личный чат с магазином. Не чаще одного раза в сутки';
+
+  @override
+  String chatBroadcastSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Отправить $count покупателям',
+      one: 'Отправить $count покупателю',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatBroadcastNobody =>
+      'Пока некому: покупатели появятся, когда напишут или заберут бронь';
+
+  @override
+  String chatBroadcastDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Отправлено $count покупателям',
+      one: 'Отправлено $count покупателю',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatBroadcastTooOften =>
+      'Рассылка уже была сегодня. Следующая — через сутки';
+
+  @override
+  String get chatInvite => 'Пригласить продавца';
+
+  @override
+  String get chatInviteHint => 'Код или QR, сразу в команду';
+
+  @override
+  String get chatCancel => 'Отмена';
+
+  @override
+  String marketPriceDrop(String amount) {
+    return '−$amount за месяц';
+  }
+
+  @override
+  String get marketPhotoMore => 'Увеличить';
+
+  @override
+  String get marketPhotoLess => 'Уменьшить';
+
+  @override
+  String marketReplies(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Отвечает за $minutes минут',
+      few: 'Отвечает за $minutes минуты',
+      one: 'Отвечает за $minutes минуту',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marketAsked => 'Вопрос отправлен';
+
+  @override
+  String marketAskedHint(String shop) {
+    return '$shop видит товар и цену. Ответ придёт в чаты';
+  }
+
+  @override
+  String get marketOpenChat => 'Открыть чат';
+
+  @override
+  String get marketWhatsApp => 'WhatsApp';
+
+  @override
+  String get marketTelegram => 'Telegram';
+
+  @override
+  String get marketCall => 'Позвонить';
+
+  @override
+  String get marketPhoneNote =>
+      'В чате Ordo номер скрыт. В WhatsApp, Telegram и по звонку магазин его увидит';
+
+  @override
+  String get mallTitle => 'Карта магазинов';
+
+  @override
+  String get mallMap => 'Карта';
+
+  @override
+  String get mallOpen => 'Открыть карту магазинов';
+
+  @override
+  String get mallSearch => 'Магазин или номер бутика';
+
+  @override
+  String get mallSchemeNote => 'Схема по номерам бутиков, не точный план';
+
+  @override
+  String mallFloor(int floor) {
+    return '$floor этаж';
+  }
+
+  @override
+  String mallUnit(int unit) {
+    return 'бутик $unit';
+  }
+
+  @override
+  String mallFrom(String product, String price) {
+    return '$product от $price';
+  }
+
+  @override
+  String get mallEmpty => 'Магазинов с адресом пока нет';
+
+  @override
+  String mallFloorEmpty(String floor) {
+    return '$floor: магазинов Ordo пока нет';
+  }
+
+  @override
+  String get mallRoute => 'Путь до здания';
+
+  @override
+  String mallWrite(String shop) {
+    return 'Написать: $shop';
+  }
+
+  @override
+  String get shopMarketPhone => 'Телефон для покупателей';
+
+  @override
+  String get shopMarketPhoneHint => 'Не указан: пишут только в чат Ordo';
+
+  @override
+  String get shopMarketPhoneOff => 'Включите витрину, чтобы указать номер';
+
+  @override
+  String get shopMarketPhoneNote =>
+      'Номер увидят все покупатели на ваших товарах: WhatsApp, Telegram и звонок. Чтобы убрать, сотрите его';
+
+  @override
+  String get shopMarketPhoneSave => 'Сохранить номер';
+
+  @override
+  String get marketTabHome => 'Главная';
+
+  @override
+  String get marketTabCatalog => 'Каталог';
+
+  @override
+  String get marketTabOrders => 'Брони';
+
+  @override
+  String marketEventQty(int count) {
+    return '+$count шт';
+  }
+
+  @override
+  String get torgLive => 'ТОРГ LIVE';
+
+  @override
+  String get torgPick => 'Запрос открыт 48 часов';
+
+  @override
+  String get torgWaitMore => 'Ждём ещё предложения · запрос открыт 48 часов';
+
+  @override
+  String accountSwitchTo(String name) {
+    return 'Переключить точку: $name';
+  }
+
+  @override
+  String get accountOn => 'вкл';
+
+  @override
+  String get accountOff => 'выкл';
+
+  @override
+  String get cashierTotalMore => 'Итого · скидка, клиент';
+
+  @override
+  String get marketPriceDropped => 'Цена упала';
+
+  @override
+  String get chatEdit => 'Изм.';
+
+  @override
+  String get chatEditDone => 'Готово';
+
+  @override
+  String get chatEditRead => 'Прочитано';
+
+  @override
+  String get chatEditHide => 'Убрать из списка';
+
+  @override
+  String get chatEditHint => 'Чат вернётся, когда в нём напишут';
+
+  @override
+  String get chatOnline => 'в сети';
+
+  @override
+  String chatSeenMinutes(int minutes) {
+    return 'в сети $minutes мин назад';
+  }
+
+  @override
+  String chatSeenHours(int hours) {
+    return 'в сети $hours ч назад';
+  }
+
+  @override
+  String get chatSeenYesterday => 'в сети вчера';
+
+  @override
+  String chatSeenDate(String date) {
+    return 'в сети $date';
+  }
+
+  @override
+  String chatOnlineMarket(String status) {
+    return '$status, из Маркета';
+  }
+
+  @override
+  String get chatVoiceRecord => 'Записать голосовое';
+
+  @override
+  String get chatVoiceSend => 'Отправить голосовое';
+
+  @override
+  String get chatVoiceCancel => 'Удалить запись';
+
+  @override
+  String get chatVoicePlay => 'Слушать голосовое';
+
+  @override
+  String get chatVoicePause => 'Пауза';
+
+  @override
+  String get chatVoiceFailed =>
+      'Не удалось записать. Разрешите доступ к микрофону в настройках телефона';
+
+  @override
+  String get chatCircleRecord => 'Видео-кружок';
+
+  @override
+  String get chatCircleStart => 'Снимать';
+
+  @override
+  String get chatCircleStop => 'Готово, отправить';
+
+  @override
+  String get chatCircleFlip => 'Другая камера';
+
+  @override
+  String get chatCirclePlay => 'Смотреть видео';
+
+  @override
+  String get chatCircleFailed =>
+      'Камера недоступна. Разрешите доступ в настройках телефона';
+
+  @override
+  String get chatMediaOffline =>
+      'Файл ещё не пришёл. Откроется, когда будет связь';
+
+  @override
+  String get chatAttachFile => 'Файл';
+
+  @override
+  String get chatAttachInvoice => 'Счёт';
+
+  @override
+  String get chatAttachPassport => 'Паспорт';
+
+  @override
+  String get chatFileTooBig => 'Файл больше 20 МБ, такой не отправить';
+
+  @override
+  String chatFileSize(String size) {
+    return '$size МБ';
+  }
+
+  @override
+  String chatFileSizeKb(int size) {
+    return '$size КБ';
+  }
+
+  @override
+  String get chatInvoiceTitle => 'За что';
+
+  @override
+  String get chatInvoiceTitleHint => 'Например: iPhone 13, чехол';
+
+  @override
+  String get chatInvoiceAmount => 'Сумма, сом';
+
+  @override
+  String get chatInvoiceSend => 'Отправить счёт';
+
+  @override
+  String get chatInvoiceLabel => 'Счёт';
+
+  @override
+  String get chatPassportLabel => 'Паспорт телефона';
+
+  @override
+  String get chatPassportAttach => 'Приложить к сообщению';
+
+  @override
+  String chatTorgWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count покупателя ждут цену',
+      many: '$count покупателей ждут цену',
+      few: '$count покупателя ждут цену',
+      one: '$count покупатель ждёт цену',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatTorgUpTo(String text, String price) {
+    return '$text до $price';
+  }
+
+  @override
+  String get unitAddPhoto => 'Фото';
+
+  @override
+  String unitPhotoCount(int count) {
+    return 'Фото · $count';
+  }
+
+  @override
+  String get unitPhotoBox => 'IMEI считан с коробки';
+
+  @override
+  String get unitPhotoSaved => 'Фото добавлено';
+
+  @override
+  String get unitPhotoBoxSaved => 'Фото добавлено: IMEI на коробке совпал';
+
+  @override
+  String unitPhotoLabel(int index, int count) {
+    return 'Фото $index из $count';
+  }
+
+  @override
+  String unitEventReceivedFrom(String supplier) {
+    return 'Приход от «$supplier»';
+  }
+
+  @override
+  String unitEventInvoice(String number) {
+    return 'накладная $number';
+  }
+
+  @override
+  String get unitEventBoxPhoto => 'фото коробки';
+
+  @override
+  String unitEventMoved(String route) {
+    return 'Перемещён: $route';
+  }
+
+  @override
+  String get unitEventBooked => 'Забронирован в Маркете';
+
+  @override
+  String get unitEventBookedModel => 'Ждут такую модель из Маркета';
+
+  @override
+  String unitEventBookingCode(String code) {
+    return 'бронь $code';
+  }
+
+  @override
+  String get unitLife => 'Жизнь телефона';
+
+  @override
+  String get receiptSupplier => 'Поставщик';
+
+  @override
+  String get receiptSupplierHint => 'Например: Мобайл Опт';
+
+  @override
+  String get receiptInvoice => 'Накладная №';
+
+  @override
+  String scanFoundOf(int found, int seen) {
+    return 'Найдено $found из $seen';
+  }
+
+  @override
+  String scanPhotoFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдено $count IMEI',
+      many: 'Найдено $count IMEI',
+      few: 'Найдено $count IMEI',
+      one: 'Найден $count IMEI',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanPhotoToReceipt(int count) {
+    return 'Найдено $count IMEI · добавить в приход';
+  }
+
+  @override
+  String scanPhotoToCart(int count) {
+    return 'В чек · $count';
+  }
+
+  @override
+  String get scanPhotoOnHand => 'на складе';
+
+  @override
+  String get scanPhotoNew => 'новый';
+
+  @override
+  String receiptPickModelMore(int count) {
+    return 'Ещё $count IMEI с фото: добавятся к этой модели';
+  }
+
+  @override
+  String receiptImported(int added, int skipped) {
+    return 'Добавлено с фото: $added. Уже были: $skipped';
+  }
+
+  @override
+  String goodsPacePerDay(int perDay, int left) {
+    return 'Продаёте $perDay в день · осталось $left';
+  }
+
+  @override
+  String goodsSoldPerDay(int perDay) {
+    return 'в продаже $perDay в день';
+  }
+
+  @override
+  String goodsSoldMonth(int count) {
+    return '$count за месяц';
+  }
+
+  @override
+  String get homeToday => 'Сегодня';
+
+  @override
+  String get homeOverdue => 'Просроченные долги';
+
+  @override
+  String homeOverdueHint(String clients, String amount) {
+    return '$clients · $amount';
+  }
+
+  @override
+  String get homeAlertOpen => 'Решить';
+
+  @override
+  String get reportsHeadDay => 'День лучше вчерашнего';
+
+  @override
+  String get reportsHeadWeek => 'Неделя лучше прошлой';
+
+  @override
+  String get reportsHeadMonth => 'Месяц лучше прошлого';
+
+  @override
+  String get reportsHeadCustom => 'Период лучше прошлого';
+
+  @override
+  String get reportsHeadDayWorse => 'День слабее вчерашнего';
+
+  @override
+  String get reportsHeadWeekWorse => 'Неделя слабее прошлой';
+
+  @override
+  String get reportsHeadMonthWorse => 'Месяц слабее прошлого';
+
+  @override
+  String get reportsHeadCustomWorse => 'Период слабее прошлого';
+
+  @override
+  String reportsHeadPercent(int percent) {
+    return 'на $percent%';
+  }
+
+  @override
+  String reportsRecord(String day) {
+    return '$day — рекорд.';
+  }
+
+  @override
+  String reportsBest(String day) {
+    return 'Лучший день: $day.';
+  }
+
+  @override
+  String get reportsExportDay => 'Выгрузить день';
+
+  @override
+  String get reportsExportWeek => 'Выгрузить неделю';
+
+  @override
+  String get reportsExportMonth => 'Выгрузить месяц';
+
+  @override
+  String get reportsExportSheets => '4 листа · закупки в файле нет';
+
+  @override
+  String get reportsPdf => 'PDF';
+
+  @override
+  String get reportsTelegram => 'Telegram';
+
+  @override
+  String get reportsExportFailed =>
+      'Не получилось собрать файл. Попробуйте ещё раз';
+
+  @override
+  String reportsBase(String count) {
+    return 'База: $count записей · на телефоне и в облаке';
+  }
+
+  @override
+  String reportsBaseWaiting(String count, int waiting) {
+    return 'База: $count записей · ждут отправки: $waiting';
+  }
+
+  @override
+  String get reportsColName => 'Название';
+
+  @override
+  String get reportsColQty => 'Штук';
+
+  @override
+  String get reportsColSum => 'Сумма';
+
+  @override
+  String get reportsColChecks => 'Чеков';
+
+  @override
+  String get reportsColRefunds => 'Отмен';
+
+  @override
+  String get aiNext => 'Дальше';
+
+  @override
+  String get aiModeTitle => 'Как мне думать?';
+
+  @override
+  String get aiModeText => 'Делаю всё в обоих режимах';
+
+  @override
+  String get aiModeNormal => 'Обычный';
+
+  @override
+  String get aiModeNormalText => 'Отвечаю сразу. На каждый день';
+
+  @override
+  String get aiModeTurbo => 'Турбо';
+
+  @override
+  String get aiModeTurboText =>
+      'Считаю подробнее: весь заказ и залежавшееся. Для закупки и сложных расчётов';
+
+  @override
+  String aiModeChange(String mode) {
+    return 'Режим: $mode. Сменить';
+  }
+
+  @override
+  String get aiCashOk => 'касса сошлась';
+
+  @override
+  String get aiCashBad => 'касса не сошлась';
+
+  @override
+  String aiGreet(String name, String what) {
+    return '$name, $what';
+  }
+
+  @override
+  String get aiGreetCash => 'Касса сошлась';
+
+  @override
+  String get aiGreetCashBad => 'Касса не сошлась';
+
+  @override
+  String aiGreetName(String name) {
+    return '$name, что сделать?';
+  }
+
+  @override
+  String aiBriefOrder(String name, int days, int qty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return '$name: запаса на $_temp0. Я собрал заказ на $qty шт —';
+  }
+
+  @override
+  String aiBriefOrderToday(String name, int qty) {
+    return '$name: кончается сегодня. Я собрал заказ на $qty шт —';
+  }
+
+  @override
+  String get aiBriefOpen => 'посмотрите';
+
+  @override
+  String aiBriefReleased(String name, String item) {
+    return '$name: срок брони вышел, убрал отложенный чек «$item»';
+  }
+
+  @override
+  String get aiListening => 'Слушаю';
+
+  @override
+  String get aiListeningHint => 'Нажмите на микрофон, когда закончите';
+
+  @override
+  String get aiMic => 'Сказать голосом';
+
+  @override
+  String get aiMicStop => 'Закончить';
+
+  @override
+  String get aiMicDenied =>
+      'Нет доступа к микрофону или распознаванию речи. Напишите поручение текстом';
+
+  @override
+  String get aiMicSilent => 'Ничего не расслышал. Скажите ещё раз или напишите';
+
+  @override
+  String aiStepHeldUntil(String time) {
+    return 'Отложил до $time';
+  }
+
+  @override
+  String aiHoldTextUntil(String item, String price, String time, String place) {
+    return 'Здравствуйте! Отложил для вас $item. $price. Ждём до $time: $place.';
+  }
+
+  @override
+  String aiHoldTextNamedUntil(
+    String name,
+    String item,
+    String price,
+    String time,
+    String place,
+  ) {
+    return 'Здравствуйте, $name! Отложил для вас $item. $price. Ждём до $time: $place.';
+  }
+
+  @override
+  String get aiHoldCancel => 'Отменить бронь';
+
+  @override
+  String get aiHoldCancelled => 'Бронь отменена';
+
+  @override
+  String get aiViaTelegram => 'В Telegram';
+
+  @override
+  String get aiSentWhatsApp => 'Сообщение открыто в WhatsApp';
+
+  @override
+  String get aiSentTelegram => 'Сообщение открыто в Telegram';
+
+  @override
+  String aiSentHint(String name, String time) {
+    return 'Если $name не придёт до $time, я уберу отложенный чек и скажу вам';
+  }
+
+  @override
+  String aiSentHintNoName(String time) {
+    return 'Если клиент не придёт до $time, я уберу отложенный чек и скажу вам';
+  }
+
+  @override
+  String get aiSentOk => 'Хорошо';
+
+  @override
+  String get aiReportDay => 'Разбор за день';
+
+  @override
+  String get aiReportWeek => 'Разбор недели';
+
+  @override
+  String get aiReportMonth => 'Разбор месяца';
+
+  @override
+  String aiReportPlaces(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return 'Все точки, $_temp0';
+  }
+
+  @override
+  String aiReportProfit(String amount) {
+    return 'Прибыль $amount.';
+  }
+
+  @override
+  String aiReportRevenue(String amount) {
+    return 'Выручка $amount.';
+  }
+
+  @override
+  String aiReportLeadHalf(String name) {
+    return 'Больше половины выручки дал $name.';
+  }
+
+  @override
+  String aiReportLeadNearHalf(String name) {
+    return 'Почти половину выручки дал $name.';
+  }
+
+  @override
+  String aiReportLead(int percent, String name) {
+    return '$percent% выручки дал $name.';
+  }
+
+  @override
+  String aiReportOrder(int qty, String name, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return 'Закажите $qty шт $name: остатка хватит на $_temp0.';
+  }
+
+  @override
+  String aiReportMore(int count) {
+    return 'И ещё $count поз. заканчиваются.';
+  }
+
+  @override
+  String aiReportStale(String names) {
+    return 'Залежались: $names. Уцените или выставьте в Маркет.';
+  }
+
+  @override
+  String get aiReportOpenOrder => 'Открыть заказ';
+
+  @override
+  String get aiReportEdit => 'Изменить';
+
+  @override
+  String get aiReportEditDone => 'Готово';
+
+  @override
+  String get aiReportAsk => 'Уточнить или спросить ещё';
+
+  @override
+  String get aiOrderTitle => 'Заказ поставщику';
+
+  @override
+  String get aiOrderEmpty => 'Заказывать пока нечего: запасов хватает';
+
+  @override
+  String get aiOrderHello => 'Здравствуйте! Нужен товар:';
+
+  @override
+  String get aiOrderAsk => 'Есть в наличии и по какой цене?';
+
+  @override
+  String aiOrderLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return 'хватит на $_temp0';
+  }
+
+  @override
+  String get aiOrderSend => 'Отправить поставщику';
+
+  @override
+  String get aiOrderFound => 'Что заказать';
+
+  @override
+  String get aiOrderLess => 'Меньше';
+
+  @override
+  String get aiOrderMore => 'Больше';
+
+  @override
+  String cashierHeldUntil(String time) {
+    return 'ждём до $time';
+  }
+
+  @override
+  String get marketHint1 => 'iPhone 15 Pro';
+
+  @override
+  String get marketHint2 => 'AirPods до 20 000';
+
+  @override
+  String get marketHint3 => 'Б/у Samsung с гарантией';
+
+  @override
+  String get marketHint4 => 'Чехол на 15 Pro';
+
+  @override
+  String mallSummary(int floors, int shops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      floors,
+      locale: localeName,
+      other: '$floors этажей',
+      few: '$floors этажа',
+      one: '$floors этаж',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      shops,
+      locale: localeName,
+      other: '$shops магазинов',
+      few: '$shops магазина',
+      one: '$shops магазин',
+    );
+    return '$_temp0 · $_temp1 в Ordo. Схема, не точный план';
+  }
+
+  @override
+  String mallFloorShops(String goods, int shops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      shops,
+      locale: localeName,
+      other: '$shops магазинов',
+      few: '$shops магазина',
+      one: '$shops магазин',
+    );
+    return '$_temp0 · $goods';
+  }
+
+  @override
+  String mallOpenTill(String time) {
+    return 'Открыто до $time';
+  }
+
+  @override
+  String mallClosedTill(String time) {
+    return 'Закрыто до $time';
+  }
+
+  @override
+  String get shopHours => 'Часы работы';
+
+  @override
+  String get shopHoursHint => 'Укажите, чтобы покупатели видели, открыты ли вы';
+
+  @override
+  String get shopHoursOpens => 'Открываемся';
+
+  @override
+  String get shopHoursCloses => 'Закрываемся';
+
+  @override
+  String get shopHoursClear => 'Убрать часы';
+
+  @override
+  String shopHoursValue(String opens, String closes) {
+    return '$opens – $closes';
+  }
+
+  @override
+  String get accountShop => 'Магазин';
+
+  @override
+  String get accountMarketNow => 'Маркет · сейчас';
+
+  @override
+  String get accountShopBack => 'Вернуться к своим товарам';
+
+  @override
+  String get mallMap3d => '3D-карта';
+
+  @override
+  String mallShopsOf(int here, int total) {
+    return '$here из $total';
+  }
+
+  @override
+  String productOnHand(int count) {
+    return 'На складе $count шт';
+  }
+
+  @override
+  String get productVariants => 'Варианты';
+
+  @override
+  String productPhones(int count) {
+    return 'Телефоны на складе · $count';
+  }
+
+  @override
+  String productPhoneTail(String tail) {
+    return 'IMEI ···$tail';
+  }
+
+  @override
+  String get productPhoneNoImei => 'Без IMEI';
+
+  @override
+  String productSell(String price) {
+    return 'Продать · $price';
+  }
+
+  @override
+  String get moneyToday => 'Сегодня';
+
+  @override
+  String get moneyWeek => '7 дней';
+
+  @override
+  String get moneyMonth => '30 дней';
+
+  @override
+  String get moneyNet => 'Осталось после расходов';
+
+  @override
+  String get moneyIn => 'Пришло';
+
+  @override
+  String get moneyOut => 'Ушло';
+
+  @override
+  String get moneyAccounts => 'Счета';
+
+  @override
+  String get moneyNoMoves => 'Движений нет';
+
+  @override
+  String moneyMovesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count операции',
+      many: '$count операций',
+      few: '$count операции',
+      one: '$count операция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moneyUpcoming => 'Ближайшие платежи';
+
+  @override
+  String get moneyCalendar => 'Календарь';
+
+  @override
+  String get moneyDebtors => 'Должники';
+
+  @override
+  String get moneyAllDebtors => 'Все должники';
+
+  @override
+  String get moneyOverdueShort => 'Просрочено';
+
+  @override
+  String get moneyWeekDue => 'На этой неделе';
+
+  @override
+  String get moneyNoDebts => 'Вам никто не должен';
+
+  @override
+  String get moneyNoDebtsHint =>
+      'Продажа «в долг» или в рассрочку появится здесь сама.';
+
+  @override
+  String get moneyExpensesPeriod => 'Расходы';
+
+  @override
+  String get moneyExpensesNone => 'За период расходов нет';
+
+  @override
+  String get moneyReportsHint => 'Выручка, прибыль, выгрузка в Excel';
+
+  @override
+  String get moneyAccountNote =>
+      'Это движение денег по кассе Ordo. Остаток на счёте в банке знает только банк.';
+
+  @override
+  String get moneyFlowSale => 'Продажа';
+
+  @override
+  String get moneyFlowDebt => 'Платёж по долгу';
+
+  @override
+  String get moneyFlowRefund => 'Возврат';
+
+  @override
+  String get moneyFlowExpense => 'Расход';
+
+  @override
+  String get moneyFlowAll => 'Все';
+
+  @override
+  String get moneyFlowIn => 'Приход';
+
+  @override
+  String get moneyFlowOut => 'Расход';
+
+  @override
+  String debtLate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Опоздание $days дня',
+      many: 'Опоздание $days дней',
+      few: 'Опоздание $days дня',
+      one: 'Опоздание $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get debtDueToday => 'Платёж сегодня';
+
+  @override
+  String get debtDueTomorrow => 'Платёж завтра';
+
+  @override
+  String debtDueOn(String date) {
+    return 'Платёж $date';
+  }
+
+  @override
+  String get debtNoDue => 'Без срока';
+
+  @override
+  String get debtSearch => 'Имя, телефон или товар';
+
+  @override
+  String get debtTabWeek => 'Неделя';
+
+  @override
+  String get debtFilterInstallment => 'Рассрочка';
+
+  @override
+  String get debtInstallment => 'Рассрочка';
+
+  @override
+  String get debtSimple => 'Долг';
+
+  @override
+  String get debtLeft => 'Осталось';
+
+  @override
+  String debtPaidOf(String paid, String total) {
+    return 'Оплачено $paid из $total';
+  }
+
+  @override
+  String get debtWrite => 'WhatsApp';
+
+  @override
+  String get debtCall => 'Позвонить';
+
+  @override
+  String get debtSchedule => 'График платежей';
+
+  @override
+  String get debtStepPaid => 'Оплачен';
+
+  @override
+  String debtStepPart(String amount) {
+    return 'Внесено $amount';
+  }
+
+  @override
+  String get debtStepLate => 'Просрочен';
+
+  @override
+  String get debtStepNext => 'Следующий';
+
+  @override
+  String get debtHistory => 'История платежей';
+
+  @override
+  String get debtHistoryEmpty => 'Платежей ещё не было';
+
+  @override
+  String debtSince(String date) {
+    return 'Продажа $date';
+  }
+
+  @override
+  String get debtClosed => 'Долг закрыт';
+
+  @override
+  String get debtClosedHint =>
+      'Всё оплачено. Платежи остались в истории денег.';
+
+  @override
+  String get debtSearchEmpty => 'Никого не нашли';
+
+  @override
+  String get debtPayStep => 'Платёж по графику';
+
+  @override
+  String get debtPayAll => 'Весь остаток';
+
+  @override
+  String get debtPayMethod => 'Куда поступили деньги';
+
+  @override
+  String get calendarTitle => 'Календарь платежей';
+
+  @override
+  String get calendarMonthDue => 'Ждём за месяц';
+
+  @override
+  String get calendarDayEmpty => 'В этот день платежей нет';
+
+  @override
+  String get calendarOverdue => 'Просрочено раньше';
+
+  @override
+  String get calendarPrev => 'Предыдущий месяц';
+
+  @override
+  String get calendarNext => 'Следующий месяц';
+
+  @override
+  String get expensesEmpty => 'Расходов пока нет';
+
+  @override
+  String get expensesEmptyHint =>
+      'Аренда, такси, зарплата: запишите — и «Деньги» покажут чистый остаток.';
+
+  @override
+  String get expensesByKind => 'По видам';
+
+  @override
+  String get stockMenuTitle => 'Что сделать';
+
+  @override
+  String get stockMenuOpen => 'Действия на складе';
+
+  @override
+  String get stockReceiveHint => 'Сканером или вручную';
+
+  @override
+  String get stockPhotoHint => 'Снимите коробки, модель и IMEI впишутся сами';
+
+  @override
+  String get stockProductHint => 'Карточка с ценой и фото';
+
+  @override
+  String get stockExcel => 'Накладная Excel';
+
+  @override
+  String get stockExcelHint => 'Загрузить файл или выгрузить остатки';
+
+  @override
+  String get stockIncomingHint => 'Откройте, чтобы принять на точку';
+
+  @override
+  String get opsIncomingTitle => 'Приёмка';
+
+  @override
+  String get opsIncomingEmpty => 'Всё принято';
+
+  @override
+  String get opsIncomingEmptyHint =>
+      'Когда другая точка отправит товар, он появится здесь.';
+
+  @override
+  String get pickPeopleTitle => 'Кого добавить';
+
+  @override
+  String get pickPeopleOne => 'С кем чат';
+
+  @override
+  String pickPeopleCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get pickPeopleNext => 'Далее';
+
+  @override
+  String get pickPeopleAdd => 'Добавить в группу';
+
+  @override
+  String get pickPeopleAllIn => 'Все коллеги уже в группе';
+
+  @override
+  String get pickPeopleNotFound => 'Никого не нашли';
+
+  @override
+  String pickPeopleRemove(String name) {
+    return 'Убрать из выбранных: $name';
+  }
+
+  @override
+  String get incognitoPickHint =>
+      'Сообщения исчезнут сами. Срок меняется прямо в чате.';
+
+  @override
+  String get groupNewTitle => 'Новая группа';
+
+  @override
+  String get groupEditTitle => 'Название и фото';
+
+  @override
+  String get groupPhotoAdd => 'Поставить фото';
+
+  @override
+  String get groupPhotoChange => 'Сменить фото';
+
+  @override
+  String get groupCreate => 'Создать группу';
+
+  @override
+  String groupPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count участника',
+      many: '$count участников',
+      few: '$count участника',
+      one: '$count участник',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get infoGroup => 'О группе';
+
+  @override
+  String get infoChat => 'О чате';
+
+  @override
+  String get infoEdit => 'Изменить';
+
+  @override
+  String get infoAddPerson => 'Добавить участника';
+
+  @override
+  String get infoYou => 'Вы';
+
+  @override
+  String get infoCreator => 'автор группы';
+
+  @override
+  String get infoRemove => 'Убрать из группы';
+
+  @override
+  String infoRemoveAsk(String name) {
+    return 'Убрать $name из группы?';
+  }
+
+  @override
+  String get infoRemoveText => 'Новых сообщений этот человек больше не увидит.';
+
+  @override
+  String get infoLeave => 'Выйти из группы';
+
+  @override
+  String get infoLeaveAsk => 'Выйти из группы?';
+
+  @override
+  String get infoLeaveText =>
+      'Переписка пропадёт с вашего телефона. Вернуть вас сможет любой участник.';
+
+  @override
+  String get infoWrite => 'Написать';
+
+  @override
+  String get infoHide => 'Убрать из списка';
+
+  @override
+  String get infoCode => 'Код для соседей';
+
+  @override
+  String infoCodeHint(String code) {
+    return '$code · нажмите, чтобы скопировать';
+  }
+
+  @override
+  String get infoMembers => 'Участники';
+
+  @override
+  String get floorCreateTab => 'Создать';
+
+  @override
+  String get floorJoinTab => 'Войти по коду';
+
+  @override
+  String get chatToBottom => 'К последним сообщениям';
+
+  @override
+  String get chatCirclePause => 'Остановить кружок';
+
+  @override
+  String get chatSwipeRead => 'Прочитано';
+
+  @override
+  String get chatSwipeHide => 'Убрать';
+
+  @override
+  String get profileTitle => 'Мой профиль';
+
+  @override
+  String get profileName => 'Имя и фамилия';
+
+  @override
+  String get profileNameHint => 'Как вас видят коллеги и клиенты';
+
+  @override
+  String get profilePhone => 'Номер для входа';
+
+  @override
+  String get profilePhotoAdd => 'Поставить фото';
+
+  @override
+  String get profilePhotoChange => 'Сменить фото';
+
+  @override
+  String get profilePhotoNew => 'Снять или выбрать';
+
+  @override
+  String get profilePhotoOpen => 'Посмотреть';
+
+  @override
+  String get profilePhotoDelete => 'Убрать фото';
+
+  @override
+  String get profileAsBuyer => 'Когда я покупатель';
+
+  @override
+  String get profileShow => 'Показывать магазинам имя и фото';
+
+  @override
+  String get profileShowOn => 'Продавцы видят, кто им пишет';
+
+  @override
+  String get profileShowOff => 'Для продавцов вы «Покупатель»';
+
+  @override
+  String get profileSaved => 'Сохранено';
+
+  @override
+  String get profileOpen => 'Имя, фото и видимость';
+
+  @override
+  String get chatAttachCancel => 'Отмена';
+
+  @override
+  String get chatAttachAlbum => 'Альбом';
+
+  @override
+  String chatAttachSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatAttachPhoto(int number) {
+    return 'Фото $number';
+  }
+
+  @override
+  String get chatAttachAccess => 'Открыть доступ';
+
+  @override
+  String get chatAttachAccessHint => 'Последние фото появятся здесь';
+
+  @override
+  String chatAttachSendPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Отправить $count фото',
+      one: 'Отправить $count фото',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatAttachMax(int count) {
+    return 'За раз можно отправить $count фото';
+  }
+
+  @override
+  String get chatAttachFailed =>
+      'Не получилось прочитать фото. Выберите другое.';
+
+  @override
+  String get marketOnline => 'На связи';
+
+  @override
+  String marketOnlineReplies(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'На связи, отвечает за $minutes минут',
+      few: 'На связи, отвечает за $minutes минуты',
+      one: 'На связи, отвечает за $minutes минуту',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopMarketPhoneName => 'Кто отвечает, например Нурлан';
+
+  @override
+  String analyticsOut(int order) {
+    return 'Закончился. Закажите $order шт: хватит на две недели.';
+  }
+
+  @override
+  String analyticsEnough(int left, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+    );
+    return 'Осталось $left шт, хватит на $_temp0.';
+  }
+
+  @override
+  String analyticsOrder(int left, int order, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days дней',
+      few: '$days дня',
+      one: '$days день',
+      zero: 'несколько часов',
+    );
+    return 'Осталось $left шт, хватит на $_temp0. Закажите $order шт.';
+  }
+
+  @override
+  String get photoReceiptMemory => 'Память';
+
+  @override
+  String get photoReceiptColor => 'Цвет';
+
+  @override
+  String get photoReceiptCostShort => 'Закупка';
+
+  @override
+  String get photoReceiptCostHint => 'Впишите сумму';
+
+  @override
+  String get photoReceiptSom => 'сом';
+
+  @override
+  String get chatAttachAll => 'Все фото';
+
+  @override
+  String get homeMarketHint => 'Цены всех магазинов';
+
+  @override
+  String get homeTorgHint => 'Магазины предлагают цену';
+
+  @override
+  String get homePhotoShort => 'По фото';
 }

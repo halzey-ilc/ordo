@@ -10,12 +10,17 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 /// отправки. Продавцу важно видеть, что продажа сохранена, даже без сети.
 /// Офлайн — не ошибка: серый цвет и «сохранено на телефоне».
 class SyncStatusBar extends ConsumerWidget {
-  const new({super.key});
+  const new({this.quiet = false, super.key});
+
+  /// Показывать, только когда есть что сказать: нет сети, идёт отправка,
+  /// отказ сервера.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state =
         ref.watch(syncStateProvider).value ?? const SyncState.initial();
+    if (quiet && state.isCalm) return const SizedBox.shrink();
     final view = SyncStatusView(state: state);
     if (state.rejected == 0) return view;
     return InkWell(

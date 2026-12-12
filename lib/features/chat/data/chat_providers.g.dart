@@ -91,3 +91,51 @@ final class FloorRepositoryProvider
 }
 
 String _$floorRepositoryHash() => r'38bac4fae7e7d630a0ca270c0693b590e9d9a5d7';
+
+/// Стирает с телефона голосовые инкогнито, чьи сообщения исчезли, даже
+/// если сам чат больше не открывали.
+
+@ProviderFor(incognitoSweep)
+final incognitoSweepProvider = IncognitoSweepProvider._();
+
+/// Стирает с телефона голосовые инкогнито, чьи сообщения исчезли, даже
+/// если сам чат больше не открывали.
+
+final class IncognitoSweepProvider extends $FunctionalProvider<void, void, void>
+    with $Provider<void> {
+  /// Стирает с телефона голосовые инкогнито, чьи сообщения исчезли, даже
+  /// если сам чат больше не открывали.
+  IncognitoSweepProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'incognitoSweepProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$incognitoSweepHash();
+
+  @$internal
+  @override
+  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  void create(Ref ref) {
+    return incognitoSweep(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$incognitoSweepHash() => r'c45789283f5994abc5d50ccc441bc71316eb532b';

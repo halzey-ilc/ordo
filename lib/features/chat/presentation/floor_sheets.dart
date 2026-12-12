@@ -10,22 +10,19 @@ import 'package:ordo/features/chat/presentation/floor_widgets.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-Future<void> _sheet(BuildContext context, Widget child) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: OrdoColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(OrdoRadii.xl)),
-      ),
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: child,
-      ),
-    );
+Future<void> _sheet(BuildContext context, Widget child) => showOrdoSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: OrdoColors.background,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(OrdoRadii.xl)),
+  ),
+  builder: (_) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: child,
+  ),
+);
 
 void _toast(BuildContext context, String text) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
@@ -111,7 +108,7 @@ class _PostOfferSheetState extends ConsumerState<_PostOfferSheet> {
             margin: EdgeInsets.zero,
             children: [
               OrdoRow(
-                leading: const OrdoIconTile(Icons.inventory_2_outlined),
+                leading: const OrdoIconTile(OrdoIcons.inventory2Outlined),
                 title: variant?.title ?? l10n.chatOfferPick,
                 onTap: _busy ? null : _pick,
               ),
@@ -198,7 +195,7 @@ class _TakeSheetState extends ConsumerState<_TakeSheet> {
             margin: EdgeInsets.zero,
             children: [
               OrdoRow(
-                leading: const OrdoIconTile(Icons.smartphone_outlined),
+                leading: const OrdoIconTile(OrdoIcons.smartphoneOutlined),
                 title: offer.title,
                 subtitle: l10n.chatOfferPlace(
                   offer.qtyLeft,

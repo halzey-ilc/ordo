@@ -86,6 +86,10 @@ final class MarketProduct {
   /// Первое фото среди магазинов: у дешёвого предложения его может не быть.
   String? get photoPath => offers.map((o) => o.photoPath).nonNulls.firstOrNull;
 
+  /// Фото всех магазинов без повторов.
+  List<String> get photoPaths =>
+      offers.map((o) => o.photoPath).nonNulls.toSet().toList();
+
   String get title => best.title;
 
   int get shops => offers.map((o) => o.orgId).toSet().length;
@@ -112,6 +116,8 @@ final class MarketProduct {
   /// сколько магазинов держат товар; при равенстве — сколько штук.
   static List<MarketProduct> popular(List<MarketProduct> products) =>
       [...products]..sort((a, b) {
+        // Телефоны вперёд: за ними приходят, стекло берут заодно.
+        if (a.best.isSerial != b.best.isSerial) return a.best.isSerial ? -1 : 1;
         final byShops = b.shops.compareTo(a.shops);
         return byShops != 0 ? byShops : b.qty.compareTo(a.qty);
       });
@@ -643,6 +649,120 @@ final class MarketSettings {
     askFrom: askFrom == null ? this.askFrom : askFrom(),
     showcaseItems: showcaseItems,
   );
+}
+
+/// Как связаться с магазином.
+@immutable
+final class ShopContact {
+  const new({this.phone, this.replyMinutes, this.name, this.online = false});
+
+  /// Номер для WhatsApp и звонка. `null` — владелец его не указал.
+  final String? phone;
+
+  /// Обычная скорость ответа. `null` — переписок пока мало.
+  final int? replyMinutes;
+
+  /// Кто отвечает покупателям. `null` — владелец имя не указал.
+  final String? name;
+
+  /// Кто-то из магазина сейчас в приложении.
+  final bool online;
+}
+
+/// Часы работы магазина по местному времени, «10:00» – «20:00».
+@immutable
+final class ShopHours {
+  const new({required this.opens, required this.closes});
+
+  final String opens;
+  final String closes;
+
+  /// Закрытие раньше открытия — магазин работает за полночь.
+  bool isOpen(DateTime now) {
+    final at = now.hour * 60 + now.minute;
+    final from = _minutes(opens);
+    final to = _minutes(closes);
+    return from <= to ? at >= from && at < to : at >= from || at < to;
+  }
+
+  static int _minutes(String time) {
+    final [hour, minute] = time.split(':').map(int.parse).toList();
+    return hour * 60 + minute;
+  }
+}
+
+/// Цена товара с какого-то момента.
+@immutable
+final class PricePoint {
+  const new({required this.variantId, required this.price, required this.at});
+
+  final String variantId;
+  final Money price;
+  final DateTime at;
+}
+
+/// Лучшая цена среди магазинов по дням, от старых к новым. Магазины меняют
+/// цены в разное время, поэтому на каждый момент берём последнюю известную
+/// цену каждого и из них меньшую. Другие валюты, чем у [currency], не
+/// сравниваем.
+List<PricePoint> bestPriceHistory(
+  List<PricePoint> points, {
+  required Currency currency,
+}) {
+  final sorted = points.where((p) => p.price.currency == currency).toList()
+    ..sort((a, b) => a.at.compareTo(b.at));
+  final current = <String, Money>{};
+  final result = <PricePoint>[];
+  for (final point in sorted) {
+    current[point.variantId] = point.price;
+    final best = current.values.reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
+    final last = result.lastOrNull;
+    if (last == null || last.price != best) {
+      result.add(
+        PricePoint(variantId: point.variantId, price: best, at: point.at),
+      );
+    }
+  }
+  return result;
+}
+
+/// Событие ленты Маркета.
+@immutable
+final class MarketEvent {
+  const new({
+    required this.isDrop,
+    required this.variantId,
+    required this.shopName,
+    required this.title,
+    required this.price,
+    this.oldPrice,
+    this.qty = 0,
+  });
+
+  factory fromRow(Map<String, Object?> row) {
+    final variant = row['variant_name'] as String? ?? '';
+    final product = row['product_name'] as String? ?? '';
+    return MarketEvent(
+      isDrop: row['kind'] == 'drop',
+      variantId: row['variant_id'] as String? ?? '',
+      shopName: row['shop_name'] as String? ?? '',
+      title: variant.isEmpty ? product : '$product $variant',
+      price: moneyFrom(row['price_minor'], row['currency']),
+      oldPrice: row['old_price_minor'] == null
+          ? null
+          : moneyFrom(row['old_price_minor'], row['currency']),
+      qty: (row['qty'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Цена упала; иначе — товар привезли.
+  final bool isDrop;
+  final String variantId;
+  final String shopName;
+  final String title;
+  final Money price;
+  final Money? oldPrice;
+  final int qty;
 }
 
 /// Событие в истории телефона.

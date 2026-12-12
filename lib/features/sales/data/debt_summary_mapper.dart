@@ -20,19 +20,30 @@ DebtSummary debtSummaryFrom(
   var paidSteps = 0;
   DateTime? nextDue;
   Money? nextAmount;
+  final plan = <DebtStep>[];
   for (final step in steps) {
     final amount = step['amount_minor'] as int? ?? 0;
-    if (left >= amount) {
-      left -= amount;
+    final covered = left < amount ? left : amount;
+    left -= covered;
+    final due = parseDay(step['due_date']);
+    if (covered == amount) {
       paidSteps++;
-      continue;
+    } else {
+      nextDue ??= due;
+      nextAmount ??= Money(amount - covered, currency);
     }
-    nextDue = parseUtc(step['due_date']);
-    nextAmount = Money(amount - left, currency);
-    break;
+    if (due != null) {
+      plan.add(
+        DebtStep(
+          due: due,
+          amount: Money(amount, currency),
+          paid: Money(covered, currency),
+        ),
+      );
+    }
   }
   if (steps.isEmpty) {
-    nextDue = parseUtc(row['due_date']);
+    nextDue = parseDay(row['due_date']);
     nextAmount = principal - paid;
   }
   return DebtSummary(
@@ -48,5 +59,6 @@ DebtSummary debtSummaryFrom(
     nextAmount: nextAmount,
     paidSteps: paidSteps,
     totalSteps: steps.length,
+    steps: plan,
   );
 }

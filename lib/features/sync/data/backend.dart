@@ -21,16 +21,14 @@ final class Backend {
     required String supabasePublishableKey,
     required String powerSyncUrl,
   }) async {
-    await Supabase.initialize(
-      url: supabaseUrl,
-      publishableKey: supabasePublishableKey,
-    );
-    final dir = await getApplicationSupportDirectory();
-    final db = PowerSyncDatabase(
-      schema: ordoSchema,
-      path: p.join(dir.path, 'ordo.db'),
-    );
-    await db.initialize();
+    // Вход и база друг от друга не зависят: открываем их одновременно.
+    final (_, db) = await (
+      Supabase.initialize(
+        url: supabaseUrl,
+        publishableKey: supabasePublishableKey,
+      ),
+      _openDatabase(),
+    ).wait;
 
     final supabase = Supabase.instance.client;
     final session = SyncSession(
@@ -39,6 +37,16 @@ final class Backend {
       powerSyncUrl: powerSyncUrl,
     )..start();
     return Backend._(supabase: supabase, db: db, session: session);
+  }
+
+  static Future<PowerSyncDatabase> _openDatabase() async {
+    final dir = await getApplicationSupportDirectory();
+    final db = PowerSyncDatabase(
+      schema: ordoSchema,
+      path: p.join(dir.path, 'ordo.db'),
+    );
+    await db.initialize();
+    return db;
   }
 
   final SupabaseClient supabase;

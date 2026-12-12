@@ -182,10 +182,10 @@ class _NicheStep extends ConsumerWidget {
   }
 
   static IconData _nicheIcon(Niche niche) => switch (niche) {
-    Niche.electronics => Icons.smartphone,
-    Niche.clothing => Icons.checkroom,
-    Niche.market => Icons.storefront_outlined,
-    Niche.grocery => Icons.shopping_basket_outlined,
+    Niche.electronics => OrdoIcons.smartphone,
+    Niche.clothing => OrdoIcons.checkroom,
+    Niche.market => OrdoIcons.storefrontOutlined,
+    Niche.grocery => OrdoIcons.shoppingBasketOutlined,
   };
 
   static String _nicheTitle(AppLocalizations l10n, Niche niche) =>
@@ -303,7 +303,7 @@ class _ShopStep extends ConsumerWidget {
         OrdoCard(
           child: Row(
             children: [
-              const OrdoIconTile(Icons.person_add_alt_1_outlined),
+              const OrdoIconTile(OrdoIcons.personAddAlt1Outlined),
               const SizedBox(width: OrdoSpacing.md),
               Expanded(
                 child: Text(

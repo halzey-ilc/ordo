@@ -6,6 +6,7 @@ import 'package:ordo/core/money/money.dart';
 import 'package:ordo/features/stock/data/powersync_stock_repository.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
+import 'package:ordo/features/stock/domain/unit_story.dart';
 import 'package:ordo/features/sync/data/schema.dart';
 import 'package:powersync/powersync.dart';
 
@@ -267,6 +268,37 @@ void main() {
       expect(history[1].place, 'Дордой → ЦУМ');
       expect(history[3].person, 'Азамат');
       expect(history[3].amount, Money.major(67990, Currency.kgs));
+
+      final story = UnitStory.fromJson(const {
+        'received': {'supplier': 'Мобайл Опт', 'person': 'Айбек', 'note': '1'},
+        'transfers': ['Нурлан'],
+        'booking': {
+          'code': '0427',
+          'at': '2026-12-01T10:00:00Z',
+          'buyer': 'Жанара',
+          'exact': true,
+        },
+      });
+      final full = story.enrich(history);
+      expect(full.first.supplier, 'Мобайл Опт');
+      expect(full[1].person, 'Нурлан');
+      expect(full[3].person, 'Азамат', reason: 'продажа не меняется');
+      expect(full.last.kind, UnitEventKind.booked);
+      expect(const UnitStory().enrich(history), history);
+    });
+
+    test('фото телефона: строка сразу, документ в очереди', () async {
+      await repository.addUnitPhoto(
+        _org,
+        'u1',
+        const UnitPhoto(path: '$_org/u1/a.jpg', isBox: true),
+      );
+      final photos = await repository.watchUnitPhotos('u1').first;
+      expect(photos.single.isBox, isTrue);
+      final docs = await db.getAll(
+        "SELECT data FROM ps_crud WHERE data LIKE '%unit_photo%'",
+      );
+      expect(docs.map((d) => d['data']), contains(contains('u1/a.jpg')));
     });
   });
 }

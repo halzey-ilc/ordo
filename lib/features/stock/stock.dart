@@ -21,12 +21,18 @@ export 'domain/stock.dart'
         WorkLocation;
 export 'domain/stock_repository.dart' show StockRepository;
 export 'presentation/code_scanner.dart' show CodeScanner, scanFeedback;
-export 'presentation/imei_ocr.dart' show OcrImeiButton, readImeisFromPhoto;
+export 'presentation/count_screen.dart' show CountScreen;
+export 'presentation/imei_ocr.dart'
+    show OcrImeiButton, readImeisFromPhoto, readImeisLive;
+export 'presentation/move_screen.dart' show MoveScreen;
+export 'presentation/photo_codes.dart' show PhotoCodes, pickPhotoCodes;
+export 'presentation/photo_receipt_screen.dart' show PhotoReceiptScreen;
 export 'presentation/receipt_screen.dart' show ReceiptScreen;
-export 'presentation/stock_ops_screen.dart' show StockOpsScreen;
+export 'presentation/stock_ops_screen.dart' show IncomingScreen;
 export 'presentation/stock_ops_view_model.dart'
     show incomingTransfersProvider, isManagerProvider;
 export 'presentation/stock_view_model.dart'
     show currentLocationProvider, seesCostsProvider, workLocationsProvider;
 export 'presentation/unit_screen.dart' show UnitScreen;
+export 'presentation/variant_art.dart' show VariantArt;
 export 'presentation/variant_picker.dart' show showVariantPicker;

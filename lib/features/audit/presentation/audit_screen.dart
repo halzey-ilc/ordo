@@ -24,6 +24,7 @@ String auditEntityLabel(AppLocalizations l10n, String entity) =>
       'product_variants' => l10n.auditProduct,
       'memberships' || 'membership_locations' => l10n.auditMember,
       'shifts' => l10n.auditShift,
+      'fines' => l10n.auditFine,
       'debts' || 'debt_payments' => l10n.auditDebt,
       'expenses' => l10n.auditExpense,
       'receipts' => l10n.auditReceipt,
@@ -153,7 +154,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                 ),
               )
             else if (_entries.isEmpty && _done)
-              OrdoEmptyState(icon: Icons.history, title: l10n.auditEmpty),
+              OrdoEmptyState(icon: OrdoIcons.history, title: l10n.auditEmpty),
           ],
         ),
       ),
@@ -181,9 +182,9 @@ class _EntryTile extends StatelessWidget {
       _ => entry.action,
     };
     final (icon, color) = switch (entry.action) {
-      'insert' => (Icons.add_circle_outline, OrdoColors.success),
-      'delete' => (Icons.remove_circle_outline, OrdoColors.danger),
-      _ => (Icons.edit_outlined, OrdoColors.info),
+      'insert' => (OrdoIcons.addCircleOutline, OrdoColors.success),
+      'delete' => (OrdoIcons.removeCircleOutline, OrdoColors.danger),
+      _ => (OrdoIcons.editOutlined, OrdoColors.info),
     };
     final fields = entry.changes.entries.take(4).toList();
     return Padding(

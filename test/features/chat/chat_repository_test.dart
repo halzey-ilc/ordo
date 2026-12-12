@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ordo/core/money/money.dart';
 import 'package:ordo/features/chat/data/powersync_chat_repository.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
+import 'package:ordo/features/chat/presentation/voice_recorder_bar.dart';
 import 'package:ordo/features/sync/data/schema.dart';
 import 'package:powersync/powersync.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -83,7 +85,7 @@ void main() {
     expect(direct.displayTitle, 'Айбек');
     expect(direct.unread, 1);
     expect(totalUnread(chats), 2);
-    expect(chats.where(ChatFilter.team.accepts).single.id, 'c1');
+    expect(chats.where(ChatFilter.direct.accepts).single.id, 'c1');
   });
 
   test('отправка: сразу в переписке и документом в очередь', () async {
@@ -108,6 +110,65 @@ void main() {
     expect(payload['chat_id'], 'c1');
   });
 
+  test('ответ, карточка и фото: снимок в строке и в документе', () async {
+    await seed();
+    await repo.send('c1', 'Беру', replyTo: 'x1');
+    now = now.add(const Duration(seconds: 1));
+    await repo.sendItem(
+      'c1',
+      const ChatItem(title: 'iPhone 15', price: Money(7490000, Currency.kgs)),
+    );
+    now = now.add(const Duration(seconds: 1));
+    await repo.sendFile(
+      'c1',
+      MessageKind.photo,
+      const ChatFile(path: 'c1/p.jpg'),
+      caption: ' Вот он ',
+    );
+    final [_, reply, item, photo] = await repo.watchMessages('c1').first;
+    expect(reply.quote?.body, 'Привет');
+    expect(reply.quote?.senderName, 'Айбек');
+    expect(reply.pending, isTrue, reason: 'документ ещё в очереди');
+    expect(item.item?.price, const Money(7490000, Currency.kgs));
+    expect(photo.file?.path, 'c1/p.jpg');
+    expect(photo.caption, 'Вот он');
+    final docs = await db.getAll(
+      "SELECT data FROM ps_crud WHERE data LIKE '%chat_message%' "
+      "AND data LIKE '%payload%' ORDER BY id",
+    );
+    final last = jsonDecode(docs.last['data']! as String) as Map;
+    final payload =
+        jsonDecode((last['data'] as Map)['payload'] as String) as Map;
+    expect(payload['kind'], 'photo');
+    expect((payload['meta'] as Map)['path'], 'c1/p.jpg');
+  });
+
+  test('инкогнито: сообщение знает срок, текст уходит из списка', () async {
+    await seed();
+    await db.execute("UPDATE chats SET ttl_seconds = 3600 WHERE id = 'c1'");
+    await repo.send('c1', 'Секрет');
+    final sent = (await repo.watchMessages('c1').first).last;
+    expect(sent.expired(now), isFalse);
+    expect(sent.expired(now.add(const Duration(hours: 2))), isTrue);
+    now = now.add(const Duration(hours: 2));
+    final chat = await repo.watchChat('c1').first;
+    expect(chat!.lastMessage, isNull);
+    expect(ChatFilter.incognito.accepts(chat), isTrue);
+    expect(ChatFilter.direct.accepts(chat), isFalse);
+  });
+
+  test('галочка «прочитано» — когда прочитал собеседник', () async {
+    await seed();
+    await db.execute(
+      "UPDATE chat_members SET last_read_at = '2026-12-11T10:30:00.000000Z' "
+      "WHERE id = 'm2'",
+    );
+    final chat = await repo.watchChat('c1').first;
+    expect(chat!.readAt(DateTime.utc(2026, 12, 11, 10)), isTrue);
+    expect(chat.readAt(DateTime.utc(2026, 12, 11, 11)), isFalse);
+    expect(chat.otherUserId, 'aibek');
+  });
+
   test('прочитано до последнего сообщения, повтор ничего не шлёт', () async {
     await seed();
     await repo.markRead('c2');
@@ -119,6 +180,41 @@ void main() {
     );
     expect(reads, hasLength(1));
     expect(reads.single['data'], contains('2026-12-11T09:30:00.000000Z'));
+  });
+
+  test('голосовое хранит длительность и громкость', () async {
+    await seed();
+    await repo.sendFile(
+      'c1',
+      MessageKind.voice,
+      const ChatFile(
+        path: 'c1/v.m4a',
+        duration: Duration(seconds: 7),
+        wave: [10, 90],
+      ),
+    );
+    final voice = (await repo.watchMessages('c1').first).last;
+    expect(voice.kind, MessageKind.voice);
+    expect(voice.file?.duration, const Duration(seconds: 7));
+    expect(voice.file?.wave, [10, 90]);
+    expect(voice.body, 'Голосовое сообщение');
+  });
+
+  test('скрытый чат возвращается с новым сообщением', () async {
+    await seed();
+    now = DateTime.utc(2026, 12, 11, 23);
+    await repo.hide('c1');
+    expect((await repo.watchChat('c1').first)!.isHidden, isTrue);
+    now = now.add(const Duration(minutes: 1));
+    await repo.send('c1', 'Я тут');
+    expect((await repo.watchChat('c1').first)!.isHidden, isFalse);
+  });
+
+  test('громкость сжимается в столбики', () {
+    expect(waveBars([]), isEmpty);
+    final bars = waveBars([for (var i = 0; i < 100; i++) i / 100], bars: 4);
+    expect(bars, [24, 49, 74, 99]);
+    expect(waveBars([0, 1]), hasLength(32));
   });
 
   test('ошибки сервера становятся понятными', () async {

@@ -418,18 +418,6 @@ abstract class AppLocalizations {
   /// **'Не удалось войти. Попробуйте ещё раз'**
   String get signInErrorUnexpected;
 
-  /// Заголовок экрана каталога
-  ///
-  /// In ru, this message translates to:
-  /// **'Каталог'**
-  String get catalogTitle;
-
-  /// Пустой каталог
-  ///
-  /// In ru, this message translates to:
-  /// **'Товаров пока нет'**
-  String get catalogEmpty;
-
   /// Кнопка и заголовок формы нового товара
   ///
   /// In ru, this message translates to:
@@ -471,12 +459,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сохранить'**
   String get catalogSave;
-
-  /// Число вариантов товара
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{{count} вариант} few{{count} варианта} many{{count} вариантов} other{{count} варианта}}'**
-  String catalogVariants(int count);
 
   /// Минимальная цена среди вариантов
   ///
@@ -1156,12 +1138,6 @@ abstract class AppLocalizations {
   /// **'Розница {price}'**
   String receiptRetail(String price);
 
-  /// Поле закупки
-  ///
-  /// In ru, this message translates to:
-  /// **'Закупка, сом'**
-  String get receiptCost;
-
   /// Кнопка добавления
   ///
   /// In ru, this message translates to:
@@ -1300,12 +1276,6 @@ abstract class AppLocalizations {
   /// **'Маржа'**
   String get unitMargin;
 
-  /// Продать телефон
-  ///
-  /// In ru, this message translates to:
-  /// **'Продать'**
-  String get unitSell;
-
   /// commonSave
   ///
   /// In ru, this message translates to:
@@ -1317,12 +1287,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Новая продажа'**
   String get cashierTitle;
-
-  /// cashierHold
-  ///
-  /// In ru, this message translates to:
-  /// **'Отложить чек'**
-  String get cashierHold;
 
   /// cashierHeld
   ///
@@ -1348,24 +1312,6 @@ abstract class AppLocalizations {
   /// **'Отсканируйте товар или найдите его поиском'**
   String get cashierEmpty;
 
-  /// cashierAddTradeIn
-  ///
-  /// In ru, this message translates to:
-  /// **'Добавить trade-in'**
-  String get cashierAddTradeIn;
-
-  /// cashierEditTradeIn
-  ///
-  /// In ru, this message translates to:
-  /// **'Изменить trade-in'**
-  String get cashierEditTradeIn;
-
-  /// cashierPayment
-  ///
-  /// In ru, this message translates to:
-  /// **'Способ оплаты'**
-  String get cashierPayment;
-
   /// cashierPickCustomer
   ///
   /// In ru, this message translates to:
@@ -1389,12 +1335,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'К оплате'**
   String get cashierToPay;
-
-  /// cashierComplete
-  ///
-  /// In ru, this message translates to:
-  /// **'Провести продажу'**
-  String get cashierComplete;
 
   /// cashierNotFound
   ///
@@ -1504,24 +1444,6 @@ abstract class AppLocalizations {
   /// **'Trade-in: {model}'**
   String cashierTradeInLine(String model);
 
-  /// cashierTradeInSum
-  ///
-  /// In ru, this message translates to:
-  /// **'Trade-in {amount}'**
-  String cashierTradeInSum(String amount);
-
-  /// cashierGoods
-  ///
-  /// In ru, this message translates to:
-  /// **'Товары {amount}'**
-  String cashierGoods(String amount);
-
-  /// cashierDiscount
-  ///
-  /// In ru, this message translates to:
-  /// **'Скидка {amount}'**
-  String cashierDiscount(String amount);
-
   /// cashierMonths
   ///
   /// In ru, this message translates to:
@@ -1611,12 +1533,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Неверная сумма платежа'**
   String get saleErrorDebtPayment;
-
-  /// saleDoneTitle
-  ///
-  /// In ru, this message translates to:
-  /// **'Продажа проведена'**
-  String get saleDoneTitle;
 
   /// saleDoneWhatsApp
   ///
@@ -1744,23 +1660,11 @@ abstract class AppLocalizations {
   /// **'Принять платёж'**
   String get debtPayAccept;
 
-  /// debtsTitle
-  ///
-  /// In ru, this message translates to:
-  /// **'Долги и рассрочки'**
-  String get debtsTitle;
-
   /// debtsClients
   ///
   /// In ru, this message translates to:
   /// **'{count, plural, one{{count} клиент} few{{count} клиента} many{{count} клиентов} other{{count} клиента}}'**
   String debtsClients(int count);
-
-  /// debtsToReceive
-  ///
-  /// In ru, this message translates to:
-  /// **'К получению'**
-  String get debtsToReceive;
 
   /// debtsOverdue
   ///
@@ -1810,23 +1714,11 @@ abstract class AppLocalizations {
   /// **'Сегодня'**
   String get debtStatusToday;
 
-  /// debtStatusOk
-  ///
-  /// In ru, this message translates to:
-  /// **'В графике'**
-  String get debtStatusOk;
-
   /// debtSteps
   ///
   /// In ru, this message translates to:
   /// **'{paid} из {total} платежей'**
   String debtSteps(int paid, int total);
-
-  /// debtNextDue
-  ///
-  /// In ru, this message translates to:
-  /// **'Следующий платёж {date}'**
-  String debtNextDue(String date);
 
   /// debtRemind
   ///
@@ -1852,42 +1744,6 @@ abstract class AppLocalizations {
   /// **'Здравствуйте, {name}! Напоминаем о платеже {amount}. Спасибо!'**
   String debtReminderText(String name, String amount);
 
-  /// homeMorning
-  ///
-  /// In ru, this message translates to:
-  /// **'Доброе утро'**
-  String get homeMorning;
-
-  /// homeDay
-  ///
-  /// In ru, this message translates to:
-  /// **'Добрый день'**
-  String get homeDay;
-
-  /// homeEvening
-  ///
-  /// In ru, this message translates to:
-  /// **'Добрый вечер'**
-  String get homeEvening;
-
-  /// homeToday
-  ///
-  /// In ru, this message translates to:
-  /// **'Сегодня'**
-  String get homeToday;
-
-  /// homeWeek
-  ///
-  /// In ru, this message translates to:
-  /// **'Неделя'**
-  String get homeWeek;
-
-  /// homeRevenue
-  ///
-  /// In ru, this message translates to:
-  /// **'Выручка'**
-  String get homeRevenue;
-
   /// homeProfit
   ///
   /// In ru, this message translates to:
@@ -1912,18 +1768,6 @@ abstract class AppLocalizations {
   /// **'{pct} к вчера'**
   String homeVsYesterday(String pct);
 
-  /// homeVsLastWeek
-  ///
-  /// In ru, this message translates to:
-  /// **'{pct} к прошлой неделе'**
-  String homeVsLastWeek(String pct);
-
-  /// homeSale
-  ///
-  /// In ru, this message translates to:
-  /// **'Продажа'**
-  String get homeSale;
-
   /// homeReceipt
   ///
   /// In ru, this message translates to:
@@ -1936,29 +1780,11 @@ abstract class AppLocalizations {
   /// **'Trade-in'**
   String get homeTradeIn;
 
-  /// homeDebts
-  ///
-  /// In ru, this message translates to:
-  /// **'Долги'**
-  String get homeDebts;
-
-  /// homeControl
-  ///
-  /// In ru, this message translates to:
-  /// **'Контроль смены'**
-  String get homeControl;
-
   /// homeControlEmpty
   ///
   /// In ru, this message translates to:
   /// **'Всё спокойно: нарушений нет'**
   String get homeControlEmpty;
-
-  /// homeAllLocations
-  ///
-  /// In ru, this message translates to:
-  /// **'Все точки'**
-  String get homeAllLocations;
 
   /// alertSerialSoldTwice
   ///
@@ -1969,7 +1795,7 @@ abstract class AppLocalizations {
   /// alertSaleCancelled
   ///
   /// In ru, this message translates to:
-  /// **'Отмена чека после оплаты'**
+  /// **'Чек отменён после оплаты'**
   String get alertSaleCancelled;
 
   /// alertDiscountOver
@@ -2008,29 +1834,11 @@ abstract class AppLocalizations {
   /// **'Витрина, брони и Торг-запросы покупателей'**
   String get homeMarketText;
 
-  /// navHome
-  ///
-  /// In ru, this message translates to:
-  /// **'Главная'**
-  String get navHome;
-
-  /// navCashier
-  ///
-  /// In ru, this message translates to:
-  /// **'Касса'**
-  String get navCashier;
-
   /// navStock
   ///
   /// In ru, this message translates to:
   /// **'Склад'**
   String get navStock;
-
-  /// navDebts
-  ///
-  /// In ru, this message translates to:
-  /// **'Долги'**
-  String get navDebts;
 
   /// navMore
   ///
@@ -2272,12 +2080,6 @@ abstract class AppLocalizations {
   /// **'ТОРГ ЗАВЕРШЁН'**
   String get torgDone;
 
-  /// torgOffersShort
-  ///
-  /// In ru, this message translates to:
-  /// **'предл.'**
-  String get torgOffersShort;
-
   /// torgWaiting
   ///
   /// In ru, this message translates to:
@@ -2311,7 +2113,7 @@ abstract class AppLocalizations {
   /// torgTake
   ///
   /// In ru, this message translates to:
-  /// **'Забронировать · {price}'**
+  /// **'Забрать за {price}'**
   String torgTake(String price);
 
   /// tradeInOnlineTitle
@@ -2674,47 +2476,11 @@ abstract class AppLocalizations {
   /// **'Закрытие смены'**
   String get shiftCloseTitle;
 
-  /// shiftCounted
-  ///
-  /// In ru, this message translates to:
-  /// **'Насчитали наличных'**
-  String get shiftCounted;
-
-  /// shiftCountHint
-  ///
-  /// In ru, this message translates to:
-  /// **'Пересчитайте наличные в кассе. Сумму, которая должна быть, приложение посчитает само.'**
-  String get shiftCountHint;
-
   /// shiftExpected
   ///
   /// In ru, this message translates to:
   /// **'Должно быть'**
   String get shiftExpected;
-
-  /// shiftBalanced
-  ///
-  /// In ru, this message translates to:
-  /// **'Касса сошлась'**
-  String get shiftBalanced;
-
-  /// shiftMismatch
-  ///
-  /// In ru, this message translates to:
-  /// **'Расхождение в кассе'**
-  String get shiftMismatch;
-
-  /// shiftShort
-  ///
-  /// In ru, this message translates to:
-  /// **'Недостача'**
-  String get shiftShort;
-
-  /// shiftOver
-  ///
-  /// In ru, this message translates to:
-  /// **'Излишек'**
-  String get shiftOver;
 
   /// shiftOwnerNotified
   ///
@@ -3778,23 +3544,11 @@ abstract class AppLocalizations {
   /// **'Сегодня'**
   String get navToday;
 
-  /// navGoods
-  ///
-  /// In ru, this message translates to:
-  /// **'Товары'**
-  String get navGoods;
-
   /// navMoney
   ///
   /// In ru, this message translates to:
   /// **'Деньги'**
   String get navMoney;
-
-  /// navPeople
-  ///
-  /// In ru, this message translates to:
-  /// **'Люди'**
-  String get navPeople;
 
   /// navNewSale
   ///
@@ -3826,12 +3580,6 @@ abstract class AppLocalizations {
   /// **'Выручка сегодня'**
   String get homeRevenueToday;
 
-  /// homeRevenueWeek
-  ///
-  /// In ru, this message translates to:
-  /// **'Выручка за 7 дней'**
-  String get homeRevenueWeek;
-
   /// homeProfitShort
   ///
   /// In ru, this message translates to:
@@ -3844,12 +3592,6 @@ abstract class AppLocalizations {
   /// **'продаж'**
   String get homeChecksShort;
 
-  /// homeAverageShort
-  ///
-  /// In ru, this message translates to:
-  /// **'чек'**
-  String get homeAverageShort;
-
   /// homeCashOk
   ///
   /// In ru, this message translates to:
@@ -3861,24 +3603,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'в кассе должно быть {amount}'**
   String homeCashExpected(String amount);
-
-  /// homeShiftSince
-  ///
-  /// In ru, this message translates to:
-  /// **'{name} на смене с {time}'**
-  String homeShiftSince(String name, String time);
-
-  /// homeShiftNobody
-  ///
-  /// In ru, this message translates to:
-  /// **'Смена открыта'**
-  String get homeShiftNobody;
-
-  /// homeNoShift
-  ///
-  /// In ru, this message translates to:
-  /// **'Смена не открыта'**
-  String get homeNoShift;
 
   /// homeNoShiftHint
   ///
@@ -3903,12 +3627,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Позвонить'**
   String get homeCall;
-
-  /// homeDetails
-  ///
-  /// In ru, this message translates to:
-  /// **'Подробнее'**
-  String get homeDetails;
 
   /// homeActions
   ///
@@ -3976,18 +3694,6 @@ abstract class AppLocalizations {
   /// **'Люди'**
   String get peopleTitle;
 
-  /// peopleCloseShift
-  ///
-  /// In ru, this message translates to:
-  /// **'Закрыть смену'**
-  String get peopleCloseShift;
-
-  /// peopleOpenShift
-  ///
-  /// In ru, this message translates to:
-  /// **'Открыть смену'**
-  String get peopleOpenShift;
-
   /// peopleTeam
   ///
   /// In ru, this message translates to:
@@ -3999,12 +3705,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тревоги'**
   String get peopleAlerts;
-
-  /// peopleJournal
-  ///
-  /// In ru, this message translates to:
-  /// **'Журнал'**
-  String get peopleJournal;
 
   /// peopleTools
   ///
@@ -4036,35 +3736,11 @@ abstract class AppLocalizations {
   /// **'Вам должны'**
   String get moneyOwedToYou;
 
-  /// homeShiftOpenSince
-  ///
-  /// In ru, this message translates to:
-  /// **'смена с {time}'**
-  String homeShiftOpenSince(String time);
-
-  /// homeSwitchWeek
-  ///
-  /// In ru, this message translates to:
-  /// **'Показать за 7 дней'**
-  String get homeSwitchWeek;
-
-  /// homeSwitchToday
-  ///
-  /// In ru, this message translates to:
-  /// **'Показать за сегодня'**
-  String get homeSwitchToday;
-
   /// currencySom
   ///
   /// In ru, this message translates to:
   /// **'сом'**
   String get currencySom;
-
-  /// cashierLinesCount
-  ///
-  /// In ru, this message translates to:
-  /// **'Чек · {count} поз.'**
-  String cashierLinesCount(int count);
 
   /// cashierAim
   ///
@@ -4072,23 +3748,11 @@ abstract class AppLocalizations {
   /// **'Наведите на штрихкод или IMEI'**
   String get cashierAim;
 
-  /// cashierPayDrag
-  ///
-  /// In ru, this message translates to:
-  /// **'Оплата · тяните разделитель'**
-  String get cashierPayDrag;
-
   /// cashierChange
   ///
   /// In ru, this message translates to:
   /// **'сдача {amount}'**
   String cashierChange(String amount);
-
-  /// cashierActionHint
-  ///
-  /// In ru, this message translates to:
-  /// **'Товар или действие'**
-  String get cashierActionHint;
 
   /// cashierCustomerChip
   ///
@@ -4102,18 +3766,6 @@ abstract class AppLocalizations {
   /// **'Скидка'**
   String get cashierDiscountChip;
 
-  /// cashierDebtChip
-  ///
-  /// In ru, this message translates to:
-  /// **'В долг'**
-  String get cashierDebtChip;
-
-  /// cashierTradeInChip
-  ///
-  /// In ru, this message translates to:
-  /// **'Trade-in'**
-  String get cashierTradeInChip;
-
   /// cashierSubmit
   ///
   /// In ru, this message translates to:
@@ -4125,12 +3777,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Закрыть кассу'**
   String get cashierClose;
-
-  /// cashierCameraOff
-  ///
-  /// In ru, this message translates to:
-  /// **'Камера выключена. Нажмите, чтобы включить'**
-  String get cashierCameraOff;
 
   /// saleDoneSold
   ///
@@ -4168,29 +3814,11 @@ abstract class AppLocalizations {
   /// **'Гарантия {title} до {date}'**
   String saleWarrantyUntil(String title, String date);
 
-  /// salePrint
-  ///
-  /// In ru, this message translates to:
-  /// **'Распечатать'**
-  String get salePrint;
-
   /// goodsTitle
   ///
   /// In ru, this message translates to:
-  /// **'Товары'**
+  /// **'Склад'**
   String get goodsTitle;
-
-  /// goodsSummary
-  ///
-  /// In ru, this message translates to:
-  /// **'{count} шт. · на {amount}'**
-  String goodsSummary(String count, String amount);
-
-  /// goodsCount
-  ///
-  /// In ru, this message translates to:
-  /// **'{count} шт.'**
-  String goodsCount(int count);
 
   /// goodsFilterAll
   ///
@@ -4227,18 +3855,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Мало'**
   String get goodsBadgeLow;
-
-  /// goodsBadgeOut
-  ///
-  /// In ru, this message translates to:
-  /// **'Ноль'**
-  String get goodsBadgeOut;
-
-  /// goodsBadgeStale
-  ///
-  /// In ru, this message translates to:
-  /// **'Залежался'**
-  String get goodsBadgeStale;
 
   /// goodsDaysOnShelf
   ///
@@ -4311,18 +3927,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Прошлого периода для сравнения нет'**
   String get reportsNoPrevious;
-
-  /// reportsByDay
-  ///
-  /// In ru, this message translates to:
-  /// **'По дням'**
-  String get reportsByDay;
-
-  /// moneyPaymentsDue
-  ///
-  /// In ru, this message translates to:
-  /// **'Платежи'**
-  String get moneyPaymentsDue;
 
   /// moneyNextDue
   ///
@@ -4605,18 +4209,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сначала принять товар'**
   String get onboardingReceiveFirst;
-
-  /// Раздел отчёта: топ товаров
-  ///
-  /// In ru, this message translates to:
-  /// **'Что продаётся'**
-  String get reportsTopProducts;
-
-  /// Раздел отчёта: продавцы
-  ///
-  /// In ru, this message translates to:
-  /// **'Продавцы'**
-  String get reportsTopSellers;
 
   /// Сколько штук продано
   ///
@@ -4996,12 +4588,6 @@ abstract class AppLocalizations {
   /// **'Назад'**
   String get marketBack;
 
-  /// Подпись под поиском
-  ///
-  /// In ru, this message translates to:
-  /// **'Живое наличие в {count, plural, one{{count} магазине} other{{count} магазинах}}'**
-  String marketLiveStock(int count);
-
   /// Раздел популярного
   ///
   /// In ru, this message translates to:
@@ -5020,18 +4606,6 @@ abstract class AppLocalizations {
   /// **'Продать свой'**
   String get marketSellOwn;
 
-  /// Строка trade-in
-  ///
-  /// In ru, this message translates to:
-  /// **'Оценить телефон для trade-in'**
-  String get marketTradeInTitle;
-
-  /// Подсказка trade-in
-  ///
-  /// In ru, this message translates to:
-  /// **'Магазины назовут цену, без поездки'**
-  String get marketTradeInHint;
-
   /// Сколько магазинов
   ///
   /// In ru, this message translates to:
@@ -5049,12 +4623,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'код'**
   String get marketCode;
-
-  /// Диапазон цен
-  ///
-  /// In ru, this message translates to:
-  /// **'{from} – {to}'**
-  String marketPriceRange(String from, String to);
 
   /// Сортировка по цене
   ///
@@ -5085,12 +4653,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Наличие обновляется с кассы магазина.'**
   String get marketLiveHint;
-
-  /// Кнопка брони
-  ///
-  /// In ru, this message translates to:
-  /// **'Забронировать за {price}'**
-  String marketBookFor(String price);
 
   /// Раздел витрины магазина
   ///
@@ -5151,24 +4713,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Новый чат'**
   String get chatNew;
-
-  /// Фильтр чатов
-  ///
-  /// In ru, this message translates to:
-  /// **'Все'**
-  String get chatFilterAll;
-
-  /// Фильтр чатов
-  ///
-  /// In ru, this message translates to:
-  /// **'Клиенты'**
-  String get chatFilterClients;
-
-  /// Фильтр чатов
-  ///
-  /// In ru, this message translates to:
-  /// **'Команда'**
-  String get chatFilterTeam;
 
   /// Пустой список чатов
   ///
@@ -5289,12 +4833,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отправить'**
   String get chatSend;
-
-  /// Режим нового чата
-  ///
-  /// In ru, this message translates to:
-  /// **'Личный'**
-  String get chatDirect;
 
   /// Поле названия
   ///
@@ -5775,6 +5313,3990 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Это выше порога: агент спросит вас'**
   String get shopMarketTryAsk;
+
+  /// aiTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Помощник'**
+  String get aiTitle;
+
+  /// aiShort
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИ'**
+  String get aiShort;
+
+  /// aiIntroTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Скажите, что сделать.\nЯ сделаю'**
+  String get aiIntroTitle;
+
+  /// aiIntroText
+  ///
+  /// In ru, this message translates to:
+  /// **'Найду товар, положу в чек, посчитаю выручку и подготовлю сообщение должнику'**
+  String get aiIntroText;
+
+  /// aiIntroNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Работаю без интернета. Деньги и сообщения подтверждаете только вы'**
+  String get aiIntroNote;
+
+  /// aiStart
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать'**
+  String get aiStart;
+
+  /// aiHomeText
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сделать?'**
+  String get aiHomeText;
+
+  /// aiHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Поручите что угодно'**
+  String get aiHint;
+
+  /// aiSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить поручение'**
+  String get aiSend;
+
+  /// aiAskSell
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформить продажу'**
+  String get aiAskSell;
+
+  /// aiAskReceipt
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять партию по фото'**
+  String get aiAskReceipt;
+
+  /// aiAskDebts
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто просрочил долг?'**
+  String get aiAskDebts;
+
+  /// aiAskWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Как прошла неделя?'**
+  String get aiAskWeek;
+
+  /// aiSellPrefix
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформи продажу '**
+  String get aiSellPrefix;
+
+  /// aiWorking
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищу на складе и в кассе'**
+  String get aiWorking;
+
+  /// aiFoundSell
+  ///
+  /// In ru, this message translates to:
+  /// **'Что положить в чек?'**
+  String get aiFoundSell;
+
+  /// aiFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Вот что есть'**
+  String get aiFound;
+
+  /// aiOpenReceipt
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход по фото'**
+  String get aiOpenReceipt;
+
+  /// aiOpenReceiptText
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру на коробку: модель и IMEI впишу сам'**
+  String get aiOpenReceiptText;
+
+  /// aiOpenCamera
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть камеру'**
+  String get aiOpenCamera;
+
+  /// aiNoDebts
+  ///
+  /// In ru, this message translates to:
+  /// **'Долгов нет'**
+  String get aiNoDebts;
+
+  /// aiRemind
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать'**
+  String get aiRemind;
+
+  /// aiUnknown
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока так не умею'**
+  String get aiUnknown;
+
+  /// aiUnknownText
+  ///
+  /// In ru, this message translates to:
+  /// **'Умею найти товар, положить его в чек, посчитать выручку, показать долги и принять партию'**
+  String get aiUnknownText;
+
+  /// aiNotReady
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные магазина ещё загружаются'**
+  String get aiNotReady;
+
+  /// aiAgain
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое поручение'**
+  String get aiAgain;
+
+  /// aiDetails
+  ///
+  /// In ru, this message translates to:
+  /// **'Посмотреть подробно'**
+  String get aiDetails;
+
+  /// aiNoLeft
+  ///
+  /// In ru, this message translates to:
+  /// **'нет в наличии'**
+  String get aiNoLeft;
+
+  /// analyticsTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Аналитика'**
+  String get analyticsTitle;
+
+  /// analyticsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Продаж за этот период ещё нет'**
+  String get analyticsEmpty;
+
+  /// analyticsOther
+  ///
+  /// In ru, this message translates to:
+  /// **'Остальное'**
+  String get analyticsOther;
+
+  /// analyticsReport
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробный отчёт'**
+  String get analyticsReport;
+
+  /// homeProfile
+  ///
+  /// In ru, this message translates to:
+  /// **'Люди и настройки'**
+  String get homeProfile;
+
+  /// marketPhotoOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть фото'**
+  String get marketPhotoOpen;
+
+  /// marketPhotoClose
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть фото'**
+  String get marketPhotoClose;
+
+  /// aiPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, select, 1{сегодня} 7{неделю} other{месяц}}'**
+  String aiPeriod(String days);
+
+  /// aiRevenue
+  ///
+  /// In ru, this message translates to:
+  /// **'За {period} продали на {amount}'**
+  String aiRevenue(String period, String amount);
+
+  /// aiNotFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Не нашёл «{query}» в этой точке'**
+  String aiNotFound(String query);
+
+  /// aiImei
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI …{tail}'**
+  String aiImei(String tail);
+
+  /// aiDebtsTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Должны {amount}'**
+  String aiDebtsTitle(String amount);
+
+  /// analyticsTip
+  ///
+  /// In ru, this message translates to:
+  /// **'Продано {qty} шт, в среднем по {price}'**
+  String analyticsTip(String qty, String price);
+
+  /// marketPhotoOf
+  ///
+  /// In ru, this message translates to:
+  /// **'{index} из {count}'**
+  String marketPhotoOf(String index, String count);
+
+  /// auditFine
+  ///
+  /// In ru, this message translates to:
+  /// **'Штраф'**
+  String get auditFine;
+
+  /// finesTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрафы'**
+  String get finesTitle;
+
+  /// finesMine
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои штрафы'**
+  String get finesMine;
+
+  /// finesMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот месяц'**
+  String get finesMonth;
+
+  /// finesNone
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрафов нет'**
+  String get finesNone;
+
+  /// finesAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначить штраф'**
+  String get finesAdd;
+
+  /// finesWho
+  ///
+  /// In ru, this message translates to:
+  /// **'Кого'**
+  String get finesWho;
+
+  /// finesReason
+  ///
+  /// In ru, this message translates to:
+  /// **'За что'**
+  String get finesReason;
+
+  /// finesAmount
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, сом'**
+  String get finesAmount;
+
+  /// finesNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий для продавца'**
+  String get finesNote;
+
+  /// finesNoSellers
+  ///
+  /// In ru, this message translates to:
+  /// **'В команде пока нет продавцов'**
+  String get finesNoSellers;
+
+  /// finesKeep
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись для учёта. Из кассы и зарплаты ничего не списывается'**
+  String get finesKeep;
+
+  /// finesSaved
+  ///
+  /// In ru, this message translates to:
+  /// **'Штраф назначен, тревога закрыта'**
+  String get finesSaved;
+
+  /// finesSavedPlain
+  ///
+  /// In ru, this message translates to:
+  /// **'Штраф назначен'**
+  String get finesSavedPlain;
+
+  /// finesFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получилось сохранить штраф'**
+  String get finesFailed;
+
+  /// finesCancel
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get finesCancel;
+
+  /// finesCancelAsk
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить штраф?'**
+  String get finesCancelAsk;
+
+  /// finesCancelText
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись останется в истории с пометкой «Отменён»'**
+  String get finesCancelText;
+
+  /// finesCancelled
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменён'**
+  String get finesCancelled;
+
+  /// finesShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Оштрафовать'**
+  String get finesShort;
+
+  /// finesKeepFine
+  ///
+  /// In ru, this message translates to:
+  /// **'Оставить'**
+  String get finesKeepFine;
+
+  /// fineCash
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостача в кассе'**
+  String get fineCash;
+
+  /// fineBelowMin
+  ///
+  /// In ru, this message translates to:
+  /// **'Продал ниже минимума'**
+  String get fineBelowMin;
+
+  /// fineCancelledSale
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена чека'**
+  String get fineCancelledSale;
+
+  /// fineShortage
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостача товара'**
+  String get fineShortage;
+
+  /// fineLate
+  ///
+  /// In ru, this message translates to:
+  /// **'Опоздание'**
+  String get fineLate;
+
+  /// fineOther
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get fineOther;
+
+  /// aiNoFines
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрафов за месяц нет'**
+  String get aiNoFines;
+
+  /// aiFinesTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Штрафы за месяц: {amount}'**
+  String aiFinesTitle(String amount);
+
+  /// goodsOperations
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции'**
+  String get goodsOperations;
+
+  /// goodsInvoice
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная'**
+  String get goodsInvoice;
+
+  /// Вкладка чатов: коротко, чтобы помещалось
+  ///
+  /// In ru, this message translates to:
+  /// **'Чаты'**
+  String get navChats;
+
+  /// goodsAnalytics
+  ///
+  /// In ru, this message translates to:
+  /// **'Аналитика'**
+  String get goodsAnalytics;
+
+  /// goodsSearchHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель, IMEI или штрихкод'**
+  String get goodsSearchHint;
+
+  /// goodsRunsOut
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Закончится через {days} день} few{Закончится через {days} дня} many{Закончится через {days} дней} other{Закончится через {days} дня}}'**
+  String goodsRunsOut(int days);
+
+  /// goodsRunsOutToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Закончится сегодня'**
+  String get goodsRunsOutToday;
+
+  /// goodsPace
+  ///
+  /// In ru, this message translates to:
+  /// **'За 30 дней продано {sold} · осталось {left}'**
+  String goodsPace(int sold, int left);
+
+  /// goodsOrder
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказать {count}'**
+  String goodsOrder(int count);
+
+  /// goodsOrderText
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте! Нужен товар: {name}, {count} шт. Есть в наличии и по какой цене?'**
+  String goodsOrderText(String name, int count);
+
+  /// goodsStaleTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Залежалось {days}+ дней'**
+  String goodsStaleTitle(int days);
+
+  /// goodsStaleCount
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} товар} few{{count} товара} many{{count} товаров} other{{count} товара}}'**
+  String goodsStaleCount(int count);
+
+  /// goodsStaleHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Уценить или выставить в Маркете'**
+  String get goodsStaleHint;
+
+  /// goodsStaleOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Разобрать'**
+  String get goodsStaleOpen;
+
+  /// goodsListTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары'**
+  String get goodsListTitle;
+
+  /// goodsListValue
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары · {amount}'**
+  String goodsListValue(String amount);
+
+  /// goodsPieces
+  ///
+  /// In ru, this message translates to:
+  /// **'шт'**
+  String get goodsPieces;
+
+  /// cashierInCart
+  ///
+  /// In ru, this message translates to:
+  /// **'В чеке · {count}'**
+  String cashierInCart(int count);
+
+  /// cashierTotal
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого'**
+  String get cashierTotal;
+
+  /// cashierTotalDiscount
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого · скидка {amount}'**
+  String cashierTotalDiscount(String amount);
+
+  /// cashierAccept
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять {amount}'**
+  String cashierAccept(String amount);
+
+  /// cashierTakeTradeIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять старый в trade-in'**
+  String get cashierTakeTradeIn;
+
+  /// cashierSplit
+  ///
+  /// In ru, this message translates to:
+  /// **'Две оплаты'**
+  String get cashierSplit;
+
+  /// cashierHoldShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить'**
+  String get cashierHoldShort;
+
+  /// scanModeSingle
+  ///
+  /// In ru, this message translates to:
+  /// **'Один'**
+  String get scanModeSingle;
+
+  /// scanModeBatch
+  ///
+  /// In ru, this message translates to:
+  /// **'Пачка'**
+  String get scanModeBatch;
+
+  /// scanModeWindow
+  ///
+  /// In ru, this message translates to:
+  /// **'Окно'**
+  String get scanModeWindow;
+
+  /// scanModeGallery
+  ///
+  /// In ru, this message translates to:
+  /// **'Галерея'**
+  String get scanModeGallery;
+
+  /// scanSale
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа'**
+  String get scanSale;
+
+  /// scanReceipt
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход'**
+  String get scanReceipt;
+
+  /// scanCart
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек'**
+  String get scanCart;
+
+  /// scanBatchHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Все коробки в кадре считываются разом'**
+  String get scanBatchHint;
+
+  /// scanFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено {count}'**
+  String scanFound(int count);
+
+  /// scanToPay
+  ///
+  /// In ru, this message translates to:
+  /// **'К оплате · {amount}'**
+  String scanToPay(String amount);
+
+  /// scanGalleryTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Из галереи'**
+  String get scanGalleryTitle;
+
+  /// scanGalleryHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото коробки или накладной: найдём IMEI и штрихкоды'**
+  String get scanGalleryHint;
+
+  /// scanGalleryPick
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать фото'**
+  String get scanGalleryPick;
+
+  /// scanGalleryEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'На фото нет кодов. Попробуйте снимок ближе и ровнее'**
+  String get scanGalleryEmpty;
+
+  /// scanGalleryResult
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено кодов: {found}, в чек: {added}'**
+  String scanGalleryResult(int found, int added);
+
+  /// scanImeiButton
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитать IMEI с наклейки'**
+  String get scanImeiButton;
+
+  /// unitCopy
+  ///
+  /// In ru, this message translates to:
+  /// **'Копировать'**
+  String get unitCopy;
+
+  /// unitCopied
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI скопирован'**
+  String get unitCopied;
+
+  /// unitImeiValid
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI верный'**
+  String get unitImeiValid;
+
+  /// unitNeverSold
+  ///
+  /// In ru, this message translates to:
+  /// **'Не продавался'**
+  String get unitNeverSold;
+
+  /// unitPriceTag
+  ///
+  /// In ru, this message translates to:
+  /// **'Ценник'**
+  String get unitPriceTag;
+
+  /// unitSellFor
+  ///
+  /// In ru, this message translates to:
+  /// **'Продать · {price}'**
+  String unitSellFor(String price);
+
+  /// priceTagTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Ценник'**
+  String get priceTagTitle;
+
+  /// priceTagShare
+  ///
+  /// In ru, this message translates to:
+  /// **'Напечатать или отправить'**
+  String get priceTagShare;
+
+  /// priceTagHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Картинка уйдёт в приложение принтера, WhatsApp или галерею'**
+  String get priceTagHint;
+
+  /// reportsCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Свой'**
+  String get reportsCustom;
+
+  /// reportsBetter
+  ///
+  /// In ru, this message translates to:
+  /// **'{period}: на {percent}% лучше прошлого периода'**
+  String reportsBetter(String period, int percent);
+
+  /// reportsWorse
+  ///
+  /// In ru, this message translates to:
+  /// **'{period}: на {percent}% слабее прошлого периода'**
+  String reportsWorse(String period, int percent);
+
+  /// reportsSame
+  ///
+  /// In ru, this message translates to:
+  /// **'{period}: на уровне прошлого периода'**
+  String reportsSame(String period);
+
+  /// reportsPeriodDay
+  ///
+  /// In ru, this message translates to:
+  /// **'День'**
+  String get reportsPeriodDay;
+
+  /// reportsPeriodWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Семь дней'**
+  String get reportsPeriodWeek;
+
+  /// reportsPeriodMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get reportsPeriodMonth;
+
+  /// reportsPeriodCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get reportsPeriodCustom;
+
+  /// reportsNoBefore
+  ///
+  /// In ru, this message translates to:
+  /// **'Сравнить пока не с чем: прошлый период пуст'**
+  String get reportsNoBefore;
+
+  /// reportsBestDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучший день: {day}'**
+  String reportsBestDay(String day);
+
+  /// reportsThis
+  ///
+  /// In ru, this message translates to:
+  /// **'этот период'**
+  String get reportsThis;
+
+  /// reportsPast
+  ///
+  /// In ru, this message translates to:
+  /// **'прошлый'**
+  String get reportsPast;
+
+  /// reportsTabProducts
+  ///
+  /// In ru, this message translates to:
+  /// **'Товары'**
+  String get reportsTabProducts;
+
+  /// reportsTabSellers
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавцы'**
+  String get reportsTabSellers;
+
+  /// reportsTabPayments
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата'**
+  String get reportsTabPayments;
+
+  /// reportsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Продаж за период нет'**
+  String get reportsEmpty;
+
+  /// reportsExportTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузить период'**
+  String get reportsExportTitle;
+
+  /// reportsExportHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Чеки, товары, IMEI и продавцы. Закупки в файле нет'**
+  String get reportsExportHint;
+
+  /// reportsExcel
+  ///
+  /// In ru, this message translates to:
+  /// **'Excel'**
+  String get reportsExcel;
+
+  /// reportsShare
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить итоги'**
+  String get reportsShare;
+
+  /// reportsShareText
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги: {period}\nВыручка: {revenue}\nЧеков: {checks}'**
+  String reportsShareText(String period, String revenue, int checks);
+
+  /// reportsShareProfit
+  ///
+  /// In ru, this message translates to:
+  /// **'Прибыль: {profit}'**
+  String reportsShareProfit(String profit);
+
+  /// reportsShareTop
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучший товар: {name}, {qty} шт'**
+  String reportsShareTop(String name, int qty);
+
+  /// aiAskHold
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить товар клиенту'**
+  String get aiAskHold;
+
+  /// aiHoldPrefix
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложи '**
+  String get aiHoldPrefix;
+
+  /// aiStepFound
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Нашёл {count} вариант} few{Нашёл {count} варианта} other{Нашёл {count} вариантов}} · {place}'**
+  String aiStepFound(int count, String place);
+
+  /// aiStepHeld
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложил чек на этом телефоне'**
+  String get aiStepHeld;
+
+  /// aiStepMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовил сообщение'**
+  String get aiStepMessage;
+
+  /// aiStepCounted
+  ///
+  /// In ru, this message translates to:
+  /// **'Посчитал продажи'**
+  String get aiStepCounted;
+
+  /// aiStepStock
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверил запасы'**
+  String get aiStepStock;
+
+  /// aiHoldPick
+  ///
+  /// In ru, this message translates to:
+  /// **'Что отложить?'**
+  String get aiHoldPick;
+
+  /// aiHeld
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложил: {item}'**
+  String aiHeld(String item);
+
+  /// aiHeldFor
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложил {item}. Клиент: {name}'**
+  String aiHeldFor(String item, String name);
+
+  /// aiHoldText
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте! Отложили для вас {item}. Цена {price}. Ждём вас: {place}'**
+  String aiHoldText(String item, String place, String price);
+
+  /// aiHoldTextNamed
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте, {name}! Отложили для вас {item}. Цена {price}. Ждём вас: {place}'**
+  String aiHoldTextNamed(String item, String name, String place, String price);
+
+  /// aiHoldHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек лежит в кассе, в отложенных. Сообщение отправляете вы'**
+  String get aiHoldHint;
+
+  /// aiSendWhatsApp
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить в WhatsApp'**
+  String get aiSendWhatsApp;
+
+  /// aiSendTelegram
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить в Telegram'**
+  String get aiSendTelegram;
+
+  /// aiOpenHeld
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть кассу'**
+  String get aiOpenHeld;
+
+  /// aiReviewLead
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} — {percent}% выручки'**
+  String aiReviewLead(String name, int percent);
+
+  /// aiReviewOrder
+  ///
+  /// In ru, this message translates to:
+  /// **'Закажите {qty} шт «{name}»: остатка хватит дней на {days}'**
+  String aiReviewOrder(int days, String name, int qty);
+
+  /// aiReviewOrderSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить заказ'**
+  String get aiReviewOrderSend;
+
+  /// aiReviewNumbers
+  ///
+  /// In ru, this message translates to:
+  /// **'Откуда цифры'**
+  String get aiReviewNumbers;
+
+  /// aiReviewText
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовый текст клиентам'**
+  String get aiReviewText;
+
+  /// aiReviewClient
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте! {name} в наличии, цена от {price}. Отложить для вас?'**
+  String aiReviewClient(String name, String price);
+
+  /// aiPilotOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Открываю продажу'**
+  String get aiPilotOpen;
+
+  /// aiPilotSearch
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищу {name}'**
+  String aiPilotSearch(String name);
+
+  /// aiPilotAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Кладу в чек: {name}'**
+  String aiPilotAdd(String name);
+
+  /// aiPilotPay
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставлю наличные'**
+  String get aiPilotPay;
+
+  /// aiPilotCheck
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте и примите'**
+  String get aiPilotCheck;
+
+  /// aiPilotTouch
+  ///
+  /// In ru, this message translates to:
+  /// **'Коснитесь экрана, чтобы прервать'**
+  String get aiPilotTouch;
+
+  /// aiPilotMoney
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги принимаете только вы'**
+  String get aiPilotMoney;
+
+  /// aiPilotStop
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоп'**
+  String get aiPilotStop;
+
+  /// aiPhoto
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото коробки'**
+  String get aiPhoto;
+
+  /// photoReceiptTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход по фото'**
+  String get photoReceiptTitle;
+
+  /// photoReceiptFilled
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Заполнил {count} поле из {total}} few{Заполнил {count} поля из {total}} other{Заполнил {count} полей из {total}}}'**
+  String photoReceiptFilled(int count, int total);
+
+  /// photoReceiptCheck
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте и впишите закупку: её на фото нет'**
+  String get photoReceiptCheck;
+
+  /// photoReceiptCheckSeller
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте перед приёмкой'**
+  String get photoReceiptCheckSeller;
+
+  /// photoReceiptEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Снимите наклейку на коробке: модель, память и IMEI прочитаю сам'**
+  String get photoReceiptEmpty;
+
+  /// photoReceiptTake
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять'**
+  String get photoReceiptTake;
+
+  /// photoReceiptGallery
+  ///
+  /// In ru, this message translates to:
+  /// **'Из галереи'**
+  String get photoReceiptGallery;
+
+  /// photoReceiptRetake
+  ///
+  /// In ru, this message translates to:
+  /// **'Переснять'**
+  String get photoReceiptRetake;
+
+  /// photoReceiptMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё фото'**
+  String get photoReceiptMore;
+
+  /// photoReceiptPost
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять на склад'**
+  String get photoReceiptPost;
+
+  /// photoReceiptPostCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять на склад · {count}'**
+  String photoReceiptPostCount(int count);
+
+  /// photoReceiptModel
+  ///
+  /// In ru, this message translates to:
+  /// **'Модель'**
+  String get photoReceiptModel;
+
+  /// photoReceiptVariant
+  ///
+  /// In ru, this message translates to:
+  /// **'Память и цвет'**
+  String get photoReceiptVariant;
+
+  /// photoReceiptPrice
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена продажи'**
+  String get photoReceiptPrice;
+
+  /// photoReceiptPick
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать'**
+  String get photoReceiptPick;
+
+  /// photoReceiptImeiOk
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI верный, на складе такого ещё нет. Цену взял из каталога.'**
+  String get photoReceiptImeiOk;
+
+  /// photoReceiptImeiBusy
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот IMEI уже на складе'**
+  String get photoReceiptImeiBusy;
+
+  /// photoReceiptImeiTwice
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот IMEI уже есть в этом приходе'**
+  String get photoReceiptImeiTwice;
+
+  /// photoReceiptNoImei
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI не прочитался. Переснимите ближе и без бликов'**
+  String get photoReceiptNoImei;
+
+  /// chatSearch
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя или сообщение'**
+  String get chatSearch;
+
+  /// chatTabAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get chatTabAll;
+
+  /// chatTabDirect
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные'**
+  String get chatTabDirect;
+
+  /// chatTabGroups
+  ///
+  /// In ru, this message translates to:
+  /// **'Группы'**
+  String get chatTabGroups;
+
+  /// chatTabClients
+  ///
+  /// In ru, this message translates to:
+  /// **'Покупатели'**
+  String get chatTabClients;
+
+  /// chatTorg
+  ///
+  /// In ru, this message translates to:
+  /// **'Торг'**
+  String get chatTorg;
+
+  /// chatTorgHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Запросы покупателей: ответьте ценой'**
+  String get chatTorgHint;
+
+  /// chatNothingFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не нашлось'**
+  String get chatNothingFound;
+
+  /// chatToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get chatToday;
+
+  /// chatAttach
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепить'**
+  String get chatAttach;
+
+  /// chatAttachProduct
+  ///
+  /// In ru, this message translates to:
+  /// **'Товар'**
+  String get chatAttachProduct;
+
+  /// chatAttachPlace
+  ///
+  /// In ru, this message translates to:
+  /// **'Где мы'**
+  String get chatAttachPlace;
+
+  /// chatAttachContact
+  ///
+  /// In ru, this message translates to:
+  /// **'Контакт'**
+  String get chatAttachContact;
+
+  /// chatAttachOffer
+  ///
+  /// In ru, this message translates to:
+  /// **'Для своих'**
+  String get chatAttachOffer;
+
+  /// chatAttachProductText
+  ///
+  /// In ru, this message translates to:
+  /// **'{title}\nЦена: {price}'**
+  String chatAttachProductText(String title, String price);
+
+  /// chatAttachPlaceText
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы здесь: {place}'**
+  String chatAttachPlaceText(String place);
+
+  /// chatAttachContactText
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}, {phone}'**
+  String chatAttachContactText(String name, String phone);
+
+  /// chatNoPhone
+  ///
+  /// In ru, this message translates to:
+  /// **'У клиента нет номера'**
+  String get chatNoPhone;
+
+  /// chatOrderBanner
+  ///
+  /// In ru, this message translates to:
+  /// **'Бронь {code}'**
+  String chatOrderBanner(String code);
+
+  /// chatOrderCollected
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрали'**
+  String get chatOrderCollected;
+
+  /// chatOrderReady
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрана'**
+  String get chatOrderReady;
+
+  /// newChatGroupHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена, точка или свои люди'**
+  String get newChatGroupHint;
+
+  /// newChatFloorHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Соседи-магазины, сделки «для своих»'**
+  String get newChatFloorHint;
+
+  /// newChatSearch
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя или магазин'**
+  String get newChatSearch;
+
+  /// newChatGroup
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая группа'**
+  String get newChatGroup;
+
+  /// marketHomeTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Маркет'**
+  String get marketHomeTitle;
+
+  /// marketOpenShops
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Бишкек · {count} магазин с живым наличием} few{Бишкек · {count} магазина с живым наличием} other{Бишкек · {count} магазинов с живым наличием}}'**
+  String marketOpenShops(int count);
+
+  /// marketBestPrice
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучшая цена'**
+  String get marketBestPrice;
+
+  /// marketHeroShops
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{в {count} магазине} few{в {count} магазинах} other{в {count} магазинах}}'**
+  String marketHeroShops(int count);
+
+  /// marketTorgTile
+  ///
+  /// In ru, this message translates to:
+  /// **'Назовите цену. Магазины ответят'**
+  String get marketTorgTile;
+
+  /// marketSellTile
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка за минуту'**
+  String get marketSellTile;
+
+  /// marketPickToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрать сегодня'**
+  String get marketPickToday;
+
+  /// marketFromPrice
+  ///
+  /// In ru, this message translates to:
+  /// **'от {price}'**
+  String marketFromPrice(String price);
+
+  /// marketWhere
+  ///
+  /// In ru, this message translates to:
+  /// **'Где забрать'**
+  String get marketWhere;
+
+  /// marketContact
+  ///
+  /// In ru, this message translates to:
+  /// **'Связаться'**
+  String get marketContact;
+
+  /// marketContactAsk
+  ///
+  /// In ru, this message translates to:
+  /// **'Спросить в чате Ordo'**
+  String get marketContactAsk;
+
+  /// marketContactNote
+  ///
+  /// In ru, this message translates to:
+  /// **'В чате Ordo ваш номер скрыт'**
+  String get marketContactNote;
+
+  /// marketContactText
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте! {item} за {price} ещё есть?'**
+  String marketContactText(String item, String price);
+
+  /// marketTorgShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Торг'**
+  String get marketTorgShort;
+
+  /// marketBookShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Забронировать · {price}'**
+  String marketBookShort(String price);
+
+  /// marketCheaperThan
+  ///
+  /// In ru, this message translates to:
+  /// **'На {amount} дешевле самой дорогой'**
+  String marketCheaperThan(String amount);
+
+  /// torgBestNow
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучшая цена прямо сейчас'**
+  String get torgBestNow;
+
+  /// torgUnderBudget
+  ///
+  /// In ru, this message translates to:
+  /// **'−{amount} от вашего потолка'**
+  String torgUnderBudget(String amount);
+
+  /// torgOverBudget
+  ///
+  /// In ru, this message translates to:
+  /// **'+{amount} к вашему потолку'**
+  String torgOverBudget(String amount);
+
+  /// accountTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт'**
+  String get accountTitle;
+
+  /// accountDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get accountDone;
+
+  /// accountWhere
+  ///
+  /// In ru, this message translates to:
+  /// **'Где работаем'**
+  String get accountWhere;
+
+  /// accountShopNow
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин · сейчас'**
+  String get accountShopNow;
+
+  /// accountMarket
+  ///
+  /// In ru, this message translates to:
+  /// **'Маркет'**
+  String get accountMarket;
+
+  /// accountMarketTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить как покупатель'**
+  String get accountMarketTitle;
+
+  /// accountMarketHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Цены всех магазинов'**
+  String get accountMarketHint;
+
+  /// accountSwitch
+  ///
+  /// In ru, this message translates to:
+  /// **'Переключить точку'**
+  String get accountSwitch;
+
+  /// accountManage
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление'**
+  String get accountManage;
+
+  /// accountPeople
+  ///
+  /// In ru, this message translates to:
+  /// **'Люди и смены'**
+  String get accountPeople;
+
+  /// accountShowcase
+  ///
+  /// In ru, this message translates to:
+  /// **'Витрина и агент Торга'**
+  String get accountShowcase;
+
+  /// accountSettings
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get accountSettings;
+
+  /// chatYouShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы'**
+  String get chatYouShort;
+
+  /// chatPending
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждёт связи'**
+  String get chatPending;
+
+  /// chatSent
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправлено'**
+  String get chatSent;
+
+  /// chatRead
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитано'**
+  String get chatRead;
+
+  /// chatReply
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответить'**
+  String get chatReply;
+
+  /// chatReplyCancel
+  ///
+  /// In ru, this message translates to:
+  /// **'Не отвечать'**
+  String get chatReplyCancel;
+
+  /// chatCopy
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать'**
+  String get chatCopy;
+
+  /// chatAttachPicked
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Выбрано {count} фото} other{Выбрано {count} фото}}'**
+  String chatAttachPicked(int count);
+
+  /// chatAttachCamera
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера'**
+  String get chatAttachCamera;
+
+  /// chatAttachGallery
+  ///
+  /// In ru, this message translates to:
+  /// **'Галерея'**
+  String get chatAttachGallery;
+
+  /// chatAttachRemove
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать фото {number}'**
+  String chatAttachRemove(int number);
+
+  /// chatAttachCaption
+  ///
+  /// In ru, this message translates to:
+  /// **'Подпись к фото'**
+  String get chatAttachCaption;
+
+  /// chatAttachSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить {count}'**
+  String chatAttachSend(int count);
+
+  /// chatAttachOrder
+  ///
+  /// In ru, this message translates to:
+  /// **'Бронь'**
+  String get chatAttachOrder;
+
+  /// chatNoOrders
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытых броней нет'**
+  String get chatNoOrders;
+
+  /// chatWhatsApp
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать в WhatsApp: {name}'**
+  String chatWhatsApp(String name);
+
+  /// chatCall
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить: {name}'**
+  String chatCall(String name);
+
+  /// chatTabIncognito
+  ///
+  /// In ru, this message translates to:
+  /// **'Инкогнито'**
+  String get chatTabIncognito;
+
+  /// chatIncognito
+  ///
+  /// In ru, this message translates to:
+  /// **'Инкогнито-чат'**
+  String get chatIncognito;
+
+  /// chatIncognitoHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщения исчезают по таймеру'**
+  String get chatIncognitoHint;
+
+  /// chatIncognitoLine
+  ///
+  /// In ru, this message translates to:
+  /// **'инкогнито · исчезают через {time}'**
+  String chatIncognitoLine(String time);
+
+  /// chatIncognitoRules
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщения исчезают по таймеру\nНельзя переслать и скопировать\nНе попадает в журнал и отчёты'**
+  String get chatIncognitoRules;
+
+  /// chatIncognitoTimer
+  ///
+  /// In ru, this message translates to:
+  /// **'Через сколько исчезают сообщения'**
+  String get chatIncognitoTimer;
+
+  /// chatIncognitoPreview
+  ///
+  /// In ru, this message translates to:
+  /// **'Инкогнито · исчезают через {time}'**
+  String chatIncognitoPreview(String time);
+
+  /// chatTtlHours
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} ч'**
+  String chatTtlHours(int count);
+
+  /// chatTtlDays
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} дн'**
+  String chatTtlDays(int count);
+
+  /// chatPhoto
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото'**
+  String get chatPhoto;
+
+  /// chatBroadcast
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассылка покупателям'**
+  String get chatBroadcast;
+
+  /// chatBroadcastHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Новинки и скидки тем, кто писал или брал у вас'**
+  String get chatBroadcastHint;
+
+  /// chatBroadcastText
+  ///
+  /// In ru, this message translates to:
+  /// **'Что написать'**
+  String get chatBroadcastText;
+
+  /// chatBroadcastExample
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: привезли iPhone 16, в эту неделю чехол в подарок'**
+  String get chatBroadcastExample;
+
+  /// chatBroadcastNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение придёт каждому в личный чат с магазином. Не чаще одного раза в сутки'**
+  String get chatBroadcastNote;
+
+  /// chatBroadcastSend
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Отправить {count} покупателю} other{Отправить {count} покупателям}}'**
+  String chatBroadcastSend(int count);
+
+  /// chatBroadcastNobody
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока некому: покупатели появятся, когда напишут или заберут бронь'**
+  String get chatBroadcastNobody;
+
+  /// chatBroadcastDone
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Отправлено {count} покупателю} other{Отправлено {count} покупателям}}'**
+  String chatBroadcastDone(int count);
+
+  /// chatBroadcastTooOften
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассылка уже была сегодня. Следующая — через сутки'**
+  String get chatBroadcastTooOften;
+
+  /// chatInvite
+  ///
+  /// In ru, this message translates to:
+  /// **'Пригласить продавца'**
+  String get chatInvite;
+
+  /// chatInviteHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Код или QR, сразу в команду'**
+  String get chatInviteHint;
+
+  /// chatCancel
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get chatCancel;
+
+  /// marketPriceDrop
+  ///
+  /// In ru, this message translates to:
+  /// **'−{amount} за месяц'**
+  String marketPriceDrop(String amount);
+
+  /// marketPhotoMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Увеличить'**
+  String get marketPhotoMore;
+
+  /// marketPhotoLess
+  ///
+  /// In ru, this message translates to:
+  /// **'Уменьшить'**
+  String get marketPhotoLess;
+
+  /// marketReplies
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes, plural, one{Отвечает за {minutes} минуту} few{Отвечает за {minutes} минуты} other{Отвечает за {minutes} минут}}'**
+  String marketReplies(int minutes);
+
+  /// marketAsked
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос отправлен'**
+  String get marketAsked;
+
+  /// marketAskedHint
+  ///
+  /// In ru, this message translates to:
+  /// **'{shop} видит товар и цену. Ответ придёт в чаты'**
+  String marketAskedHint(String shop);
+
+  /// marketOpenChat
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть чат'**
+  String get marketOpenChat;
+
+  /// marketWhatsApp
+  ///
+  /// In ru, this message translates to:
+  /// **'WhatsApp'**
+  String get marketWhatsApp;
+
+  /// marketTelegram
+  ///
+  /// In ru, this message translates to:
+  /// **'Telegram'**
+  String get marketTelegram;
+
+  /// marketCall
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить'**
+  String get marketCall;
+
+  /// marketPhoneNote
+  ///
+  /// In ru, this message translates to:
+  /// **'В чате Ordo номер скрыт. В WhatsApp, Telegram и по звонку магазин его увидит'**
+  String get marketPhoneNote;
+
+  /// mallTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта магазинов'**
+  String get mallTitle;
+
+  /// mallMap
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта'**
+  String get mallMap;
+
+  /// mallOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть карту магазинов'**
+  String get mallOpen;
+
+  /// mallSearch
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин или номер бутика'**
+  String get mallSearch;
+
+  /// mallSchemeNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Схема по номерам бутиков, не точный план'**
+  String get mallSchemeNote;
+
+  /// mallFloor
+  ///
+  /// In ru, this message translates to:
+  /// **'{floor} этаж'**
+  String mallFloor(int floor);
+
+  /// mallUnit
+  ///
+  /// In ru, this message translates to:
+  /// **'бутик {unit}'**
+  String mallUnit(int unit);
+
+  /// mallFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'{product} от {price}'**
+  String mallFrom(String product, String price);
+
+  /// mallEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазинов с адресом пока нет'**
+  String get mallEmpty;
+
+  /// mallFloorEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'{floor}: магазинов Ordo пока нет'**
+  String mallFloorEmpty(String floor);
+
+  /// mallRoute
+  ///
+  /// In ru, this message translates to:
+  /// **'Путь до здания'**
+  String get mallRoute;
+
+  /// mallWrite
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать: {shop}'**
+  String mallWrite(String shop);
+
+  /// shopMarketPhone
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон для покупателей'**
+  String get shopMarketPhone;
+
+  /// shopMarketPhoneHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указан: пишут только в чат Ordo'**
+  String get shopMarketPhoneHint;
+
+  /// shopMarketPhoneOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Включите витрину, чтобы указать номер'**
+  String get shopMarketPhoneOff;
+
+  /// shopMarketPhoneNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер увидят все покупатели на ваших товарах: WhatsApp, Telegram и звонок. Чтобы убрать, сотрите его'**
+  String get shopMarketPhoneNote;
+
+  /// shopMarketPhoneSave
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить номер'**
+  String get shopMarketPhoneSave;
+
+  /// marketTabHome
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная'**
+  String get marketTabHome;
+
+  /// marketTabCatalog
+  ///
+  /// In ru, this message translates to:
+  /// **'Каталог'**
+  String get marketTabCatalog;
+
+  /// marketTabOrders
+  ///
+  /// In ru, this message translates to:
+  /// **'Брони'**
+  String get marketTabOrders;
+
+  /// marketEventQty
+  ///
+  /// In ru, this message translates to:
+  /// **'+{count} шт'**
+  String marketEventQty(int count);
+
+  /// torgLive
+  ///
+  /// In ru, this message translates to:
+  /// **'ТОРГ LIVE'**
+  String get torgLive;
+
+  /// torgPick
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрос открыт 48 часов'**
+  String get torgPick;
+
+  /// torgWaitMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём ещё предложения · запрос открыт 48 часов'**
+  String get torgWaitMore;
+
+  /// accountSwitchTo
+  ///
+  /// In ru, this message translates to:
+  /// **'Переключить точку: {name}'**
+  String accountSwitchTo(String name);
+
+  /// accountOn
+  ///
+  /// In ru, this message translates to:
+  /// **'вкл'**
+  String get accountOn;
+
+  /// accountOff
+  ///
+  /// In ru, this message translates to:
+  /// **'выкл'**
+  String get accountOff;
+
+  /// cashierTotalMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого · скидка, клиент'**
+  String get cashierTotalMore;
+
+  /// marketPriceDropped
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена упала'**
+  String get marketPriceDropped;
+
+  /// chatEdit
+  ///
+  /// In ru, this message translates to:
+  /// **'Изм.'**
+  String get chatEdit;
+
+  /// chatEditDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get chatEditDone;
+
+  /// chatEditRead
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитано'**
+  String get chatEditRead;
+
+  /// chatEditHide
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из списка'**
+  String get chatEditHide;
+
+  /// chatEditHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Чат вернётся, когда в нём напишут'**
+  String get chatEditHint;
+
+  /// chatOnline
+  ///
+  /// In ru, this message translates to:
+  /// **'в сети'**
+  String get chatOnline;
+
+  /// chatSeenMinutes
+  ///
+  /// In ru, this message translates to:
+  /// **'в сети {minutes} мин назад'**
+  String chatSeenMinutes(int minutes);
+
+  /// chatSeenHours
+  ///
+  /// In ru, this message translates to:
+  /// **'в сети {hours} ч назад'**
+  String chatSeenHours(int hours);
+
+  /// chatSeenYesterday
+  ///
+  /// In ru, this message translates to:
+  /// **'в сети вчера'**
+  String get chatSeenYesterday;
+
+  /// chatSeenDate
+  ///
+  /// In ru, this message translates to:
+  /// **'в сети {date}'**
+  String chatSeenDate(String date);
+
+  /// chatOnlineMarket
+  ///
+  /// In ru, this message translates to:
+  /// **'{status}, из Маркета'**
+  String chatOnlineMarket(String status);
+
+  /// chatVoiceRecord
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать голосовое'**
+  String get chatVoiceRecord;
+
+  /// chatVoiceSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить голосовое'**
+  String get chatVoiceSend;
+
+  /// chatVoiceCancel
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить запись'**
+  String get chatVoiceCancel;
+
+  /// chatVoicePlay
+  ///
+  /// In ru, this message translates to:
+  /// **'Слушать голосовое'**
+  String get chatVoicePlay;
+
+  /// chatVoicePause
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get chatVoicePause;
+
+  /// chatVoiceFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось записать. Разрешите доступ к микрофону в настройках телефона'**
+  String get chatVoiceFailed;
+
+  /// chatCircleRecord
+  ///
+  /// In ru, this message translates to:
+  /// **'Видео-кружок'**
+  String get chatCircleRecord;
+
+  /// chatCircleStart
+  ///
+  /// In ru, this message translates to:
+  /// **'Снимать'**
+  String get chatCircleStart;
+
+  /// chatCircleStop
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово, отправить'**
+  String get chatCircleStop;
+
+  /// chatCircleFlip
+  ///
+  /// In ru, this message translates to:
+  /// **'Другая камера'**
+  String get chatCircleFlip;
+
+  /// chatCirclePlay
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотреть видео'**
+  String get chatCirclePlay;
+
+  /// chatCircleFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера недоступна. Разрешите доступ в настройках телефона'**
+  String get chatCircleFailed;
+
+  /// chatMediaOffline
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл ещё не пришёл. Откроется, когда будет связь'**
+  String get chatMediaOffline;
+
+  /// chatAttachFile
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл'**
+  String get chatAttachFile;
+
+  /// chatAttachInvoice
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get chatAttachInvoice;
+
+  /// chatAttachPassport
+  ///
+  /// In ru, this message translates to:
+  /// **'Паспорт'**
+  String get chatAttachPassport;
+
+  /// chatFileTooBig
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл больше 20 МБ, такой не отправить'**
+  String get chatFileTooBig;
+
+  /// chatFileSize
+  ///
+  /// In ru, this message translates to:
+  /// **'{size} МБ'**
+  String chatFileSize(String size);
+
+  /// chatFileSizeKb
+  ///
+  /// In ru, this message translates to:
+  /// **'{size} КБ'**
+  String chatFileSizeKb(int size);
+
+  /// chatInvoiceTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'За что'**
+  String get chatInvoiceTitle;
+
+  /// chatInvoiceTitleHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: iPhone 13, чехол'**
+  String get chatInvoiceTitleHint;
+
+  /// chatInvoiceAmount
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, сом'**
+  String get chatInvoiceAmount;
+
+  /// chatInvoiceSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить счёт'**
+  String get chatInvoiceSend;
+
+  /// chatInvoiceLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get chatInvoiceLabel;
+
+  /// chatPassportLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Паспорт телефона'**
+  String get chatPassportLabel;
+
+  /// chatPassportAttach
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложить к сообщению'**
+  String get chatPassportAttach;
+
+  /// chatTorgWaiting
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} покупатель ждёт цену} few{{count} покупателя ждут цену} many{{count} покупателей ждут цену} other{{count} покупателя ждут цену}}'**
+  String chatTorgWaiting(int count);
+
+  /// chatTorgUpTo
+  ///
+  /// In ru, this message translates to:
+  /// **'{text} до {price}'**
+  String chatTorgUpTo(String text, String price);
+
+  /// unitAddPhoto
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото'**
+  String get unitAddPhoto;
+
+  /// unitPhotoCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото · {count}'**
+  String unitPhotoCount(int count);
+
+  /// unitPhotoBox
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI считан с коробки'**
+  String get unitPhotoBox;
+
+  /// unitPhotoSaved
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото добавлено'**
+  String get unitPhotoSaved;
+
+  /// unitPhotoBoxSaved
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото добавлено: IMEI на коробке совпал'**
+  String get unitPhotoBoxSaved;
+
+  /// unitPhotoLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото {index} из {count}'**
+  String unitPhotoLabel(int index, int count);
+
+  /// unitEventReceivedFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход от «{supplier}»'**
+  String unitEventReceivedFrom(String supplier);
+
+  /// unitEventInvoice
+  ///
+  /// In ru, this message translates to:
+  /// **'накладная {number}'**
+  String unitEventInvoice(String number);
+
+  /// unitEventBoxPhoto
+  ///
+  /// In ru, this message translates to:
+  /// **'фото коробки'**
+  String get unitEventBoxPhoto;
+
+  /// unitEventMoved
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемещён: {route}'**
+  String unitEventMoved(String route);
+
+  /// unitEventBooked
+  ///
+  /// In ru, this message translates to:
+  /// **'Забронирован в Маркете'**
+  String get unitEventBooked;
+
+  /// unitEventBookedModel
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждут такую модель из Маркета'**
+  String get unitEventBookedModel;
+
+  /// unitEventBookingCode
+  ///
+  /// In ru, this message translates to:
+  /// **'бронь {code}'**
+  String unitEventBookingCode(String code);
+
+  /// unitLife
+  ///
+  /// In ru, this message translates to:
+  /// **'Жизнь телефона'**
+  String get unitLife;
+
+  /// receiptSupplier
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставщик'**
+  String get receiptSupplier;
+
+  /// receiptSupplierHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: Мобайл Опт'**
+  String get receiptSupplierHint;
+
+  /// receiptInvoice
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная №'**
+  String get receiptInvoice;
+
+  /// scanFoundOf
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено {found} из {seen}'**
+  String scanFoundOf(int found, int seen);
+
+  /// scanPhotoFound
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Найден {count} IMEI} few{Найдено {count} IMEI} many{Найдено {count} IMEI} other{Найдено {count} IMEI}}'**
+  String scanPhotoFound(int count);
+
+  /// scanPhotoToReceipt
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено {count} IMEI · добавить в приход'**
+  String scanPhotoToReceipt(int count);
+
+  /// scanPhotoToCart
+  ///
+  /// In ru, this message translates to:
+  /// **'В чек · {count}'**
+  String scanPhotoToCart(int count);
+
+  /// scanPhotoOnHand
+  ///
+  /// In ru, this message translates to:
+  /// **'на складе'**
+  String get scanPhotoOnHand;
+
+  /// scanPhotoNew
+  ///
+  /// In ru, this message translates to:
+  /// **'новый'**
+  String get scanPhotoNew;
+
+  /// receiptPickModelMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё {count} IMEI с фото: добавятся к этой модели'**
+  String receiptPickModelMore(int count);
+
+  /// receiptImported
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено с фото: {added}. Уже были: {skipped}'**
+  String receiptImported(int added, int skipped);
+
+  /// goodsPacePerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Продаёте {perDay} в день · осталось {left}'**
+  String goodsPacePerDay(int perDay, int left);
+
+  /// goodsSoldPerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'в продаже {perDay} в день'**
+  String goodsSoldPerDay(int perDay);
+
+  /// goodsSoldMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} за месяц'**
+  String goodsSoldMonth(int count);
+
+  /// homeToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get homeToday;
+
+  /// homeOverdue
+  ///
+  /// In ru, this message translates to:
+  /// **'Просроченные долги'**
+  String get homeOverdue;
+
+  /// homeOverdueHint
+  ///
+  /// In ru, this message translates to:
+  /// **'{clients} · {amount}'**
+  String homeOverdueHint(String clients, String amount);
+
+  /// homeAlertOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Решить'**
+  String get homeAlertOpen;
+
+  /// reportsHeadDay
+  ///
+  /// In ru, this message translates to:
+  /// **'День лучше вчерашнего'**
+  String get reportsHeadDay;
+
+  /// reportsHeadWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя лучше прошлой'**
+  String get reportsHeadWeek;
+
+  /// reportsHeadMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц лучше прошлого'**
+  String get reportsHeadMonth;
+
+  /// reportsHeadCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Период лучше прошлого'**
+  String get reportsHeadCustom;
+
+  /// reportsHeadDayWorse
+  ///
+  /// In ru, this message translates to:
+  /// **'День слабее вчерашнего'**
+  String get reportsHeadDayWorse;
+
+  /// reportsHeadWeekWorse
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя слабее прошлой'**
+  String get reportsHeadWeekWorse;
+
+  /// reportsHeadMonthWorse
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц слабее прошлого'**
+  String get reportsHeadMonthWorse;
+
+  /// reportsHeadCustomWorse
+  ///
+  /// In ru, this message translates to:
+  /// **'Период слабее прошлого'**
+  String get reportsHeadCustomWorse;
+
+  /// reportsHeadPercent
+  ///
+  /// In ru, this message translates to:
+  /// **'на {percent}%'**
+  String reportsHeadPercent(int percent);
+
+  /// reportsRecord
+  ///
+  /// In ru, this message translates to:
+  /// **'{day} — рекорд.'**
+  String reportsRecord(String day);
+
+  /// reportsBest
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучший день: {day}.'**
+  String reportsBest(String day);
+
+  /// reportsExportDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузить день'**
+  String get reportsExportDay;
+
+  /// reportsExportWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузить неделю'**
+  String get reportsExportWeek;
+
+  /// reportsExportMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгрузить месяц'**
+  String get reportsExportMonth;
+
+  /// reportsExportSheets
+  ///
+  /// In ru, this message translates to:
+  /// **'4 листа · закупки в файле нет'**
+  String get reportsExportSheets;
+
+  /// reportsPdf
+  ///
+  /// In ru, this message translates to:
+  /// **'PDF'**
+  String get reportsPdf;
+
+  /// reportsTelegram
+  ///
+  /// In ru, this message translates to:
+  /// **'Telegram'**
+  String get reportsTelegram;
+
+  /// reportsExportFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получилось собрать файл. Попробуйте ещё раз'**
+  String get reportsExportFailed;
+
+  /// reportsBase
+  ///
+  /// In ru, this message translates to:
+  /// **'База: {count} записей · на телефоне и в облаке'**
+  String reportsBase(String count);
+
+  /// reportsBaseWaiting
+  ///
+  /// In ru, this message translates to:
+  /// **'База: {count} записей · ждут отправки: {waiting}'**
+  String reportsBaseWaiting(String count, int waiting);
+
+  /// reportsColName
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get reportsColName;
+
+  /// reportsColQty
+  ///
+  /// In ru, this message translates to:
+  /// **'Штук'**
+  String get reportsColQty;
+
+  /// reportsColSum
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get reportsColSum;
+
+  /// reportsColChecks
+  ///
+  /// In ru, this message translates to:
+  /// **'Чеков'**
+  String get reportsColChecks;
+
+  /// reportsColRefunds
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмен'**
+  String get reportsColRefunds;
+
+  /// aiNext
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше'**
+  String get aiNext;
+
+  /// aiModeTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Как мне думать?'**
+  String get aiModeTitle;
+
+  /// aiModeText
+  ///
+  /// In ru, this message translates to:
+  /// **'Делаю всё в обоих режимах'**
+  String get aiModeText;
+
+  /// aiModeNormal
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычный'**
+  String get aiModeNormal;
+
+  /// aiModeNormalText
+  ///
+  /// In ru, this message translates to:
+  /// **'Отвечаю сразу. На каждый день'**
+  String get aiModeNormalText;
+
+  /// aiModeTurbo
+  ///
+  /// In ru, this message translates to:
+  /// **'Турбо'**
+  String get aiModeTurbo;
+
+  /// aiModeTurboText
+  ///
+  /// In ru, this message translates to:
+  /// **'Считаю подробнее: весь заказ и залежавшееся. Для закупки и сложных расчётов'**
+  String get aiModeTurboText;
+
+  /// aiModeChange
+  ///
+  /// In ru, this message translates to:
+  /// **'Режим: {mode}. Сменить'**
+  String aiModeChange(String mode);
+
+  /// aiCashOk
+  ///
+  /// In ru, this message translates to:
+  /// **'касса сошлась'**
+  String get aiCashOk;
+
+  /// aiCashBad
+  ///
+  /// In ru, this message translates to:
+  /// **'касса не сошлась'**
+  String get aiCashBad;
+
+  /// aiGreet
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}, {what}'**
+  String aiGreet(String name, String what);
+
+  /// aiGreetCash
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса сошлась'**
+  String get aiGreetCash;
+
+  /// aiGreetCashBad
+  ///
+  /// In ru, this message translates to:
+  /// **'Касса не сошлась'**
+  String get aiGreetCashBad;
+
+  /// aiGreetName
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}, что сделать?'**
+  String aiGreetName(String name);
+
+  /// aiBriefOrder
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: запаса на {days, plural, one{{days} день} few{{days} дня} other{{days} дней}}. Я собрал заказ на {qty} шт —'**
+  String aiBriefOrder(String name, int days, int qty);
+
+  /// aiBriefOrderToday
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: кончается сегодня. Я собрал заказ на {qty} шт —'**
+  String aiBriefOrderToday(String name, int qty);
+
+  /// aiBriefOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'посмотрите'**
+  String get aiBriefOpen;
+
+  /// aiBriefReleased
+  ///
+  /// In ru, this message translates to:
+  /// **'{name}: срок брони вышел, убрал отложенный чек «{item}»'**
+  String aiBriefReleased(String name, String item);
+
+  /// aiListening
+  ///
+  /// In ru, this message translates to:
+  /// **'Слушаю'**
+  String get aiListening;
+
+  /// aiListeningHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на микрофон, когда закончите'**
+  String get aiListeningHint;
+
+  /// aiMic
+  ///
+  /// In ru, this message translates to:
+  /// **'Сказать голосом'**
+  String get aiMic;
+
+  /// aiMicStop
+  ///
+  /// In ru, this message translates to:
+  /// **'Закончить'**
+  String get aiMicStop;
+
+  /// aiMicDenied
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к микрофону или распознаванию речи. Напишите поручение текстом'**
+  String get aiMicDenied;
+
+  /// aiMicSilent
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не расслышал. Скажите ещё раз или напишите'**
+  String get aiMicSilent;
+
+  /// aiStepHeldUntil
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложил до {time}'**
+  String aiStepHeldUntil(String time);
+
+  /// aiHoldTextUntil
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте! Отложил для вас {item}. {price}. Ждём до {time}: {place}.'**
+  String aiHoldTextUntil(String item, String price, String time, String place);
+
+  /// aiHoldTextNamedUntil
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте, {name}! Отложил для вас {item}. {price}. Ждём до {time}: {place}.'**
+  String aiHoldTextNamedUntil(
+    String name,
+    String item,
+    String price,
+    String time,
+    String place,
+  );
+
+  /// aiHoldCancel
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить бронь'**
+  String get aiHoldCancel;
+
+  /// aiHoldCancelled
+  ///
+  /// In ru, this message translates to:
+  /// **'Бронь отменена'**
+  String get aiHoldCancelled;
+
+  /// aiViaTelegram
+  ///
+  /// In ru, this message translates to:
+  /// **'В Telegram'**
+  String get aiViaTelegram;
+
+  /// aiSentWhatsApp
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение открыто в WhatsApp'**
+  String get aiSentWhatsApp;
+
+  /// aiSentTelegram
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение открыто в Telegram'**
+  String get aiSentTelegram;
+
+  /// aiSentHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Если {name} не придёт до {time}, я уберу отложенный чек и скажу вам'**
+  String aiSentHint(String name, String time);
+
+  /// aiSentHintNoName
+  ///
+  /// In ru, this message translates to:
+  /// **'Если клиент не придёт до {time}, я уберу отложенный чек и скажу вам'**
+  String aiSentHintNoName(String time);
+
+  /// aiSentOk
+  ///
+  /// In ru, this message translates to:
+  /// **'Хорошо'**
+  String get aiSentOk;
+
+  /// aiReportDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбор за день'**
+  String get aiReportDay;
+
+  /// aiReportWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбор недели'**
+  String get aiReportWeek;
+
+  /// aiReportMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбор месяца'**
+  String get aiReportMonth;
+
+  /// aiReportPlaces
+  ///
+  /// In ru, this message translates to:
+  /// **'Все точки, {days, plural, one{{days} день} few{{days} дня} other{{days} дней}}'**
+  String aiReportPlaces(int days);
+
+  /// aiReportProfit
+  ///
+  /// In ru, this message translates to:
+  /// **'Прибыль {amount}.'**
+  String aiReportProfit(String amount);
+
+  /// aiReportRevenue
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка {amount}.'**
+  String aiReportRevenue(String amount);
+
+  /// aiReportLeadHalf
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше половины выручки дал {name}.'**
+  String aiReportLeadHalf(String name);
+
+  /// aiReportLeadNearHalf
+  ///
+  /// In ru, this message translates to:
+  /// **'Почти половину выручки дал {name}.'**
+  String aiReportLeadNearHalf(String name);
+
+  /// aiReportLead
+  ///
+  /// In ru, this message translates to:
+  /// **'{percent}% выручки дал {name}.'**
+  String aiReportLead(int percent, String name);
+
+  /// aiReportOrder
+  ///
+  /// In ru, this message translates to:
+  /// **'Закажите {qty} шт {name}: остатка хватит на {days, plural, one{{days} день} few{{days} дня} other{{days} дней}}.'**
+  String aiReportOrder(int qty, String name, int days);
+
+  /// aiReportMore
+  ///
+  /// In ru, this message translates to:
+  /// **'И ещё {count} поз. заканчиваются.'**
+  String aiReportMore(int count);
+
+  /// aiReportStale
+  ///
+  /// In ru, this message translates to:
+  /// **'Залежались: {names}. Уцените или выставьте в Маркет.'**
+  String aiReportStale(String names);
+
+  /// aiReportOpenOrder
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть заказ'**
+  String get aiReportOpenOrder;
+
+  /// aiReportEdit
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get aiReportEdit;
+
+  /// aiReportEditDone
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get aiReportEditDone;
+
+  /// aiReportAsk
+  ///
+  /// In ru, this message translates to:
+  /// **'Уточнить или спросить ещё'**
+  String get aiReportAsk;
+
+  /// aiOrderTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказ поставщику'**
+  String get aiOrderTitle;
+
+  /// aiOrderEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказывать пока нечего: запасов хватает'**
+  String get aiOrderEmpty;
+
+  /// aiOrderHello
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте! Нужен товар:'**
+  String get aiOrderHello;
+
+  /// aiOrderAsk
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть в наличии и по какой цене?'**
+  String get aiOrderAsk;
+
+  /// aiOrderLeft
+  ///
+  /// In ru, this message translates to:
+  /// **'хватит на {days, plural, one{{days} день} few{{days} дня} other{{days} дней}}'**
+  String aiOrderLeft(int days);
+
+  /// aiOrderSend
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить поставщику'**
+  String get aiOrderSend;
+
+  /// aiOrderFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Что заказать'**
+  String get aiOrderFound;
+
+  /// aiOrderLess
+  ///
+  /// In ru, this message translates to:
+  /// **'Меньше'**
+  String get aiOrderLess;
+
+  /// aiOrderMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше'**
+  String get aiOrderMore;
+
+  /// cashierHeldUntil
+  ///
+  /// In ru, this message translates to:
+  /// **'ждём до {time}'**
+  String cashierHeldUntil(String time);
+
+  /// marketHint1
+  ///
+  /// In ru, this message translates to:
+  /// **'iPhone 15 Pro'**
+  String get marketHint1;
+
+  /// marketHint2
+  ///
+  /// In ru, this message translates to:
+  /// **'AirPods до 20 000'**
+  String get marketHint2;
+
+  /// marketHint3
+  ///
+  /// In ru, this message translates to:
+  /// **'Б/у Samsung с гарантией'**
+  String get marketHint3;
+
+  /// marketHint4
+  ///
+  /// In ru, this message translates to:
+  /// **'Чехол на 15 Pro'**
+  String get marketHint4;
+
+  /// mallSummary
+  ///
+  /// In ru, this message translates to:
+  /// **'{floors, plural, one{{floors} этаж} few{{floors} этажа} other{{floors} этажей}} · {shops, plural, one{{shops} магазин} few{{shops} магазина} other{{shops} магазинов}} в Ordo. Схема, не точный план'**
+  String mallSummary(int floors, int shops);
+
+  /// mallFloorShops
+  ///
+  /// In ru, this message translates to:
+  /// **'{shops, plural, one{{shops} магазин} few{{shops} магазина} other{{shops} магазинов}} · {goods}'**
+  String mallFloorShops(String goods, int shops);
+
+  /// mallOpenTill
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыто до {time}'**
+  String mallOpenTill(String time);
+
+  /// mallClosedTill
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыто до {time}'**
+  String mallClosedTill(String time);
+
+  /// shopHours
+  ///
+  /// In ru, this message translates to:
+  /// **'Часы работы'**
+  String get shopHours;
+
+  /// shopHoursHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите, чтобы покупатели видели, открыты ли вы'**
+  String get shopHoursHint;
+
+  /// shopHoursOpens
+  ///
+  /// In ru, this message translates to:
+  /// **'Открываемся'**
+  String get shopHoursOpens;
+
+  /// shopHoursCloses
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрываемся'**
+  String get shopHoursCloses;
+
+  /// shopHoursClear
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать часы'**
+  String get shopHoursClear;
+
+  /// shopHoursValue
+  ///
+  /// In ru, this message translates to:
+  /// **'{opens} – {closes}'**
+  String shopHoursValue(String opens, String closes);
+
+  /// accountShop
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазин'**
+  String get accountShop;
+
+  /// accountMarketNow
+  ///
+  /// In ru, this message translates to:
+  /// **'Маркет · сейчас'**
+  String get accountMarketNow;
+
+  /// accountShopBack
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к своим товарам'**
+  String get accountShopBack;
+
+  /// mallMap3d
+  ///
+  /// In ru, this message translates to:
+  /// **'3D-карта'**
+  String get mallMap3d;
+
+  /// mallShopsOf
+  ///
+  /// In ru, this message translates to:
+  /// **'{here} из {total}'**
+  String mallShopsOf(int here, int total);
+
+  /// productOnHand
+  ///
+  /// In ru, this message translates to:
+  /// **'На складе {count} шт'**
+  String productOnHand(int count);
+
+  /// productVariants
+  ///
+  /// In ru, this message translates to:
+  /// **'Варианты'**
+  String get productVariants;
+
+  /// productPhones
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефоны на складе · {count}'**
+  String productPhones(int count);
+
+  /// productPhoneTail
+  ///
+  /// In ru, this message translates to:
+  /// **'IMEI ···{tail}'**
+  String productPhoneTail(String tail);
+
+  /// productPhoneNoImei
+  ///
+  /// In ru, this message translates to:
+  /// **'Без IMEI'**
+  String get productPhoneNoImei;
+
+  /// productSell
+  ///
+  /// In ru, this message translates to:
+  /// **'Продать · {price}'**
+  String productSell(String price);
+
+  /// moneyToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get moneyToday;
+
+  /// moneyWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'7 дней'**
+  String get moneyWeek;
+
+  /// moneyMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней'**
+  String get moneyMonth;
+
+  /// moneyNet
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось после расходов'**
+  String get moneyNet;
+
+  /// moneyIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришло'**
+  String get moneyIn;
+
+  /// moneyOut
+  ///
+  /// In ru, this message translates to:
+  /// **'Ушло'**
+  String get moneyOut;
+
+  /// moneyAccounts
+  ///
+  /// In ru, this message translates to:
+  /// **'Счета'**
+  String get moneyAccounts;
+
+  /// moneyNoMoves
+  ///
+  /// In ru, this message translates to:
+  /// **'Движений нет'**
+  String get moneyNoMoves;
+
+  /// moneyMovesCount
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} операция} few{{count} операции} many{{count} операций} other{{count} операции}}'**
+  String moneyMovesCount(int count);
+
+  /// moneyUpcoming
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие платежи'**
+  String get moneyUpcoming;
+
+  /// moneyCalendar
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get moneyCalendar;
+
+  /// moneyDebtors
+  ///
+  /// In ru, this message translates to:
+  /// **'Должники'**
+  String get moneyDebtors;
+
+  /// moneyAllDebtors
+  ///
+  /// In ru, this message translates to:
+  /// **'Все должники'**
+  String get moneyAllDebtors;
+
+  /// moneyOverdueShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get moneyOverdueShort;
+
+  /// moneyWeekDue
+  ///
+  /// In ru, this message translates to:
+  /// **'На этой неделе'**
+  String get moneyWeekDue;
+
+  /// moneyNoDebts
+  ///
+  /// In ru, this message translates to:
+  /// **'Вам никто не должен'**
+  String get moneyNoDebts;
+
+  /// moneyNoDebtsHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа «в долг» или в рассрочку появится здесь сама.'**
+  String get moneyNoDebtsHint;
+
+  /// moneyExpensesPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get moneyExpensesPeriod;
+
+  /// moneyExpensesNone
+  ///
+  /// In ru, this message translates to:
+  /// **'За период расходов нет'**
+  String get moneyExpensesNone;
+
+  /// moneyReportsHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка, прибыль, выгрузка в Excel'**
+  String get moneyReportsHint;
+
+  /// moneyAccountNote
+  ///
+  /// In ru, this message translates to:
+  /// **'Это движение денег по кассе Ordo. Остаток на счёте в банке знает только банк.'**
+  String get moneyAccountNote;
+
+  /// moneyFlowSale
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа'**
+  String get moneyFlowSale;
+
+  /// moneyFlowDebt
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж по долгу'**
+  String get moneyFlowDebt;
+
+  /// moneyFlowRefund
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат'**
+  String get moneyFlowRefund;
+
+  /// moneyFlowExpense
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get moneyFlowExpense;
+
+  /// moneyFlowAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get moneyFlowAll;
+
+  /// moneyFlowIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Приход'**
+  String get moneyFlowIn;
+
+  /// moneyFlowOut
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get moneyFlowOut;
+
+  /// debtLate
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Опоздание {days} день} few{Опоздание {days} дня} many{Опоздание {days} дней} other{Опоздание {days} дня}}'**
+  String debtLate(int days);
+
+  /// debtDueToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж сегодня'**
+  String get debtDueToday;
+
+  /// debtDueTomorrow
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж завтра'**
+  String get debtDueTomorrow;
+
+  /// debtDueOn
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж {date}'**
+  String debtDueOn(String date);
+
+  /// debtNoDue
+  ///
+  /// In ru, this message translates to:
+  /// **'Без срока'**
+  String get debtNoDue;
+
+  /// debtSearch
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя, телефон или товар'**
+  String get debtSearch;
+
+  /// debtTabWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get debtTabWeek;
+
+  /// debtFilterInstallment
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассрочка'**
+  String get debtFilterInstallment;
+
+  /// debtInstallment
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассрочка'**
+  String get debtInstallment;
+
+  /// debtSimple
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг'**
+  String get debtSimple;
+
+  /// debtLeft
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось'**
+  String get debtLeft;
+
+  /// debtPaidOf
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачено {paid} из {total}'**
+  String debtPaidOf(String paid, String total);
+
+  /// debtWrite
+  ///
+  /// In ru, this message translates to:
+  /// **'WhatsApp'**
+  String get debtWrite;
+
+  /// debtCall
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить'**
+  String get debtCall;
+
+  /// debtSchedule
+  ///
+  /// In ru, this message translates to:
+  /// **'График платежей'**
+  String get debtSchedule;
+
+  /// debtStepPaid
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачен'**
+  String get debtStepPaid;
+
+  /// debtStepPart
+  ///
+  /// In ru, this message translates to:
+  /// **'Внесено {amount}'**
+  String debtStepPart(String amount);
+
+  /// debtStepLate
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочен'**
+  String get debtStepLate;
+
+  /// debtStepNext
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий'**
+  String get debtStepNext;
+
+  /// debtHistory
+  ///
+  /// In ru, this message translates to:
+  /// **'История платежей'**
+  String get debtHistory;
+
+  /// debtHistoryEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Платежей ещё не было'**
+  String get debtHistoryEmpty;
+
+  /// debtSince
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажа {date}'**
+  String debtSince(String date);
+
+  /// debtClosed
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг закрыт'**
+  String get debtClosed;
+
+  /// debtClosedHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё оплачено. Платежи остались в истории денег.'**
+  String get debtClosedHint;
+
+  /// debtSearchEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Никого не нашли'**
+  String get debtSearchEmpty;
+
+  /// debtPayStep
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж по графику'**
+  String get debtPayStep;
+
+  /// debtPayAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Весь остаток'**
+  String get debtPayAll;
+
+  /// debtPayMethod
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда поступили деньги'**
+  String get debtPayMethod;
+
+  /// calendarTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь платежей'**
+  String get calendarTitle;
+
+  /// calendarMonthDue
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём за месяц'**
+  String get calendarMonthDue;
+
+  /// calendarDayEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'В этот день платежей нет'**
+  String get calendarDayEmpty;
+
+  /// calendarOverdue
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено раньше'**
+  String get calendarOverdue;
+
+  /// calendarPrev
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий месяц'**
+  String get calendarPrev;
+
+  /// calendarNext
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get calendarNext;
+
+  /// expensesEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходов пока нет'**
+  String get expensesEmpty;
+
+  /// expensesEmptyHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Аренда, такси, зарплата: запишите — и «Деньги» покажут чистый остаток.'**
+  String get expensesEmptyHint;
+
+  /// expensesByKind
+  ///
+  /// In ru, this message translates to:
+  /// **'По видам'**
+  String get expensesByKind;
+
+  /// stockMenuTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Что сделать'**
+  String get stockMenuTitle;
+
+  /// stockMenuOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия на складе'**
+  String get stockMenuOpen;
+
+  /// stockReceiveHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканером или вручную'**
+  String get stockReceiveHint;
+
+  /// stockPhotoHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Снимите коробки, модель и IMEI впишутся сами'**
+  String get stockPhotoHint;
+
+  /// stockProductHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка с ценой и фото'**
+  String get stockProductHint;
+
+  /// stockExcel
+  ///
+  /// In ru, this message translates to:
+  /// **'Накладная Excel'**
+  String get stockExcel;
+
+  /// stockExcelHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить файл или выгрузить остатки'**
+  String get stockExcelHint;
+
+  /// stockIncomingHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте, чтобы принять на точку'**
+  String get stockIncomingHint;
+
+  /// opsIncomingTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Приёмка'**
+  String get opsIncomingTitle;
+
+  /// opsIncomingEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё принято'**
+  String get opsIncomingEmpty;
+
+  /// opsIncomingEmptyHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда другая точка отправит товар, он появится здесь.'**
+  String get opsIncomingEmptyHint;
+
+  /// pickPeopleTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Кого добавить'**
+  String get pickPeopleTitle;
+
+  /// pickPeopleOne
+  ///
+  /// In ru, this message translates to:
+  /// **'С кем чат'**
+  String get pickPeopleOne;
+
+  /// pickPeopleCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрано: {count}'**
+  String pickPeopleCount(int count);
+
+  /// pickPeopleNext
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get pickPeopleNext;
+
+  /// pickPeopleAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить в группу'**
+  String get pickPeopleAdd;
+
+  /// pickPeopleAllIn
+  ///
+  /// In ru, this message translates to:
+  /// **'Все коллеги уже в группе'**
+  String get pickPeopleAllIn;
+
+  /// pickPeopleNotFound
+  ///
+  /// In ru, this message translates to:
+  /// **'Никого не нашли'**
+  String get pickPeopleNotFound;
+
+  /// pickPeopleRemove
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из выбранных: {name}'**
+  String pickPeopleRemove(String name);
+
+  /// incognitoPickHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщения исчезнут сами. Срок меняется прямо в чате.'**
+  String get incognitoPickHint;
+
+  /// groupNewTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая группа'**
+  String get groupNewTitle;
+
+  /// groupEditTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Название и фото'**
+  String get groupEditTitle;
+
+  /// groupPhotoAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставить фото'**
+  String get groupPhotoAdd;
+
+  /// groupPhotoChange
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить фото'**
+  String get groupPhotoChange;
+
+  /// groupCreate
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать группу'**
+  String get groupCreate;
+
+  /// groupPeople
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} участник} few{{count} участника} many{{count} участников} other{{count} участника}}'**
+  String groupPeople(int count);
+
+  /// infoGroup
+  ///
+  /// In ru, this message translates to:
+  /// **'О группе'**
+  String get infoGroup;
+
+  /// infoChat
+  ///
+  /// In ru, this message translates to:
+  /// **'О чате'**
+  String get infoChat;
+
+  /// infoEdit
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get infoEdit;
+
+  /// infoAddPerson
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить участника'**
+  String get infoAddPerson;
+
+  /// infoYou
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы'**
+  String get infoYou;
+
+  /// infoCreator
+  ///
+  /// In ru, this message translates to:
+  /// **'автор группы'**
+  String get infoCreator;
+
+  /// infoRemove
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из группы'**
+  String get infoRemove;
+
+  /// infoRemoveAsk
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать {name} из группы?'**
+  String infoRemoveAsk(String name);
+
+  /// infoRemoveText
+  ///
+  /// In ru, this message translates to:
+  /// **'Новых сообщений этот человек больше не увидит.'**
+  String get infoRemoveText;
+
+  /// infoLeave
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из группы'**
+  String get infoLeave;
+
+  /// infoLeaveAsk
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из группы?'**
+  String get infoLeaveAsk;
+
+  /// infoLeaveText
+  ///
+  /// In ru, this message translates to:
+  /// **'Переписка пропадёт с вашего телефона. Вернуть вас сможет любой участник.'**
+  String get infoLeaveText;
+
+  /// infoWrite
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать'**
+  String get infoWrite;
+
+  /// infoHide
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из списка'**
+  String get infoHide;
+
+  /// infoCode
+  ///
+  /// In ru, this message translates to:
+  /// **'Код для соседей'**
+  String get infoCode;
+
+  /// infoCodeHint
+  ///
+  /// In ru, this message translates to:
+  /// **'{code} · нажмите, чтобы скопировать'**
+  String infoCodeHint(String code);
+
+  /// infoMembers
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники'**
+  String get infoMembers;
+
+  /// floorCreateTab
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get floorCreateTab;
+
+  /// floorJoinTab
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по коду'**
+  String get floorJoinTab;
+
+  /// chatToBottom
+  ///
+  /// In ru, this message translates to:
+  /// **'К последним сообщениям'**
+  String get chatToBottom;
+
+  /// chatCirclePause
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановить кружок'**
+  String get chatCirclePause;
+
+  /// chatSwipeRead
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитано'**
+  String get chatSwipeRead;
+
+  /// chatSwipeHide
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать'**
+  String get chatSwipeHide;
+
+  /// profileTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой профиль'**
+  String get profileTitle;
+
+  /// profileName
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя и фамилия'**
+  String get profileName;
+
+  /// profileNameHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Как вас видят коллеги и клиенты'**
+  String get profileNameHint;
+
+  /// profilePhone
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер для входа'**
+  String get profilePhone;
+
+  /// profilePhotoAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставить фото'**
+  String get profilePhotoAdd;
+
+  /// profilePhotoChange
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить фото'**
+  String get profilePhotoChange;
+
+  /// profilePhotoNew
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять или выбрать'**
+  String get profilePhotoNew;
+
+  /// profilePhotoOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Посмотреть'**
+  String get profilePhotoOpen;
+
+  /// profilePhotoDelete
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать фото'**
+  String get profilePhotoDelete;
+
+  /// profileAsBuyer
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда я покупатель'**
+  String get profileAsBuyer;
+
+  /// profileShow
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать магазинам имя и фото'**
+  String get profileShow;
+
+  /// profileShowOn
+  ///
+  /// In ru, this message translates to:
+  /// **'Продавцы видят, кто им пишет'**
+  String get profileShowOn;
+
+  /// profileShowOff
+  ///
+  /// In ru, this message translates to:
+  /// **'Для продавцов вы «Покупатель»'**
+  String get profileShowOff;
+
+  /// profileSaved
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено'**
+  String get profileSaved;
+
+  /// profileOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя, фото и видимость'**
+  String get profileOpen;
+
+  /// chatAttachCancel
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get chatAttachCancel;
+
+  /// chatAttachAlbum
+  ///
+  /// In ru, this message translates to:
+  /// **'Альбом'**
+  String get chatAttachAlbum;
+
+  /// chatAttachSelected
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, other{Выбрано {count}}}'**
+  String chatAttachSelected(int count);
+
+  /// chatAttachPhoto
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото {number}'**
+  String chatAttachPhoto(int number);
+
+  /// chatAttachAccess
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть доступ'**
+  String get chatAttachAccess;
+
+  /// chatAttachAccessHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние фото появятся здесь'**
+  String get chatAttachAccessHint;
+
+  /// chatAttachSendPhotos
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Отправить {count} фото} other{Отправить {count} фото}}'**
+  String chatAttachSendPhotos(int count);
+
+  /// chatAttachMax
+  ///
+  /// In ru, this message translates to:
+  /// **'За раз можно отправить {count} фото'**
+  String chatAttachMax(int count);
+
+  /// chatAttachFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получилось прочитать фото. Выберите другое.'**
+  String get chatAttachFailed;
+
+  /// marketOnline
+  ///
+  /// In ru, this message translates to:
+  /// **'На связи'**
+  String get marketOnline;
+
+  /// marketOnlineReplies
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes, plural, one{На связи, отвечает за {minutes} минуту} few{На связи, отвечает за {minutes} минуты} other{На связи, отвечает за {minutes} минут}}'**
+  String marketOnlineReplies(int minutes);
+
+  /// shopMarketPhoneName
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто отвечает, например Нурлан'**
+  String get shopMarketPhoneName;
+
+  /// analyticsOut
+  ///
+  /// In ru, this message translates to:
+  /// **'Закончился. Закажите {order} шт: хватит на две недели.'**
+  String analyticsOut(int order);
+
+  /// analyticsEnough
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {left} шт, хватит на {days, plural, one{{days} день} few{{days} дня} other{{days} дней}}.'**
+  String analyticsEnough(int left, int days);
+
+  /// analyticsOrder
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {left} шт, хватит на {days, plural, =0{несколько часов} one{{days} день} few{{days} дня} other{{days} дней}}. Закажите {order} шт.'**
+  String analyticsOrder(int left, int order, int days);
+
+  /// photoReceiptMemory
+  ///
+  /// In ru, this message translates to:
+  /// **'Память'**
+  String get photoReceiptMemory;
+
+  /// photoReceiptColor
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get photoReceiptColor;
+
+  /// photoReceiptCostShort
+  ///
+  /// In ru, this message translates to:
+  /// **'Закупка'**
+  String get photoReceiptCostShort;
+
+  /// photoReceiptCostHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Впишите сумму'**
+  String get photoReceiptCostHint;
+
+  /// photoReceiptSom
+  ///
+  /// In ru, this message translates to:
+  /// **'сом'**
+  String get photoReceiptSom;
+
+  /// chatAttachAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все фото'**
+  String get chatAttachAll;
+
+  /// homeMarketHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Цены всех магазинов'**
+  String get homeMarketHint;
+
+  /// homeTorgHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Магазины предлагают цену'**
+  String get homeTorgHint;
+
+  /// homePhotoShort
+  ///
+  /// In ru, this message translates to:
+  /// **'По фото'**
+  String get homePhotoShort;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:isolate';
 
 import 'package:file_picker/file_picker.dart';
@@ -10,10 +9,9 @@ import 'package:ordo/features/catalog/catalog.dart';
 import 'package:ordo/features/spreadsheet/data/spreadsheet_providers.dart';
 import 'package:ordo/features/spreadsheet/data/spreadsheet_service.dart';
 import 'package:ordo/features/spreadsheet/domain/workbook.dart';
+import 'package:ordo/features/spreadsheet/presentation/share_workbook.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 void _toast(BuildContext context, String text) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
@@ -27,29 +25,6 @@ String _issue(AppLocalizations l10n, ImportIssue issue) => switch (issue) {
   ImportIssue.duplicateImei => l10n.excelIssueDuplicateImei,
   ImportIssue.newVariantOfExisting => l10n.excelIssueNewVariant,
 };
-
-String _stamp() {
-  final n = DateTime.now();
-  String two(int v) => v.toString().padLeft(2, '0');
-  return '${n.year}-${two(n.month)}-${two(n.day)}';
-}
-
-/// Отдаёт файл в WhatsApp, Telegram, почту или «Файлы».
-Future<void> _share(List<int> bytes, String name) async {
-  final dir = await getTemporaryDirectory();
-  final file = File('${dir.path}/$name');
-  await file.writeAsBytes(bytes, flush: true);
-  await SharePlus.instance.share(
-    ShareParams(
-      files: [
-        XFile(
-          file.path,
-          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ),
-      ],
-    ),
-  );
-}
 
 /// «Excel»: выгрузка остатков и продаж, загрузка товаров и прихода.
 class SpreadsheetScreen extends ConsumerStatefulWidget {
@@ -86,7 +61,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
     final bytes = await Isolate.run(
       () => encodeStock(rows, withCost: withCost),
     );
-    await _share(bytes, 'ordo-ostatki-${_stamp()}.xlsx');
+    await shareWorkbook(bytes, 'ordo-ostatki-${fileStamp()}.xlsx');
   });
 
   Future<void> _exportSales() => _run(() async {
@@ -98,7 +73,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
           locationId: _locationId,
         );
     final bytes = await Isolate.run(() => encodeSales(rows));
-    await _share(bytes, 'ordo-prodazhi-${_stamp()}.xlsx');
+    await shareWorkbook(bytes, 'ordo-prodazhi-${fileStamp()}.xlsx');
   });
 
   Future<void> _template() => _run(() async {
@@ -106,7 +81,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
     final bytes = await Isolate.run(
       () => encodeStock(const [], withCost: withCost),
     );
-    await _share(bytes, 'ordo-shablon.xlsx');
+    await shareWorkbook(bytes, 'ordo-shablon.xlsx');
   });
 
   Future<void> _import() async {
@@ -132,7 +107,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
     });
     final ready = plan;
     if (ready == null || !mounted) return;
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showOrdoSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -169,7 +144,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
           leading: Icon(icon),
           title: Text(title, style: OrdoTypography.label),
           subtitle: Text(hint),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(OrdoIcons.chevronRight),
           enabled: !_busy,
           onTap: onTap,
         );
@@ -215,13 +190,13 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
             child: Column(
               children: [
                 tile(
-                  Icons.inventory_2_outlined,
+                  OrdoIcons.inventory2Outlined,
                   l10n.excelStock,
                   l10n.excelStockHint,
                   _exportStock,
                 ),
                 tile(
-                  Icons.receipt_long_outlined,
+                  OrdoIcons.receiptLongOutlined,
                   l10n.excelSales,
                   l10n.excelSalesHint,
                   _exportSales,
@@ -237,13 +212,13 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
             child: Column(
               children: [
                 tile(
-                  Icons.upload_file_outlined,
+                  OrdoIcons.uploadFileOutlined,
                   l10n.excelPick,
                   l10n.excelPickHint,
                   _import,
                 ),
                 tile(
-                  Icons.table_chart_outlined,
+                  OrdoIcons.tableChartOutlined,
                   l10n.excelTemplate,
                   l10n.excelTemplateHint,
                   _template,

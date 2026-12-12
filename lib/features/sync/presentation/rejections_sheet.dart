@@ -41,7 +41,7 @@ Future<void> showRejections(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
   final local = MaterialLocalizations.of(context);
-  final clear = await showModalBottomSheet<bool>(
+  final clear = await showOrdoSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

@@ -1,28 +1,36 @@
-import 'dart:ui';
-
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
+import 'package:ordo/design_system/tokens/gradients.dart';
 import 'package:ordo/design_system/tokens/motion.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
 import 'package:ordo/design_system/tokens/shadows.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
+import 'package:ordo/design_system/widgets/ordo_badge.dart';
 import 'package:ordo/design_system/widgets/pressable.dart';
 
 /// Одна вкладка плавающей панели.
 class OrdoTab {
-  const new({required this.icon, required this.label, this.selectedIcon});
+  const new({
+    required this.icon,
+    required this.label,
+    this.selectedIcon,
+    this.badge = 0,
+  });
 
   final IconData icon;
   final IconData? selectedIcon;
   final String label;
+
+  /// Непрочитанное: красный счётчик у значка. 0 — не показывать.
+  final int badge;
 }
 
-/// Плавающая панель вкладок и главная кнопка рядом с ней.
+/// Плавающая панель вкладок, главная кнопка приподнята в центре — под
+/// большим пальцем любой руки.
 ///
-/// Панель-капсула висит над контентом с отступом 16 по бокам и 28 снизу,
-/// главная кнопка — шафрановая, с «рогом». Контенту нужен нижний отступ
-/// [OrdoSpacing.tabBarClearance].
+/// Панель висит над контентом с отступом 16 по бокам. Контенту нужен
+/// нижний отступ [OrdoSpacing.tabBarClearance].
 class OrdoTabBar extends StatelessWidget {
   const new({
     required this.tabs,
@@ -40,59 +48,56 @@ class OrdoTabBar extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelected;
 
-  /// Главная кнопка справа: новая продажа.
+  /// Главная кнопка в центре: скан и новая продажа.
   final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final middle = tabs.length ~/ 2;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         OrdoSpacing.lg,
-        0,
+        // Место под приподнятую кнопку: иначе её верх не нажимается.
+        action == null ? 0 : _lift,
         OrdoSpacing.lg,
         bottom > 0 ? bottom + OrdoSpacing.xs : OrdoSpacing.xlg,
       ),
-      child: Row(
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
         children: [
-          Expanded(
-            child: Container(
-              height: OrdoSizes.tabBar,
-              decoration: const BoxDecoration(
-                borderRadius: OrdoRadii.pillAll,
-                boxShadow: OrdoShadows.raised,
-              ),
-              child: ClipRRect(
-                borderRadius: OrdoRadii.pillAll,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                  child: Container(
-                    color: (dark ? OrdoColors.torgSurface : OrdoColors.surface)
-                        .withValues(alpha: 0.94),
-                    padding: const EdgeInsets.all(OrdoSpacing.xs),
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < tabs.length; i++)
-                          Expanded(
-                            child: _TabButton(
-                              tab: tabs[i],
-                              selected: i == selected,
-                              dark: dark,
-                              onTap: () => onSelected(i),
-                            ),
-                          ),
-                      ],
+          Container(
+            height: OrdoSizes.tabBar,
+            decoration: BoxDecoration(
+              color: dark ? OrdoColors.torgSurface : OrdoColors.surface,
+              borderRadius: OrdoRadii.pillAll,
+              boxShadow: OrdoShadows.raised,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.sm),
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++) ...[
+                  if (action != null && i == middle) const SizedBox(width: 68),
+                  Expanded(
+                    child: _TabButton(
+                      tab: tabs[i],
+                      selected: i == selected,
+                      dark: dark,
+                      onTap: () => onSelected(i),
                     ),
                   ),
-                ),
-              ),
+                ],
+              ],
             ),
           ),
-          if (action != null) ...[const SizedBox(width: 10), action!],
+          if (action != null) Positioned(top: -_lift, child: action!),
         ],
       ),
     );
   }
+
+  static const double _lift = 10;
 }
 
 class _TabButton extends StatelessWidget {
@@ -114,69 +119,74 @@ class _TabButton extends StatelessWidget {
       (true, true) => OrdoColors.torgSignal,
       (true, false) => OrdoColors.torgDim,
       (false, true) => OrdoColors.primary,
-      (false, false) => OrdoColors.graphite,
+      (false, false) => OrdoColors.muted,
     };
     return Semantics(
       selected: selected,
       button: true,
-      label: tab.label,
+      label: tab.badge > 0 ? '${tab.label}, ${tab.badge}' : tab.label,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: OrdoMotion.of(context, OrdoMotion.fast),
-          curve: OrdoMotion.curve,
-          decoration: BoxDecoration(
-            color: !selected
-                ? OrdoColors.transparent
-                : dark
-                ? OrdoColors.torgSurfaceRaised
-                : OrdoColors.primaryContainer,
-            borderRadius: OrdoRadii.xlAll,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                selected ? (tab.selectedIcon ?? tab.icon) : tab.icon,
-                size: OrdoSizes.icon,
-                color: color,
-              ),
-              const SizedBox(height: OrdoSpacing.xxs),
-              Text(
-                tab.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: OrdoTypography.caption.copyWith(
-                  fontSize: 11,
-                  height: 1.2,
-                  color: color,
-                  fontWeight: selected
-                      ? OrdoTypography.bold
-                      : OrdoTypography.medium,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Выбранная вкладка чуть «подпрыгивает».
+                AnimatedScale(
+                  scale: selected ? 1.12 : 1,
+                  duration: OrdoMotion.of(context, OrdoMotion.base),
+                  curve: OrdoMotion.curve,
+                  child: Icon(
+                    selected ? (tab.selectedIcon ?? tab.icon) : tab.icon,
+                    size: OrdoSizes.icon,
+                    color: color,
+                  ),
                 ),
+                if (tab.badge > 0)
+                  Positioned(top: -6, left: 13, child: OrdoCounter(tab.badge)),
+              ],
+            ),
+            const SizedBox(height: OrdoSpacing.xxs),
+            Text(
+              tab.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: OrdoTypography.caption.copyWith(
+                fontSize: 11,
+                height: 1.2,
+                color: color,
+                fontWeight: selected
+                    ? OrdoTypography.semibold
+                    : OrdoTypography.medium,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Главная круглая кнопка рядом с панелью: шафран с «рогом», 64 × 64.
+/// Главная круглая кнопка в центре панели: шафран со свечением, 64 × 64.
 class OrdoFab extends StatelessWidget {
   const new({
     required this.icon,
     required this.onPressed,
     required this.semanticLabel,
+    this.torg = false,
     super.key,
   });
 
   final IconData icon;
   final VoidCallback? onPressed;
   final String semanticLabel;
+
+  /// Чёрная с янтарём: вход в Торг из Маркета.
+  final bool torg;
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -186,11 +196,19 @@ class OrdoFab extends StatelessWidget {
       width: OrdoSizes.tabBar,
       height: OrdoSizes.tabBar,
       decoration: BoxDecoration(
-        color: OrdoColors.accent,
-        borderRadius: OrdoRadii.horn(OrdoSizes.tabBar / 2),
-        boxShadow: OrdoShadows.raised,
+        color: torg ? OrdoColors.torgBackground : null,
+        gradient: torg ? null : OrdoGradients.accent,
+        border: torg
+            ? Border.all(color: OrdoColors.torgSignal, width: 1.5)
+            : null,
+        shape: BoxShape.circle,
+        boxShadow: torg ? OrdoShadows.raised : OrdoShadows.accent,
       ),
-      child: Icon(icon, size: 26, color: OrdoColors.graphite),
+      child: Icon(
+        icon,
+        size: 26,
+        color: torg ? OrdoColors.torgSignal : OrdoColors.graphite,
+      ),
     ),
   );
 }

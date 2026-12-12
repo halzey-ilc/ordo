@@ -19,6 +19,10 @@ Stream<ChatSummary?> chat(Ref ref, String chatId) =>
     ref.watch(chatRepositoryProvider).watchChat(chatId);
 
 @riverpod
+Stream<List<ChatPerson>> chatPeople(Ref ref, String chatId) =>
+    ref.watch(chatRepositoryProvider).watchPeople(chatId);
+
+@riverpod
 Stream<List<ChatMessage>> chatMessages(Ref ref, String chatId) =>
     ref.watch(chatRepositoryProvider).watchMessages(chatId);
 
@@ -42,3 +46,10 @@ Stream<Map<String, InterstoreDeal>> chatDeals(Ref ref, String chatId) =>
 @riverpod
 Stream<List<InterstoreDeal>> floorPayables(Ref ref) =>
     ref.watch(floorRepositoryProvider).watchPayables();
+
+@riverpod
+Future<int> broadcastCount(Ref ref, String orgId) async =>
+    switch (await ref.watch(chatRepositoryProvider).broadcastCount(orgId)) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw failure,
+    };

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/team/domain/invitation.dart';
-import 'package:ordo/features/team/presentation/qr_code_view.dart';
 import 'package:ordo/features/team/presentation/team_screen.dart';
 import 'package:ordo/features/team/presentation/team_view_model.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -12,7 +11,7 @@ Future<void> showInviteSheet(
   BuildContext context, {
   required String orgId,
   required MemberRole myRole,
-}) => showModalBottomSheet<void>(
+}) => showOrdoSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

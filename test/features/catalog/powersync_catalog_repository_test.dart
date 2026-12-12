@@ -183,11 +183,10 @@ void main() {
 
       Future<List<String>> names({String query = '', String? category}) async =>
           [
-            for (final p
-                in await repository
-                    .watchProducts(query: query, categoryId: category)
-                    .first)
-              p.name,
+            for (final p in await repository.watchProducts().first)
+              if (p.matches(CatalogProduct.searchWords(query)) &&
+                  (category == null || p.categoryId == category))
+                p.name,
           ];
 
       expect(await names(query: 'ЧЕХОЛ'), ['Чехол силиконовый']);
@@ -278,5 +277,11 @@ void main() {
     expect(product.oldestReceivedAt, DateTime.utc(2026, 10, 1, 10));
     expect(product.isLow, isTrue);
     expect(product.isStale(DateTime.utc(2026, 12, 5)), isTrue);
+
+    final stock = await repository.watchProductStock('p').first;
+    expect(stock.total, 3);
+    expect(stock.qtyOf('v2'), 1);
+    expect([for (final u in stock.units) u.id], ['u1', 'u2']);
+    expect(stock.units.last.isUsed, isTrue);
   });
 }

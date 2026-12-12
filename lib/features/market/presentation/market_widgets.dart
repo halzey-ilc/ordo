@@ -36,7 +36,7 @@ class MarketErrorView extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         child: OrdoEmptyState(
-          icon: offline ? Icons.cloud_off : Icons.error_outline,
+          icon: offline ? OrdoIcons.cloudOff : OrdoIcons.errorOutline,
           tone: offline ? OrdoStateTone.offline : OrdoStateTone.error,
           title: marketFailureText(l10n, error),
           actions: [
@@ -68,7 +68,7 @@ class ItemIcon extends StatelessWidget {
       borderRadius: OrdoRadii.mdAll,
     ),
     child: Icon(
-      serial ? Icons.smartphone : Icons.headphones_outlined,
+      serial ? OrdoIcons.smartphone : OrdoIcons.headphonesOutlined,
       size: size / 2,
       color: OrdoColors.graphite,
     ),
@@ -77,31 +77,41 @@ class ItemIcon extends StatelessWidget {
 
 /// Аватар магазина: две буквы названия.
 class ShopAvatar extends StatelessWidget {
-  const new({required this.name, this.highlight = false, super.key});
+  const new({
+    required this.name,
+    this.highlight = false,
+    this.dark = false,
+    super.key,
+  });
 
   final String name;
+
+  /// На тёмном табло Торга графитовая плашка не видна.
+  final bool dark;
   final bool highlight;
 
   @override
   Widget build(BuildContext context) {
-    final letters = name
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .take(2)
-        .map((w) => w[0])
-        .join();
     return Container(
       width: 40,
       height: 40,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: highlight ? OrdoColors.accent : OrdoColors.graphite,
-        borderRadius: OrdoRadii.mdAll,
+        color: highlight
+            ? OrdoColors.accent
+            : dark
+            ? OrdoColors.primaryLight
+            : OrdoColors.torgBackground,
+        shape: BoxShape.circle,
       ),
       child: Text(
-        letters.toUpperCase(),
+        OrdoAvatar.initials(name),
         style: OrdoTypography.label.copyWith(
-          color: highlight ? OrdoColors.graphite : OrdoColors.onGraphite,
+          color: highlight
+              ? OrdoColors.graphite
+              : dark
+              ? OrdoColors.onGraphite
+              : OrdoColors.torgSignal,
         ),
       ),
     );

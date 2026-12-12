@@ -35,7 +35,24 @@ final class CatalogProduct {
     this.onHand = 0,
     this.oldestReceivedAt,
     this.tradeInCount = 0,
+    this.categoryId,
+    this.searchText = '',
   });
+
+  /// Слова запроса строчными. Считаются один раз на весь список.
+  static List<String> searchWords(String query) => [
+    for (final word in query.toLowerCase().split(RegExp(r'\s+')))
+      if (word.isNotEmpty) word,
+  ];
+
+  /// Есть ли в товаре все слова. Пустой запрос подходит всем.
+  bool matches(List<String> words) => words.every(searchText.contains);
+
+  final String? categoryId;
+
+  /// Название, бренд, варианты, артикулы и штрихкоды строчными: готовится
+  /// один раз, чтобы поиск на каждую букву не читал базу заново.
+  final String searchText;
 
   /// Сколько штук на всех точках.
   final int onHand;
@@ -85,6 +102,8 @@ final class CatalogProduct {
       other.variantCount == variantCount &&
       other.minPrice == minPrice &&
       other.photoPath == photoPath &&
+      other.categoryId == categoryId &&
+      other.searchText == searchText &&
       other.onHand == onHand &&
       other.oldestReceivedAt == oldestReceivedAt &&
       other.tradeInCount == tradeInCount;

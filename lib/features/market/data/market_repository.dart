@@ -200,6 +200,71 @@ final class MarketRepository {
     },
   }, (_) {});
 
+  Future<Result<ShopContact, MarketFailure>> shopContact(String orgId) =>
+      _call('market_shop_contact', {'p_org': orgId}, (data) {
+        final row = _rows(data).firstOrNull ?? const {};
+        return ShopContact(
+          phone: row['phone'] as String?,
+          replyMinutes: (row['reply_minutes'] as num?)?.toInt(),
+          name: row['name'] as String?,
+          online: row['online'] == true,
+        );
+      });
+
+  /// Номер и имя для покупателей; пустое — убрать.
+  Future<Result<void, MarketFailure>> setContact(
+    String orgId, {
+    required String phone,
+    required String name,
+  }) => _call('market_set_contact', {
+    'p': {'org_id': orgId, 'phone': phone, 'name': name},
+  }, (_) {});
+
+  /// Часы работы витрин по магазинам.
+  Future<Result<Map<String, ShopHours>, MarketFailure>> shopHours() =>
+      _call('market_hours', const {}, (data) {
+        return {
+          for (final row in _rows(data))
+            row['org_id']! as String: ShopHours(
+              opens: row['opens_at']! as String,
+              closes: row['closes_at']! as String,
+            ),
+        };
+      });
+
+  /// `null` — убрать часы.
+  Future<Result<void, MarketFailure>> setHours(
+    String orgId,
+    ShopHours? hours,
+  ) => _call('market_set_hours', {
+    'p': {
+      'org_id': orgId,
+      'opens_at': hours?.opens,
+      'closes_at': hours?.closes,
+    },
+  }, (_) {});
+
+  Future<Result<List<PricePoint>, MarketFailure>> priceHistory(
+    List<String> variantIds,
+  ) => _call(
+    'market_price_history',
+    {'p_variants': variantIds},
+    (data) => [
+      for (final row in _rows(data))
+        PricePoint(
+          variantId: row['variant_id']! as String,
+          price: moneyFrom(row['price_minor'], row['currency']),
+          at: dateFrom(row['created_at']) ?? DateTime.now(),
+        ),
+    ],
+  );
+
+  Future<Result<List<MarketEvent>, MarketFailure>> feed() => _call(
+    'market_feed',
+    {},
+    (data) => _rows(data).map(MarketEvent.fromRow).toList(),
+  );
+
   /// «Отдать за …»: цена агента выше порога уходит покупателю.
   Future<Result<void, MarketFailure>> approveOffer({
     required String requestId,

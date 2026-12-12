@@ -1,34 +1,66 @@
+import 'dart:async';
+
+import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/stock/data/stock_providers.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
+import 'package:ordo/features/stock/domain/unit_story.dart';
+import 'package:ordo/features/stock/presentation/photo_codes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'stock_view_model.g.dart';
+
+final _log = Logger('stock');
 
 @Riverpod(keepAlive: true)
 Stream<List<WorkLocation>> workLocations(Ref ref) =>
     ref.watch(stockRepositoryProvider).watchWorkLocations();
 
-/// Точка, в которой сейчас работает пользователь. По умолчанию — первая.
+/// Последняя точка с прошлого запуска. Не прочиталась — касса всё равно
+/// откроется, просто в первой точке.
+@Riverpod(keepAlive: true)
+Future<String?> lastLocationId(Ref ref) async {
+  try {
+    return await ref.watch(stockRepositoryProvider).lastLocationId();
+  } on Object catch (error, stack) {
+    _log.warning('Последняя точка не прочитана', error, stack);
+    return null;
+  }
+}
+
+/// Точка, в которой сейчас работает пользователь: выбранная, иначе
+/// последняя с прошлого запуска, иначе первая.
 @Riverpod(keepAlive: true)
 class CurrentLocation extends _$CurrentLocation {
   @override
   WorkLocation? build() {
     final locations = ref.watch(workLocationsProvider).value ?? const [];
-    if (locations.isEmpty) return null;
-    final previous = stateOrNull;
+    final last = ref.watch(lastLocationIdProvider);
+    // Пока не знаем прошлую точку, чужую не подставляем: продажа ушла бы
+    // не с того склада.
+    if (locations.isEmpty || last.isLoading) return null;
+    final id = stateOrNull?.id ?? last.value;
     return locations.firstWhere(
-      (l) => l.id == previous?.id,
+      (l) => l.id == id,
       orElse: () => locations.first,
     );
   }
 
-  // Сеттер здесь нельзя: у Notifier всё публичное — только через state.
-  // ignore: use_setters_to_change_properties
-  void select(WorkLocation location) => state = location;
+  void select(WorkLocation location) {
+    state = location;
+    unawaited(_remember(location.id));
+  }
+
+  Future<void> _remember(String id) async {
+    try {
+      await ref.read(stockRepositoryProvider).rememberLocation(id);
+    } on Object catch (error, stack) {
+      _log.warning('Точка не запомнена', error, stack);
+    }
+  }
 }
 
 @riverpod
@@ -62,9 +94,12 @@ final class AddQuantityPrompt extends ReceiptPrompt {
 
 /// Новый IMEI, но модель не выбрана.
 final class PickModelPrompt extends ReceiptPrompt {
-  const new(this.imei);
+  const new(this.imei, {this.more = const []});
 
   final Imei imei;
+
+  /// Остальные IMEI с фото накладной: ждут ту же модель.
+  final List<Imei> more;
 }
 
 /// Код не найден в каталоге.
@@ -160,8 +195,10 @@ class ReceiptViewModel extends _$ReceiptViewModel {
 
   void setModel(StockVariant model) {
     state = state.copyWith(model: model, mode: ScanMode.imei);
-    if (state.prompt case PickModelPrompt(:final imei)) {
-      _addImei(imei, model);
+    if (state.prompt case PickModelPrompt(:final imei, :final more)) {
+      for (final i in [imei, ...more]) {
+        _addImei(i, model);
+      }
     } else {
       state = state.copyWith(clearPrompt: true);
     }
@@ -261,6 +298,40 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     return ScanFeedback.added;
   }
 
+  /// Все IMEI с фото накладной разом. Те, что уже на складе или в этом
+  /// приходе, пропускаем: человек увидит, сколько их было.
+  Future<({int added, int skipped})> importPhoto(PhotoCodes photo) async {
+    final repo = ref.read(stockRepositoryProvider);
+    final model = state.model ?? await variantFromPhoto(repo, photo);
+    final fresh = <Imei>[];
+    for (final imei in photo.imeis) {
+      final onHand = switch (await repo.lookup(imei.value)) {
+        UnitMatch(:final unit) => unit.status.isOnHand,
+        _ => false,
+      };
+      final inBatch = state.lines.any(
+        (l) => l.imei1 == imei || l.imei2 == imei,
+      );
+      if (!onHand && !inBatch) fresh.add(imei);
+    }
+    if (!ref.mounted || fresh.isEmpty) {
+      return (added: 0, skipped: photo.imeis.length);
+    }
+    final skipped = photo.imeis.length - fresh.length;
+    if (model == null) {
+      state = state.copyWith(
+        mode: ScanMode.imei,
+        prompt: PickModelPrompt(fresh.first, more: fresh.sublist(1)),
+      );
+      return (added: 0, skipped: skipped);
+    }
+    state = state.copyWith(mode: ScanMode.imei);
+    for (final imei in fresh) {
+      _addImei(imei, model);
+    }
+    return (added: fresh.length, skipped: skipped);
+  }
+
   void setPromptQty(int qty) {
     if (state.prompt case AddQuantityPrompt(:final variant)) {
       state = state.copyWith(
@@ -350,7 +421,10 @@ class ReceiptViewModel extends _$ReceiptViewModel {
   }
 
   /// `true` — приход проведён, экран можно закрыть.
-  Future<Result<String, StockFailure>> post() async {
+  Future<Result<String, StockFailure>> post({
+    String? supplier,
+    String? invoice,
+  }) async {
     final location = ref.read(currentLocationProvider);
     if (location == null) return const Err(NoWorkLocation());
     if (state.isPosting) return const Err(ReceiptEmpty());
@@ -361,6 +435,8 @@ class ReceiptViewModel extends _$ReceiptViewModel {
           location,
           state.lines,
           rate: state.currency == Currency.kgs ? null : state.rate,
+          supplier: supplier,
+          invoice: invoice,
         );
     if (!ref.mounted) return result;
     state = result.isOk
@@ -373,3 +449,11 @@ class ReceiptViewModel extends _$ReceiptViewModel {
 @riverpod
 Stream<List<UnitEvent>> unitHistory(Ref ref, String unitId) =>
     ref.watch(stockRepositoryProvider).watchUnitHistory(unitId);
+
+@riverpod
+Future<UnitStory> unitStory(Ref ref, String unitId) =>
+    ref.watch(stockRepositoryProvider).unitStory(unitId);
+
+@riverpod
+Stream<List<UnitPhoto>> unitPhotos(Ref ref, String unitId) =>
+    ref.watch(stockRepositoryProvider).watchUnitPhotos(unitId);

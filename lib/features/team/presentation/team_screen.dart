@@ -30,7 +30,7 @@ class TeamButton extends ConsumerWidget {
     return IconButton(
       tooltip: AppLocalizations.of(context).teamTitle,
       onPressed: onPressed,
-      icon: const Icon(Icons.group_outlined),
+      icon: const Icon(OrdoIcons.groupOutlined),
     );
   }
 }

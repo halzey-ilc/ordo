@@ -12,6 +12,13 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
+  test('подпись на каждом пузыре читается', () {
+    for (final tone in OrdoBubbleTone.values) {
+      expect(_contrast(tone.text, tone.base), greaterThanOrEqualTo(4.5));
+      expect(_contrast(tone.text, tone.light), greaterThanOrEqualTo(4.5));
+    }
+  });
+
   // Все пары «текст на фоне», которые используются в интерфейсе.
   // Новая пара в виджетах = новая строка здесь.
   const textPairs = <(String, Color, Color)>[
@@ -24,6 +31,33 @@ void main() {
     ('muted / sunken', OrdoColors.muted, OrdoColors.surfaceSunken),
     ('onGraphite / graphite', OrdoColors.onGraphite, OrdoColors.graphite),
     ('onGraphite / primary', OrdoColors.onGraphite, OrdoColors.primary),
+    ('graphite / accentTop', OrdoColors.graphite, OrdoColors.accentTop),
+    ('graphite / accentBottom', OrdoColors.graphite, OrdoColors.accentBottom),
+    (
+      'onGraphite / primaryLight',
+      OrdoColors.onGraphite,
+      OrdoColors.primaryLight,
+    ),
+    (
+      'assistantMuted / assistantTop',
+      OrdoColors.assistantMuted,
+      OrdoColors.assistantTop,
+    ),
+    (
+      'assistantMuted / assistantSurface',
+      OrdoColors.assistantMuted,
+      OrdoColors.assistantSurface,
+    ),
+    (
+      'assistantMint / assistantTop',
+      OrdoColors.assistantMint,
+      OrdoColors.assistantTop,
+    ),
+    (
+      'accentTop / assistantBase',
+      OrdoColors.accentTop,
+      OrdoColors.assistantBase,
+    ),
     ('onPrimaryMuted / primary', OrdoColors.onPrimaryMuted, OrdoColors.primary),
     (
       'primary / primaryContainer',

@@ -12,7 +12,17 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 /// F-05. «Проверьте приход»: модели одной строкой, сверху те, где нужна
 /// закупочная цена, внизу итог и «Принять N шт».
 class ReceiptReview extends ConsumerWidget {
-  const new({required this.onBack, required this.onPost, super.key});
+  const new({
+    required this.onBack,
+    required this.onPost,
+    required this.supplier,
+    required this.invoice,
+    super.key,
+  });
+
+  /// От кого и по какой накладной: попадёт в историю каждого телефона.
+  final TextEditingController supplier;
+  final TextEditingController invoice;
 
   final VoidCallback onBack;
   final VoidCallback onPost;
@@ -45,7 +55,7 @@ class ReceiptReview extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       onPressed: onBack,
-                      icon: const Icon(Icons.chevron_left),
+                      icon: const Icon(OrdoIcons.chevronLeft),
                       label: Text(l10n.receiptBackToScanner),
                     ),
                   ),
@@ -63,6 +73,28 @@ class ReceiptReview extends ConsumerWidget {
                     style: OrdoTypography.subhead.copyWith(
                       color: OrdoColors.muted,
                     ),
+                  ),
+                  const SizedBox(height: OrdoSpacing.md),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: OrdoSpacing.sm,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: OrdoTextField(
+                          label: l10n.receiptSupplier,
+                          hint: l10n.receiptSupplierHint,
+                          controller: supplier,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: OrdoTextField(
+                          label: l10n.receiptInvoice,
+                          controller: invoice,
+                        ),
+                      ),
+                    ],
                   ),
                   if (seesCosts) const ReceiptCurrencyRow(),
                   if (seesCosts) ...[
@@ -271,7 +303,7 @@ class _CostRowState extends ConsumerState<_CostRow> {
     final group = widget.group;
     return OrdoRow(
       leading: const OrdoIconTile(
-        Icons.priority_high,
+        OrdoIcons.priorityHigh,
         color: OrdoColors.warning,
       ),
       title: group.variant.title,

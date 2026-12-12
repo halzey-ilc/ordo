@@ -5,21 +5,23 @@ import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/data/chat_providers.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/chat/presentation/chat_screen.dart';
+import 'package:ordo/features/chat/presentation/contact_list.dart';
 import 'package:ordo/features/chat/presentation/floor_widgets.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Группа этажа в «Новом чате»: создать свою или войти по коду соседа.
-class FloorSetup extends ConsumerStatefulWidget {
+/// Группа этажа: создать свою или войти по коду соседа.
+class FloorSetupScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  ConsumerState<FloorSetup> createState() => _FloorSetupState();
+  ConsumerState<FloorSetupScreen> createState() => _FloorSetupState();
 }
 
-class _FloorSetupState extends ConsumerState<FloorSetup> {
+class _FloorSetupState extends ConsumerState<FloorSetupScreen> {
   final _title = TextEditingController();
   final _code = TextEditingController();
   var _busy = false;
+  bool _joining = false;
 
   @override
   void dispose() {
@@ -39,11 +41,9 @@ class _FloorSetupState extends ConsumerState<FloorSetup> {
     setState(() => _busy = false);
     switch (result) {
       case Ok(:final value):
-        await Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                ChatScreen(chatId: value, fallbackTitle: fallbackTitle),
-          ),
+        finishNewChat(
+          context,
+          ChatScreen(chatId: value, fallbackTitle: fallbackTitle),
         );
       case Err(:final failure):
         ScaffoldMessenger.of(context)
@@ -76,39 +76,49 @@ class _FloorSetupState extends ConsumerState<FloorSetup> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: OrdoSpacing.md),
-        Text(
-          l10n.chatFloorHelp,
-          style: OrdoTypography.subhead.copyWith(color: OrdoColors.muted),
+    final field = _joining ? _code : _title;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.chatFloor)),
+      bottomNavigationBar: OrdoBottomAction(
+        child: ListenableBuilder(
+          listenable: field,
+          builder: (_, _) => OrdoButton(
+            label: _joining ? l10n.chatFloorJoin : l10n.chatFloorCreate,
+            loading: _busy,
+            onPressed: field.text.trim().length < (_joining ? 4 : 1)
+                ? null
+                : (_joining ? _join : _create),
+          ),
         ),
-        const SizedBox(height: OrdoSpacing.md),
-        OrdoTextField(
-          controller: _title,
-          label: l10n.chatFloorName,
-          hint: l10n.chatFloorNameHint,
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: OrdoSpacing.md),
-        OrdoButton(
-          label: l10n.chatFloorCreate,
-          loading: _busy,
-          onPressed: _busy || _title.text.trim().isEmpty ? null : _create,
-        ),
-        OrdoSectionHeader(l10n.chatFloorJoin),
-        OrdoTextField(
-          controller: _code,
-          label: l10n.chatFloorCodeHint,
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: OrdoSpacing.md),
-        OrdoButton.secondary(
-          label: l10n.chatFloorJoin,
-          onPressed: _busy || _code.text.trim().length < 4 ? null : _join,
-        ),
-      ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
+        children: [
+          OrdoSegmentedControl(
+            segments: [
+              OrdoSegment(value: false, label: l10n.floorCreateTab),
+              OrdoSegment(value: true, label: l10n.floorJoinTab),
+            ],
+            selected: _joining,
+            onChanged: (value) => setState(() => _joining = value),
+          ),
+          const SizedBox(height: OrdoSpacing.xlg),
+          AnimatedSwitcher(
+            duration: OrdoMotion.of(context, OrdoMotion.fast),
+            child: OrdoTextField(
+              key: ValueKey(_joining),
+              controller: field,
+              label: _joining ? l10n.chatFloorCodeHint : l10n.chatFloorName,
+              hint: _joining ? null : l10n.chatFloorNameHint,
+            ),
+          ),
+          const SizedBox(height: OrdoSpacing.md),
+          Text(
+            l10n.chatFloorHelp,
+            style: OrdoTypography.subhead.copyWith(color: OrdoColors.muted),
+          ),
+        ],
+      ),
     );
   }
 }

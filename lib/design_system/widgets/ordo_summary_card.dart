@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
+import 'package:ordo/design_system/tokens/gradients.dart';
 import 'package:ordo/design_system/tokens/radii.dart';
 import 'package:ordo/design_system/tokens/spacing.dart';
 import 'package:ordo/design_system/tokens/typography.dart';
 
-/// Плита-герой с «рогом»: выручка за день, итог смены. Одна на экран.
+/// Плита-герой: выручка за день, итог смены. Одна на экран.
 ///
 /// Задаёт светлый цвет текста по умолчанию для всего содержимого, чтобы
 /// вложенный [Text] без стиля не оказался белым на белом.
@@ -23,8 +24,8 @@ class OrdoSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: OrdoColors.primary,
-        borderRadius: OrdoRadii.heroAll,
+        gradient: OrdoGradients.primary,
+        borderRadius: OrdoRadii.xlAll,
       ),
       child: Padding(
         padding: const EdgeInsets.all(OrdoSpacing.xlg),

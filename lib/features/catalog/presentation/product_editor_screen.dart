@@ -362,7 +362,7 @@ class _VariantEditor extends StatelessWidget {
                   IconButton(
                     tooltip: l10n.catalogRemoveVariant,
                     onPressed: remove,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(OrdoIcons.close),
                   ),
               ],
             ),

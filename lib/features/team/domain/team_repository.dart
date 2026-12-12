@@ -25,14 +25,23 @@ final class TeamMember {
     required this.id,
     required this.role,
     required this.locationNames,
+    this.userId,
     this.name,
     this.phone,
+    this.avatarPath,
   });
 
+  /// Членство в магазине (`memberships.id`).
   final String id;
+
+  /// Учётная запись: по ней сервер пишет, кто продал и кто отменил.
+  final String? userId;
   final MemberRole role;
   final String? name;
   final String? phone;
+
+  /// Фото из профиля.
+  final String? avatarPath;
   final List<String> locationNames;
 }
 

@@ -174,7 +174,12 @@ final class SpreadsheetService {
 
   /// Позиции чеков начиная с [from], без отменённых. Возвраты уменьшают
   /// количество и сумму строки.
-  Future<List<SaleRow>> saleRows(DateTime from, {String? locationId}) async {
+  Future<List<SaleRow>> saleRows(
+    DateTime from, {
+    DateTime? to,
+    String? locationId,
+  }) async {
+    final until = to == null ? '' : 'AND s.completed_at < ?';
     final where = locationId == null ? '' : 'AND s.location_id = ?';
     final rows = await _db.getAll(
       '''
@@ -194,10 +199,14 @@ final class SpreadsheetService {
       LEFT JOIN serial_units u ON u.id = sl.serial_unit_id
       LEFT JOIN locations l ON l.id = s.location_id
       LEFT JOIN profiles pr ON pr.id = s.seller_id
-      WHERE s.status = 'completed' AND s.completed_at >= ? $where
+      WHERE s.status = 'completed' AND s.completed_at >= ? $until $where
       ORDER BY s.completed_at
       ''',
-      [from.toUtc().toIso8601String(), ?locationId],
+      [
+        from.toUtc().toIso8601String(),
+        ?to?.toUtc().toIso8601String(),
+        ?locationId,
+      ],
     );
     return [
       for (final r in rows)

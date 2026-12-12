@@ -8,8 +8,15 @@ export 'data/backend_providers.dart'
         powerSyncDatabaseProvider,
         signOutServiceProvider,
         supabaseClientProvider;
-export 'data/schema.dart' show documentOutboxTable, photoUploadsTable;
+export 'data/schema.dart'
+    show
+        cartDraftsTable,
+        documentOutboxTable,
+        lastLocationTable,
+        photoUploadsTable;
 export 'domain/sign_out.dart' show SignOutBlocked, SignOutService;
 export 'domain/sync_state.dart' show SyncState;
 export 'presentation/sign_out_button.dart' show SignOutButton;
 export 'presentation/sync_status_bar.dart' show SyncStatusBar;
+export 'presentation/sync_view_model.dart'
+    show databaseSizeProvider, syncStateProvider;
