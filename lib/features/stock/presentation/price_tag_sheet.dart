@@ -1,14 +1,12 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/core/platform/share_bytes.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/presentation/unit_hero.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 /// Ценник телефона: картинка для печати или отправки клиенту.
 Future<void> showPriceTag(BuildContext context, SerialUnit unit) =>
@@ -45,10 +43,11 @@ class _PriceTagSheetState extends State<PriceTagSheet> {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       if (data == null) return;
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/ordo-cennik.png');
-      await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
-      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+      await shareBytes(
+        data.buffer.asUint8List(),
+        'ordo-cennik.png',
+        mimeType: 'image/png',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

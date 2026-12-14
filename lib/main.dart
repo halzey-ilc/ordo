@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/app/app.dart';
 import 'package:ordo/app/env.dart';
 import 'package:ordo/app/logging_setup.dart';
+import 'package:ordo/core/platform/platform_files.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/sync/sync.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  setupPlatformFiles();
   final env = AppEnv.fromDefines();
   setupLogging(verbose: env.isDev);
   Intl.defaultLocale = 'ru';

@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 import 'dart:ui' show Rect, Size;
 
+import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:meta/meta.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
 import 'package:ordo/features/stock/domain/match_variant.dart';
@@ -101,6 +102,13 @@ Future<PhotoCodes?> pickPhotoCodes(ImageSource source) async {
   return photo == null ? null : await readPhotoCodes(photo.path);
 }
 
+/// В браузере нет распознавания текста: показываем снимок, а поля человек
+/// заполняет сам.
+Future<PhotoCodes> _previewOnly(String path) async {
+  await File(path).writeAsBytes(await XFile(path).readAsBytes());
+  return PhotoCodes(path: path, imeis: const [], barcodes: const [], text: '');
+}
+
 /// Размер снимка так, как его показывает экран: с учётом поворота.
 Future<Size> _sizeOf(String path) async {
   final codec = await ui.instantiateImageCodecFromBuffer(
@@ -117,6 +125,7 @@ Future<Size> _sizeOf(String path) async {
 }
 
 Future<PhotoCodes> readPhotoCodes(String path) async {
+  if (kIsWeb) return await _previewOnly(path);
   final recognizer = TextRecognizer();
   final scanner = MobileScannerController(autoStart: false);
   try {

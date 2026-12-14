@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/core/platform/platform_files.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/chat/presentation/voice_recorder_bar.dart';
@@ -86,7 +88,11 @@ class _VoiceViewState extends ConsumerState<VoiceView> {
         });
       });
     }
-    await _player!.play(DeviceFileSource(file.path));
+    await _player!.play(
+      kIsWeb
+          ? UrlSource('${mediaUri(file, 'audio/mp4')}', mimeType: 'audio/mp4')
+          : DeviceFileSource(file.path),
+    );
   }
 
   @override
@@ -181,7 +187,12 @@ class FileView extends ConsumerWidget {
     final type = uploadTypes[file.path.split('.').last];
     await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(local.path, mimeType: type)],
+        files: [
+          if (kIsWeb)
+            XFile.fromData(await local.readAsBytes(), mimeType: type)
+          else
+            XFile(local.path, mimeType: type),
+        ],
         fileNameOverrides: [?file.name],
       ),
     );

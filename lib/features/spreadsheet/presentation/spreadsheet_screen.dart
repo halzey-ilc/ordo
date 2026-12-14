@@ -1,5 +1,3 @@
-import 'dart:isolate';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,9 +56,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
     final rows = await ref
         .read(spreadsheetServiceProvider)
         .stockRows(withCost: withCost, locationId: _locationId);
-    final bytes = await Isolate.run(
-      () => encodeStock(rows, withCost: withCost),
-    );
+    final bytes = await runAside(() => encodeStock(rows, withCost: withCost));
     await shareWorkbook(bytes, 'ordo-ostatki-${fileStamp()}.xlsx');
   });
 
@@ -72,13 +68,13 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
           DateTime(now.year, now.month, now.day - 29),
           locationId: _locationId,
         );
-    final bytes = await Isolate.run(() => encodeSales(rows));
+    final bytes = await runAside(() => encodeSales(rows));
     await shareWorkbook(bytes, 'ordo-prodazhi-${fileStamp()}.xlsx');
   });
 
   Future<void> _template() => _run(() async {
     final withCost = await ref.read(seesCostsProvider.future);
-    final bytes = await Isolate.run(
+    final bytes = await runAside(
       () => encodeStock(const [], withCost: withCost),
     );
     await shareWorkbook(bytes, 'ordo-shablon.xlsx');
@@ -94,7 +90,7 @@ class _SpreadsheetScreenState extends ConsumerState<SpreadsheetScreen> {
     ImportPlan? plan;
     await _run(() async {
       final bytes = await files.first.readAsBytes();
-      final parsed = await Isolate.run(() => parseImport(bytes));
+      final parsed = await runAside(() => parseImport(bytes));
       if (!mounted) return;
       switch (parsed) {
         case (sheet: final sheet?, error: _):

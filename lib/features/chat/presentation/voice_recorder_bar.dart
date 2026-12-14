@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
@@ -71,6 +72,11 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
   }
 
   Future<void> _start() async {
+    // Safari пишет в формате, который телефоны команды не откроют.
+    if (kIsWeb) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fail());
+      return;
+    }
     try {
       if (!await _recorder.hasPermission()) return _fail();
       final dir = await getTemporaryDirectory();

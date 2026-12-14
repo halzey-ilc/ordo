@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/core/platform/platform_files.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/chat/presentation/chat_media.dart';
@@ -62,7 +64,9 @@ class _CircleViewState extends ConsumerState<CircleView> {
   Future<VideoPlayerController?> _open(File file) async {
     if (_opening) return null;
     _opening = true;
-    final video = VideoPlayerController.file(file);
+    final video = kIsWeb
+        ? VideoPlayerController.networkUrl(mediaUri(file, 'video/mp4'))
+        : VideoPlayerController.file(file);
     try {
       await video.initialize();
     } on Object catch (e) {

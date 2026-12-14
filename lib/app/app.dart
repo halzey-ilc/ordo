@@ -1,10 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/app/phone_frame.dart';
 import 'package:ordo/app/router.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -28,7 +30,7 @@ class OrdoApp extends ConsumerWidget {
         value: SystemUiOverlayStyle.dark.copyWith(
           statusBarColor: OrdoColors.transparent,
         ),
-        child: child!,
+        child: kIsWeb ? PhoneFrame(child: child!) : child!,
       ),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // Пока только русский; кыргызский добавится вторым ARB-файлом.

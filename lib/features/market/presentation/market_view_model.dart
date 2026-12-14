@@ -54,8 +54,12 @@ Future<Map<String, ShopHours>> shopHours(Ref ref) =>
     ref.watch(marketRepositoryProvider).shopHours().then(_unwrap);
 
 @riverpod
-Future<ShopContact> shopContact(Ref ref, String orgId) =>
-    ref.watch(marketRepositoryProvider).shopContact(orgId).then(_unwrap);
+Future<ShopContact> shopContact(Ref ref, String orgId) async {
+  // Гостю сервер контакты не отдаёт: номер виден после входа.
+  if (ref.watch(currentUserIdProvider) == null) return const ShopContact();
+  final repository = ref.watch(marketRepositoryProvider);
+  return await repository.shopContact(orgId).then(_unwrap);
+}
 
 /// Телефон покупателя по его брони: сервер отдаёт номер вместе с бронью.
 @riverpod

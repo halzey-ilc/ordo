@@ -576,7 +576,7 @@ final class ShopContactProvider
   }
 }
 
-String _$shopContactHash() => r'bc609a83ca8439e51aaee42ba85cecadca2907d8';
+String _$shopContactHash() => r'a6a873b9cde2be6eee04e98ba418fd9871d3767e';
 
 final class ShopContactFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ShopContact>, String> {

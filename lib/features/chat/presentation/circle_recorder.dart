@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
@@ -96,7 +97,7 @@ class _CircleRecorderState extends State<_CircleRecorder> {
         _watch.stop();
         final shot = await camera.stopVideoRecording();
         final bytes = await shot.readAsBytes();
-        await File(shot.path).delete();
+        if (!kIsWeb) await File(shot.path).delete();
         if (mounted) {
           Navigator.of(context).pop((bytes: bytes, duration: _watch.elapsed));
         }

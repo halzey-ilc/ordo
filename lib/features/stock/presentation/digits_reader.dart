@@ -35,6 +35,12 @@ class DigitsReader extends ChangeNotifier {
   bool get failed => _failed;
 
   Future<void> open() async {
+    // Цифры читает ML Kit, а он есть только на телефоне.
+    if (kIsWeb) {
+      _failed = true;
+      notifyListeners();
+      return;
+    }
     _failed = false;
     _stabilizer = ImeiStabilizer();
     try {
