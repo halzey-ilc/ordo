@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Ordo — склад и касса для магазинов техники" width="100%">
+  <img src="docs/assets/banner.png" alt="Ordo — магазин и Маркет в одном телефоне" width="100%">
 </p>
 
 <p align="center">
@@ -56,7 +56,7 @@
 | **Контроль** | Открытие и закрытие смены со сверкой кассы, тревоги владельцу: отмена после оплаты, скидка выше лимита, расхождение в кассе |
 | **Отчёты** | Выручка, прибыль, средний чек за день, неделю, месяц; что продаётся и кто продаёт |
 | **Команда** | Роли владелец, администратор, продавец; продавец не видит закупку и прибыль, это закрыто на сервере |
-| **Ordo Market** | Живая витрина всех магазинов: поиск, сравнение цен, бронь с кодом, гарантии покупателя, паспорт телефона по IMEI |
+| **Ordo Market** | Открывается без регистрации: живая витрина всех магазинов, поиск, сравнение цен, бронь с кодом, гарантии покупателя, паспорт телефона по IMEI |
 | **Ordo Торг** | Покупатель говорит, что ищет, — магазины за минуту предлагают цену; агент магазина отвечает сам в пределах правил владельца |
 | **Чаты** | Личные и групповые чаты команды, чат покупателя с магазином; сообщения уходят и без сети |
 
@@ -64,28 +64,34 @@
 
 <table>
   <tr>
+    <td align="center"><img src="docs/assets/screens/welcome.png" width="190"><br><sub>Первый запуск</sub></td>
+    <td align="center"><img src="docs/assets/screens/market.png" width="190"><br><sub>Маркет</sub></td>
+    <td align="center"><img src="docs/assets/screens/torg_live.png" width="190"><br><sub>Торг</sub></td>
+    <td align="center"><img src="docs/assets/screens/signin.png" width="190"><br><sub>Вход</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/assets/screens/home.png" width="190"><br><sub>Сегодня</sub></td>
     <td align="center"><img src="docs/assets/screens/cashier.png" width="190"><br><sub>Касса</sub></td>
     <td align="center"><img src="docs/assets/screens/done.png" width="190"><br><sub>Продано</sub></td>
-    <td align="center"><img src="docs/assets/screens/goods.png" width="190"><br><sub>Товары</sub></td>
+    <td align="center"><img src="docs/assets/screens/goods.png" width="190"><br><sub>Склад</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/screens/market_product.png" width="190"><br><sub>Товар и магазины</sub></td>
+    <td align="center"><img src="docs/assets/screens/guest.png" width="190"><br><sub>Профиль гостя</sub></td>
+    <td align="center"><img src="docs/assets/screens/sign_up.png" width="190"><br><sub>Регистрация магазина</sub></td>
+    <td align="center"><img src="docs/assets/screens/ai_home.png" width="190"><br><sub>Помощник ИИ</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/screens/analytics.png" width="190"><br><sub>Аналитика</sub></td>
+    <td align="center"><img src="docs/assets/screens/money.png" width="190"><br><sub>Деньги</sub></td>
+    <td align="center"><img src="docs/assets/screens/reports.png" width="190"><br><sub>Отчёты</sub></td>
+    <td align="center"><img src="docs/assets/screens/people.png" width="190"><br><sub>Люди</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/assets/screens/unit.png" width="190"><br><sub>История по IMEI</sub></td>
     <td align="center"><img src="docs/assets/screens/receipt.png" width="190"><br><sub>Приход</sub></td>
     <td align="center"><img src="docs/assets/screens/count.png" width="190"><br><sub>Ревизия</sub></td>
-    <td align="center"><img src="docs/assets/screens/money.png" width="190"><br><sub>Деньги</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/assets/screens/reports.png" width="190"><br><sub>Отчёты</sub></td>
-    <td align="center"><img src="docs/assets/screens/people.png" width="190"><br><sub>Люди</sub></td>
-    <td align="center"><img src="docs/assets/screens/chats.png" width="190"><br><sub>Сообщения</sub></td>
     <td align="center"><img src="docs/assets/screens/chat_client.png" width="190"><br><sub>Чат с покупателем</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/assets/screens/market.png" width="190"><br><sub>Market</sub></td>
-    <td align="center"><img src="docs/assets/screens/market_product.png" width="190"><br><sub>Товар и магазины</sub></td>
-    <td align="center"><img src="docs/assets/screens/market_mine.png" width="190"><br><sub>Брони и гарантии</sub></td>
-    <td align="center"><img src="docs/assets/screens/signin.png" width="190"><br><sub>Вход по номеру</sub></td>
   </tr>
 </table>
 
@@ -219,8 +225,38 @@ flutter run --dart-define-from-file=env/dev.json
 Номера `0555 000 004`–`006` свободны: с ними можно зарегистрировать новый
 магазин или войти по коду приглашения (владелец: «Команда» в каталоге).
 
+Демо-вход по любому номеру, пока SMS не подключены: код виден под номером.
+Локально, один раз после `db reset`:
+
+```sh
+docker exec -i supabase_db_ordo psql -U postgres < supabase/demo/demo_sign_in.sql
+```
+
+Включает его `AUTH_DEMO` в `env/dev.json`; в prod-сборке он не работает.
+В облако файл не накатывать и `hook.send_sms` из `config.jsonc` не переносить:
+с ними любой войдёт под чужим номером.
+
 Сборка prod: `--dart-define-from-file=env/prod.json`. В `env/*.json` лежат
 только несекретные значения; ключи хранятся в `.env` и в репозиторий не попадают.
+
+### Вход: WhatsApp, Telegram, Google
+
+Локально работают тестовые номера `996555000001`–`996555000006`, код `123456`.
+В облаке Supabase подключает владелец; секреты вводятся только там:
+
+1. **WhatsApp.** Authentication -> Providers -> Phone: Twilio Verify с каналом
+   WhatsApp. Без него код уйдёт обычным SMS.
+2. **Google.** Google Cloud -> OAuth client (Web), адрес возврата
+   `https://<проект>.supabase.co/auth/v1/callback`; Client ID и Secret — в
+   Providers -> Google.
+3. **Telegram.** BotFather -> Login Widget -> OpenID Connect, тот же адрес
+   возврата. Свой OIDC-провайдер с именем `custom:telegram`, issuer
+   `https://oauth.telegram.org`, scopes `openid profile`, почта не обязательна.
+4. URL Configuration -> Redirect URLs: `kg.ordo.ordo://login-callback`.
+5. В `env/prod.json` поставить `AUTH_GOOGLE` и `AUTH_TELEGRAM` в `true`:
+   до этого кнопок в рабочей сборке нет.
+
+Решение: [ADR 0017](docs/adr/0017-guest-market-and-sign-in.md).
 
 ### Кодогенерация
 
