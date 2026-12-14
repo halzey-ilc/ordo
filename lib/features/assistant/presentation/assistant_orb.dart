@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 
 /// Живая сфера помощника: кольцо делений, две дуги и светящееся ядро.
 ///
@@ -56,13 +57,18 @@ class _AssistantOrbState extends State<AssistantOrb>
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: RepaintBoundary(
-      child: CustomPaint(painter: _OrbPainter(_controller), isComplex: true),
+      child: CustomPaint(
+        painter: _OrbPainter(_controller, AssistantSkin.of(context)),
+        isComplex: true,
+      ),
     ),
   );
 }
 
 class _OrbPainter extends CustomPainter {
-  new(this.progress) : super(repaint: progress);
+  new(this.progress, this.skin) : super(repaint: progress);
+
+  final AssistantColors skin;
 
   final Animation<double> progress;
 
@@ -83,15 +89,15 @@ class _OrbPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            OrdoColors.assistantDeep.withValues(alpha: 0.42),
-            OrdoColors.assistantDeep.withValues(alpha: 0),
+            skin.deep.withValues(alpha: 0.42),
+            skin.deep.withValues(alpha: 0),
           ],
         ).createShader(Rect.fromCircle(center: center, radius: r)),
     );
 
     stroke
       ..strokeWidth = 1.2
-      ..color = OrdoColors.assistantMint.withValues(alpha: 0.4);
+      ..color = skin.glow.withValues(alpha: 0.4);
     final ticks = Path();
     for (var i = 0; i < _ticks; i++) {
       final angle = turn + i * 2 * math.pi / _ticks;
@@ -111,7 +117,7 @@ class _OrbPainter extends CustomPainter {
         false,
         stroke
           ..strokeWidth = 2
-          ..color = OrdoColors.assistantMint,
+          ..color = skin.glow,
       )
       ..drawArc(
         Rect.fromCircle(center: center, radius: r * 0.73),
@@ -120,14 +126,14 @@ class _OrbPainter extends CustomPainter {
         false,
         stroke
           ..strokeWidth = 1.5
-          ..color = OrdoColors.assistantMint.withValues(alpha: 0.55),
+          ..color = skin.glow.withValues(alpha: 0.55),
       );
 
     final core = Rect.fromCircle(center: center, radius: r * 0.61);
     canvas
       ..save()
       ..clipPath(Path()..addOval(core))
-      ..drawRect(core, Paint()..color = OrdoColors.assistantBase);
+      ..drawRect(core, Paint()..color = skin.base);
     void glow(double phase, double speed, Color color, double scale) {
       final angle = turn * speed + phase;
       final at =
@@ -141,9 +147,9 @@ class _OrbPainter extends CustomPainter {
       );
     }
 
-    glow(0.4, 5, OrdoColors.assistantDeep, 0.66);
-    glow(2.6, 7, OrdoColors.assistantMint, 0.5);
-    glow(4.5, 4, OrdoColors.assistantMint, 0.42);
+    glow(0.4, 5, skin.deep, 0.66);
+    glow(2.6, 7, skin.glow, 0.5);
+    glow(4.5, 4, skin.glow, 0.42);
     canvas
       ..drawRect(
         core,
@@ -161,5 +167,6 @@ class _OrbPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_OrbPainter old) => old.progress != progress;
+  bool shouldRepaint(_OrbPainter old) =>
+      old.progress != progress || old.skin.glow != skin.glow;
 }

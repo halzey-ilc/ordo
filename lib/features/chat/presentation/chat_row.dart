@@ -9,8 +9,8 @@ import 'package:ordo/features/market/market.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Вкладки списка с подчёркиванием и счётчиками непрочитанного.
-class ChatTabs extends StatelessWidget {
+/// Какие чаты показать: капсулы со счётчиками непрочитанного.
+class ChatFilters extends StatelessWidget {
   const new({
     required this.selected,
     required this.unread,
@@ -29,46 +29,25 @@ class ChatTabs extends StatelessWidget {
       height: OrdoSizes.minTouchTarget,
       child: ListView(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
         children: [
           for (final filter in ChatFilter.values)
-            Semantics(
-              button: true,
-              selected: filter == selected,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onSelected(filter),
-                child: Padding(
-                  padding: const EdgeInsets.only(right: OrdoSpacing.xlg),
-                  child: _Underlined(
-                    on: filter == selected,
-                    child: Row(
-                      children: [
-                        Text(
-                          switch (filter) {
-                            ChatFilter.all => l10n.chatTabAll,
-                            ChatFilter.direct => l10n.chatTabDirect,
-                            ChatFilter.groups => l10n.chatTabGroups,
-                            ChatFilter.clients => l10n.chatTabClients,
-                            ChatFilter.incognito => l10n.chatTabIncognito,
-                          },
-                          style: OrdoTypography.label.copyWith(
-                            color: filter == selected
-                                ? OrdoColors.primary
-                                : OrdoColors.muted,
-                          ),
-                        ),
-                        if ((unread[filter] ?? 0) > 0) ...[
-                          const SizedBox(width: OrdoSpacing.xs),
-                          OrdoCounter(
-                            unread[filter]!,
-                            calm: filter == selected,
-                            quiet: filter != selected,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
+            Padding(
+              padding: const EdgeInsets.only(right: OrdoSpacing.sm),
+              child: OrdoChip(
+                label: switch (filter) {
+                  ChatFilter.all => l10n.chatTabAll,
+                  ChatFilter.direct => l10n.chatTabDirect,
+                  ChatFilter.groups => l10n.chatTabGroups,
+                  ChatFilter.clients => l10n.chatTabClients,
+                  ChatFilter.incognito => l10n.chatTabIncognito,
+                },
+                count: switch (unread[filter] ?? 0) {
+                  0 => null,
+                  final n => n,
+                },
+                selected: filter == selected,
+                onSelected: (_) => onSelected(filter),
               ),
             ),
         ],
@@ -103,7 +82,7 @@ class ChatTorgRow extends ConsumerWidget {
               const <ShopRequest>[];
     final waiting = [
       for (final r in requests)
-        if (r.status == 'open' && r.myPrice == null) r,
+        if (r.status == 'open' && (r.myPrice == null || r.countered)) r,
     ];
     final first = waiting.firstOrNull;
     return OrdoRow(
@@ -140,11 +119,13 @@ class ChatTorgRow extends ConsumerWidget {
   }
 }
 
-/// Строка чата: аватар, название, две строки последнего сообщения.
+/// Строка чата: аватар, название, последнее сообщение или черновик.
 class ChatRow extends StatelessWidget {
   const new({
     required this.chat,
     required this.now,
+    this.draft,
+    this.online = false,
     this.selected,
     this.onSelect,
     this.onLongPress,
@@ -154,23 +135,26 @@ class ChatRow extends StatelessWidget {
   final ChatSummary chat;
   final DateTime now;
 
-  /// Отмечен ли в режиме «Изм.»; `null` — обычный список.
+  /// Недописанное сообщение: важнее последнего, его легко забыть.
+  final String? draft;
+  final bool online;
+
+  /// Отмечен ли, когда выбирают несколько; `null` — обычный список.
   final bool? selected;
   final VoidCallback? onSelect;
-
-  /// Отметить чат, не нажимая «Изм.».
   final VoidCallback? onLongPress;
+
+  static const double _avatar = 54;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final title = chatTitle(l10n, chat);
-    final last = chat.lastMessage;
     final at = chat.activityAt;
-    final muted = OrdoTypography.subhead.copyWith(color: OrdoColors.muted);
-    final line = last?.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final line = chat.lastMessage?.replaceAll(RegExp(r'\s+'), ' ').trim();
     final read = at != null && chat.readAt(at);
-    final row = Pressable(
+    final fresh = chat.unread > 0 && !chat.muted;
+    return Pressable(
       onPressed: selected != null
           ? onSelect
           : () => Navigator.of(context, rootNavigator: true).push(
@@ -179,200 +163,221 @@ class ChatRow extends StatelessWidget {
                     ChatScreen(chatId: chat.id, fallbackTitle: title),
               ),
             ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: OrdoSpacing.lg,
-          vertical: OrdoSpacing.md - 2,
-        ),
-        child: Row(
-          children: [
-            AnimatedSize(
-              duration: OrdoMotion.of(context, OrdoMotion.base),
-              curve: OrdoMotion.curve,
-              child: selected == null
-                  ? const SizedBox(height: 26)
-                  : Padding(
-                      padding: const EdgeInsets.only(right: OrdoSpacing.md),
-                      child: RoundCheck(on: selected!),
-                    ),
-            ),
-            ChatAvatar(chat: chat, title: title, size: 52),
-            const SizedBox(width: OrdoSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            if (chat.kind == ChatKind.group ||
-                                chat.kind == ChatKind.floor) ...[
-                              const Icon(
-                                OrdoIcons.groupsOutlined,
-                                size: 18,
-                                color: OrdoColors.muted,
-                              ),
-                              const SizedBox(width: OrdoSpacing.xs),
-                            ],
-                            if (chat.isIncognito) ...[
-                              const Icon(
-                                OrdoIcons.lockOutline,
-                                size: 16,
-                                color: OrdoColors.success,
-                              ),
-                              const SizedBox(width: OrdoSpacing.xs),
-                            ],
-                            Flexible(
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: OrdoTypography.head.copyWith(
-                                  color: chat.isIncognito
-                                      ? OrdoColors.success
-                                      : null,
-                                ),
-                              ),
-                            ),
-                            if (chat.isClient) ...[
-                              const SizedBox(width: OrdoSpacing.xs),
-                              OrdoBadge(
-                                l10n.chatMarketBadge,
-                                tone: OrdoBadgeTone.success,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: OrdoSpacing.sm),
-                      if (chat.lastFromMe && line != null) ...[
-                        Icon(
-                          read ? OrdoIcons.doneAll : OrdoIcons.done,
-                          size: 16,
-                          color: read ? OrdoColors.primary : OrdoColors.muted,
-                          semanticLabel: read ? l10n.chatRead : l10n.chatSent,
-                        ),
-                        const SizedBox(width: OrdoSpacing.xxs),
-                      ],
-                      if (at != null)
-                        Text(
-                          chatTime(l10n, at, now),
-                          style: OrdoTypography.footnote.copyWith(
-                            color: OrdoColors.muted,
-                          ),
-                        ),
-                    ],
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: _Preview(chat: chat, line: line, style: muted),
-                      ),
-                      if (chat.unread > 0) ...[
-                        const SizedBox(width: OrdoSpacing.sm),
-                        OrdoCounter(chat.unread, calm: true),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    return ColoredBox(
-      color: OrdoColors.surface,
       child: GestureDetector(
         onLongPress: onLongPress,
-        child: Column(
-          children: [
-            row,
-            // Черта от текста, а не от края: аватары стоят столбцом.
-            const Divider(
-              height: 0.5,
-              indent: 52 + OrdoSpacing.lg + OrdoSpacing.md,
+        child: ColoredBox(
+          color: OrdoColors.background,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: OrdoSpacing.screen,
+              vertical: OrdoSpacing.md - 2,
             ),
-          ],
+            child: Row(
+              children: [
+                OrdoAnimatedSize(
+                  child: selected == null
+                      ? const SizedBox(height: 26)
+                      : Padding(
+                          padding: const EdgeInsets.only(right: OrdoSpacing.md),
+                          child: RoundCheck(on: selected!),
+                        ),
+                ),
+                ChatAvatar(
+                  chat: chat,
+                  title: title,
+                  size: _avatar,
+                  online: online,
+                  ring: OrdoColors.background,
+                ),
+                const SizedBox(width: OrdoSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: OrdoSpacing.xxs,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _Title(chat: chat, title: title),
+                          ),
+                          const SizedBox(width: OrdoSpacing.sm),
+                          if (chat.lastFromMe &&
+                              line != null &&
+                              draft == null) ...[
+                            Icon(
+                              read ? OrdoIcons.doneAll : OrdoIcons.done,
+                              size: 16,
+                              color: read
+                                  ? OrdoColors.primary
+                                  : OrdoColors.muted,
+                              semanticLabel: read
+                                  ? l10n.chatRead
+                                  : l10n.chatSent,
+                            ),
+                            const SizedBox(width: OrdoSpacing.xxs),
+                          ],
+                          if (at != null)
+                            Text(
+                              chatTime(l10n, at, now),
+                              style: OrdoTypography.footnote.copyWith(
+                                color: fresh
+                                    ? OrdoColors.primary
+                                    : OrdoColors.muted,
+                                fontWeight: fresh
+                                    ? OrdoTypography.semibold
+                                    : null,
+                              ),
+                            ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _Preview(
+                              chat: chat,
+                              line: line,
+                              draft: draft,
+                              fresh: fresh,
+                            ),
+                          ),
+                          ..._marks(l10n),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+
+  List<Widget> _marks(AppLocalizations l10n) => [
+    if (chat.mentioned)
+      Padding(
+        padding: const EdgeInsets.only(left: OrdoSpacing.sm),
+        child: Semantics(
+          label: l10n.chatMentioned,
+          child: Container(
+            width: 20,
+            height: 20,
+            decoration: const BoxDecoration(
+              color: OrdoColors.accent,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              OrdoIcons.alternateEmail,
+              size: 14,
+              color: OrdoColors.graphite,
+            ),
+          ),
+        ),
+      ),
+    if (chat.unread > 0)
+      Padding(
+        padding: const EdgeInsets.only(left: OrdoSpacing.sm),
+        child: OrdoCounter(chat.unread, calm: !chat.muted, quiet: chat.muted),
+      )
+    else if (chat.pinnedAt != null)
+      Padding(
+        padding: const EdgeInsets.only(left: OrdoSpacing.sm),
+        child: Icon(
+          OrdoIcons.pushPinOutlined,
+          size: 18,
+          color: OrdoColors.muted,
+          semanticLabel: l10n.chatPinned,
+        ),
+      ),
+  ];
 }
 
-/// Две строки последнего сообщения. В группе впереди имя автора, текст
-/// инкогнито в списке не показываем.
-class _Preview extends StatelessWidget {
-  const new({required this.chat, required this.line, required this.style});
+/// Название и мелкие знаки рядом: Маркет, «без звука».
+class _Title extends StatelessWidget {
+  const new({required this.chat, required this.title});
 
   final ChatSummary chat;
-  final String? line;
-  final TextStyle style;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final line = this.line;
-    final group = chat.kind == ChatKind.group || chat.kind == ChatKind.floor;
-    final (author, text) = switch ((chat.ttl, line)) {
-      (final ttl?, _) => (
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: OrdoTypography.head,
+          ),
+        ),
+        if (chat.isClient) ...[
+          const SizedBox(width: OrdoSpacing.xs + 2),
+          OrdoBadge(l10n.chatMarketBadge, tone: OrdoBadgeTone.success),
+        ],
+        if (chat.muted) ...[
+          const SizedBox(width: OrdoSpacing.xs),
+          Icon(
+            OrdoIcons.notificationsOffOutlined,
+            size: 16,
+            color: OrdoColors.muted,
+            semanticLabel: l10n.chatMuted,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Строка последнего сообщения. В группе впереди имя автора, текст
+/// инкогнито в списке не показываем.
+class _Preview extends StatelessWidget {
+  const new({
+    required this.chat,
+    required this.line,
+    required this.draft,
+    required this.fresh,
+  });
+
+  final ChatSummary chat;
+  final String? line;
+  final String? draft;
+  final bool fresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (author, text) = switch ((chat.ttl, draft, line)) {
+      (final ttl?, _, _) => (
         null,
         l10n.chatIncognitoPreview(chatTtlText(l10n, ttl)),
       ),
-      (_, null) => (null, chatSubtitle(l10n, chat)),
-      (_, final line?) when chat.lastFromMe => (null, l10n.chatYou(line)),
-      (_, final line?) => (group ? chat.lastSenderName : null, line),
+      (_, final draft?, _) => (l10n.chatDraft, draft),
+      (_, _, null) => (null, chatSubtitle(l10n, chat)),
+      (_, _, final line?) when chat.lastFromMe => (null, l10n.chatYou(line)),
+      (_, _, final line?) => (chat.isGroup ? chat.lastSenderName : null, line),
     };
+    final drafting = draft != null && !chat.isIncognito;
     return Text.rich(
       TextSpan(
         children: [
           if (author != null)
             TextSpan(
               text: '$author: ',
-              style: const TextStyle(color: OrdoColors.graphite),
+              style: TextStyle(
+                color: drafting ? OrdoColors.danger : OrdoColors.graphite,
+              ),
             ),
-          TextSpan(text: text),
+          TextSpan(text: text.replaceAll(RegExp(r'\s+'), ' ')),
         ],
       ),
-      maxLines: 2,
+      maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: style,
+      style: OrdoTypography.subhead.copyWith(
+        color: fresh ? OrdoColors.graphite : OrdoColors.muted,
+      ),
     );
   }
-}
-
-/// Подпись вкладки и полоска под ней: растёт из середины.
-class _Underlined extends StatelessWidget {
-  const new({required this.on, required this.child});
-
-  final bool on;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.center,
-    children: [
-      child,
-      Positioned(
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: AnimatedScale(
-          scale: on ? 1 : 0,
-          duration: OrdoMotion.of(context, OrdoMotion.base),
-          curve: OrdoMotion.curve,
-          child: Container(
-            height: 3,
-            decoration: const BoxDecoration(
-              color: OrdoColors.primary,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
 }

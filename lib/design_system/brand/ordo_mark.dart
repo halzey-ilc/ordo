@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ordo/design_system/tokens/colors.dart';
 import 'package:ordo/design_system/tokens/motion.dart';
 
-/// Знак Ordo: «две половины» — шафрановая и бирюзовая дуги, закрученные
-/// друг в друга, как рога в шырдаке.
+/// Знак Ordo: «две половины» — продавец и покупатель. Шафрановая и бирюзовая
+/// дуги закручены друг к другу, как рога в шырдаке, и вместе дают букву «O».
 ///
 /// Рисуется кодом, а не картинкой: остаётся чётким на любом экране и умеет
 /// анимацию появления — обе половины прорисовываются одновременно.
@@ -88,25 +90,41 @@ class OrdoMarkPainter extends CustomPainter {
   final Color dotColor;
 
   /// Толщина линии в поле 60 × 60.
-  static const double stroke = 7;
+  static const double stroke = 8;
 
-  /// Первая половина: снизу через левый край наверх и завиток внутрь.
+  static const double _outer = 23;
+  static const double _curl = 8.7;
+  static const Offset _center = Offset(30, 30);
+
+  /// Первая половина: снизу слева наверх и завиток внутрь. Половины не
+  /// касаются: знак читается и в один цвет, и на иконке в 24 px.
+  ///
+  /// Те же числа — в `tool/build_brand.py`, он рисует иконки приложения.
   static final Path first = Path()
-    ..moveTo(30, 54)
-    ..cubicTo(14, 54, 6, 42, 6, 30)
-    ..cubicTo(6, 18, 14, 6, 30, 6)
-    ..cubicTo(39, 6, 45, 12, 45, 19)
-    ..cubicTo(45, 26, 40, 30, 34, 30)
-    ..cubicTo(28, 30, 26, 26, 26, 23);
+    ..addArc(
+      Rect.fromCircle(center: _center, radius: _outer),
+      _radians(158),
+      _radians(112),
+    )
+    ..arcTo(
+      Rect.fromCircle(
+        center: _center.translate(0, _curl - _outer),
+        radius: _curl,
+      ),
+      _radians(-90),
+      _radians(175),
+      false,
+    );
 
-  /// Вторая половина: зеркально, сверху через правый край вниз.
-  static final Path second = Path()
-    ..moveTo(30, 6)
-    ..cubicTo(46, 6, 54, 18, 54, 30)
-    ..cubicTo(54, 42, 46, 54, 30, 54)
-    ..cubicTo(21, 54, 15, 48, 15, 41)
-    ..cubicTo(15, 34, 20, 30, 26, 30)
-    ..cubicTo(32, 30, 34, 34, 34, 37);
+  /// Вторая половина: первая, повёрнутая на пол-оборота.
+  static final Path second = first.transform(
+    (Matrix4.translationValues(_center.dx, _center.dy, 0)
+          ..rotateZ(math.pi)
+          ..translateByDouble(-_center.dx, -_center.dy, 0, 1))
+        .storage,
+  );
+
+  static double _radians(double degrees) => degrees * math.pi / 180;
 
   @override
   void paint(Canvas canvas, Size size) {

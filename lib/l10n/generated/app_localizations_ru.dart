@@ -154,7 +154,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get signInTitle => 'Вход по номеру';
+  String get signInTitle => 'Вход в Ordo';
 
   @override
   String get signInPhoneLabel => 'Номер телефона';
@@ -163,7 +163,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signInPhoneHint => '555 12 34 56';
 
   @override
-  String get signInRequestCode => 'Получить код';
+  String get signInRequestCode => 'Получить код в WhatsApp';
 
   @override
   String get signInCodeLabel => 'Код из SMS';
@@ -420,7 +420,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catalogNothingFound => 'Ничего не найдено';
 
   @override
-  String get catalogAllCategories => 'Все';
+  String get catalogAllCategories => 'Все категории';
 
   @override
   String get catalogNewCategory => 'Новая категория';
@@ -531,31 +531,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scannerTorch => 'Фонарик';
 
   @override
-  String get receiptModeBarcode => 'Штрихкод';
-
-  @override
-  String get receiptModeImei => 'IMEI';
-
-  @override
-  String get receiptManualCode => 'Штрихкод вручную';
-
-  @override
-  String get receiptManualImei => 'IMEI вручную';
-
-  @override
-  String get receiptModelHint => 'Отсканируйте коробку или выберите модель';
-
-  @override
-  String get receiptPickModel => 'Выбрать модель';
-
-  @override
-  String get receiptFound => 'Найдено в каталоге';
-
-  @override
-  String get receiptNewImei => 'Новый IMEI · выберите модель';
-
-  @override
-  String get receiptUnknown => 'Код не найден в каталоге';
+  String get receiptUnknown => 'Этого кода нет в каталоге';
 
   @override
   String receiptErrorImeiInStock(String imei) {
@@ -567,7 +543,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get receiptErrorBadImei =>
-      'Это не IMEI: 15 цифр с верной контрольной цифрой';
+      'В IMEI ошибка: контрольная цифра не сошлась';
 
   @override
   String get receiptErrorNeedsImei => 'У телефона должен быть IMEI';
@@ -580,15 +556,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get receiptErrorEmpty => 'Приход пустой';
 
   @override
-  String receiptRetail(String price) {
-    return 'Розница $price';
-  }
-
-  @override
-  String get receiptAddToStock => 'Добавить на склад';
-
-  @override
-  String get receiptCreateProduct => 'Создать товар';
+  String get receiptCreateProduct => 'Новый товар';
 
   @override
   String get receiptContinue => 'Сканировать дальше';
@@ -677,19 +645,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonSave => 'Сохранить';
 
   @override
-  String get cashierTitle => 'Новая продажа';
-
-  @override
   String get cashierHeld => 'Отложенные чеки';
 
   @override
   String get cashierSearch => 'Название, штрихкод или IMEI';
-
-  @override
-  String get cashierScan => 'Сканировать';
-
-  @override
-  String get cashierEmpty => 'Отсканируйте товар или найдите его поиском';
 
   @override
   String get cashierPickCustomer => 'Выберите покупателя';
@@ -704,7 +663,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashierToPay => 'К оплате';
 
   @override
-  String get cashierNotFound => 'Товар не найден';
+  String get cashierNotFound =>
+      'Такого товара нет на складе. Сначала оформите приход';
 
   @override
   String get cashierNotOnHand => 'Этого телефона нет в точке';
@@ -1716,12 +1676,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get photoChange => 'Сменить фото';
 
   @override
-  String get ocrButton => 'IMEI камерой: наклейка или экран *#06#';
-
-  @override
-  String get ocrNotFound => 'IMEI не найден. Снимите наклейку ближе и ровнее';
-
-  @override
   String get ocrFailed => 'Не удалось распознать снимок';
 
   @override
@@ -1894,21 +1848,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Название из общей базы штрихкодов — проверьте и добавьте цену';
 
   @override
-  String get ocrFromPhoto => 'Сфотографировать';
-
-  @override
-  String get ocrLiveHint =>
-      'Наведите на наклейку, коробку или экран телефона с *#06#';
-
-  @override
-  String get ocrLiveFound => 'Найдено. Второй IMEI ищу — или нажмите «Готово»';
-
-  @override
-  String ocrLiveDone(int count) {
-    return 'Готово: $count IMEI';
-  }
-
-  @override
   String get exchangeReplaceTitle => 'В кассе уже идёт обмен';
 
   @override
@@ -2067,9 +2006,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get currencySom => 'сом';
 
   @override
-  String get cashierAim => 'Наведите на штрихкод или IMEI';
-
-  @override
   String cashierChange(String amount) {
     return 'сдача $amount';
   }
@@ -2082,9 +2018,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cashierSubmit => 'Провести';
-
-  @override
-  String get cashierClose => 'Закрыть кассу';
 
   @override
   String get saleDoneSold => 'Продано';
@@ -2108,9 +2041,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get goodsTitle => 'Склад';
-
-  @override
-  String get goodsFilterAll => 'Все';
 
   @override
   String get goodsFilterInStock => 'В наличии';
@@ -2238,11 +2168,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unitEventReturned => 'Возврат';
 
   @override
-  String get signInSubtitle =>
-      'Пришлём код в SMS. Пароль не нужен — ни вам, ни продавцам.';
-
-  @override
-  String get signInWordmark => 'ordo';
+  String get signInSubtitle => 'Пришлём код в WhatsApp. Пароль не нужен.';
 
   @override
   String get signInCodeAutofill => 'Код вставится сам из SMS';
@@ -2257,7 +2183,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get signInTerms =>
-      'Нажимая «Войти», вы принимаете условия и политику данных';
+      'Продолжая, вы принимаете условия и политику данных';
 
   @override
   String get signInErrorCodeIncomplete => 'Введите все 6 цифр';
@@ -2388,43 +2314,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reportsUnknownItem => 'Товар без названия';
 
   @override
-  String receiptBatchCount(int count) {
-    return 'Пачка · $count шт';
-  }
-
-  @override
-  String get receiptScannedNext => 'Считано. Наводите на следующую коробку';
-
-  @override
-  String get receiptAimImei => 'Наведите на IMEI на коробке';
-
-  @override
-  String get receiptAimBarcode => 'Наведите на штрихкод товара';
-
-  @override
-  String get receiptTitle => 'Приход';
-
-  @override
-  String get receiptTitleImei => 'Приход по IMEI';
-
-  @override
   String get receiptEmptyHint =>
-      'Сканируйте коробки подряд: каждая встанет в список';
+      'Наведите на коробку: модель и IMEI встанут в список сами';
 
   @override
-  String receiptMore(int count) {
-    return 'и ещё $count · все на проверке';
-  }
-
-  @override
-  String get receiptManualEntry => 'Ввести вручную';
-
-  @override
-  String get receiptManualAdd => 'Добавить';
+  String get receiptManualEntry => 'Вручную';
 
   @override
   String receiptDone(int count) {
-    return 'Готово · $count';
+    return 'Дальше · $count';
   }
 
   @override
@@ -2432,14 +2330,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get receiptErrorTitle => 'Не добавлено';
-
-  @override
-  String get receiptRepeat => 'Повтор';
-
-  @override
-  String receiptImeiTail(String tail) {
-    return '…$tail';
-  }
 
   @override
   String get receiptBackToScanner => 'Сканер';
@@ -2458,12 +2348,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get receiptReviewReady => 'Всё верно';
-
-  @override
-  String get receiptReviewCheck => 'Проверить';
 
   @override
   String receiptReviewNeedsLook(int count) {
@@ -2693,7 +2577,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatEmptyBuyerHint =>
-      'Напишите магазину со страницы магазина или брони';
+      'Напишите магазину с его страницы или найдите человека по номеру телефона';
 
   @override
   String get chatClientsNote =>
@@ -2772,7 +2656,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatNoContacts => 'В команде пока никого';
 
   @override
-  String get chatNoContactsHint => 'Пригласите продавца в «Люди»';
+  String get chatNoContactsHint =>
+      'Наберите номер телефона вверху, чтобы написать человеку';
 
   @override
   String get chatNoClientsInGroups =>
@@ -3414,60 +3299,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashierHoldShort => 'Отложить';
 
   @override
-  String get scanModeSingle => 'Один';
-
-  @override
-  String get scanModeBatch => 'Пачка';
-
-  @override
-  String get scanModeWindow => 'Окно';
-
-  @override
-  String get scanModeGallery => 'Галерея';
-
-  @override
   String get scanSale => 'Продажа';
 
   @override
   String get scanReceipt => 'Приход';
-
-  @override
-  String get scanCart => 'Чек';
-
-  @override
-  String get scanBatchHint => 'Все коробки в кадре считываются разом';
-
-  @override
-  String scanFound(int count) {
-    return 'Найдено $count';
-  }
-
-  @override
-  String scanToPay(String amount) {
-    return 'К оплате · $amount';
-  }
-
-  @override
-  String get scanGalleryTitle => 'Из галереи';
-
-  @override
-  String get scanGalleryHint =>
-      'Фото коробки или накладной: найдём IMEI и штрихкоды';
-
-  @override
-  String get scanGalleryPick => 'Выбрать фото';
-
-  @override
-  String get scanGalleryEmpty =>
-      'На фото нет кодов. Попробуйте снимок ближе и ровнее';
-
-  @override
-  String scanGalleryResult(int found, int added) {
-    return 'Найдено кодов: $found, в чек: $added';
-  }
-
-  @override
-  String get scanImeiButton => 'Прочитать IMEI с наклейки';
 
   @override
   String get unitCopy => 'Копировать';
@@ -3776,7 +3611,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'IMEI не прочитался. Переснимите ближе и без бликов';
 
   @override
-  String get chatSearch => 'Имя или сообщение';
+  String get chatSearch => 'Имя, ник или сообщение';
 
   @override
   String get chatTabAll => 'Все';
@@ -3853,7 +3688,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newChatFloorHint => 'Соседи-магазины, сделки «для своих»';
 
   @override
-  String get newChatSearch => 'Имя или магазин';
+  String get newChatSearch => 'Имя, @ник или номер';
 
   @override
   String get newChatGroup => 'Новая группа';
@@ -3889,7 +3724,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get marketTorgTile => 'Назовите цену. Магазины ответят';
+  String get marketTorgTile => 'Назовите свою цену';
 
   @override
   String get marketSellTile => 'Оценка за минуту';
@@ -4501,40 +4336,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get receiptInvoice => 'Накладная №';
 
   @override
-  String scanFoundOf(int found, int seen) {
-    return 'Найдено $found из $seen';
-  }
-
-  @override
-  String scanPhotoFound(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Найдено $count IMEI',
-      many: 'Найдено $count IMEI',
-      few: 'Найдено $count IMEI',
-      one: 'Найден $count IMEI',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String scanPhotoToReceipt(int count) {
-    return 'Найдено $count IMEI · добавить в приход';
-  }
-
-  @override
-  String scanPhotoToCart(int count) {
-    return 'В чек · $count';
-  }
-
-  @override
-  String get scanPhotoOnHand => 'на складе';
-
-  @override
-  String get scanPhotoNew => 'новый';
-
-  @override
   String receiptPickModelMore(int count) {
     return 'Ещё $count IMEI с фото: добавятся к этой модели';
   }
@@ -4666,7 +4467,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiModeTitle => 'Как мне думать?';
 
   @override
-  String get aiModeText => 'Делаю всё в обоих режимах';
+  String get aiModeText => 'Сменить можно в любой момент';
 
   @override
   String get aiModeNormal => 'Обычный';
@@ -4679,7 +4480,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiModeTurboText =>
-      'Считаю подробнее: весь заказ и залежавшееся. Для закупки и сложных расчётов';
+      'Управляю магазином сам: обход, цены, расходы, несколько дел подряд. Деньги и запись — после вашего «да»';
 
   @override
   String aiModeChange(String mode) {
@@ -5272,13 +5073,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stockMenuOpen => 'Действия на складе';
 
   @override
-  String get stockReceiveHint => 'Сканером или вручную';
-
-  @override
   String get stockPhotoHint => 'Снимите коробки, модель и IMEI впишутся сами';
-
-  @override
-  String get stockProductHint => 'Карточка с ценой и фото';
 
   @override
   String get stockExcel => 'Накладная Excel';
@@ -5599,4 +5394,1091 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homePhotoShort => 'По фото';
+
+  @override
+  String get onboardingPersonTitle => 'Как вас зовут?';
+
+  @override
+  String get onboardingPersonSubtitle =>
+      'Имя и фото увидят те, с кем вы переписываетесь. Магазинам покупатель их не показывает, пока сам не разрешит.';
+
+  @override
+  String get onboardingRoleTitle => 'Зачем вам Ordo?';
+
+  @override
+  String get onboardingRoleBuyer => 'Я покупаю';
+
+  @override
+  String get onboardingRoleBuyerHint =>
+      'Телефоны из магазинов рядом, торг за цену и чаты';
+
+  @override
+  String get onboardingRoleShop => 'У меня магазин';
+
+  @override
+  String get onboardingRoleShopHint => 'Касса, склад по IMEI, долги и команда';
+
+  @override
+  String get onboardingRoleNote =>
+      'Склад и кассу видят только владелец и те, кого он пригласил. Магазин можно открыть и позже.';
+
+  @override
+  String get profileFindable => 'Находить меня по номеру';
+
+  @override
+  String get profileFindableOn => 'Кто знает ваш номер, может написать';
+
+  @override
+  String get profileFindableOff => 'По номеру вас никто не найдёт';
+
+  @override
+  String chatPhoneNotFound(Object phone) {
+    return '$phone в Ordo не нашли';
+  }
+
+  @override
+  String chatPhoneSearching(Object phone) {
+    return 'Ищем $phone';
+  }
+
+  @override
+  String get chatLookupTooOften =>
+      'Слишком много поисков. Попробуйте через час';
+
+  @override
+  String get chatRolePerson => 'Знакомый';
+
+  @override
+  String get chatPeople => 'Люди';
+
+  @override
+  String get accountOpenShop => 'Открыть свой магазин';
+
+  @override
+  String get accountOpenShopHint => 'Касса и склад';
+
+  @override
+  String get mallTurnHint => 'Крутите пальцем, двумя — ближе';
+
+  @override
+  String get aiYesExpense => 'Да, записать расход';
+
+  @override
+  String aiYesPrices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Да, сменить $count цен',
+      few: 'Да, сменить $count цены',
+      one: 'Да, сменить $count цену',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiNo => 'Нет, не менять';
+
+  @override
+  String aiPriceWas(Object price) {
+    return 'Было $price';
+  }
+
+  @override
+  String get aiConfirmTitle => 'Записать?';
+
+  @override
+  String get aiConfirmPrices => 'Новые цены. Менять?';
+
+  @override
+  String get aiConfirmHint => 'Пока вы не нажали «Да», ничего не изменилось';
+
+  @override
+  String get aiDone => 'Готово, записал';
+
+  @override
+  String get aiStaleNone =>
+      'Залежавшихся телефонов, которые можно уценить, нет';
+
+  @override
+  String get aiNotAllowed => 'Это может только владелец или администратор';
+
+  @override
+  String get aiTurboOnly => 'Это я делаю в Турбо';
+
+  @override
+  String get aiTurboOnlyText =>
+      'В Турбо я сам меняю цены, записываю расходы и обхожу магазин. Перед записью всегда спрошу';
+
+  @override
+  String get aiTurboOn => 'Включить Турбо';
+
+  @override
+  String get aiCheckupTitle => 'Обошёл магазин. Вот что требует внимания';
+
+  @override
+  String get aiCheckupGood => 'Обошёл магазин. Всё в порядке';
+
+  @override
+  String get aiCheckNoShift => 'Смену с вчерашнего дня не закрывали';
+
+  @override
+  String get aiCheckCashHint => 'Откройте смену и сверьте';
+
+  @override
+  String aiCheckAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count тревог',
+      few: '$count тревоги',
+      one: '$count тревога',
+      zero: 'Тревог нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiCheckAlertsHint => 'Посмотрите, что случилось';
+
+  @override
+  String aiCheckDebts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count просроченных долгов',
+      few: '$count просроченных долга',
+      one: '$count просроченный долг',
+      zero: 'Просроченных долгов нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiCheckDebtsHint(Object amount) {
+    return '$amount. Подготовлю напоминания';
+  }
+
+  @override
+  String aiCheckOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товаров кончаются',
+      few: '$count товара кончаются',
+      one: '$count товар кончается',
+      zero: 'Запасов хватает',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiCheckOrdersHint => 'Соберу заказ поставщику';
+
+  @override
+  String aiCheckStale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товаров залежались',
+      few: '$count товара залежались',
+      one: '$count товар залежался',
+      zero: 'Ничего не залежалось',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiCheckStaleHint => 'Подготовлю уценку на 5%';
+
+  @override
+  String get aiAskOrder => 'Что заказать?';
+
+  @override
+  String get aiAskStale => 'Уцени залежавшееся на 5%';
+
+  @override
+  String get aiAskCheckup => 'Проверь магазин';
+
+  @override
+  String get aiTileCheckup => 'Обойти магазин';
+
+  @override
+  String get aiTileStale => 'Уценить залежавшееся';
+
+  @override
+  String get aiTileExpense => 'Записать расход';
+
+  @override
+  String get aiTilePrice => 'Сменить цену';
+
+  @override
+  String get aiExpensePrefix => 'Запиши расход ';
+
+  @override
+  String get aiPricePrefix => 'Поставь цену ';
+
+  @override
+  String aiNextTask(Object phrase) {
+    return 'Дальше: $phrase';
+  }
+
+  @override
+  String get aiStepCash => 'Сверил кассу';
+
+  @override
+  String get aiStepDebts => 'Проверил долги';
+
+  @override
+  String get aiTurboHint =>
+      'Можно сразу несколько дел: «проверь магазин и открой склад»';
+
+  @override
+  String get torgTooManyAsks =>
+      'В этом магазине вы просили скидку уже пять раз. Берите по последней цене или выберите другой';
+
+  @override
+  String get torgAskCheaper => 'Попросить дешевле';
+
+  @override
+  String get torgAskMore => 'Попросить дороже';
+
+  @override
+  String get torgAskTitle => 'Сколько предложите?';
+
+  @override
+  String torgAskHint(String shop, String price) {
+    return '$shop держит $price за вами: эта цена не пропадёт, пока ждёте ответ';
+  }
+
+  @override
+  String torgAskSend(String price) {
+    return 'Попросить $price';
+  }
+
+  @override
+  String torgAskWaiting(String price) {
+    return 'просите $price · ждём ответа';
+  }
+
+  @override
+  String torgGaveIn(String shop, String price) {
+    return '$shop ответил: $price';
+  }
+
+  @override
+  String torgSaved(String amount) {
+    return '−$amount с ценника';
+  }
+
+  @override
+  String get torgOwnPrice => 'Другая';
+
+  @override
+  String get torgPriceField => 'Цена, сом';
+
+  @override
+  String get torgPriceDone => 'Готово';
+
+  @override
+  String get dealTitle => 'Договорились!';
+
+  @override
+  String get dealNext => 'Отлично';
+
+  @override
+  String dealSaved(String amount) {
+    return 'Вы сторговали $amount';
+  }
+
+  @override
+  String get dealTradeIn => 'Телефон приняли в зачёт';
+
+  @override
+  String get orderDoneTitle => 'Поздравляем с покупкой!';
+
+  @override
+  String get orderDoneNote => 'Забронировано. Покажите код продавцу';
+
+  @override
+  String get dealShopTitle => 'Сделка! Покупатель согласился';
+
+  @override
+  String get dealShopNote => 'Бронь уже в «Бронях покупателей»';
+
+  @override
+  String get haggleTurnOurs => 'ПОКУПАТЕЛЬ ЖДЁТ';
+
+  @override
+  String get haggleTurnTheirs => 'ЖДЁМ ПОКУПАТЕЛЯ';
+
+  @override
+  String get haggleClosed => 'ТОРГ ЗАКРЫТ';
+
+  @override
+  String get haggleAsks => 'Покупатель просит';
+
+  @override
+  String get haggleBudget => 'Бюджет покупателя';
+
+  @override
+  String get haggleNoBudget => 'Бюджет не назвал';
+
+  @override
+  String get haggleOurs => 'Наша цена';
+
+  @override
+  String get haggleBest => 'Лучшая в Торге';
+
+  @override
+  String get haggleYours => 'Сколько ответим';
+
+  @override
+  String haggleGive(String price) {
+    return 'Отдать за $price';
+  }
+
+  @override
+  String haggleOffer(String price) {
+    return 'Предложить $price';
+  }
+
+  @override
+  String haggleHold(String price) {
+    return 'Оставить $price';
+  }
+
+  @override
+  String haggleDiscount(String amount) {
+    return '−$amount с ценника';
+  }
+
+  @override
+  String haggleFloor(String price) {
+    return 'Ниже $price отпускает только владелец';
+  }
+
+  @override
+  String get haggleFull => 'цена с ценника';
+
+  @override
+  String get haggleEditPrice => 'Ввести цену';
+
+  @override
+  String haggleGift(String gift) {
+    return '+ $gift';
+  }
+
+  @override
+  String haggleSent(String price) {
+    return 'Ответили: $price. Покупатель уже видит цену';
+  }
+
+  @override
+  String get hagglePickItem => 'Выбрать товар';
+
+  @override
+  String get hagglePickHint =>
+      'Покупатель написал своими словами. Выберите, что ему предложить';
+
+  @override
+  String get haggleGone => 'Этот торг уже закрыт';
+
+  @override
+  String get haggleOpen => 'Торговаться';
+
+  @override
+  String haggleCardAsks(String price) {
+    return 'просит $price';
+  }
+
+  @override
+  String get torgNoticeNew => 'Новый покупатель в Торге';
+
+  @override
+  String get torgNoticeAgent => 'Агент ждёт вашего решения';
+
+  @override
+  String get torgNoticeTradeIn => 'Покупатель сдаёт телефон';
+
+  @override
+  String homeHaggles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count покупателей торгуются',
+      few: '$count покупателя торгуются',
+      one: '$count покупатель торгуется',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get torgNoticeLater => 'Позже';
+
+  @override
+  String haggleTag(String price) {
+    return 'ценник $price';
+  }
+
+  @override
+  String get haggleLess => 'Меньше на 500 сом';
+
+  @override
+  String get haggleMore => 'Больше на 500 сом';
+
+  @override
+  String get goodsCategoryTitle => 'Категория';
+
+  @override
+  String goodsCategoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get haggleGiveShort => 'Отдать';
+
+  @override
+  String get scanSourceCodes => 'Штрихкод';
+
+  @override
+  String get scanSourceDigits => 'Цифры';
+
+  @override
+  String get scanCodesHint => 'Штрихкод, IMEI или экран *#06#';
+
+  @override
+  String get scanDigitsHint => 'Наведите на цифры IMEI';
+
+  @override
+  String get scanTryDigits => 'Не читается? Нажмите «Цифры»';
+
+  @override
+  String get scanCollapse => 'Свернуть камеру';
+
+  @override
+  String get scanOpenCamera => 'Открыть камеру';
+
+  @override
+  String get receiptNewPhone => 'IMEI прочитан. Что это за телефон?';
+
+  @override
+  String get receiptFromCatalog => 'Из каталога';
+
+  @override
+  String get receiptErrorManyPhones =>
+      'В кадре несколько телефонов. Наведите на один';
+
+  @override
+  String get goodsFormTitle => 'Товар вручную';
+
+  @override
+  String get goodsPhone => 'Телефон';
+
+  @override
+  String get goodsOther => 'Другой товар';
+
+  @override
+  String get goodsPhoneHint => 'iPhone 15 128 ГБ';
+
+  @override
+  String get goodsOtherHint => 'Чехол iPhone 15';
+
+  @override
+  String get goodsImei => 'IMEI';
+
+  @override
+  String get goodsImei2 => 'IMEI 2';
+
+  @override
+  String get goodsImeiHint => '15 цифр';
+
+  @override
+  String get goodsPrice => 'Цена продажи';
+
+  @override
+  String get goodsCost => 'Закупка';
+
+  @override
+  String get goodsLater => 'можно позже';
+
+  @override
+  String get goodsSom => 'сом';
+
+  @override
+  String get goodsMemory => 'Память и цвет';
+
+  @override
+  String get goodsVariantHint => 'чёрный, XL';
+
+  @override
+  String get goodsMore => 'Подробнее';
+
+  @override
+  String get goodsLess => 'Свернуть';
+
+  @override
+  String get goodsAdd => 'Добавить';
+
+  @override
+  String get goodsToStock => 'Добавить на склад';
+
+  @override
+  String get goodsErrorImei => 'Проверьте IMEI: в цифрах ошибка';
+
+  @override
+  String get goodsErrorPrice => 'Введите цену числом';
+
+  @override
+  String get goodsErrorNotAllowed =>
+      'Новый товар заводит владелец. Выберите из подсказок';
+
+  @override
+  String get receiptReviewDetails => 'Поставщик и накладная';
+
+  @override
+  String receiptHintModel(String model) {
+    return '$model · следующий';
+  }
+
+  @override
+  String receiptImei(String imei) {
+    return 'IMEI $imei';
+  }
+
+  @override
+  String receiptImeiTwoSim(String imei) {
+    return 'IMEI $imei · 2 SIM';
+  }
+
+  @override
+  String goodsAdded(String title) {
+    return 'Добавлено: $title';
+  }
+
+  @override
+  String get goodsPriceHint => '0 сом';
+
+  @override
+  String get scanAnswerBelow => 'Готово. Ответьте ниже';
+
+  @override
+  String get reactionHeart => 'Сердце';
+
+  @override
+  String get reactionLike => 'Нравится';
+
+  @override
+  String get reactionDone => 'Сделано';
+
+  @override
+  String get reactionFire => 'Огонь';
+
+  @override
+  String get reactionSmile => 'Улыбка';
+
+  @override
+  String get reactionQuestion => 'Вопрос';
+
+  @override
+  String get chatEdited => 'изм.';
+
+  @override
+  String get chatNewMessages => 'Новые сообщения';
+
+  @override
+  String get chatEditMessage => 'Исправить';
+
+  @override
+  String get chatEditing => 'Исправить сообщение';
+
+  @override
+  String get chatPinMessage => 'Закрепить';
+
+  @override
+  String get chatUnpinMessage => 'Открепить';
+
+  @override
+  String get chatDeleteMessage => 'Удалить у всех';
+
+  @override
+  String get chatPinned => 'Закреплено';
+
+  @override
+  String get chatPinnedOld => 'Перейти к сообщению';
+
+  @override
+  String get chatFind => 'Поиск по переписке';
+
+  @override
+  String get chatFindHint => 'Найти в переписке';
+
+  @override
+  String get chatFindNone => 'Нет';
+
+  @override
+  String get chatFindOlder => 'Раньше';
+
+  @override
+  String get chatFindNewer => 'Позже';
+
+  @override
+  String get chatMessageGone => 'Сообщения уже нет';
+
+  @override
+  String get chatAdminsOnlyNote => 'Здесь пишут только администраторы';
+
+  @override
+  String get chatMentioned => 'Вас позвали';
+
+  @override
+  String get chatMuted => 'Без звука';
+
+  @override
+  String get chatDraft => 'Черновик';
+
+  @override
+  String get chatPin => 'Закрепить вверху';
+
+  @override
+  String get chatUnpin => 'Открепить';
+
+  @override
+  String get chatMute => 'Без звука';
+
+  @override
+  String get chatUnmute => 'Включить звук';
+
+  @override
+  String get chatMuteHint => 'Считаем, только если позвали вас';
+
+  @override
+  String get chatSelectMany => 'Выбрать несколько';
+
+  @override
+  String get quickReplyInStock => 'Здравствуйте! Да, есть в наличии';
+
+  @override
+  String get quickReplyHold => 'Отложу для вас до вечера';
+
+  @override
+  String get quickReplyPrice => 'Цена окончательная, с гарантией магазина';
+
+  @override
+  String get quickReplyTradeIn =>
+      'Можно сдать старый телефон в зачёт. Какая у вас модель?';
+
+  @override
+  String get quickReplyHours => 'Работаем каждый день с 10 до 20';
+
+  @override
+  String get quickRepliesTitle => 'Быстрые ответы';
+
+  @override
+  String get quickRepliesEdit => 'Настроить быстрые ответы';
+
+  @override
+  String get quickRepliesHint =>
+      'Стоят над полем ввода в чатах с покупателями. Касание вставляет текст, отправляете вы сами.';
+
+  @override
+  String get quickRepliesNew => 'Новый ответ';
+
+  @override
+  String get quickRepliesAdd => 'Добавить';
+
+  @override
+  String get quickRepliesRemove => 'Убрать ответ';
+
+  @override
+  String get lookTitle => 'Оформление чатов';
+
+  @override
+  String get lookReset => 'Сбросить';
+
+  @override
+  String get lookAllChats => 'Все чаты';
+
+  @override
+  String get lookThisChat => 'Только этот';
+
+  @override
+  String get lookTint => 'Цвет';
+
+  @override
+  String get lookPattern => 'Фон';
+
+  @override
+  String get lookText => 'Размер текста';
+
+  @override
+  String get lookCorners => 'Форма сообщений';
+
+  @override
+  String get lookTintMint => 'Мята';
+
+  @override
+  String get lookTintSky => 'Небо';
+
+  @override
+  String get lookTintLavender => 'Лаванда';
+
+  @override
+  String get lookTintRose => 'Роза';
+
+  @override
+  String get lookTintApricot => 'Абрикос';
+
+  @override
+  String get lookTintSand => 'Песок';
+
+  @override
+  String get lookTintNight => 'Ночь';
+
+  @override
+  String get lookPatternThings => 'Вещи';
+
+  @override
+  String get lookPatternOrnament => 'Орнамент';
+
+  @override
+  String get lookPatternWaves => 'Волны';
+
+  @override
+  String get lookPatternStars => 'Звёзды';
+
+  @override
+  String get lookPatternDots => 'Точки';
+
+  @override
+  String get lookPatternPlain => 'Чистый';
+
+  @override
+  String get lookCornersSoft => 'Мягкая';
+
+  @override
+  String get lookCornersMedium => 'Средняя';
+
+  @override
+  String get lookCornersStrict => 'Строгая';
+
+  @override
+  String get lookNote =>
+      'Видите только вы. У собеседника своё оформление. Инкогнито всегда выглядит ночью, чтобы его не спутать.';
+
+  @override
+  String get lookSampleAsk => 'Здравствуйте! iPhone 15 ещё есть?';
+
+  @override
+  String get lookSampleAnswer => 'Да, чёрный и синий, на 256 ГБ';
+
+  @override
+  String get lookSampleHold => 'Отложить для вас до вечера?';
+
+  @override
+  String get incognitoRuleTimer =>
+      'Сообщения исчезают у обоих по таймеру, в списке чатов текста не видно';
+
+  @override
+  String get incognitoRuleScreen =>
+      'Снимок экрана на Android закрыт, текст не копируется';
+
+  @override
+  String get infoFindPerson => 'Имя или ник';
+
+  @override
+  String get infoWhatsApp => 'WhatsApp';
+
+  @override
+  String get infoSoundOn => 'Звук';
+
+  @override
+  String get infoSoundOff => 'Без звука';
+
+  @override
+  String get infoSearch => 'Поиск';
+
+  @override
+  String get infoLook => 'Вид';
+
+  @override
+  String get infoInvite => 'Код приглашения';
+
+  @override
+  String get infoInviteHint => 'Создать код, по которому входят в группу';
+
+  @override
+  String get infoCodeReset => 'Сменить';
+
+  @override
+  String get infoAdminsOnly => 'Пишут только администраторы';
+
+  @override
+  String get infoAdminsOnlyHint => 'Остальные читают: для объявлений';
+
+  @override
+  String get infoAdmin => 'Админ';
+
+  @override
+  String get infoAdminMake => 'Назначить администратором';
+
+  @override
+  String get infoAdminRemove => 'Снять администратора';
+
+  @override
+  String get infoAdminHint =>
+      'Сможет добавлять людей, закреплять и убирать сообщения';
+
+  @override
+  String get nicknameTitle => 'Ваш ник';
+
+  @override
+  String get nicknameAbout => 'По нику вас найдут, не зная номера телефона.';
+
+  @override
+  String get nicknameLabel => 'Ник';
+
+  @override
+  String get nicknameRules =>
+      'Латинские буквы, цифры и _, от 4 знаков, начинается с буквы';
+
+  @override
+  String get nicknameTaken => 'Этот ник уже занят';
+
+  @override
+  String get nicknameOffline =>
+      'Нет связи. Ник сохраняется только с интернетом';
+
+  @override
+  String get nicknameRemove => 'Убрать ник';
+
+  @override
+  String get nicknameAdd => 'Добавить ник';
+
+  @override
+  String get nicknameAddHint => 'Чтобы вас находили без номера';
+
+  @override
+  String get nicknameCopy => 'Скопировать ник';
+
+  @override
+  String get nicknameCopied => 'Ник скопирован';
+
+  @override
+  String get joinCodeHint => 'Вас пригласили в группу';
+
+  @override
+  String get joinCodeHelp =>
+      'Код даёт администратор группы. Регистр букв не важен.';
+
+  @override
+  String chatPicked(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String chatTtlMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String get chatCopied => 'Скопировано';
+
+  @override
+  String get incognitoRuleJournal => 'Не попадает в журнал и отчёты';
+
+  @override
+  String get signInCodeWhatsapp => 'Код из WhatsApp';
+
+  @override
+  String get signInCodeFromWhatsapp => 'Код пришёл в чат WhatsApp';
+
+  @override
+  String get signInOr => 'или';
+
+  @override
+  String get signInClose => 'Закрыть вход';
+
+  @override
+  String get signInErrorPhoneTaken =>
+      'Этот номер уже есть в Ordo. Войдите по нему';
+
+  @override
+  String get signInShopTitle => 'Откройте магазин';
+
+  @override
+  String get signInShopSubtitle =>
+      'Войдите удобным способом. Дальше — ваши данные и название магазина.';
+
+  @override
+  String get phoneLinkTitle => 'Ваш телефон';
+
+  @override
+  String get phoneLinkAbout =>
+      'По нему вам пишут покупатели и входит команда. Подтвердите номер кодом.';
+
+  @override
+  String get phoneLinkSend => 'Получить код';
+
+  @override
+  String get phoneLinkConfirm => 'Подтвердить';
+
+  @override
+  String get gateBook => 'Чтобы забронировать';
+
+  @override
+  String get gateTorg => 'Чтобы начать торг';
+
+  @override
+  String get gateSell => 'Чтобы продать телефон';
+
+  @override
+  String get gateChat => 'Чтобы написать магазину';
+
+  @override
+  String get gateOrders => 'Ваши брони и покупки';
+
+  @override
+  String get gatePassport => 'Чтобы проверить телефон';
+
+  @override
+  String get gateSubtitle => 'Войдите за минуту — и вернётесь ровно сюда.';
+
+  @override
+  String get gateSignIn => 'Войти';
+
+  @override
+  String get guestAccount => 'Войти или открыть магазин';
+
+  @override
+  String get guestShopTitle => 'Откройте свой магазин';
+
+  @override
+  String get guestShopStock => 'Склад и касса по IMEI, работают без интернета';
+
+  @override
+  String get guestShopMarket => 'Ваши товары сразу видны в Маркете';
+
+  @override
+  String get guestShopTeam => 'Продавцы, долги и отчёт за день';
+
+  @override
+  String get guestShopOpen => 'Открыть магазин';
+
+  @override
+  String get guestSignIn => 'Войти';
+
+  @override
+  String get guestSignInHint =>
+      'Уже есть магазин или хотите покупать — вход один.';
+
+  @override
+  String get guestChatsTitle => 'Чаты с магазинами';
+
+  @override
+  String get guestChatsHint => 'Спросите о товаре — ответ придёт сюда';
+
+  @override
+  String get guestOrdersTitle => 'Брони и покупки';
+
+  @override
+  String get nicknameFree => 'Свободен';
+
+  @override
+  String get nicknameIdeas => 'Свободны:';
+
+  @override
+  String get sellerPersonTitle => 'О вас';
+
+  @override
+  String get sellerPersonSubtitle => 'Так вас увидят покупатели и команда.';
+
+  @override
+  String get sellerFullName => 'Фамилия, имя, отчество';
+
+  @override
+  String get sellerFullNameHint => 'Осмонов Азамат Бакытович';
+
+  @override
+  String get sellerPhoneAdd => 'Добавить номер';
+
+  @override
+  String get sellerPhoneConfirmed => 'Номер подтверждён';
+
+  @override
+  String get sellerNicknameLater =>
+      'Ник не обязателен: добавите и поменяете в настройках.';
+
+  @override
+  String get welcomeSkip => 'Пропустить';
+
+  @override
+  String get welcomeStart => 'Смотреть Маркет';
+
+  @override
+  String get welcomeShop => 'У меня магазин';
+
+  @override
+  String get welcomeBrandText => 'Магазины техники Бишкека — в одном телефоне';
+
+  @override
+  String get welcomeMarketTitle => 'Цены рядом';
+
+  @override
+  String get welcomeMarketText =>
+      'Один и тот же телефон в разных магазинах. Видно, где дешевле и где он есть сейчас.';
+
+  @override
+  String get welcomeTorgTitle => 'Назовите свою цену';
+
+  @override
+  String get welcomeTorgText =>
+      'В Ordo Торге магазины отвечают вам сами. Остаётся выбрать.';
+
+  @override
+  String get welcomeShopA => 'ЦУМ';
+
+  @override
+  String get welcomePriceA => '52 900 сом';
+
+  @override
+  String get welcomeShopB => 'Old Bishkek';
+
+  @override
+  String get welcomePriceB => '51 500 сом';
+
+  @override
+  String get welcomeYou => 'Вы';
+
+  @override
+  String get welcomeAsk => 'Возьму за 50 000';
+
+  @override
+  String get welcomeAnswer => 'Отдам за 50 500';
+
+  @override
+  String signInWith(String name) {
+    return 'Войти через $name';
+  }
+
+  @override
+  String signInErrorProviderOff(String name) {
+    return 'Вход через $name ещё не подключён';
+  }
+
+  @override
+  String get signInDemoCode => 'Демо-код';
+
+  @override
+  String get signInDemoHint => 'Нажмите на код, чтобы войти';
+
+  @override
+  String get signInDemoSubtitle =>
+      'Введите свой номер. Код появится прямо под ним.';
 }

@@ -21,6 +21,12 @@ void main() {
     expect(_find('IMEI: 352099-001761-481'), [_a]);
   });
 
+  test('подпись с номером SIM не прилипает к цифрам', () {
+    expect(_find('IMEI1 35 209900 176148 1'), [_a]);
+    expect(_find('IMEI 2: 35 693803 564380 9'), [_b]);
+    expect(_find('IMEI (1) $_a'), [_a]);
+  });
+
   test('буквы вместо цифр после распознавания', () {
     expect(_find('IMEI: 352O99OO176l481'), [_a]);
     expect(_find('IMEI1 3S2099001761481'), [_a]);

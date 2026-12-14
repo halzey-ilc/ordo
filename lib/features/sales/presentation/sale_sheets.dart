@@ -74,52 +74,6 @@ Future<UnitOnHand?> showUnitPicker(
   ),
 );
 
-/// Камера кассы. [onCode] возвращает `true`, если товар добавлен: тогда
-/// камера остаётся открытой для следующего товара.
-Future<void> showScannerSheet(
-  BuildContext context, {
-  required Future<bool> Function(String code) onCode,
-}) => showOrdoSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: OrdoColors.graphite,
-  shape: _sheetShape,
-  builder: (context) => SizedBox(
-    height: MediaQuery.sizeOf(context).height * 0.6,
-    child: ClipRRect(
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(OrdoRadii.xl),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CodeScanner(onCode: onCode),
-          Positioned(
-            top: OrdoSpacing.sm,
-            left: OrdoSpacing.sm,
-            child: OcrImeiButton(
-              dark: true,
-              onImeis: (found) async {
-                await onCode(found.first.value);
-              },
-            ),
-          ),
-          Positioned(
-            top: OrdoSpacing.sm,
-            right: OrdoSpacing.sm,
-            child: IconButton(
-              tooltip: AppLocalizations.of(context).commonClose,
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(OrdoIcons.close, color: OrdoColors.onGraphite),
-            ),
-          ),
-        ],
-      ),
-    ),
-  ),
-);
-
 /// Количество и цена строки чека.
 Future<void> showLineEditor(BuildContext context, int index) =>
     _sheet(context, (_) => _LineEditor(index: index));

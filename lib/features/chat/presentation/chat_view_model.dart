@@ -22,10 +22,6 @@ Stream<ChatSummary?> chat(Ref ref, String chatId) =>
 Stream<List<ChatPerson>> chatPeople(Ref ref, String chatId) =>
     ref.watch(chatRepositoryProvider).watchPeople(chatId);
 
-@riverpod
-Stream<List<ChatMessage>> chatMessages(Ref ref, String chatId) =>
-    ref.watch(chatRepositoryProvider).watchMessages(chatId);
-
 /// Коллеги для нового чата: список с сервера, ошибка — ошибка провайдера.
 @riverpod
 Future<List<ChatContact>> chatContacts(Ref ref) async =>
@@ -33,6 +29,20 @@ Future<List<ChatContact>> chatContacts(Ref ref) async =>
       Ok(:final value) => value,
       Err(:final failure) => throw failure,
     };
+
+/// Человек по номеру; `null` — не нашли.
+@riverpod
+Future<ChatContact?> chatPerson(Ref ref, String phone) async {
+  final found = await ref.watch(chatRepositoryProvider).findByPhone(phone);
+  switch (found) {
+    case Ok(:final value):
+      // Найденный человек теперь есть и в списке людей.
+      if (value != null) ref.invalidate(chatContactsProvider);
+      return value;
+    case Err(:final failure):
+      throw failure;
+  }
+}
 
 @riverpod
 Stream<Map<String, ChatOffer>> chatOffers(Ref ref, String chatId) =>
@@ -50,6 +60,14 @@ Stream<List<InterstoreDeal>> floorPayables(Ref ref) =>
 @riverpod
 Future<int> broadcastCount(Ref ref, String orgId) async =>
     switch (await ref.watch(chatRepositoryProvider).broadcastCount(orgId)) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw failure,
+    };
+
+/// Люди, чей ник начинается с набранного.
+@riverpod
+Future<List<ChatContact>> chatNicknames(Ref ref, String nickname) async =>
+    switch (await ref.watch(chatRepositoryProvider).findByNickname(nickname)) {
       Ok(:final value) => value,
       Err(:final failure) => throw failure,
     };

@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/share/whatsapp.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/assistant/domain/assistant_command.dart';
 import 'package:ordo/features/assistant/domain/assistant_result.dart';
 import 'package:ordo/features/assistant/presentation/assistant_cards.dart';
 import 'package:ordo/features/assistant/presentation/assistant_order_sheet.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 import 'package:ordo/features/assistant/presentation/assistant_steps.dart';
+import 'package:ordo/features/assistant/presentation/assistant_turbo_cards.dart';
 import 'package:ordo/features/fines/fines.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -23,6 +26,12 @@ class AssistantResultView extends StatelessWidget {
     required this.onReceipt,
     required this.onAnalytics,
     required this.onAgain,
+    required this.next,
+    required this.onNext,
+    required this.onAsk,
+    required this.onOpen,
+    required this.onConfirm,
+    required this.onTurbo,
     super.key,
   });
 
@@ -34,6 +43,14 @@ class AssistantResultView extends StatelessWidget {
   final VoidCallback onReceipt;
   final VoidCallback onAnalytics;
   final VoidCallback onAgain;
+
+  /// Следующее дело из той же фразы; `null` — дел больше нет.
+  final String? next;
+  final VoidCallback onNext;
+  final ValueChanged<String> onAsk;
+  final ValueChanged<AssistantSection> onOpen;
+  final ValueChanged<AssistantChange> onConfirm;
+  final VoidCallback onTurbo;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +64,7 @@ class AssistantResultView extends StatelessWidget {
           child: Text(
             phrase,
             style: OrdoTypography.subhead.copyWith(
-              color: OrdoColors.assistantMuted,
+              color: AssistantSkin.of(context).muted,
             ),
           ),
         ),
@@ -82,6 +99,23 @@ class AssistantResultView extends StatelessWidget {
           ],
           HoldResult(:final items) => [_shelf(l10n, items, onHold)],
           final HeldResult held => [AssistantHeldCard(result: held)],
+          CheckupResult(:final checkup) => [
+            AssistantCheckupCard(
+              checkup: checkup,
+              onAsk: onAsk,
+              onOpen: onOpen,
+            ),
+          ],
+          ConfirmResult(:final change) => [
+            AssistantConfirmCard(
+              change: change,
+              onConfirm: onConfirm,
+              onCancel: next == null ? onAgain : onNext,
+            ),
+          ],
+          TurboOnlyResult() => [
+            OrdoButton(label: l10n.aiTurboOn, onPressed: onTurbo),
+          ],
           OrderResult(:final lines) when lines.isNotEmpty => [
             OrdoGroup(
               margin: EdgeInsets.zero,
@@ -159,15 +193,20 @@ class AssistantResultView extends StatelessWidget {
             child: Text(
               hint,
               style: OrdoTypography.subhead.copyWith(
-                color: OrdoColors.assistantMuted,
+                color: AssistantSkin.of(context).muted,
               ),
             ),
+          ),
+        if (next case final next? when result is! ConfirmResult)
+          Padding(
+            padding: const EdgeInsets.only(top: OrdoSpacing.lg),
+            child: OrdoButton(label: l10n.aiNextTask(next), onPressed: onNext),
           ),
         Center(
           child: TextButton(
             onPressed: onAgain,
             style: TextButton.styleFrom(
-              foregroundColor: OrdoColors.assistantMint,
+              foregroundColor: AssistantSkin.of(context).glow,
               minimumSize: const Size(0, OrdoSizes.minTouchTarget),
             ),
             child: Text(l10n.aiAgain),
@@ -226,6 +265,15 @@ class AssistantResultView extends StatelessWidget {
           fines.isEmpty
               ? l10n.aiNoFines
               : l10n.aiFinesTitle(Fine.total(fines).format()),
+        OpenResult() => l10n.aiWorking,
+        CheckupResult(:final checkup) =>
+          checkup.allGood ? l10n.aiCheckupGood : l10n.aiCheckupTitle,
+        ConfirmResult(change: PriceChange()) => l10n.aiConfirmPrices,
+        ConfirmResult() => l10n.aiConfirmTitle,
+        ChangedResult() => l10n.aiDone,
+        NothingStaleResult() => l10n.aiStaleNone,
+        TurboOnlyResult() => l10n.aiTurboOnly,
+        NotAllowedResult() => l10n.aiNotAllowed,
         ReceiptResult() => l10n.aiOpenReceipt,
         NotFoundResult(:final query) => l10n.aiNotFound(query),
         UnknownResult() => l10n.aiUnknown,
@@ -236,6 +284,8 @@ class AssistantResultView extends StatelessWidget {
       switch (result) {
         ReceiptResult() => l10n.aiOpenReceiptText,
         UnknownResult() => l10n.aiUnknownText,
+        ConfirmResult() => l10n.aiConfirmHint,
+        TurboOnlyResult() => l10n.aiTurboOnlyText,
         _ => null,
       };
 

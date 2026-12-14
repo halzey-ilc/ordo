@@ -1,4 +1,5 @@
 import 'package:ordo/core/result/result.dart';
+import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/market/data/market_providers.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,12 +23,19 @@ Future<List<MarketOffer>> shopShowcase(Ref ref, String orgId) =>
     ref.watch(marketRepositoryProvider).search('', orgId: orgId).then(_unwrap);
 
 @riverpod
-Future<List<MarketOrder>> myOrders(Ref ref) =>
-    ref.watch(marketRepositoryProvider).myOrders().then(_unwrap);
+Future<List<MarketOrder>> myOrders(Ref ref) async {
+  // Гость: броней нет и быть не может, сервер не спрашиваем.
+  if (ref.watch(currentUserIdProvider) == null) return const [];
+  final repository = ref.watch(marketRepositoryProvider);
+  return await repository.myOrders().then(_unwrap);
+}
 
 @riverpod
-Future<List<TorgRequest>> myRequests(Ref ref) =>
-    ref.watch(marketRepositoryProvider).myRequests().then(_unwrap);
+Future<List<TorgRequest>> myRequests(Ref ref) async {
+  if (ref.watch(currentUserIdProvider) == null) return const [];
+  final repository = ref.watch(marketRepositoryProvider);
+  return await repository.myRequests().then(_unwrap);
+}
 
 @riverpod
 Future<List<ShopOrder>> shopOrders(Ref ref, String orgId) =>

@@ -43,7 +43,9 @@ final class Imei {
       }
     }
 
-    for (final line in text.split('\n')) {
+    for (final raw in text.split('\n')) {
+      // «IMEI 1:» и «IMEI2»: цифра подписи приклеилась бы к номеру.
+      final line = raw.replaceAll(_label, ' ');
       // Похожие на цифры буквы — только рядом с цифрами: «IMEI» не трогаем.
       final fixed = line.replaceAllMapped(
         RegExp(r'(?<=[\dOoIl|SB])[OoIl|SB]|[OoIl|SB](?=[\dOoIl|SB]*\d)'),
@@ -71,6 +73,11 @@ final class Imei {
     }
     return found;
   }
+
+  static final _label = RegExp(
+    r'[I1l|]ME[I1l|]\s*(?:/\s*MEID)?\s*(?:\(?[12]\)?(?=[\s:.)]))?\s*[:.]?',
+    caseSensitive: false,
+  );
 
   static bool _luhn(String digits) {
     var sum = 0;

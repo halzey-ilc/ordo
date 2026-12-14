@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Собрано tool/build_brand.py. Не править. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+    <group android:scaleX="1.6000" android:scaleY="1.6000"
+        android:translateX="0.000" android:translateY="0.000">
+        <path android:pathData="M51.325,21.384A23,23 0 0 1 30.000,53.000A8.7,8.7 0 0 1 29.242,35.633" android:strokeColor="#0B4A45"
+            android:strokeWidth="8" android:strokeLineCap="round"/>
+        <path android:pathData="M8.675,38.616A23,23 0 0 1 30.000,7.000A8.7,8.7 0 0 1 30.758,24.367" android:strokeColor="#F6B40E"
+            android:strokeWidth="8" android:strokeLineCap="round"/>
+    </group>
+</vector>

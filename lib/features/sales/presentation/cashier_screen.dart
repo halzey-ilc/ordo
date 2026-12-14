@@ -10,64 +10,29 @@ import 'package:ordo/features/sales/presentation/cashier_payment.dart';
 import 'package:ordo/features/sales/presentation/cashier_pilot.dart';
 import 'package:ordo/features/sales/presentation/cashier_pilot_frame.dart';
 import 'package:ordo/features/sales/presentation/cashier_view_model.dart';
-import 'package:ordo/features/sales/presentation/sale_scan_screen.dart';
 import 'package:ordo/features/sales/presentation/sale_sheets.dart';
 import 'package:ordo/features/sales/presentation/shift_view_model.dart';
 import 'package:ordo/features/sales/presentation/shift_widgets.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Касса: чек сверху, оплата внизу. Продажа проводится сразу, без «Вы
-/// уверены?»: на экране «Продано» есть 5 секунд, чтобы её вернуть.
+/// Касса: камера сверху, чек под ней, оплата внизу. Отсканировал — товар
+/// уже в чеке, отдельного экрана сканера нет. Продажа проводится сразу,
+/// без «Вы уверены?»: на экране «Продано» есть 5 секунд, чтобы её вернуть.
 class CashierScreen extends ConsumerStatefulWidget {
   const new({this.scan = false, this.onReceipt, super.key});
 
-  /// Открыть сразу со сканером: главная кнопка продажи. С начатым чеком
-  /// сканер сам не открывается.
+  /// Открыть с включённой камерой: главная кнопка продажи.
   final bool scan;
 
-  /// «Приход» на экране сканера.
-  /// Уйти в приход; с фото накладной, если оно уже прочитано.
-  final ValueChanged<PhotoCodes?>? onReceipt;
+  /// Переключиться на приход.
+  final VoidCallback? onReceipt;
 
   @override
   ConsumerState<CashierScreen> createState() => _CashierScreenState();
 }
 
 class _CashierScreenState extends ConsumerState<CashierScreen> {
-  @override
-  void initState() {
-    super.initState();
-    if (widget.scan && ref.read(cashierViewModelProvider).lines.isEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => unawaited(_scan(first: true)),
-      );
-    }
-  }
-
-  /// [first] — касса открылась сканером: закрыли его без товара, значит,
-  /// продажи не будет.
-  Future<void> _scan({bool first = false}) async {
-    final result = await Navigator.of(context).push<ScanResult>(
-      PageRouteBuilder(
-        transitionDuration: first ? Duration.zero : OrdoMotion.base,
-        pageBuilder: (_, _, _) =>
-            SaleScanScreen(showReceipt: widget.onReceipt != null),
-        transitionsBuilder: (_, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-    );
-    if (!mounted) return;
-    final exit = result?.exit;
-    if (exit == ScanExit.receipt) {
-      widget.onReceipt?.call(result?.photo);
-    } else if (first &&
-        exit != ScanExit.cart &&
-        ref.read(cashierViewModelProvider).lines.isEmpty) {
-      await Navigator.of(context).maybePop();
-    }
-  }
-
   Future<void> _search() async {
     final variant = await showVariantPicker(context);
     if (variant == null || !mounted) return;
@@ -76,61 +41,38 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(cashierViewModelProvider);
     final pilot = ref.watch(cashierPilotProvider);
+    final filled = state.lines.isNotEmpty || state.tradeIn != null;
     return CashierPilotFrame(
-      child: Scaffold(
-        backgroundColor: OrdoColors.background,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              _Header(state: state),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  OrdoSpacing.lg,
-                  OrdoSpacing.xs,
-                  OrdoSpacing.lg,
-                  OrdoSpacing.sm,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _SearchPill(onTap: _search, query: pilot?.query),
-                    ),
-                    const SizedBox(width: OrdoSpacing.sm),
-                    Pressable(
-                      onPressed: _scan,
-                      semanticLabel: l10n.cashierScan,
-                      child: Container(
-                        width: OrdoSizes.controlSmall,
-                        height: OrdoSizes.controlSmall,
-                        decoration: const BoxDecoration(
-                          gradient: OrdoGradients.primary,
-                          borderRadius: OrdoRadii.smAll,
-                        ),
-                        child: const Icon(
-                          OrdoIcons.qrCodeScanner,
-                          color: OrdoColors.onGraphite,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(child: _Cart(state: state)),
-              CashierCheckout(state: state),
-            ],
+      child: ScanDesk(
+        side: DeskSide.sale,
+        onSide: widget.onReceipt,
+        onClose: () => Navigator.of(context).maybePop(),
+        onRead: (read) => scanIntoCart(context, ref, read),
+        startOpen: widget.scan && !filled,
+        hits: state.lines.fold(0, (n, l) => n + l.qty),
+        empty: !filled,
+        trailing: _Actions(state: state),
+        below: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            OrdoSpacing.md,
+            0,
+            OrdoSpacing.md,
+            OrdoSpacing.sm,
           ),
+          child: _SearchPill(onTap: _search, query: pilot?.query),
         ),
+        // Платить пока не за что: кнопки оплаты появятся с товаром.
+        bottom: filled ? CashierCheckout(state: state) : null,
+        child: _Cart(state: state, filled: filled),
       ),
     );
   }
 }
 
-/// «Назад», название со сменой, отложенные и история чеков.
-class _Header extends ConsumerWidget {
+/// Отложенные, «Отложить» и история чеков.
+class _Actions extends ConsumerWidget {
   const new({required this.state});
 
   final CashierState state;
@@ -138,100 +80,43 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final shift = switch (ref.watch(currentShiftProvider)) {
-      AsyncData(value: final s?) => l10n.shiftOpenSince(
-        MaterialLocalizations.of(context)
-            .formatTimeOfDay(TimeOfDay.fromDateTime(s.openedAt.toLocal())),
-      ),
-      AsyncData(value: null) => l10n.shiftClosed,
-      _ => null,
-    };
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        OrdoSpacing.md,
-        OrdoSpacing.xs,
-        OrdoSpacing.md,
-        0,
-      ),
-      child: SizedBox(
-        height: OrdoSizes.control,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(l10n.cashierTitle, style: OrdoTypography.head),
-                ),
-                if (shift != null)
-                  Text(
-                    shift,
-                    style: OrdoTypography.footnote.copyWith(
-                      color: OrdoColors.muted,
-                    ),
-                  ),
-              ],
+    final vm = ref.read(cashierViewModelProvider.notifier);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (state.held.isNotEmpty)
+            OrdoCircleButton(
+              icon: OrdoIcons.pendingActionsOutlined,
+              semanticLabel: l10n.cashierHeld,
+              badge: OrdoCounter(state.held.length, accent: true),
+              onPressed: () async {
+                final index = await showHeldCarts(context);
+                if (index != null) vm.resume(index);
+              },
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.only(right: OrdoSpacing.sm),
-                  textStyle: OrdoTypography.callout,
+          // С товаром в чеке нужнее «Отложить», с пустым — история.
+          if (state.lines.isNotEmpty && state.exchange == null)
+            TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                textStyle: OrdoTypography.label,
+              ),
+              onPressed: vm.hold,
+              child: Text(l10n.cashierHoldShort),
+            )
+          else
+            OrdoCircleButton(
+              icon: OrdoIcons.receiptLongOutlined,
+              semanticLabel: l10n.salesHistory,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SalesHistoryScreen(),
                 ),
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(OrdoIcons.chevronLeft),
-                label: Text(l10n.chatBack, semanticsLabel: l10n.cashierClose),
               ),
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (state.held.isNotEmpty)
-                    OrdoCircleButton(
-                      icon: OrdoIcons.pendingActionsOutlined,
-                      semanticLabel: l10n.cashierHeld,
-                      badge: OrdoCounter(state.held.length, accent: true),
-                      onPressed: () async {
-                        final index = await showHeldCarts(context);
-                        if (index != null) {
-                          ref
-                              .read(cashierViewModelProvider.notifier)
-                              .resume(index);
-                        }
-                      },
-                    ),
-                  // С товаром в чеке нужнее «Отложить», с пустым — история.
-                  if (state.lines.isNotEmpty && state.exchange == null)
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.only(left: OrdoSpacing.sm),
-                        textStyle: OrdoTypography.callout,
-                      ),
-                      onPressed: ref
-                          .read(cashierViewModelProvider.notifier)
-                          .hold,
-                      child: Text(l10n.cashierHoldShort),
-                    )
-                  else
-                    OrdoCircleButton(
-                      icon: OrdoIcons.receiptLongOutlined,
-                      semanticLabel: l10n.salesHistory,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SalesHistoryScreen(),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -280,16 +165,16 @@ class _SearchPill extends StatelessWidget {
 
 /// Позиции чека, предупреждения, trade-in и условия долга.
 class _Cart extends ConsumerWidget {
-  const new({required this.state});
+  const new({required this.state, required this.filled});
 
   final CashierState state;
+  final bool filled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final vm = ref.read(cashierViewModelProvider.notifier);
     final count = state.lines.fold(0, (n, l) => n + l.qty);
-    final filled = state.lines.isNotEmpty || state.tradeIn != null;
     return ListView(
       padding: const EdgeInsets.only(bottom: OrdoSpacing.lg),
       children: [
@@ -313,12 +198,7 @@ class _Cart extends ConsumerWidget {
             action: l10n.shiftOpen,
             onAction: () => openShiftFlow(context, ref),
           ),
-        if (!filled)
-          OrdoEmptyState(
-            icon: OrdoIcons.qrCodeScanner,
-            title: l10n.cashierEmpty,
-          )
-        else ...[
+        if (filled) ...[
           OrdoSectionHeader(l10n.cashierInCart(count)),
           OrdoGroup(
             children: [
@@ -334,7 +214,7 @@ class _Cart extends ConsumerWidget {
             ],
           ),
         ],
-        if (state.tradeIn == null)
+        if (filled && state.tradeIn == null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               OrdoSpacing.lg,

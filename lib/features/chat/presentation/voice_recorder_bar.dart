@@ -5,7 +5,6 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/chat/presentation/chat_palette.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -40,7 +39,7 @@ class VoiceRecorderBar extends StatefulWidget {
     required this.onSend,
     required this.onCancel,
     required this.onCircle,
-    this.palette = ChatPalette.light,
+    this.palette = ChatPalette.mint,
     super.key,
   });
 

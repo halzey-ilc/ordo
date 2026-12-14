@@ -1,3 +1,5 @@
 {
-  "ORDO_ENV": "prod"
+  "ORDO_ENV": "prod",
+  "AUTH_TELEGRAM": false,
+  "AUTH_GOOGLE": false
 }

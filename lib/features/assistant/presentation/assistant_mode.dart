@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Капсула режима справа сверху: касание переключает.
@@ -30,7 +31,9 @@ class AssistantModePill extends StatelessWidget {
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: turbo ? OrdoColors.accent : OrdoColors.assistantMint,
+                  color: turbo
+                      ? OrdoColors.accent
+                      : AssistantSkin.of(context).glow,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -74,7 +77,7 @@ class AssistantModeChoice extends StatelessWidget {
           l10n.aiModeText,
           textAlign: TextAlign.center,
           style: OrdoTypography.callout.copyWith(
-            color: OrdoColors.assistantMuted,
+            color: AssistantSkin.of(context).muted,
           ),
         ),
         const SizedBox(height: OrdoSpacing.xlg),
@@ -117,10 +120,12 @@ class _Option extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: OrdoSpacing.sm),
         padding: const EdgeInsets.all(OrdoSpacing.lg),
         decoration: BoxDecoration(
-          color: OrdoColors.assistantSurface,
+          color: AssistantSkin.of(context).surface,
           borderRadius: OrdoRadii.lgAll,
           border: Border.all(
-            color: selected ? OrdoColors.assistantMint : OrdoColors.transparent,
+            color: selected
+                ? AssistantSkin.of(context).glow
+                : OrdoColors.transparent,
             width: 1.5,
           ),
         ),
@@ -139,7 +144,7 @@ class _Option extends StatelessWidget {
                   Text(
                     text,
                     style: OrdoTypography.footnote.copyWith(
-                      color: OrdoColors.assistantMuted,
+                      color: AssistantSkin.of(context).muted,
                     ),
                   ),
                 ],
@@ -149,8 +154,8 @@ class _Option extends StatelessWidget {
             Icon(
               selected ? OrdoIcons.checkCircle : OrdoIcons.circleOutlined,
               color: selected
-                  ? OrdoColors.assistantMint
-                  : OrdoColors.assistantMuted,
+                  ? AssistantSkin.of(context).glow
+                  : AssistantSkin.of(context).muted,
             ),
           ],
         ),

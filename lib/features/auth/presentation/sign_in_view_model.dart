@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/auth/data/auth_providers.dart';
+import 'package:ordo/features/auth/domain/auth_repository.dart';
 import 'package:ordo/features/auth/domain/phone_number.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -14,7 +15,9 @@ final class SignInState {
     this.step = SignInStep.phone,
     this.phone,
     this.codeSentAt,
+    this.channel = CodeChannel.whatsapp,
     this.isBusy = false,
+    this.demoCode,
     this.error,
   });
 
@@ -26,6 +29,12 @@ final class SignInState {
   /// Когда отправлен последний код: от него считается таймер повтора.
   final DateTime? codeSentAt;
 
+  /// Куда ушёл код: подпись под клетками не должна врать.
+  final CodeChannel channel;
+
+  /// Код для показа в демо-сборке; в обычной `null`.
+  final String? demoCode;
+
   final bool isBusy;
 
   /// Ошибка ввода номера или входа; текст подбирает экран.
@@ -35,17 +44,20 @@ final class SignInState {
     step: step,
     phone: phone,
     codeSentAt: codeSentAt,
+    channel: channel,
+    demoCode: demoCode,
     isBusy: isBusy ?? this.isBusy,
     error: error,
   );
 }
 
-/// Вход в два шага на одном экране: номер, затем код. После успешного входа
+/// Вход в два шага на одном экране: номер, затем код. Либо одним касанием
+/// через Telegram и Google. После успешного входа
 /// экран не переходит сам: маршрутизатор видит нового пользователя и уводит
 /// дальше.
 @riverpod
 class SignInViewModel extends _$SignInViewModel {
-  /// Длина кода из SMS (настройка Supabase Auth по умолчанию).
+  /// Длина кода (настройка Supabase Auth по умолчанию).
   static const codeLength = 6;
 
   /// Через сколько можно попросить код ещё раз. Совпадает с ограничением
@@ -74,12 +86,16 @@ class SignInViewModel extends _$SignInViewModel {
 
   Future<void> _send(PhoneNumber phone) async {
     state = state.copyWith(isBusy: true);
-    final result = await ref.read(authRepositoryProvider).requestCode(phone);
+    final auth = ref.read(authRepositoryProvider);
+    final result = await auth.requestCode(phone);
+    final demoCode = result is Ok ? await auth.demoCode(phone) : null;
     if (!ref.mounted) return;
     state = switch (result) {
-      Ok() => SignInState(
+      Ok(:final value) => SignInState(
         step: SignInStep.code,
         phone: phone,
+        channel: value,
+        demoCode: demoCode,
         codeSentAt: DateTime.now(),
       ),
       Err(:final failure) => state.copyWith(isBusy: false, error: failure),
@@ -102,6 +118,20 @@ class SignInViewModel extends _$SignInViewModel {
       Ok() => state.copyWith(isBusy: false),
       Err(:final failure) => state.copyWith(isBusy: false, error: failure),
     };
+  }
+
+  /// Telegram или Google. «Занято» не держим: из браузера можно вернуться,
+  /// так и не войдя, и кнопки должны остаться живыми.
+  Future<void> open(SignInProvider provider) async {
+    if (state.isBusy) return;
+    state = const SignInState();
+    final result = await ref
+        .read(authRepositoryProvider)
+        .openProvider(provider);
+    if (!ref.mounted) return;
+    if (result case Err(:final failure)) {
+      state = SignInState(error: failure);
+    }
   }
 
   /// Номер изменили после отправки кода: код больше не к нему.

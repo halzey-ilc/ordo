@@ -45,7 +45,7 @@ class OrdoBubbles extends StatefulWidget {
 class _OrdoBubblesState extends State<OrdoBubbles>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_onTick);
-  final _frame = ValueNotifier<int>(0);
+  final _frame = ValueNotifier<double>(1);
   BubbleSimulation? _simulation;
   Duration _last = Duration.zero;
   double _debt = 0;
@@ -57,12 +57,20 @@ class _OrdoBubblesState extends State<OrdoBubbles>
     super.didUpdateWidget(old);
     final simulation = _simulation;
     if (simulation == null) return;
-    if (simulation.bodies.length != widget.bubbles.length) {
-      _simulation = null;
+    if (listEquals(
+      [for (final b in old.bubbles) (b.label, b.share)],
+      [for (final b in widget.bubbles) (b.label, b.share)],
+    )) {
       return;
     }
-    if (listEquals([for (final b in old.bubbles) b.share], _shares)) return;
-    simulation.setShares(_shares);
+    // Другой период: пузырь того же товара остаётся собой и доплывает.
+    final known = {
+      for (final (i, b) in old.bubbles.indexed) b.label: simulation.bodies[i],
+    };
+    _simulation = BubbleSimulation.from(
+      known: [for (final b in widget.bubbles) known[b.label]],
+      size: simulation.size,
+    )..setShares(_shares);
     _run();
   }
 
@@ -80,7 +88,21 @@ class _OrdoBubblesState extends State<OrdoBubbles>
       ..setShares(_shares)
       ..settle();
     _simulation = created;
+    _bloom();
     return created;
+  }
+
+  /// Первое появление: пузыри собраны, но вырастают с нуля.
+  void _bloom() {
+    if (OrdoMotion.isReduced(context)) return;
+    for (final body in _simulation!.bodies) {
+      body
+        ..radius *= 0.2
+        ..previousRadius = body.radius;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _run();
+    });
   }
 
   void _run() {
@@ -88,7 +110,7 @@ class _OrdoBubblesState extends State<OrdoBubbles>
     if (simulation == null) return;
     if (OrdoMotion.isReduced(context)) {
       simulation.settle();
-      _frame.value++;
+      _frame.value = _frame.value == 1 ? 0.999 : 1;
       return;
     }
     if (_ticker.isActive) return;
@@ -108,8 +130,13 @@ class _OrdoBubblesState extends State<OrdoBubbles>
       simulation.step();
       _debt -= BubbleSimulation.stepSeconds;
     }
-    _frame.value++;
-    if (simulation.isAsleep) _ticker.stop();
+    // Экран и физика идут в разном темпе: рисуем долю между шагами.
+    final next = (_debt / BubbleSimulation.stepSeconds).clamp(0.0, 1.0);
+    _frame.value = next == _frame.value ? next + 1e-9 : next;
+    if (simulation.isAsleep) {
+      _ticker.stop();
+      _frame.value = 1;
+    }
   }
 
   void _down(PointerDownEvent event) {
@@ -150,7 +177,7 @@ class _OrdoBubblesState extends State<OrdoBubbles>
               bubbles: widget.bubbles,
               selected: widget.selected,
               onSelected: widget.onSelected,
-              repaint: _frame,
+              frame: _frame,
             ),
           ),
         ),
@@ -165,8 +192,11 @@ class _BubblesPainter extends CustomPainter {
     required this.bubbles,
     required this.selected,
     required this.onSelected,
-    required Listenable repaint,
-  }) : super(repaint: repaint);
+    required this.frame,
+  }) : super(repaint: frame);
+
+  /// Доля пути между двумя шагами физики.
+  final ValueListenable<double> frame;
 
   final BubbleSimulation simulation;
   final List<OrdoBubble> bubbles;
@@ -188,6 +218,24 @@ class _BubblesPainter extends CustomPainter {
       )..layout(maxWidth: 104),
   ];
 
+  /// Шейдеры единичного круга: в кадре только растягиваем холст.
+  late final List<Paint> _fills = [
+    for (var i = 0; i < bubbles.length; i++)
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.5),
+          radius: 1.1,
+          colors: [_tone(i).light, _tone(i).base],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
+  ];
+
+  static final Paint _gloss = Paint()
+    ..shader = const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.center,
+      colors: [Color(0x59FFFFFF), Color(0x00FFFFFF)],
+    ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1));
+
   static String percent(double share) => '${(share * 100).round()}%';
 
   static OrdoBubbleTone _tone(int i) =>
@@ -195,40 +243,42 @@ class _BubblesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final t = frame.value.clamp(0.0, 1.0);
     for (final (i, body) in simulation.bodies.indexed) {
       final tone = _tone(i);
-      final radius = body.radius;
+      final radius = body.radiusAt(t);
+      if (radius < 1) continue;
+      final position = body.positionAt(t);
       canvas
         ..save()
-        ..translate(body.position.dx, body.position.dy)
+        ..translate(position.dx, position.dy)
         ..save()
-        ..scale(1 + body.squash, 1 - body.squash);
-      final rect = Rect.fromCircle(center: Offset.zero, radius: radius);
-      canvas.drawCircle(
-        Offset.zero,
-        radius,
-        Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.35, -0.5),
-            radius: 1.1,
-            colors: [tone.light, tone.base],
-          ).createShader(rect),
-      );
+        ..scale(radius * (1 + body.squash), radius * (1 - body.squash))
+        ..drawCircle(Offset.zero, 1, _fills[i])
+        // Блик сверху: пузырь выглядит объёмным.
+        ..drawOval(const Rect.fromLTRB(-0.72, -0.94, 0.72, 0.1), _gloss);
       if (i == selected) {
         canvas.drawCircle(
           Offset.zero,
-          radius - 3,
+          1 - 3 / radius,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5
+            ..strokeWidth = 2.5 / radius
             ..color = tone.text.withValues(alpha: 0.55),
         );
       }
       canvas.restore();
+      // Размер подписи — по итоговому радиусу: буквы нового размера на
+      // каждом кадре роста видеочип рисует заново, и кадры опаздывают.
+      final target = simulation.targetRadius(i);
+      if (radius < target * 0.7) {
+        canvas.restore();
+        continue;
+      }
       final label = _labels[i];
       final fit =
-          (radius * 1.55 / Offset(label.width, label.height).distance * 1.12)
-              .clamp(0.5, 1.45);
+          (target * 1.55 / Offset(label.width, label.height).distance * 1.12)
+              .clamp(0.0, 1.45);
       canvas.scale(fit);
       label.paint(canvas, Offset(-label.width / 2, -label.height / 2));
       canvas.restore();

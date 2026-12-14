@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/stock/domain/stock_ops.dart';
 import 'package:ordo/features/stock/presentation/code_scanner.dart';
-import 'package:ordo/features/stock/presentation/imei_ocr.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 void opsToast(BuildContext context, String text) =>
@@ -198,7 +197,10 @@ Future<void> showOpsScanner(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CodeScanner(onCode: onCode, frame: const Size(280, 100)),
+          CodeScanner(
+            onRead: (read) => onCode(read.best),
+            hint: l10n.opsScanHint,
+          ),
           Padding(
             padding: const EdgeInsets.all(OrdoSpacing.screen),
             child: Column(
@@ -221,25 +223,6 @@ Future<void> showOpsScanner(
                     ),
                     const Spacer(),
                     const SizedBox(width: OrdoSizes.minTouchTarget),
-                  ],
-                ),
-                const Spacer(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        l10n.opsScanHint,
-                        textAlign: TextAlign.center,
-                        style: OrdoTypography.footnote.copyWith(
-                          color: OrdoColors.mutedOnDark,
-                        ),
-                      ),
-                    ),
-                    OcrImeiButton(
-                      dark: true,
-                      onImeis: (found) => onCode(found.first.value),
-                    ),
                   ],
                 ),
               ],

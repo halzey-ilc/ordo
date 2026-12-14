@@ -8,9 +8,9 @@ import 'package:meta/meta.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
 import 'package:ordo/features/stock/domain/match_variant.dart';
+import 'package:ordo/features/stock/domain/scan_reader.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/domain/stock_repository.dart';
-import 'package:ordo/features/stock/presentation/code_scanner.dart';
 
 /// Что прочиталось с фото: IMEI, штрихкоды и весь текст наклейки.
 @immutable

@@ -9,6 +9,7 @@ import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/torg_live_screen.dart';
+import 'package:ordo/features/onboarding/onboarding.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Trade-in онлайн: магазины оценивают телефон покупателя.
@@ -48,6 +49,8 @@ class _TradeInOnlineScreenState extends ConsumerState<TradeInOnlineScreen> {
       _conditionText(l10n, _condition),
       l10n.cashierBattery(_battery.round()),
     ].join(' · ');
+    if (!await requireAccount(context, ref, AccountReason.sell)) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     final result = await ref
         .read(marketRepositoryProvider)

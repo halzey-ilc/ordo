@@ -118,7 +118,7 @@ class MarketHero extends StatelessWidget {
                         child: ProductArt(
                           offer: product.best,
                           photoPath: product.photoPath,
-                          height: 140,
+                          height: 118,
                         ),
                       ),
                     ),
@@ -178,7 +178,7 @@ class MarketHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  flex: 6,
+                  flex: 7,
                   child: _Tile(
                     label: l10n.marketTorgShort,
                     text: l10n.marketTorgTile,

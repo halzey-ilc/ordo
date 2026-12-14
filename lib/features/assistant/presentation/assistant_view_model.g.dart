@@ -101,7 +101,7 @@ final class RunAssistantTaskProvider
   }
 }
 
-String _$runAssistantTaskHash() => r'31e0a50dfe2532baabe67e4a1b0652ec87d05b7c';
+String _$runAssistantTaskHash() => r'f57b247541e9c53025383bbb1075a6e6ad8c954d';
 
 @ProviderFor(speechInput)
 final speechInputProvider = SpeechInputProvider._();
@@ -281,7 +281,7 @@ final class AssistantViewModelProvider
 }
 
 String _$assistantViewModelHash() =>
-    r'be25479ce12b94b7e9626b5fcf859e4adc79b11a';
+    r'efcf086654bbdbfe4806d0575e2c9a0b9dedc6ab';
 
 abstract class _$AssistantViewModel extends $Notifier<AssistantState> {
   AssistantState build();

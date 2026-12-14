@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/app/app_shell.dart';
 import 'package:ordo/app/env.dart';
+import 'package:ordo/app/guest_sheet.dart';
 import 'package:ordo/app/more_screen.dart';
 import 'package:ordo/app/people_screen.dart';
 import 'package:ordo/app/placeholder_screen.dart';
@@ -21,6 +22,7 @@ import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/spreadsheet/spreadsheet.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/team/team.dart';
+import 'package:ordo/l10n/generated/app_localizations.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'router.g.dart';
@@ -30,6 +32,10 @@ part 'router.g.dart';
 abstract final class AppRoutes {
   static const home = '/';
   static const signIn = '/sign-in';
+
+  /// Вход, после которого регистрируют магазин.
+  static const signInShop = '/sign-in?shop=1';
+  static const welcome = '/welcome';
   static const loading = '/loading';
   static const onboarding = '/onboarding';
   static const join = '/join';
@@ -48,6 +54,7 @@ abstract final class AppRoutes {
   static const receipt = '/receipt';
   static const market = '/market';
   static const shopMarket = '/shop-market';
+  static String haggle(String id) => '/haggle/$id';
   static String unit(String id) => '/unit/$id';
   static const productNew = '/catalog/new';
   static String product(String id) => '/catalog/product/$id';
@@ -58,25 +65,48 @@ abstract final class AppRoutes {
   static const devComponents = '/dev/components';
 }
 
+/// Всё, что доступно покупателю. Список разрешённого, а не запрещённого:
+/// новый экран магазина по умолчанию для него закрыт.
+const _buyerRoutes = <String>{
+  AppRoutes.market,
+  AppRoutes.torg,
+  AppRoutes.more,
+  // Решил открыть свой магазин или получил код приглашения.
+  AppRoutes.onboarding,
+  AppRoutes.join,
+};
+
 /// Экран, на котором должен быть пользователь в данном состоянии сессии.
 /// `null` — внутри приложения можно ходить свободно.
-String? routeForSession(SessionStatus? status, String location) {
+///
+/// [welcomeSeen] — приветствие уже показывали; `null` — ещё не прочитали.
+/// [gateOpen] — вход открыт поверх Маркета: уводить с него нельзя.
+String? routeForSession(
+  SessionStatus? status,
+  String location, {
+  bool? welcomeSeen = true,
+  bool gateOpen = false,
+}) {
+  if (gateOpen && location == AppRoutes.market) return null;
+  if (status == SessionStatus.signedOut) {
+    return _routeForGuest(location, welcomeSeen: welcomeSeen);
+  }
+  if (status == SessionStatus.buyer) {
+    return _buyerRoutes.contains(location) ? null : AppRoutes.market;
+  }
   final target = switch (status) {
     null || SessionStatus.loading => AppRoutes.loading,
-    SessionStatus.signedOut => AppRoutes.signIn,
     SessionStatus.needsShop => AppRoutes.onboarding,
-    SessionStatus.ready => null,
+    _ => null,
   };
   // Без магазина можно и зарегистрировать свой, и войти по приглашению.
-  if (target == AppRoutes.onboarding &&
-      (location == AppRoutes.join ||
-          location == AppRoutes.market ||
-          location == AppRoutes.torg)) {
+  if (target == AppRoutes.onboarding && location == AppRoutes.join) {
     return null;
   }
   if (target != null) return location == target ? null : target;
   const gates = {
     AppRoutes.home,
+    AppRoutes.welcome,
     AppRoutes.signIn,
     AppRoutes.loading,
     AppRoutes.onboarding,
@@ -85,17 +115,30 @@ String? routeForSession(SessionStatus? status, String location) {
   return gates.contains(location) ? AppRoutes.dashboard : null;
 }
 
+/// Гость смотрит Маркет без регистрации. Вышедший продавец попадает на
+/// вход: ему на Маркете делать нечего.
+String? _routeForGuest(String location, {required bool? welcomeSeen}) {
+  final target = switch (welcomeSeen) {
+    null => AppRoutes.loading,
+    false => AppRoutes.welcome,
+    true => switch (location) {
+      AppRoutes.market || AppRoutes.signIn => location,
+      AppRoutes.home ||
+      AppRoutes.welcome ||
+      AppRoutes.loading => AppRoutes.market,
+      _ => AppRoutes.signIn,
+    },
+  };
+  return target == location ? null : target;
+}
+
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final env = ref.watch(appEnvProvider);
   final isDev = env.isDev;
   // Без сервера (тесты, сборка без адресов) — только заглушка и витрина.
   final hasBackend = env.backend != null;
-  final session = hasBackend
-      ? _SessionListenable(
-          ref.watch(onboardingRepositoryProvider).watchStatus(),
-        )
-      : null;
+  final session = hasBackend ? _SessionListenable(ref) : null;
 
   final root = GlobalKey<NavigatorState>();
   final router = GoRouter(
@@ -107,7 +150,12 @@ GoRouter appRouter(Ref ref) {
         : (context, state) {
             final location = state.matchedLocation;
             if (location == AppRoutes.devComponents) return null;
-            return routeForSession(session.status, location);
+            return routeForSession(
+              session.status,
+              location,
+              welcomeSeen: session.welcomeSeen,
+              gateOpen: session.gateOpen,
+            );
           },
     routes: [
       GoRoute(
@@ -116,8 +164,28 @@ GoRouter appRouter(Ref ref) {
       ),
       if (hasBackend) ...[
         GoRoute(
+          path: AppRoutes.welcome,
+          builder: (context, state) => WelcomeScreen(
+            onMarket: () =>
+                unawaited(ref.read(welcomeSeenProvider.notifier).finish()),
+            onShop: () {
+              unawaited(ref.read(welcomeSeenProvider.notifier).finish());
+              context.go(AppRoutes.signInShop);
+            },
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.signIn,
-          builder: (context, state) => const SignInScreen(),
+          builder: (context, state) {
+            final shop = state.uri.queryParameters['shop'] == '1';
+            session!.wantsShop = shop;
+            final l10n = AppLocalizations.of(context);
+            return SignInScreen(
+              title: shop ? l10n.signInShopTitle : null,
+              subtitle: shop ? l10n.signInShopSubtitle : null,
+              onClose: () => context.go(AppRoutes.market),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.loading,
@@ -126,6 +194,12 @@ GoRouter appRouter(Ref ref) {
         GoRoute(
           path: AppRoutes.onboarding,
           builder: (context, state) => OnboardingScreen(
+            ownShop:
+                session!.wantsShop || state.uri.queryParameters['shop'] == '1',
+            // Новичку возвращаться некуда: он ещё не выбрал, кто он.
+            onBack: session.status == SessionStatus.buyer
+                ? () => context.go(AppRoutes.market)
+                : null,
             onJoin: () => context.go(AppRoutes.join),
             onMarket: () => context.go(AppRoutes.market),
           ),
@@ -139,9 +213,12 @@ GoRouter appRouter(Ref ref) {
           builder: (context, state, shell) => ShopStartLauncher(
             cashierPath: AppRoutes.cashier,
             receiptPath: AppRoutes.receipt,
-            child: AppShell(
-              shell: shell,
-              onNewSale: () => context.push('${AppRoutes.cashier}?scan=1'),
+            child: TorgNoticeHost(
+              onOpen: (id) => context.push(AppRoutes.haggle(id)),
+              child: AppShell(
+                shell: shell,
+                onNewSale: () => context.push('${AppRoutes.cashier}?scan=1'),
+              ),
             ),
           ),
           branches: [
@@ -166,6 +243,9 @@ GoRouter appRouter(Ref ref) {
                     onReports: () => context.push(AppRoutes.reports),
                     onSettings: () => context.push(AppRoutes.more),
                     onDebts: () => context.go(AppRoutes.debts),
+                    onTorg: (id) => context.push(
+                      id == null ? AppRoutes.shopMarket : AppRoutes.haggle(id),
+                    ),
                     onSpace: (torg) =>
                         context.push(torg ? AppRoutes.torg : AppRoutes.market),
                   ),
@@ -179,7 +259,6 @@ GoRouter appRouter(Ref ref) {
                   builder: (context, state) => CatalogScreen(
                     onOpenProduct: (id) => context.push(AppRoutes.product(id)),
                     onAnalytics: () => context.push(AppRoutes.analytics),
-                    onScan: () => _scanStock(context, ref),
                     onIncoming: () => _push(context, const IncomingScreen()),
                     onAction: (action) =>
                         unawaited(_stockAction(context, action)),
@@ -188,10 +267,8 @@ GoRouter appRouter(Ref ref) {
                     GoRoute(
                       path: 'new',
                       parentNavigatorKey: root,
-                      builder: (context, state) => ProductEditorScreen(
-                        initialBarcode: state.uri.queryParameters['barcode'],
-                        onDone: () => context.pop(),
-                      ),
+                      builder: (context, state) =>
+                          const GoodsFormScreen(toStock: true),
                     ),
                     GoRoute(
                       path: 'product/:id',
@@ -261,6 +338,7 @@ GoRouter appRouter(Ref ref) {
             onAnalytics: () => context.push(AppRoutes.analytics),
             onProduct: (id) => context.push(AppRoutes.product(id)),
             onPhoto: () => context.push(AppRoutes.photoReceipt),
+            onOpen: (section) => _openSection(context, section),
           ),
         ),
         GoRoute(
@@ -276,8 +354,7 @@ GoRouter appRouter(Ref ref) {
           path: AppRoutes.cashier,
           builder: (context, state) => CashierScreen(
             scan: state.uri.queryParameters['scan'] == '1',
-            onReceipt: (photo) =>
-                context.pushReplacement(AppRoutes.receipt, extra: photo),
+            onReceipt: () => context.pushReplacement(AppRoutes.receipt),
           ),
         ),
         GoRoute(
@@ -291,18 +368,17 @@ GoRouter appRouter(Ref ref) {
         ),
         GoRoute(
           path: AppRoutes.torg,
-          builder: (context, state) => MarketScreen(
-            initialTab: MarketTab.torg,
-            onExit: () => _toShop(context),
-            account: _marketAccount(context),
-          ),
+          builder: (context, state) =>
+              _market(context, session!, tab: MarketTab.torg),
         ),
         GoRoute(
           path: AppRoutes.market,
-          builder: (context, state) => MarketScreen(
-            onExit: () => _toShop(context),
-            account: _marketAccount(context),
-          ),
+          builder: (context, state) => _market(context, session!),
+        ),
+        GoRoute(
+          path: '/haggle/:id',
+          builder: (context, state) =>
+              HaggleScreen(requestId: state.pathParameters['id']!),
         ),
         GoRoute(
           path: AppRoutes.shopMarket,
@@ -315,13 +391,8 @@ GoRouter appRouter(Ref ref) {
           builder: (context, state) => ReceiptScreen(
             photo: state.extra as PhotoCodes?,
             onClose: () => context.pop(),
-            // Код из прихода: товар заполнится по общей базе штрихкодов.
-            onCreateProduct: (code) => context.push(
-              Uri(
-                path: AppRoutes.productNew,
-                queryParameters: {'barcode': code},
-              ).toString(),
-            ),
+            onSale: () =>
+                context.pushReplacement('${AppRoutes.cashier}?scan=1'),
           ),
         ),
         GoRoute(
@@ -361,6 +432,25 @@ Future<void> _push(BuildContext context, Widget screen) => Navigator.of(
   rootNavigator: true,
 ).push(MaterialPageRoute<void>(builder: (_) => screen));
 
+/// Помощник открывает раздел: вкладки магазина сменяют экран, остальное
+/// ложится сверху, и «назад» возвращает к помощнику.
+void _openSection(BuildContext context, AssistantSection section) =>
+    switch (section) {
+      AssistantSection.stock => context.go(AppRoutes.catalog),
+      AssistantSection.money => context.go(AppRoutes.debts),
+      AssistantSection.chats => context.go(AppRoutes.chats),
+      AssistantSection.cashier => unawaited(context.push(AppRoutes.cashier)),
+      AssistantSection.receipt => unawaited(context.push(AppRoutes.receipt)),
+      AssistantSection.analytics => unawaited(
+        context.push(AppRoutes.analytics),
+      ),
+      AssistantSection.reports => unawaited(context.push(AppRoutes.reports)),
+      AssistantSection.people => unawaited(context.push(AppRoutes.people)),
+      AssistantSection.market => unawaited(context.push(AppRoutes.market)),
+      AssistantSection.torg => unawaited(context.push(AppRoutes.torg)),
+      AssistantSection.settings => unawaited(context.push(AppRoutes.more)),
+    };
+
 /// Меню «+» на складе.
 Future<void> _stockAction(
   BuildContext context,
@@ -375,66 +465,86 @@ Future<void> _stockAction(
   StockMenuAction.excel => _push(context, const SpreadsheetScreen()),
 };
 
-/// Скан на складе: телефон открывает карточку IMEI, штрихкод — товар.
-Future<void> _scanStock(BuildContext context, Ref ref) => showScannerSheet(
-  context,
-  onCode: (code) async {
-    final match = await ref.read(stockRepositoryProvider).lookup(code);
-    if (!context.mounted) return false;
-    final path = switch (match) {
-      UnitMatch(:final unit) => AppRoutes.unit(unit.id),
-      VariantMatch(:final variant) => AppRoutes.product(variant.productId),
-      _ => null,
-    };
-    if (path == null) {
-      await scanFeedback(ok: false);
-      return false;
-    }
-    await scanFeedback(ok: true);
-    if (!context.mounted) return false;
-    Navigator.of(context).pop();
-    await context.push(path);
-    return false;
-  },
-);
-
-/// Последнее состояние сессии для маршрутизатора.
+/// Всё, от чего зависит первый экран: вход, приветствие и вход поверх
+/// Маркета.
 class _SessionListenable extends ChangeNotifier {
-  new(Stream<SessionStatus> stream) {
-    _subscription = stream.listen((value) {
-      status = value;
-      notifyListeners();
-    });
+  new(Ref ref) {
+    ref
+      ..listen(sessionStatusProvider, (_, next) {
+        status = next.value;
+        notifyListeners();
+      }, fireImmediately: true)
+      ..listen(welcomeSeenProvider, (_, next) {
+        // Метку не прочитали — не держим человека на загрузке.
+        welcomeSeen = next.hasError ? true : next.value;
+        notifyListeners();
+      }, fireImmediately: true)
+      ..listen(accountGateOpenProvider, (_, next) {
+        gateOpen = next;
+        notifyListeners();
+      });
   }
 
   SessionStatus? status;
-  late final StreamSubscription<SessionStatus> _subscription;
+  bool? welcomeSeen;
+  bool gateOpen = false;
 
-  @override
-  void dispose() {
-    unawaited(_subscription.cancel());
-    super.dispose();
-  }
+  /// Входил, чтобы открыть магазин: выбор роли уже сделан.
+  bool wantsShop = false;
 }
 
 /// Из Маркета — обратно в магазин.
 void _toShop(BuildContext context) =>
     context.canPop() ? context.pop() : context.go(AppRoutes.dashboard);
 
-/// Аватар в Маркете: тот же «Аккаунт», что и на главной магазина.
-Widget _marketAccount(BuildContext context) => AccountAvatar(
-  onPressed: () => showSpaceSheet(
-    context,
-    onShop: () => _toShop(context),
-    onSpace: (torg) {
-      if (torg) unawaited(context.push(AppRoutes.torg));
-    },
-    onPeople: () => context.push(AppRoutes.people),
-    onReports: () => context.push(AppRoutes.reports),
-    onShopMarket: () => context.push(AppRoutes.shopMarket),
-    onSettings: () => context.push(AppRoutes.more),
+/// Маркет для гостя, покупателя и продавца. Следит за сессией: войти можно
+/// не покидая экрана.
+Widget _market(
+  BuildContext context,
+  _SessionListenable session, {
+  MarketTab tab = MarketTab.home,
+}) => ListenableBuilder(
+  listenable: session,
+  builder: (_, _) => MarketScreen(
+    initialTab: tab,
+    // Выходить в магазин может только тот, у кого он есть.
+    onExit: session.status == SessionStatus.ready
+        ? () => _toShop(context)
+        : null,
+    account: AccountAvatar(onPressed: () => _openAccount(context, session)),
   ),
 );
+
+/// Аватар в Маркете: тот же «Аккаунт», что и на главной магазина. Гостю —
+/// регистрация магазина и вход.
+void _openAccount(BuildContext context, _SessionListenable session) {
+  if (session.status == SessionStatus.signedOut) {
+    unawaited(
+      showGuestSheet(
+        context,
+        onOpenShop: () => context.go(AppRoutes.signInShop),
+        onSignIn: () => context.go(AppRoutes.signIn),
+      ),
+    );
+    return;
+  }
+  unawaited(
+    showSpaceSheet(
+      context,
+      onShop: () => _toShop(context),
+      onOpenShop: session.status == SessionStatus.ready
+          ? null
+          : () => context.go('${AppRoutes.onboarding}?shop=1'),
+      onSpace: (torg) {
+        if (torg) unawaited(context.push(AppRoutes.torg));
+      },
+      onPeople: () => context.push(AppRoutes.people),
+      onReports: () => context.push(AppRoutes.reports),
+      onShopMarket: () => context.push(AppRoutes.shopMarket),
+      onSettings: () => context.push(AppRoutes.more),
+    ),
+  );
+}
 
 /// Товар без IMEI — в чек и сразу в кассу.
 Future<void> _sellVariant(BuildContext context, Ref ref, String id) async {

@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:ordo/core/money/money.dart';
+import 'package:ordo/features/assistant/domain/assistant_command.dart';
 import 'package:ordo/features/fines/domain/fine.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
@@ -38,6 +39,14 @@ final class HeldStep extends AssistantStep {
 }
 
 final class MessageStep extends AssistantStep {
+  const new();
+}
+
+final class CashStep extends AssistantStep {
+  const new();
+}
+
+final class DebtsStep extends AssistantStep {
   const new();
 }
 
@@ -142,6 +151,46 @@ final class FinesResult extends AssistantResult {
   const new(this.fines);
 
   final List<Fine> fines;
+}
+
+/// Открыть раздел: экран делает это сразу.
+final class OpenResult extends AssistantResult {
+  const new(this.section);
+
+  final AssistantSection section;
+}
+
+final class CheckupResult extends AssistantResult {
+  const new(this.checkup);
+
+  final AssistantCheckup checkup;
+}
+
+/// Подготовлено, но не записано: ждёт «да».
+final class ConfirmResult extends AssistantResult {
+  const new(this.change);
+
+  final AssistantChange change;
+}
+
+/// Записано после «да».
+final class ChangedResult extends AssistantResult {
+  const new();
+}
+
+/// Уценивать нечего.
+final class NothingStaleResult extends AssistantResult {
+  const new();
+}
+
+/// Такое поручение выполняет «Турбо».
+final class TurboOnlyResult extends AssistantResult {
+  const new();
+}
+
+/// Действие владельца или администратора.
+final class NotAllowedResult extends AssistantResult {
+  const new();
 }
 
 final class ReceiptResult extends AssistantResult {

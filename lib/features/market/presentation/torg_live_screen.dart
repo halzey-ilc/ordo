@@ -12,6 +12,8 @@ import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/order_screen.dart';
 import 'package:ordo/features/market/presentation/torg_arena.dart';
+import 'package:ordo/features/market/presentation/torg_ask_sheet.dart';
+import 'package:ordo/features/market/presentation/torg_price_pick.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Живой торг: предложения магазинов приходят в течение минуты.
@@ -59,10 +61,10 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
     unawaited(_load());
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return;
-      setState(() => _left = (_left - 1).clamp(0, _duration));
-      // Новые предложения проверяем каждые 3 секунды, пока идёт торг.
-      if (_left > 0 && _left % 3 == 0) unawaited(_load());
-      if (_left == 0) t.cancel();
+      if (_left > 0) setState(() => _left--);
+      // Идёт раунд или ждём ответа на свою просьбу — спрашиваем чаще.
+      final hot = _left > 0 || _offers.any((o) => o.waiting);
+      if (t.tick % (hot ? 3 : 10) == 0) unawaited(_load());
     });
   }
 
@@ -77,15 +79,78 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
         .read(marketRepositoryProvider)
         .offers(widget.requestId);
     if (!mounted) return;
+    if (result case Ok(:final value)) _tellAnswer(value);
     setState(() {
       switch (result) {
         case Ok(:final value):
+          // Список пересортирован: выбранный магазин остаётся выбранным.
+          final id = _chosen?.id;
+          final at = value.indexWhere((o) => o.id == id);
+          _selected = _selected == null || at < 0 ? null : at;
           _offers = value;
           _error = null;
         case Err(:final failure):
           _error = failure;
       }
     });
+  }
+
+  TorgOffer? get _chosen => _offers.elementAtOrNull(_selected ?? 0);
+
+  /// Магазин ответил на просьбу: говорим сразу, покупатель мог отвлечься.
+  void _tellAnswer(List<TorgOffer> next) {
+    for (final was in _offers.where((o) => o.waiting)) {
+      final now = next.where((o) => o.id == was.id && !o.waiting).firstOrNull;
+      if (now == null) continue;
+      unawaited(HapticFeedback.mediumImpact());
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .torgGaveIn(now.shopName, now.price.format()),
+            ),
+          ),
+        );
+      return;
+    }
+  }
+
+  Future<void> _ask(TorgOffer offer) async {
+    final price = await showTorgAskSheet(
+      context,
+      offer: offer,
+      kind: widget.kind,
+      budget: widget.budget,
+    );
+    if (price == null || !mounted) return;
+    setState(() => _busy = true);
+    final result = await ref
+        .read(marketRepositoryProvider)
+        .askPrice(offer.id, price);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (result case Err(:final failure)) showMarketError(context, failure);
+    await _load();
+  }
+
+  Future<void> _celebrate(TorgOffer offer) {
+    final l10n = AppLocalizations.of(context);
+    final tradeIn = widget.kind == TorgKind.tradeIn;
+    return showOrdoCelebration(
+      context,
+      title: l10n.dealTitle,
+      amount: offer.price.format(),
+      item: [offer.item ?? widget.title, offer.shopName].join(' · '),
+      note: tradeIn
+          ? l10n.tradeInLocked(offer.shopName)
+          : switch (offer.saved) {
+              final s? => l10n.dealSaved(s.format()),
+              null => null,
+            },
+      action: l10n.dealNext,
+    );
   }
 
   Future<void> _accept(TorgOffer offer) async {
@@ -97,15 +162,10 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
       setState(() => _busy = false);
       switch (result) {
         case Ok():
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                AppLocalizations.of(context).tradeInLocked(offer.shopName),
-              ),
-            ),
-          );
           ref.invalidate(myRequestsProvider);
-          Navigator.of(context).pop();
+          _timer?.cancel();
+          await _celebrate(offer);
+          if (mounted) Navigator.of(context).pop();
         case Err(:final failure):
           showMarketError(context, failure);
       }
@@ -133,6 +193,9 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
         ref
           ..invalidate(myOrdersProvider)
           ..invalidate(myRequestsProvider);
+        _timer?.cancel();
+        await _celebrate(offer);
+        if (!mounted) return;
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => OrderScreen(order: value)),
         );
@@ -153,7 +216,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
     final l10n = AppLocalizations.of(context);
     final done = _left == 0;
     final best = _offers.firstOrNull;
-    final chosen = _offers.elementAtOrNull(_selected ?? 0);
+    final chosen = _chosen;
     final tradeIn = widget.kind == TorgKind.tradeIn;
     return TorgBackdrop(
       child: Scaffold(
@@ -172,7 +235,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
               onPressed: () => Navigator.of(context).maybePop(),
             ),
           ),
-          title: _LivePill(
+          title: TorgPill(
             text: done ? l10n.torgDone : l10n.torgLive,
             live: !done,
           ),
@@ -279,7 +342,10 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                               Text(
                                 // Подарок важнее повтора модели: она в шапке.
                                 [
-                                  if (offer.perk case final perk?)
+                                  if (offer.buyerPrice case final ask?
+                                      when offer.waiting)
+                                    l10n.torgAskWaiting(ask.format())
+                                  else if (offer.perk case final perk?)
                                     '+ $perk'
                                   else
                                     ?offer.item,
@@ -288,7 +354,7 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: OrdoTypography.caption.copyWith(
-                                  color: offer.perk == null
+                                  color: offer.perk == null && !offer.waiting
                                       ? OrdoColors.torgDim
                                       : OrdoColors.torgSignal,
                                 ),
@@ -310,6 +376,14 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                                     : OrdoColors.torgText,
                               ),
                             ),
+                            if (offer.saved case final saved?
+                                when offer != best)
+                              Text(
+                                l10n.torgSaved(saved.format()),
+                                style: OrdoTypography.caption.copyWith(
+                                  color: OrdoColors.torgDim,
+                                ),
+                              ),
                             if (offer == best)
                               Text(
                                 l10n.torgBest,
@@ -357,7 +431,19 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
                             ? null
                             : () => _accept(chosen),
                       ),
-                      const SizedBox(height: OrdoSpacing.sm),
+                      const SizedBox(height: OrdoSpacing.lg),
+                      if (chosen.status == 'offered' ||
+                          chosen.status == 'countered') ...[
+                        Center(
+                          child: TorgChip(
+                            label: tradeIn
+                                ? l10n.torgAskMore
+                                : l10n.torgAskCheaper,
+                            onPressed: _busy ? null : () => _ask(chosen),
+                          ),
+                        ),
+                        const SizedBox(height: OrdoSpacing.sm),
+                      ],
                       Text(
                         done ? l10n.torgPick : l10n.torgWaitMore,
                         textAlign: TextAlign.center,
@@ -372,41 +458,4 @@ class _TorgLiveScreenState extends ConsumerState<TorgLiveScreen> {
       ),
     );
   }
-}
-
-/// «Торг live» с красной точкой; после минуты — «Торг завершён».
-class _LivePill extends StatelessWidget {
-  const new({required this.text, required this.live});
-
-  final String text;
-  final bool live;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: OrdoSpacing.md,
-      vertical: OrdoSpacing.xs,
-    ),
-    decoration: BoxDecoration(
-      color: OrdoColors.torgSurface,
-      borderRadius: OrdoRadii.pillAll,
-      border: Border.all(color: OrdoColors.torgSignal.withValues(alpha: 0.4)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: OrdoSpacing.sm,
-      children: [
-        if (live)
-          const CircleAvatar(radius: 4, backgroundColor: OrdoColors.torgDanger),
-        Text(
-          text,
-          style: OrdoTypography.caption.copyWith(
-            color: OrdoColors.torgSignal,
-            fontWeight: OrdoTypography.bold,
-            letterSpacing: 1,
-          ),
-        ),
-      ],
-    ),
-  );
 }

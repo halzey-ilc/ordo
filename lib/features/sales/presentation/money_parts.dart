@@ -22,8 +22,8 @@ Color accountColor(PaymentMethod method) => switch (method) {
   PaymentMethod.debt => OrdoColors.muted,
 };
 
-/// Знак счёта: у банков буква, у наличных и карты значок. Чужие логотипы
-/// не рисуем.
+/// Знак счёта. Логотип банка — только из его официального файла: у MBank он
+/// есть, у О!Денег пока буква.
 class AccountMark extends StatelessWidget {
   const new(this.method, {this.size = 40, super.key});
 
@@ -31,7 +31,10 @@ class AccountMark extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) =>
+      method == PaymentMethod.mbank ? MbankMark(size: size) : _tile();
+
+  Widget _tile() => Container(
     width: size,
     height: size,
     alignment: Alignment.center,
@@ -41,12 +44,12 @@ class AccountMark extends StatelessWidget {
     ),
     child: ExcludeSemantics(
       child: switch (method) {
-        PaymentMethod.mbank => _letter('М'),
         PaymentMethod.odengi => _letter('О!'),
         // Знак сома: «с» с чертой.
         PaymentMethod.cash => _letter('с', underline: true),
         PaymentMethod.card => _icon(OrdoIcons.accountBalanceWalletOutlined),
-        PaymentMethod.debt => _icon(OrdoIcons.handshakeOutlined),
+        PaymentMethod.debt ||
+        PaymentMethod.mbank => _icon(OrdoIcons.handshakeOutlined),
       },
     ),
   );

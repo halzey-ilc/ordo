@@ -172,13 +172,13 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
                 children: [
                   _Way(
                     icon: OrdoIcons.whatsapp,
-                    color: OrdoColors.success,
+                    color: OrdoColors.whatsapp,
                     label: l10n.marketWhatsApp,
                     onTap: () => openWhatsApp(phone, _text!.text),
                   ),
                   _Way(
                     icon: OrdoIcons.telegram,
-                    color: OrdoColors.onTileBlue,
+                    color: OrdoColors.telegram,
                     label: l10n.marketTelegram,
                     onTap: () => openTelegramPhone(phone),
                   ),
@@ -291,7 +291,7 @@ class _Way extends StatelessWidget {
     child: Pressable(
       onPressed: onTap,
       child: Container(
-        height: 76,
+        height: 84,
         decoration: const BoxDecoration(
           color: OrdoColors.surface,
           borderRadius: OrdoRadii.lgAll,
@@ -299,7 +299,12 @@ class _Way extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              child: Icon(icon, size: 22, color: OrdoColors.onGraphite),
+            ),
             const SizedBox(height: OrdoSpacing.xs),
             Text(label, style: OrdoTypography.caption),
           ],

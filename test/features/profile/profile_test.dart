@@ -3,19 +3,33 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/features/profile/data/powersync_profile_repository.dart';
+import 'package:ordo/features/profile/domain/profile.dart';
 import 'package:ordo/features/sync/data/schema.dart';
 import 'package:powersync/powersync.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   late Directory dir;
   late PowerSyncDatabase db;
   late PowerSyncProfileRepository repo;
+  Exception? rpcError;
+  final nicknames = <Object?>[];
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('ordo_profile_');
     db = PowerSyncDatabase(schema: ordoSchema, path: '${dir.path}/test.db');
     await db.initialize();
-    repo = PowerSyncProfileRepository(db: db, currentUserId: () => 'u1');
+    rpcError = null;
+    nicknames.clear();
+    repo = PowerSyncProfileRepository(
+      db: db,
+      rpc: (function, params) async {
+        nicknames.add(params['p_nickname']);
+        if (rpcError case final error?) throw error;
+        return null;
+      },
+      currentUserId: () => 'u1',
+    );
     await db.execute(
       "INSERT INTO profiles (id, full_name, phone) VALUES ('u1', 'А', '+996')",
     );
@@ -43,6 +57,22 @@ void main() {
     ],
   ].nonNulls.toList();
 
+  test('ник: чистим, проверяем и объясняем отказ', () async {
+    expect((await repo.setNickname(' @Aibek_CUM ')).failureOrNull, isNull);
+    expect(nicknames, ['aibek_cum']);
+
+    Future<NicknameProblem?> problem(String nick) async =>
+        (await repo.setNickname(nick)).failureOrNull?.reason;
+    expect(await problem('1abc'), NicknameProblem.invalid);
+    expect(await problem('абвг'), NicknameProblem.invalid);
+    expect(nicknames, hasLength(1), reason: 'неверный ник не шлём');
+
+    rpcError = const PostgrestException(message: 'nickname_taken');
+    expect(await problem('bermet'), NicknameProblem.taken);
+    rpcError = const SocketException('нет сети');
+    expect(await problem('bermet'), NicknameProblem.offline);
+  });
+
   test('имя, фото и согласие видны сразу и уходят документами', () async {
     await repo.update(name: '  Азамат  ', showToShops: true);
     await repo.setAvatar('u1/f.jpg');
@@ -55,6 +85,19 @@ void main() {
     expect(await outbox(), [
       {'full_name': 'Азамат', 'show_to_shops': true},
       {'avatar_path': 'u1/f.jpg'},
+    ]);
+  });
+
+  test('выбор «покупаю» и поиск по номеру запоминаются', () async {
+    final before = (await repo.watchMine().first)!;
+    expect(before.kind, isNull);
+    expect(before.findable, isTrue);
+    await repo.update(kind: AccountKind.buyer, findable: false);
+    final after = (await repo.watchMine().first)!;
+    expect(after.kind, AccountKind.buyer);
+    expect(after.findable, isFalse);
+    expect(await outbox(), [
+      {'account_kind': 'buyer', 'findable_by_phone': false},
     ]);
   });
 

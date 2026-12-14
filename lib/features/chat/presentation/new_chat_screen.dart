@@ -11,6 +11,7 @@ import 'package:ordo/features/chat/presentation/contact_list.dart';
 import 'package:ordo/features/chat/presentation/floor_setup.dart';
 import 'package:ordo/features/chat/presentation/group_form_screen.dart';
 import 'package:ordo/features/chat/presentation/incognito_widgets.dart';
+import 'package:ordo/features/chat/presentation/phone_lookup.dart';
 import 'package:ordo/features/chat/presentation/pick_people_screen.dart';
 import 'package:ordo/features/team/team.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -108,9 +109,7 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
           ),
           const SizedBox(height: OrdoSpacing.md),
           // Ищут человека — действия не мешают.
-          AnimatedSize(
-            duration: OrdoMotion.of(context, OrdoMotion.base),
-            curve: OrdoMotion.curve,
+          OrdoAnimatedSize(
             alignment: Alignment.topCenter,
             child: _query.trim().isNotEmpty
                 ? const SizedBox(width: double.infinity)
@@ -131,18 +130,32 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
                           ),
                         ),
                       ),
+                      // Группа этажа — для продавцов.
+                      if (membership != null)
+                        _Action(
+                          icon: OrdoIcons.storefrontOutlined,
+                          color: OrdoColors.avatars[2],
+                          title: l10n.chatFloor,
+                          hint: l10n.newChatFloorHint,
+                          onTap: () => pushNewChatStep(
+                            context,
+                            const FloorSetupScreen(),
+                          ),
+                        ),
                       _Action(
-                        icon: OrdoIcons.storefrontOutlined,
-                        color: OrdoColors.avatars[2],
-                        title: l10n.chatFloor,
-                        hint: l10n.newChatFloorHint,
-                        onTap: () =>
-                            pushNewChatStep(context, const FloorSetupScreen()),
+                        icon: OrdoIcons.groupAddOutlined,
+                        color: OrdoColors.avatars[1],
+                        title: l10n.floorJoinTab,
+                        hint: l10n.joinCodeHint,
+                        onTap: () => pushNewChatStep(
+                          context,
+                          const FloorSetupScreen(onlyJoin: true),
+                        ),
                       ),
                       _Action(
-                        icon: OrdoIcons.lockOutline,
-                        color: OrdoColors.graphite,
-                        iconColor: OrdoColors.torgSuccess,
+                        icon: OrdoIcons.darkMode,
+                        color: ChatPalette.moon.mine,
+                        iconColor: ChatPalette.moon.action,
                         title: l10n.chatIncognito,
                         hint: l10n.chatIncognitoHint,
                         onTap: () => pushNewChatStep(
@@ -182,7 +195,10 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
                     ],
                   ),
           ),
-          OrdoSectionHeader(l10n.chatMyTeam),
+          PhoneLookup(query: _query, onTap: (c) => _direct(context, c)),
+          OrdoSectionHeader(
+            membership == null ? l10n.chatPeople : l10n.chatMyTeam,
+          ),
           ContactList(query: _query, onTap: (c) => _direct(context, c)),
         ],
       ),
@@ -211,8 +227,8 @@ class _Action extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OrdoRow(
     leading: Container(
-      width: 44,
-      height: 44,
+      width: OrdoSizes.compactControl,
+      height: OrdoSizes.compactControl,
       decoration: BoxDecoration(
         gradient: OrdoGradients.avatar(color),
         shape: BoxShape.circle,

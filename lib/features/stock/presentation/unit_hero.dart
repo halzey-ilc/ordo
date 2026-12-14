@@ -106,7 +106,7 @@ class _UnitHeroState extends State<UnitHero> {
                             label: l10n.unitPhotoLabel(i + 1, count),
                             child: _Photo(photo: photos[i], height: _height),
                           )
-                        : _Model(unit: widget.unit),
+                        : _Model(unit: widget.unit, alone: total == 1),
                   ),
                 ),
               ),
@@ -204,9 +204,12 @@ class _Photo extends StatelessWidget {
 }
 
 class _Model extends StatelessWidget {
-  const new({required this.unit});
+  const new({required this.unit, required this.alone});
 
   final SerialUnit unit;
+
+  /// Фото рядом нет: палец вращает телефон, а не листает страницы.
+  final bool alone;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -219,6 +222,12 @@ class _Model extends StatelessWidget {
     child: Center(
       child: switch (unit.variant.photoPath) {
         final path? => ProductPhoto(path: path, size: 160),
+        null when alone => PhoneModel(
+          height: 164,
+          finish:
+              PhoneFinish.fromName(unit.variant.variantName) ??
+              PhoneFinish.black,
+        ),
         null => PhoneArt.named(unit.variant.variantName, height: 156),
       },
     ),

@@ -60,10 +60,7 @@ class ReceiptReview extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: OrdoSpacing.sm),
-                  Text(
-                    l10n.receiptReviewTitle,
-                    style: OrdoTypography.largeTitle,
-                  ),
+                  Text(l10n.receiptReviewTitle, style: OrdoTypography.title1),
                   const SizedBox(height: OrdoSpacing.xs + 2),
                   Text(
                     [
@@ -75,50 +72,7 @@ class ReceiptReview extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: OrdoSpacing.md),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: OrdoSpacing.sm,
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: OrdoTextField(
-                          label: l10n.receiptSupplier,
-                          hint: l10n.receiptSupplierHint,
-                          controller: supplier,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: OrdoTextField(
-                          label: l10n.receiptInvoice,
-                          controller: invoice,
-                        ),
-                      ),
-                    ],
-                  ),
                   if (seesCosts) const ReceiptCurrencyRow(),
-                  if (seesCosts) ...[
-                    const SizedBox(height: OrdoSpacing.lg),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _CountTile(
-                            label: l10n.receiptReviewReady,
-                            value: summary.ready.length,
-                            warning: false,
-                          ),
-                        ),
-                        const SizedBox(width: OrdoSpacing.md - 2),
-                        Expanded(
-                          child: _CountTile(
-                            label: l10n.receiptReviewCheck,
-                            value: summary.needsCost.length,
-                            warning: summary.needsCost.isNotEmpty,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                   if (summary.needsCost.isNotEmpty) ...[
                     _Header(
                       l10n.receiptReviewNeedsLook(summary.needsCost.length),
@@ -160,6 +114,8 @@ class ReceiptReview extends ConsumerWidget {
                       ],
                     ),
                   ],
+                  const SizedBox(height: OrdoSpacing.md),
+                  _Supplier(supplier: supplier, invoice: invoice),
                   const SizedBox(height: OrdoSpacing.lg),
                 ],
               ),
@@ -238,38 +194,45 @@ class _Header extends StatelessWidget {
   );
 }
 
-/// «Распознано 16» / «Проверить 2».
-class _CountTile extends StatelessWidget {
-  const new({required this.label, required this.value, required this.warning});
+/// От кого товар: нужно не каждому приходу, поэтому свёрнуто.
+class _Supplier extends StatefulWidget {
+  const new({required this.supplier, required this.invoice});
 
-  final String label;
-  final int value;
-  final bool warning;
+  final TextEditingController supplier;
+  final TextEditingController invoice;
+
+  @override
+  State<_Supplier> createState() => _SupplierState();
+}
+
+class _SupplierState extends State<_Supplier> {
+  late bool _open =
+      widget.supplier.text.isNotEmpty || widget.invoice.text.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
-    final color = warning ? OrdoColors.warning : OrdoColors.success;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: OrdoSpacing.lg,
-        vertical: OrdoSpacing.md + 2,
-      ),
-      decoration: BoxDecoration(
-        color: warning ? OrdoColors.warningContainer : OrdoColors.surface,
-        borderRadius: OrdoRadii.lgAll,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: OrdoTypography.footnote.copyWith(
-              color: warning ? OrdoColors.warning : OrdoColors.muted,
-            ),
+    final l10n = AppLocalizations.of(context);
+    return OrdoGroup(
+      margin: EdgeInsets.zero,
+      children: [
+        if (!_open)
+          OrdoRow(
+            title: l10n.receiptReviewDetails,
+            onTap: () => setState(() => _open = true),
+          )
+        else ...[
+          OrdoFieldRow(
+            label: l10n.receiptSupplier,
+            hint: l10n.receiptSupplierHint,
+            controller: widget.supplier,
           ),
-          Text('$value', style: OrdoTypography.title1.copyWith(color: color)),
+          OrdoFieldRow(
+            label: l10n.receiptInvoice,
+            controller: widget.invoice,
+            textInputAction: TextInputAction.done,
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -310,17 +273,25 @@ class _CostRowState extends ConsumerState<_CostRow> {
       subtitle: l10n.receiptReviewNoCost(group.qty),
       below: Padding(
         padding: const EdgeInsets.only(top: OrdoSpacing.sm),
-        child: OrdoTextField(
-          label: l10n.receiptCostIn(currency.symbol),
-          controller: _cost,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-          ],
-          textInputAction: TextInputAction.done,
-          // Цена применяется по «Готово», а не на каждую цифру: иначе
-          // строка перепрыгнула бы в «Всё верно» после первой цифры.
-          onSubmitted: (value) => _apply(value, currency),
+        // Ушли из поля без «Готово» — цену тоже не теряем.
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (focused) {
+            if (!focused) _apply(_cost.text, currency);
+          },
+          child: OrdoTextField(
+            label: l10n.receiptCostIn(currency.symbol),
+            controller: _cost,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+            ],
+            textInputAction: TextInputAction.done,
+            // Цена применяется по «Готово», а не на каждую цифру: иначе
+            // строка перепрыгнула бы в «Всё верно» после первой цифры.
+            onSubmitted: (value) => _apply(value, currency),
+          ),
         ),
       ),
     );

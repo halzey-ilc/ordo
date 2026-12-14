@@ -37,6 +37,41 @@ class _Chats implements ChatRepository {
     ),
   ]);
 
+  final List<String> looked = [];
+
+  @override
+  Future<Result<ChatContact?, ChatFailure>> findByPhone(String phone) async {
+    looked.add(phone);
+    return Ok(
+      phone == '+996700900003'
+          ? const ChatContact(
+              userId: 'u9',
+              name: 'Жанара',
+              role: 'person',
+              orgName: '',
+            )
+          : null,
+    );
+  }
+
+  final List<String> nicknames = [];
+
+  @override
+  Future<Result<List<ChatContact>, ChatFailure>> findByNickname(
+    String nickname,
+  ) async {
+    nicknames.add(nickname);
+    return const Ok([
+      ChatContact(
+        userId: 'u7',
+        name: 'Бермет',
+        role: 'person',
+        orgName: '',
+        nickname: 'bermet_mobi',
+      ),
+    ]);
+  }
+
   @override
   Future<Map<String, DateTime>> presence(List<String> ids) async => const {};
 
@@ -75,6 +110,51 @@ Widget _app(Widget home, _Chats chats) => ProviderScope(
 );
 
 void main() {
+  testWidgets('полный номер находит человека, недобранный не ищем', (
+    tester,
+  ) async {
+    final chats = _Chats();
+    await tester.pumpWidget(_app(const NewChatScreen(), chats));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    // Поле и поиск ждут, пока человек допечатает: две паузы подряд.
+    Future<void> type(String text) async {
+      await tester.enterText(field, text);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    await type('070090000');
+    expect(chats.looked, isEmpty);
+
+    await type('0700 900 003');
+    expect(chats.looked, ['+996700900003']);
+    await tester.tap(find.text('Жанара'));
+    await tester.pumpAndSettle();
+    expect(chats.created.single.members, ['u9']);
+
+    await type('0700 900 004');
+    expect(find.textContaining('не нашли'), findsOneWidget);
+  });
+
+  testWidgets('человек находится по нику', (tester) async {
+    final chats = _Chats();
+    await tester.pumpWidget(_app(const NewChatScreen(), chats));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '@Berm');
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.pumpAndSettle();
+    expect(chats.nicknames, ['berm']);
+    expect(find.textContaining('@bermet_mobi'), findsOneWidget);
+    await tester.tap(find.text('Бермет'));
+    await tester.pumpAndSettle();
+    expect(chats.created.single.members, ['u7']);
+  });
+
   testWidgets('группа: люди, затем название, затем создание', (tester) async {
     final chats = _Chats();
     await tester.pumpWidget(_app(const NewChatScreen(), chats));

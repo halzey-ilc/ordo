@@ -392,12 +392,14 @@ final class StockAdviceFamily extends $Family
   String toString() => r'stockAdviceProvider';
 }
 
-/// Сколько товаров под каждым фильтром: числа на чипах склада.
+/// Сколько товаров под каждым фильтром в выбранной категории: число на чипе
+/// совпадает с тем, что откроется по касанию.
 
 @ProviderFor(stockFilterCounts)
 final stockFilterCountsProvider = StockFilterCountsProvider._();
 
-/// Сколько товаров под каждым фильтром: числа на чипах склада.
+/// Сколько товаров под каждым фильтром в выбранной категории: число на чипе
+/// совпадает с тем, что откроется по касанию.
 
 final class StockFilterCountsProvider
     extends
@@ -407,7 +409,8 @@ final class StockFilterCountsProvider
           Map<StockFilter, int>
         >
     with $Provider<Map<StockFilter, int>> {
-  /// Сколько товаров под каждым фильтром: числа на чипах склада.
+  /// Сколько товаров под каждым фильтром в выбранной категории: число на чипе
+  /// совпадает с тем, что откроется по касанию.
   StockFilterCountsProvider._()
     : super(
         from: null,
@@ -442,7 +445,7 @@ final class StockFilterCountsProvider
   }
 }
 
-String _$stockFilterCountsHash() => r'9d5d898ca5cb7c3f560c4717acd7e896e02fb1dc';
+String _$stockFilterCountsHash() => r'd7d97c4adc981837145d8fdafda94b88fe55eadf';
 
 @ProviderFor(catalogCategories)
 final catalogCategoriesProvider = CatalogCategoriesProvider._();

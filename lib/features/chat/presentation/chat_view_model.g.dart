@@ -245,83 +245,6 @@ final class ChatPeopleFamily extends $Family
   String toString() => r'chatPeopleProvider';
 }
 
-@ProviderFor(chatMessages)
-final chatMessagesProvider = ChatMessagesFamily._();
-
-final class ChatMessagesProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<ChatMessage>>,
-          List<ChatMessage>,
-          Stream<List<ChatMessage>>
-        >
-    with
-        $FutureModifier<List<ChatMessage>>,
-        $StreamProvider<List<ChatMessage>> {
-  ChatMessagesProvider._({
-    required ChatMessagesFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'chatMessagesProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$chatMessagesHash();
-
-  @override
-  String toString() {
-    return r'chatMessagesProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $StreamProviderElement<List<ChatMessage>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<ChatMessage>> create(Ref ref) {
-    final argument = this.argument as String;
-    return chatMessages(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is ChatMessagesProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$chatMessagesHash() => r'a17a7a708bfa2f7b76c3be9d382eaca09b43b11d';
-
-final class ChatMessagesFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<ChatMessage>>, String> {
-  ChatMessagesFamily._()
-    : super(
-        retry: null,
-        name: r'chatMessagesProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  ChatMessagesProvider call(String chatId) =>
-      ChatMessagesProvider._(argument: chatId, from: this);
-
-  @override
-  String toString() => r'chatMessagesProvider';
-}
-
 /// Коллеги для нового чата: список с сервера, ошибка — ошибка провайдера.
 
 @ProviderFor(chatContacts)
@@ -367,6 +290,90 @@ final class ChatContactsProvider
 }
 
 String _$chatContactsHash() => r'17b25ae69c0dd573bbf6a35deb071f32d53f80a1';
+
+/// Человек по номеру; `null` — не нашли.
+
+@ProviderFor(chatPerson)
+final chatPersonProvider = ChatPersonFamily._();
+
+/// Человек по номеру; `null` — не нашли.
+
+final class ChatPersonProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ChatContact?>,
+          ChatContact?,
+          FutureOr<ChatContact?>
+        >
+    with $FutureModifier<ChatContact?>, $FutureProvider<ChatContact?> {
+  /// Человек по номеру; `null` — не нашли.
+  ChatPersonProvider._({
+    required ChatPersonFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chatPersonProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatPersonHash();
+
+  @override
+  String toString() {
+    return r'chatPersonProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ChatContact?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ChatContact?> create(Ref ref) {
+    final argument = this.argument as String;
+    return chatPerson(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatPersonProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chatPersonHash() => r'de69afdbd97cae0985337e0fdc836a99eb2be01e';
+
+/// Человек по номеру; `null` — не нашли.
+
+final class ChatPersonFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ChatContact?>, String> {
+  ChatPersonFamily._()
+    : super(
+        retry: null,
+        name: r'chatPersonProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Человек по номеру; `null` — не нашли.
+
+  ChatPersonProvider call(String phone) =>
+      ChatPersonProvider._(argument: phone, from: this);
+
+  @override
+  String toString() => r'chatPersonProvider';
+}
 
 @ProviderFor(chatOffers)
 final chatOffersProvider = ChatOffersFamily._();
@@ -636,4 +643,90 @@ final class BroadcastCountFamily extends $Family
 
   @override
   String toString() => r'broadcastCountProvider';
+}
+
+/// Люди, чей ник начинается с набранного.
+
+@ProviderFor(chatNicknames)
+final chatNicknamesProvider = ChatNicknamesFamily._();
+
+/// Люди, чей ник начинается с набранного.
+
+final class ChatNicknamesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ChatContact>>,
+          List<ChatContact>,
+          FutureOr<List<ChatContact>>
+        >
+    with
+        $FutureModifier<List<ChatContact>>,
+        $FutureProvider<List<ChatContact>> {
+  /// Люди, чей ник начинается с набранного.
+  ChatNicknamesProvider._({
+    required ChatNicknamesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chatNicknamesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatNicknamesHash();
+
+  @override
+  String toString() {
+    return r'chatNicknamesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ChatContact>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ChatContact>> create(Ref ref) {
+    final argument = this.argument as String;
+    return chatNicknames(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatNicknamesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chatNicknamesHash() => r'69685f864d93397e5904b15a8dd741d15cc1b3a7';
+
+/// Люди, чей ник начинается с набранного.
+
+final class ChatNicknamesFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<ChatContact>>, String> {
+  ChatNicknamesFamily._()
+    : super(
+        retry: null,
+        name: r'chatNicknamesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Люди, чей ник начинается с набранного.
+
+  ChatNicknamesProvider call(String nickname) =>
+      ChatNicknamesProvider._(argument: nickname, from: this);
+
+  @override
+  String toString() => r'chatNicknamesProvider';
 }

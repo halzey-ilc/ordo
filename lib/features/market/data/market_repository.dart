@@ -54,6 +54,7 @@ final class MarketRepository {
       switch (message) {
         'not_available' => const MarketNotAvailable(),
         'request_closed' => const MarketRequestClosed(),
+        'too_many_asks' => const MarketTooManyAsks(),
         'below_min_price' => const MarketBelowMinPrice(),
         'invalid_imei' => const MarketInvalidImei(),
         _ when code == '42501' => const MarketNotAllowed(),
@@ -144,6 +145,12 @@ final class MarketRepository {
       _call('torg_offers', {
         'p_request': requestId,
       }, (data) => _rows(data).map(TorgOffer.fromRow).toList());
+
+  /// Покупатель просит магазин уступить до [price].
+  Future<Result<void, MarketFailure>> askPrice(String offerId, Money price) =>
+      _call('torg_ask_price', {
+        'p': {'offer_id': offerId, 'price_minor': price.amountMinor},
+      }, (_) {});
 
   Future<Result<void, MarketFailure>> acceptOffer(String offerId) =>
       _call('torg_accept_offer', {'p_offer': offerId}, (_) {});

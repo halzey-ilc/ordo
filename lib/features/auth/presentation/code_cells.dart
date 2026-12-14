@@ -40,7 +40,13 @@ class _CodeCellsState extends State<CodeCells> {
     super.initState();
     _focus.addListener(_rebuild);
     widget.controller.addListener(_rebuild);
+    _takeFocus();
   }
+
+  /// `autofocus` не забирает курсор у поля номера, а код ждут здесь.
+  void _takeFocus() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && widget.enabled) _focus.requestFocus();
+  });
 
   @override
   void didUpdateWidget(CodeCells oldWidget) {
@@ -49,6 +55,8 @@ class _CodeCellsState extends State<CodeCells> {
       oldWidget.controller.removeListener(_rebuild);
       widget.controller.addListener(_rebuild);
     }
+    // Код не подошёл: поле снова открыто, можно сразу набирать заново.
+    if (widget.enabled && !oldWidget.enabled) _takeFocus();
   }
 
   @override
@@ -82,7 +90,6 @@ class _CodeCellsState extends State<CodeCells> {
               controller: widget.controller,
               focusNode: _focus,
               enabled: widget.enabled,
-              autofocus: true,
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],
               showCursor: false,

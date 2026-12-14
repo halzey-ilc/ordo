@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_cards.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
+import 'package:ordo/features/market/presentation/write_to_shop.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Магазин (F-15): где он, что есть сейчас.
@@ -47,7 +47,7 @@ class MarketShopScreen extends ConsumerWidget {
               icon: OrdoIcons.chatBubbleOutline,
               variant: OrdoButtonVariant.tonal,
               onPressed: () =>
-                  openShopChat(context, ref, orgId: orgId, shopName: name),
+                  writeToShop(context, ref, orgId: orgId, shopName: name),
             ),
             ...switch (result) {
               AsyncData(:final value) => _content(l10n, value),

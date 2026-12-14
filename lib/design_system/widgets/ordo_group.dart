@@ -53,6 +53,11 @@ class OrdoGroup extends StatelessWidget {
   /// По умолчанию — по 16 слева и справа.
   final EdgeInsetsGeometry? margin;
 
+  /// Разделитель начинается там же, где текст следующей строки.
+  static double _textStart(Widget row) => row is OrdoRow && row.leading != null
+      ? OrdoSpacing.lg + OrdoSizes.leading + OrdoSpacing.md
+      : OrdoSpacing.lg;
+
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
@@ -62,7 +67,7 @@ class OrdoGroup extends StatelessWidget {
         rows.add(
           Container(
             height: 0.5,
-            margin: const EdgeInsets.only(left: OrdoSpacing.lg),
+            margin: EdgeInsets.only(left: _textStart(children[i + 1])),
             color: OrdoColors.border,
           ),
         );
@@ -199,7 +204,13 @@ class OrdoRow extends StatelessWidget {
                   : CrossAxisAlignment.start,
               children: [
                 if (leading != null) ...[
-                  leading!,
+                  // Узкий значок не сдвигает текст влево относительно соседей.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: OrdoSizes.leading,
+                    ),
+                    child: Center(widthFactor: 1, child: leading),
+                  ),
                   const SizedBox(width: OrdoSpacing.md),
                 ],
                 Expanded(child: text),
@@ -219,7 +230,7 @@ class OrdoRow extends StatelessWidget {
               padding: EdgeInsets.only(
                 top: OrdoSpacing.sm,
                 bottom: OrdoSpacing.xs,
-                left: leading == null ? 0 : 44,
+                left: leading == null ? 0 : OrdoSizes.leading + OrdoSpacing.md,
               ),
               child: below,
             ),
@@ -236,8 +247,8 @@ class _Chevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(
-    width: 8,
-    height: 14,
+    width: 9,
+    height: 16,
     child: CustomPaint(painter: _ChevronPainter()),
   );
 }
@@ -266,7 +277,7 @@ class _ChevronPainter extends CustomPainter {
   bool shouldRepaint(_ChevronPainter oldDelegate) => false;
 }
 
-/// Цветной квадрат со значком в начале строки: 32 × 32, радиус 9.
+/// Цветной квадрат со значком в начале строки: 40 × 40, сверху чуть светлее.
 class OrdoIconTile extends StatelessWidget {
   const new(
     this.icon, {
@@ -281,13 +292,13 @@ class OrdoIconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 32,
-    height: 32,
+    width: OrdoSizes.leading,
+    height: OrdoSizes.leading,
     decoration: BoxDecoration(
-      color: color,
-      borderRadius: const BorderRadius.all(Radius.circular(9)),
+      gradient: OrdoGradients.avatar(color),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
     ),
-    child: Icon(icon, size: 18, color: iconColor),
+    child: Icon(icon, size: 22, color: iconColor),
   );
 }
 

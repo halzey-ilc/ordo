@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/share/whatsapp.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/assistant/domain/assistant_result.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 import 'package:ordo/features/assistant/presentation/assistant_view_model.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -58,7 +59,7 @@ class _AssistantHeldCardState extends ConsumerState<AssistantHeldCard> {
     final vm = ref.read(assistantViewModelProvider.notifier);
     final text = _text ??= TextEditingController(text: _message(l10n));
     final link = TextButton.styleFrom(
-      foregroundColor: OrdoColors.assistantMint,
+      foregroundColor: AssistantSkin.of(context).glow,
       minimumSize: const Size(0, OrdoSizes.minTouchTarget),
     );
     if (_telegram case final telegram?) {
@@ -76,7 +77,7 @@ class _AssistantHeldCardState extends ConsumerState<AssistantHeldCard> {
                 ? l10n.aiSentHintNoName(_until)
                 : l10n.aiSentHint(name, _until),
             style: OrdoTypography.callout.copyWith(
-              color: OrdoColors.assistantMuted,
+              color: AssistantSkin.of(context).muted,
             ),
           ),
           const SizedBox(height: OrdoSpacing.xlg),
@@ -97,15 +98,17 @@ class _AssistantHeldCardState extends ConsumerState<AssistantHeldCard> {
         const SizedBox(height: OrdoSpacing.md),
         OrdoButton(
           label: l10n.aiSendWhatsApp,
+          icon: OrdoIcons.whatsapp,
           onPressed: () => unawaited(_send(text.text, telegram: false)),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            TextButton(
+            TextButton.icon(
               style: link,
               onPressed: () => unawaited(_send(text.text, telegram: true)),
-              child: Text(l10n.aiViaTelegram),
+              icon: const Icon(OrdoIcons.telegram, color: OrdoColors.telegram),
+              label: Text(l10n.aiViaTelegram),
             ),
             TextButton(
               style: link,

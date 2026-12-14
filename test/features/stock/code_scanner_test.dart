@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ordo/features/stock/presentation/code_scanner.dart';
+import 'package:ordo/features/stock/domain/scan_reader.dart';
 
 void main() {
   test('мусор от камеры не считается кодом', () {

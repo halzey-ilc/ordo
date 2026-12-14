@@ -11,7 +11,10 @@ import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Группа этажа: создать свою или войти по коду соседа.
 class FloorSetupScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.onlyJoin = false, super.key});
+
+  /// Только вход по коду: в любую группу, куда позвали.
+  final bool onlyJoin;
 
   @override
   ConsumerState<FloorSetupScreen> createState() => _FloorSetupState();
@@ -21,7 +24,7 @@ class _FloorSetupState extends ConsumerState<FloorSetupScreen> {
   final _title = TextEditingController();
   final _code = TextEditingController();
   var _busy = false;
-  bool _joining = false;
+  late bool _joining = widget.onlyJoin;
 
   @override
   void dispose() {
@@ -78,7 +81,9 @@ class _FloorSetupState extends ConsumerState<FloorSetupScreen> {
     final l10n = AppLocalizations.of(context);
     final field = _joining ? _code : _title;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.chatFloor)),
+      appBar: AppBar(
+        title: Text(widget.onlyJoin ? l10n.floorJoinTab : l10n.chatFloor),
+      ),
       bottomNavigationBar: OrdoBottomAction(
         child: ListenableBuilder(
           listenable: field,
@@ -94,14 +99,15 @@ class _FloorSetupState extends ConsumerState<FloorSetupScreen> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
         children: [
-          OrdoSegmentedControl(
-            segments: [
-              OrdoSegment(value: false, label: l10n.floorCreateTab),
-              OrdoSegment(value: true, label: l10n.floorJoinTab),
-            ],
-            selected: _joining,
-            onChanged: (value) => setState(() => _joining = value),
-          ),
+          if (!widget.onlyJoin)
+            OrdoSegmentedControl(
+              segments: [
+                OrdoSegment(value: false, label: l10n.floorCreateTab),
+                OrdoSegment(value: true, label: l10n.floorJoinTab),
+              ],
+              selected: _joining,
+              onChanged: (value) => setState(() => _joining = value),
+            ),
           const SizedBox(height: OrdoSpacing.xlg),
           AnimatedSwitcher(
             duration: OrdoMotion.of(context, OrdoMotion.fast),
@@ -114,7 +120,7 @@ class _FloorSetupState extends ConsumerState<FloorSetupScreen> {
           ),
           const SizedBox(height: OrdoSpacing.md),
           Text(
-            l10n.chatFloorHelp,
+            widget.onlyJoin ? l10n.joinCodeHelp : l10n.chatFloorHelp,
             style: OrdoTypography.subhead.copyWith(color: OrdoColors.muted),
           ),
         ],

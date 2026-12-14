@@ -29,10 +29,10 @@ enum OrdoButtonVariant {
 
 /// Размер кнопки.
 enum OrdoButtonSize {
-  /// 56: главные действия внизу экрана.
+  /// 60: главные действия внизу экрана.
   regular,
 
-  /// 44: кнопки в строке списка.
+  /// 48: кнопки в строке списка.
   small,
 }
 
@@ -70,8 +70,8 @@ class OrdoButton extends StatelessWidget {
     this.icon,
     this.loading = false,
     super.key,
+    this.expand = false,
   }) : size = OrdoButtonSize.small,
-       expand = false,
        shine = false;
 
   final String label;
@@ -147,10 +147,15 @@ class OrdoButton extends StatelessWidget {
                 color: background,
                 gradient: gradient,
                 borderRadius: OrdoRadii.pillAll,
-                boxShadow: variant == OrdoButtonVariant.accent && enabled
-                    ? OrdoShadows.accent
-                    : null,
+                boxShadow: enabled ? _shadow : null,
               ),
+              // Светлая кромка сверху: кнопка выглядит выпуклой.
+              foregroundDecoration: _raised
+                  ? const BoxDecoration(
+                      gradient: OrdoGradients.buttonEdge,
+                      borderRadius: OrdoRadii.pillAll,
+                    )
+                  : null,
               child: Center(widthFactor: expand ? null : 1, child: content),
             ),
           ),
@@ -158,6 +163,17 @@ class OrdoButton extends StatelessWidget {
       ),
     );
   }
+
+  bool get _raised =>
+      variant == OrdoButtonVariant.accent ||
+      variant == OrdoButtonVariant.primary;
+
+  List<BoxShadow>? get _shadow => switch (variant) {
+    OrdoButtonVariant.accent => OrdoShadows.accent,
+    OrdoButtonVariant.primary => OrdoShadows.primary,
+    OrdoButtonVariant.plain => OrdoShadows.card,
+    OrdoButtonVariant.tonal || OrdoButtonVariant.danger => null,
+  };
 
   (Color?, Gradient?, Color) _colors() => switch (variant) {
     OrdoButtonVariant.accent => (

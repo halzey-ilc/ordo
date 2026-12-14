@@ -1,4 +1,5 @@
 import 'package:ordo/core/result/result.dart';
+import 'package:ordo/features/catalog/domain/price_edit.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/catalog/domain/product_stock.dart';
 import 'package:ordo/features/catalog/domain/stock_pace.dart';
@@ -35,6 +36,10 @@ abstract interface class CatalogRepository {
   });
 
   Future<Result<void, CatalogFailure>> archiveProduct(String productId);
+
+  /// Меняет только цены продажи, одной транзакцией. Минимальная цена выше
+  /// новой опускается до неё: иначе сервер отверг бы строку.
+  Future<Result<void, CatalogFailure>> setPrices(List<PriceEdit> edits);
 
   /// Фото товара: путь в хранилище или `null` — убрать фото.
   Future<Result<void, CatalogFailure>> setPhoto(

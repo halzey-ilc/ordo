@@ -374,6 +374,8 @@ final class TorgOffer {
     this.productName,
     this.variantName,
     this.perk,
+    this.buyerPrice,
+    this.listPrice,
   });
 
   factory fromRow(Map<String, Object?> row) => TorgOffer(
@@ -389,6 +391,12 @@ final class TorgOffer {
     perk: row['perk'] as String?,
     byAgent: row['by_agent'] == true,
     status: row['status'] as String? ?? 'offered',
+    buyerPrice: row['buyer_price_minor'] == null
+        ? null
+        : moneyFrom(row['buyer_price_minor'], row['currency']),
+    listPrice: row['list_price_minor'] == null
+        ? null
+        : moneyFrom(row['list_price_minor'], row['currency']),
   );
 
   final String id;
@@ -403,6 +411,20 @@ final class TorgOffer {
   final String? perk;
   final bool byAgent;
   final String status;
+
+  /// Покупатель попросил эту цену и ждёт ответа магазина.
+  final Money? buyerPrice;
+
+  /// Цена на ценнике магазина: от неё видно, сколько сторговали.
+  final Money? listPrice;
+
+  bool get waiting => status == 'countered' && buyerPrice != null;
+
+  /// Скидка от ценника; `null` — скидки нет.
+  Money? get saved => switch (listPrice) {
+    final l? when l > price => l - price,
+    _ => null,
+  };
 
   String? get item => switch ((productName, variantName)) {
     (final p?, final v?) when v.isNotEmpty => '$p · $v',
@@ -478,11 +500,18 @@ final class ShopRequest {
     this.myByAgent = false,
     this.myPerk,
     this.myProduct,
+    this.buyerPrice,
+    this.variantId,
+    this.locationId,
+    this.salePrice,
+    this.minPrice,
   });
 
   factory fromRow(Map<String, Object?> row) {
     final query = row['query'];
     final product = row['my_product'] as String?;
+    Money? money(String key) =>
+        row[key] == null ? null : moneyFrom(row[key], 'KGS');
     return ShopRequest(
       id: row['id']! as String,
       text: row['text'] as String? ?? '',
@@ -490,19 +519,18 @@ final class ShopRequest {
       model: query is Map ? query['model'] as String? : null,
       createdAt: dateFrom(row['created_at']) ?? DateTime.now(),
       status: row['status'] as String? ?? 'open',
-      target: row['target_price_minor'] == null
-          ? null
-          : moneyFrom(row['target_price_minor'], 'KGS'),
-      myPrice: row['my_price_minor'] == null
-          ? null
-          : moneyFrom(row['my_price_minor'], 'KGS'),
+      target: money('target_price_minor'),
+      myPrice: money('my_price_minor'),
       myStatus: row['my_status'] as String?,
-      bestPrice: row['best_price_minor'] == null
-          ? null
-          : moneyFrom(row['best_price_minor'], 'KGS'),
+      bestPrice: money('best_price_minor'),
       myByAgent: row['my_by_agent'] == true,
       myPerk: row['my_perk'] as String?,
       myProduct: product == null || product.isEmpty ? null : product,
+      buyerPrice: money('buyer_price_minor'),
+      variantId: row['variant_id'] as String?,
+      locationId: row['location_id'] as String?,
+      salePrice: money('sale_price_minor'),
+      minPrice: money('min_price_minor'),
     );
   }
 
@@ -528,6 +556,29 @@ final class ShopRequest {
 
   /// Что мы предложили: «iPhone 15 Pro 256 ГБ».
   final String? myProduct;
+
+  /// Покупатель просит нас отдать за столько и ждёт ответа.
+  final Money? buyerPrice;
+
+  /// Товар с нашей полки: предложенный или подходящий под запрос.
+  final String? variantId;
+  final String? locationId;
+  final Money? salePrice;
+
+  /// Ниже этой цены отпускает только владелец.
+  final Money? minPrice;
+
+  String get title => model ?? text;
+
+  /// Покупатель торгуется с нами прямо сейчас.
+  bool get countered => myStatus == 'countered' && buyerPrice != null;
+
+  /// Ход за нами. Чужой запрос на товар, которого у нас нет, не тревожит.
+  bool get needsAnswer =>
+      open &&
+      (countered ||
+          awaitingApproval ||
+          myPrice == null && (variantId != null || kind == TorgKind.tradeIn));
 
   /// Наша цена сейчас лучшая.
   bool get leading =>
@@ -852,6 +903,14 @@ final class MarketBelowMinPrice extends MarketFailure {
 
   @override
   String get debugMessage => 'Ниже минимальной цены';
+}
+
+/// Покупатель исчерпал просьбы о скидке в этом магазине.
+final class MarketTooManyAsks extends MarketFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'слишком много просьб о скидке';
 }
 
 final class MarketInvalidImei extends MarketFailure {

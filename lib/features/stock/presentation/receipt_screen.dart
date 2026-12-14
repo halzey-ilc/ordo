@@ -1,44 +1,38 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/stock/domain/imei.dart';
+import 'package:ordo/features/stock/domain/scan_reader.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/presentation/code_scanner.dart';
+import 'package:ordo/features/stock/presentation/goods_form_screen.dart';
 import 'package:ordo/features/stock/presentation/photo_codes.dart';
-import 'package:ordo/features/stock/presentation/receipt_camera.dart';
 import 'package:ordo/features/stock/presentation/receipt_review.dart';
 import 'package:ordo/features/stock/presentation/receipt_widgets.dart';
+import 'package:ordo/features/stock/presentation/scan_desk.dart';
 import 'package:ordo/features/stock/presentation/stock_view_model.dart';
 import 'package:ordo/features/stock/presentation/variant_picker.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Приход в два шага: сканер пачкой (F-04), затем проверка и проведение
-/// одним документом (F-05).
+/// Приход: камера сверху, принятое под ней, «Дальше» — проверка и
+/// проведение одним документом. Без камеры — «Вручную».
 class ReceiptScreen extends ConsumerStatefulWidget {
-  const new({
-    required this.onClose,
-    required this.onCreateProduct,
-    this.photo,
-    super.key,
-  });
+  const new({required this.onClose, this.onSale, this.photo, super.key});
 
-  /// Фото накладной из сканера: его IMEI сразу попадают в приход.
+  /// Фото накладной: его IMEI сразу попадают в приход.
   final PhotoCodes? photo;
 
   final VoidCallback onClose;
 
-  /// Код не найден: открыть создание товара.
-  final ValueChanged<String> onCreateProduct;
+  /// Переключиться на продажу.
+  final VoidCallback? onSale;
 
   @override
   ConsumerState<ReceiptScreen> createState() => _ReceiptScreenState();
 }
 
 class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
-  final _cost = TextEditingController();
   final _supplier = TextEditingController();
   final _invoice = TextEditingController();
   var _reviewing = false;
@@ -67,7 +61,6 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
 
   @override
   void dispose() {
-    _cost.dispose();
     _supplier.dispose();
     _invoice.dispose();
     super.dispose();
@@ -75,13 +68,9 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
 
   ReceiptViewModel get _vm => ref.read(receiptViewModelProvider.notifier);
 
-  Future<void> _onCode(String code) async {
-    final feedback = await _vm.onCode(code);
-    await scanFeedback(ok: feedback != ScanFeedback.error);
-  }
-
-  Future<void> _onImeis(List<Imei> imeis) async {
-    final feedback = await _vm.onImeis(imeis);
+  Future<void> _onRead(ScanRead read) async {
+    final feedback = await _vm.onRead(read);
+    if (feedback == null) return;
     await scanFeedback(ok: feedback != ScanFeedback.error);
   }
 
@@ -90,10 +79,28 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
     if (variant != null) _vm.setModel(variant);
   }
 
+  /// Форма товара; код и IMEI с коробки уже вписаны.
   Future<void> _manual() async {
-    final imei = ref.read(receiptViewModelProvider).mode == ScanMode.imei;
-    final code = await showManualCodeSheet(context, imei: imei);
-    if (code != null && code.isNotEmpty) await _onCode(code);
+    final prompt = ref.read(receiptViewModelProvider).prompt;
+    final line = await Navigator.of(context).push<ReceiptLine>(
+      MaterialPageRoute(
+        builder: (_) => GoodsFormScreen(
+          model: prompt == null
+              ? ref.read(receiptViewModelProvider).model
+              : null,
+          imei: prompt is PickModelPrompt ? prompt.imei : null,
+          imei2: prompt is PickModelPrompt ? prompt.imei2 : null,
+          barcode: switch (prompt) {
+            PickModelPrompt(:final barcode) => barcode,
+            UnknownPrompt(:final code) => code,
+            _ => null,
+          },
+        ),
+      ),
+    );
+    if (line == null || !mounted) return;
+    final feedback = _vm.addLine(line);
+    await scanFeedback(ok: feedback != ScanFeedback.error);
   }
 
   Future<void> _post() async {
@@ -134,225 +141,101 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         ),
       );
     }
-    // Фон тёмный: значки строки состояния светлые, иначе их не видно.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Builder(builder: _scanner),
-    );
-  }
-
-  Widget _scanner(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(receiptViewModelProvider);
-    final cardPrompt = switch (state.prompt) {
+    final question = switch (state.prompt) {
       ErrorPrompt() || null => null,
       final prompt => prompt,
     };
-    return Scaffold(
-      backgroundColor: OrdoColors.night,
-      body: Column(
-        children: [
-          Expanded(
-            flex: 5,
-            child: ReceiptCamera(
-              count: state.count,
-              mode: state.mode,
-              paused: cardPrompt != null,
-              justAdded: state.lastAdded != null && state.prompt == null,
-              onClose: widget.onClose,
-              onMode: _vm.setMode,
-              onCode: _onCode,
-              onImeis: _onImeis,
-            ),
-          ),
-          Expanded(
-            flex: 6,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: OrdoColors.background,
-                borderRadius: OrdoRadii.sheetTop,
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(
-                          OrdoSpacing.screen,
-                          OrdoSpacing.lg,
-                          OrdoSpacing.screen,
-                          OrdoSpacing.sm,
-                        ),
-                        children: [
-                          _SheetHeader(
-                            mode: state.mode,
-                            model: state.model,
-                            onPickModel: _pickModel,
-                          ),
-                          const SizedBox(height: OrdoSpacing.md),
-                          if (cardPrompt != null)
-                            ReceiptPromptCard(
-                              prompt: cardPrompt,
-                              cost: _cost,
-                              onPickModel: _pickModel,
-                              onCreateProduct: widget.onCreateProduct,
-                            )
-                          else
-                            _ScannedList(
-                              lines: state.lines,
-                              error: state.prompt is ErrorPrompt
-                                  ? state.prompt! as ErrorPrompt
-                                  : null,
-                              onDismissError: _vm.dismissPrompt,
-                              onRemove: _vm.removeLine,
-                            ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        OrdoSpacing.screen,
-                        OrdoSpacing.sm,
-                        OrdoSpacing.screen,
-                        OrdoSpacing.lg,
-                      ),
-                      child: Row(
-                        children: [
-                          OrdoButton(
-                            label: l10n.receiptManualEntry,
-                            variant: OrdoButtonVariant.tonal,
-                            expand: false,
-                            onPressed: _manual,
-                          ),
-                          const SizedBox(width: OrdoSpacing.md - 2),
-                          Expanded(
-                            child: OrdoButton(
-                              label: l10n.receiptDone(state.count),
-                              onPressed: state.lines.isEmpty
-                                  ? null
-                                  : () => setState(() => _reviewing = true),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+    return ScanDesk(
+      side: DeskSide.receipt,
+      onSide: widget.onSale,
+      onClose: widget.onClose,
+      onRead: _onRead,
+      paused: question != null,
+      hits: state.count,
+      hint: state.model == null
+          ? null
+          : l10n.receiptHintModel(state.model!.title),
+      empty: state.lines.isEmpty && question == null,
+      trailing: state.lines.isEmpty
+          ? null
+          : OrdoBadge(l10n.receiptQty(state.count), tone: OrdoBadgeTone.accent),
+      bottom: _Bottom(
+        count: state.count,
+        onManual: _manual,
+        onNext: state.lines.isEmpty
+            ? null
+            : () => setState(() => _reviewing = true),
+      ),
+      child: ReceiptList(
+        state: state,
+        question: question == null
+            ? null
+            : OrdoEntrance(
+                key: ObjectKey(question),
+                child: ReceiptPromptCard(
+                  prompt: question,
+                  onPickModel: _pickModel,
+                  onCreate: _manual,
+                  onDismiss: _vm.dismissPrompt,
                 ),
               ),
-            ),
-          ),
-        ],
+        onDismissError: _vm.dismissPrompt,
+        onRemove: _vm.removeLine,
+        onQty: _vm.setQty,
       ),
     );
   }
 }
 
-/// «Приход по IMEI · iPhone 15 128 ГБ». Модель — кнопка: сменить серию.
-class _SheetHeader extends StatelessWidget {
+/// «Вручную» и «Дальше»: других кнопок на экране нет.
+class _Bottom extends StatelessWidget {
   const new({
-    required this.mode,
-    required this.model,
-    required this.onPickModel,
+    required this.count,
+    required this.onManual,
+    required this.onNext,
   });
 
-  final ScanMode mode;
-  final StockVariant? model;
-  final VoidCallback onPickModel;
+  final int count;
+  final VoidCallback onManual;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final model = this.model;
-    return Row(
-      children: [
-        Text(
-          mode == ScanMode.imei ? l10n.receiptTitleImei : l10n.receiptTitle,
-          style: OrdoTypography.title2,
+    final next = onNext;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          OrdoSpacing.lg,
+          OrdoSpacing.sm,
+          OrdoSpacing.lg,
+          OrdoSpacing.md,
         ),
-        const SizedBox(width: OrdoSpacing.sm),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: onPickModel,
-              child: Text(
-                model?.title ?? l10n.receiptPickModel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+        child: Row(
+          spacing: OrdoSpacing.sm,
+          children: [
+            Expanded(
+              flex: 2,
+              child: OrdoButton(
+                label: l10n.receiptManualEntry,
+                variant: OrdoButtonVariant.tonal,
+                onPressed: onManual,
               ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Последние принятые штуки, новые сверху, и строка ошибки над ними.
-class _ScannedList extends StatelessWidget {
-  const new({
-    required this.lines,
-    required this.error,
-    required this.onDismissError,
-    required this.onRemove,
-  });
-
-  final List<ReceiptLine> lines;
-  final ErrorPrompt? error;
-  final VoidCallback onDismissError;
-  final ValueChanged<int> onRemove;
-
-  /// Сколько строк видно без прокрутки: остальное — на проверке.
-  static const _visible = 3;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final error = this.error;
-    final recent = [
-      for (
-        var i = lines.length - 1;
-        i >= 0 && i >= lines.length - _visible;
-        i--
-      )
-        i,
-    ];
-    if (error == null && recent.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(top: OrdoSpacing.xl),
-        child: Text(
-          l10n.receiptEmptyHint,
-          textAlign: TextAlign.center,
-          style: OrdoTypography.subhead.copyWith(color: OrdoColors.muted),
-        ),
-      );
-    }
-    final hidden = lines.length - recent.length;
-    return Column(
-      children: [
-        OrdoGroup(
-          margin: EdgeInsets.zero,
-          children: [
-            if (error != null)
-              ReceiptErrorRow(error: error, onDismiss: onDismissError),
-            for (final index in recent)
-              ReceiptScannedRow(
-                key: ObjectKey(lines[index]),
-                line: lines[index],
-                onRemove: () => onRemove(index),
+            if (next != null)
+              Expanded(
+                flex: 3,
+                child: OrdoButton(
+                  label: l10n.receiptDone(count),
+                  onPressed: next,
+                ),
               ),
           ],
         ),
-        if (hidden > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: OrdoSpacing.sm),
-            child: Text(
-              l10n.receiptMore(hidden),
-              style: OrdoTypography.footnote.copyWith(color: OrdoColors.muted),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/assistant/domain/assistant_result.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Сделанные шаги с галочками. Показываем только то, что правда сделано.
@@ -28,10 +29,10 @@ class AssistantSteps extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: OrdoSpacing.xs),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     OrdoIcons.checkCircle,
                     size: 20,
-                    color: OrdoColors.assistantMint,
+                    color: AssistantSkin.of(context).glow,
                   ),
                   const SizedBox(width: OrdoSpacing.sm),
                   Expanded(
@@ -43,6 +44,8 @@ class AssistantSteps extends StatelessWidget {
                           DateFormat.Hm('ru').format(until),
                         ),
                         MessageStep() => l10n.aiStepMessage,
+                        CashStep() => l10n.aiStepCash,
+                        DebtsStep() => l10n.aiStepDebts,
                         CountedStep() => l10n.aiStepCounted,
                         StockStep() => l10n.aiStepStock,
                       },

@@ -17,6 +17,11 @@ abstract final class OrdoShadows {
     BoxShadow(color: Color(0x47F2A900), blurRadius: 20, offset: Offset(0, 8)),
   ];
 
+  /// Под тёмной кнопкой: тихое, чтобы шафран оставался главным.
+  static const List<BoxShadow> primary = [
+    BoxShadow(color: Color(0x330B4A45), blurRadius: 14, offset: Offset(0, 5)),
+  ];
+
   /// Ползунок сегментированного переключателя.
   static const List<BoxShadow> thumb = [
     BoxShadow(color: Color(0x1F000000), blurRadius: 3, offset: Offset(0, 1)),

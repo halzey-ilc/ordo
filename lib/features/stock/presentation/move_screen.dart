@@ -240,7 +240,7 @@ class _MoveScreenState extends ConsumerState<MoveScreen> {
             children: [
               OrdoButton(
                 label: l10n.opsScan,
-                icon: OrdoIcons.qrCodeScanner,
+                icon: OrdoIcons.photoCameraOutlined,
                 variant: OrdoButtonVariant.tonal,
                 onPressed: () =>
                     showOpsScanner(context, onCode: _onCode, count: _units),

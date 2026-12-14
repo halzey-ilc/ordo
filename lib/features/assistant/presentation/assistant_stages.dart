@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/assistant/domain/assistant_briefing.dart';
+import 'package:ordo/features/assistant/domain/assistant_command.dart';
 import 'package:ordo/features/assistant/domain/assistant_result.dart';
 import 'package:ordo/features/assistant/presentation/assistant_mode.dart';
 import 'package:ordo/features/assistant/presentation/assistant_order_sheet.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 import 'package:ordo/features/assistant/presentation/assistant_steps.dart';
+import 'package:ordo/features/assistant/presentation/assistant_turbo_cards.dart';
 import 'package:ordo/features/assistant/presentation/assistant_view_model.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -81,14 +84,16 @@ class _Hello extends StatelessWidget {
         Text(
           l10n.aiIntroText,
           textAlign: TextAlign.center,
-          style: OrdoTypography.body.copyWith(color: OrdoColors.assistantMuted),
+          style: OrdoTypography.body.copyWith(
+            color: AssistantSkin.of(context).muted,
+          ),
         ),
         const SizedBox(height: OrdoSpacing.lg),
         Text(
           l10n.aiIntroNote,
           textAlign: TextAlign.center,
           style: OrdoTypography.footnote.copyWith(
-            color: OrdoColors.assistantMint,
+            color: AssistantSkin.of(context).glow,
           ),
         ),
       ],
@@ -99,7 +104,10 @@ class _Hello extends StatelessWidget {
 /// Главный экран: помощник начинает сам — касса, заказ, снятая бронь.
 class AssistantHome extends ConsumerWidget {
   const new({
+    required this.turbo,
     required this.trouble,
+    required this.onPrefill,
+    required this.onOpen,
     required this.onAsk,
     required this.onSell,
     required this.onHold,
@@ -107,6 +115,9 @@ class AssistantHome extends ConsumerWidget {
     super.key,
   });
 
+  final bool turbo;
+  final ValueChanged<String> onPrefill;
+  final ValueChanged<AssistantSection> onOpen;
   final SpeechTrouble? trouble;
   final ValueChanged<String> onAsk;
   final VoidCallback onSell;
@@ -120,7 +131,7 @@ class AssistantHome extends ConsumerWidget {
         ref.watch(assistantBriefingProvider).value ?? const AssistantBriefing();
     final expired = ref.watch(expiredHoldsProvider);
     final muted = OrdoTypography.callout.copyWith(
-      color: OrdoColors.assistantMuted,
+      color: AssistantSkin.of(context).muted,
     );
     final order = briefing.orders.firstOrNull;
     return ListView(
@@ -183,7 +194,7 @@ class AssistantHome extends ConsumerWidget {
                     const TextSpan(text: ' '),
                     TextSpan(
                       text: l10n.aiBriefOpen,
-                      style: const TextStyle(color: OrdoColors.assistantMint),
+                      style: TextStyle(color: AssistantSkin.of(context).glow),
                     ),
                   ],
                 ),
@@ -193,10 +204,50 @@ class AssistantHome extends ConsumerWidget {
             ),
           ),
         const SizedBox(height: OrdoSpacing.lg),
+        if (turbo) ...[
+          AssistantTurboGrid(
+            items: [
+              (
+                icon: OrdoIcons.factCheckOutlined,
+                title: l10n.aiTileCheckup,
+                onTap: () => onAsk(l10n.aiAskCheckup),
+              ),
+              (
+                icon: OrdoIcons.percent,
+                title: l10n.aiTileStale,
+                onTap: () => onAsk(l10n.aiAskStale),
+              ),
+              (
+                icon: OrdoIcons.localOfferOutlined,
+                title: l10n.aiTilePrice,
+                onTap: () => onPrefill(l10n.aiPricePrefix),
+              ),
+              (
+                icon: OrdoIcons.paymentsOutlined,
+                title: l10n.aiTileExpense,
+                onTap: () => onPrefill(l10n.aiExpensePrefix),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: OrdoSpacing.md),
+            child: Text(
+              l10n.aiTurboHint,
+              textAlign: TextAlign.center,
+              style: OrdoTypography.footnote.copyWith(
+                color: AssistantSkin.of(context).muted,
+              ),
+            ),
+          ),
+        ],
         _Suggestion(l10n.aiAskHold, onHold),
         _Suggestion(l10n.aiAskSell, onSell),
         _Suggestion(l10n.aiAskReceipt, onPhoto),
-        for (final phrase in [l10n.aiAskWeek, l10n.aiAskDebts])
+        for (final phrase in [
+          l10n.aiAskWeek,
+          l10n.aiAskDebts,
+          if (turbo) l10n.aiAskOrder,
+        ])
           _Suggestion(phrase, () => onAsk(phrase)),
       ],
     );
@@ -240,7 +291,7 @@ class AssistantListening extends StatelessWidget {
             l10n.aiListeningHint,
             textAlign: TextAlign.center,
             style: OrdoTypography.callout.copyWith(
-              color: OrdoColors.assistantMuted,
+              color: AssistantSkin.of(context).muted,
             ),
           ),
           const SizedBox(height: OrdoSpacing.xl),
@@ -251,7 +302,7 @@ class AssistantListening extends StatelessWidget {
                 words,
                 textAlign: TextAlign.center,
                 style: OrdoTypography.title1.copyWith(
-                  color: OrdoColors.assistantMint,
+                  color: AssistantSkin.of(context).glow,
                 ),
               ),
             ),
@@ -287,10 +338,10 @@ class _Suggestion extends StatelessWidget {
               ),
             ),
           ),
-          const Icon(
+          Icon(
             OrdoIcons.chevronRight,
             size: 20,
-            color: OrdoColors.assistantMuted,
+            color: AssistantSkin.of(context).muted,
           ),
         ],
       ),
@@ -321,7 +372,7 @@ class AssistantWorking extends StatelessWidget {
           Text(
             AppLocalizations.of(context).aiWorking,
             style: OrdoTypography.subhead.copyWith(
-              color: OrdoColors.assistantMuted,
+              color: AssistantSkin.of(context).muted,
             ),
           ),
         ],

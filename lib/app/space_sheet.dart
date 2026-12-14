@@ -21,6 +21,10 @@ Future<void> showSpaceSheet(
 
   /// Открыли из Маркета: вернуться в магазин.
   VoidCallback? onShop,
+
+  /// Покупатель: вместо магазина — предложение открыть свой. Экранов
+  /// магазина в шторке тогда нет.
+  VoidCallback? onOpenShop,
 }) => showOrdoSheet<void>(
   context: context,
   useRootNavigator: true,
@@ -42,6 +46,7 @@ Future<void> showSpaceSheet(
       onShopMarket: leave(onShopMarket),
       onSettings: leave(onSettings),
       onShop: onShop == null ? null : leave(onShop),
+      onOpenShop: onOpenShop == null ? null : leave(onOpenShop),
     );
   },
 );
@@ -55,7 +60,10 @@ class _AccountSheet extends ConsumerWidget {
     required this.onShopMarket,
     required this.onSettings,
     this.onShop,
+    this.onOpenShop,
   });
+
+  final VoidCallback? onOpenShop;
 
   /// `null` — мы уже в магазине.
   final VoidCallback? onShop;
@@ -129,13 +137,20 @@ class _AccountSheet extends ConsumerWidget {
                       label: onShop == null
                           ? l10n.accountShopNow
                           : l10n.accountShop,
-                      title: current?.name ?? '',
-                      hint: onShop != null
+                      title: onOpenShop != null
+                          ? l10n.accountOpenShop
+                          : current?.name ?? '',
+                      hint: onOpenShop != null
+                          ? l10n.accountOpenShopHint
+                          : onShop != null
                           ? l10n.accountShopBack
                           : manager
                           ? l10n.spaceOwner
                           : l10n.spaceStaff,
-                      onTap: onShop ?? () => Navigator.of(context).pop(),
+                      onTap:
+                          onOpenShop ??
+                          onShop ??
+                          () => Navigator.of(context).pop(),
                     ),
                   ),
                   Expanded(
@@ -190,15 +205,16 @@ class _AccountSheet extends ConsumerWidget {
           OrdoSectionHeader(l10n.accountManage),
           OrdoGroup(
             children: [
-              OrdoRow(
-                leading: OrdoIconTile(
-                  OrdoIcons.groupOutlined,
-                  color: OrdoColors.avatars[0],
+              if (onOpenShop == null)
+                OrdoRow(
+                  leading: OrdoIconTile(
+                    OrdoIcons.groupOutlined,
+                    color: OrdoColors.avatars[0],
+                  ),
+                  title: l10n.accountPeople,
+                  trailing: people == 0 ? null : _value('$people'),
+                  onTap: onPeople,
                 ),
-                title: l10n.accountPeople,
-                trailing: people == 0 ? null : _value('$people'),
-                onTap: onPeople,
-              ),
               if (manager) ...[
                 OrdoRow(
                   leading: const OrdoIconTile(
@@ -267,19 +283,22 @@ class AccountAvatar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final me = ref.watch(myProfileProvider).value;
+    final guest = ref.watch(currentUserIdProvider) == null;
     return Pressable(
-      semanticLabel: l10n.accountTitle,
+      semanticLabel: guest ? l10n.guestAccount : l10n.accountTitle,
       onPressed: onPressed,
       child: SizedBox.square(
         dimension: OrdoSizes.minTouchTarget,
         child: Center(
           child: ExcludeSemantics(
-            child: PersonAvatar(
-              me?.name ?? 'O',
-              path: me?.avatarPath,
-              size: 36,
-              self: true,
-            ),
+            child: guest
+                ? const _GuestAvatar()
+                : PersonAvatar(
+                    me?.name ?? 'O',
+                    path: me?.avatarPath,
+                    size: 36,
+                    self: true,
+                  ),
           ),
         ),
       ),
@@ -411,5 +430,21 @@ class _Place extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Гость: силуэт вместо буквы несуществующего имени.
+class _GuestAvatar extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 36,
+    height: 36,
+    decoration: const BoxDecoration(
+      color: OrdoColors.primaryContainer,
+      shape: BoxShape.circle,
+    ),
+    child: const Icon(OrdoIcons.person, size: 20, color: OrdoColors.primary),
   );
 }

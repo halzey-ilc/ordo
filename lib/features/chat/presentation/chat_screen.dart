@@ -1,29 +1,33 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ordo/core/platform/screen_guard.dart';
+import 'package:ordo/core/result/result.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/data/chat_providers.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
-import 'package:ordo/features/chat/domain/floor.dart';
 import 'package:ordo/features/chat/presentation/chat_attach_sheet.dart';
-import 'package:ordo/features/chat/presentation/chat_bubble.dart';
+import 'package:ordo/features/chat/presentation/chat_backdrop.dart';
+import 'package:ordo/features/chat/presentation/chat_bars.dart';
 import 'package:ordo/features/chat/presentation/chat_composer.dart';
 import 'package:ordo/features/chat/presentation/chat_header.dart';
-import 'package:ordo/features/chat/presentation/chat_palette.dart';
+import 'package:ordo/features/chat/presentation/chat_look_view_model.dart';
+import 'package:ordo/features/chat/presentation/chat_messages_view.dart';
 import 'package:ordo/features/chat/presentation/chat_sending.dart';
+import 'package:ordo/features/chat/presentation/chat_skin.dart';
 import 'package:ordo/features/chat/presentation/chat_view_model.dart';
 import 'package:ordo/features/chat/presentation/chat_widgets.dart';
 import 'package:ordo/features/chat/presentation/circle_recorder.dart';
 import 'package:ordo/features/chat/presentation/floor_sheets.dart';
 import 'package:ordo/features/chat/presentation/floor_widgets.dart';
 import 'package:ordo/features/chat/presentation/incognito_widgets.dart';
-import 'package:ordo/features/chat/presentation/swipe_actions.dart';
+import 'package:ordo/features/chat/presentation/mention_suggestions.dart';
+import 'package:ordo/features/chat/presentation/message_menu.dart';
+import 'package:ordo/features/chat/presentation/quick_replies.dart';
 import 'package:ordo/features/chat/presentation/voice_recorder_bar.dart';
 import 'package:ordo/features/market/market.dart';
-import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Переписка (F-21 глазами магазина, F-24 глазами покупателя).
@@ -41,71 +45,84 @@ class ChatScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
-  final _text = TextEditingController();
-  final _scroll = ScrollController();
+  late final ChatDrafts _drafts;
 
-  /// Ушли вверх по переписке: показать «вниз».
-  final ValueNotifier<bool> _away = ValueNotifier(false);
+  /// Систему не спросишь, вернёмся ли: свернули — черновик уже на диске.
+  late final AppLifecycleListener _lifecycle;
+  late final _text = TextEditingController(
+    text: ref.read(chatDraftsProvider)[widget.chatId],
+  );
+  final _focus = FocusNode();
+  final _messages = GlobalKey<ChatMessagesViewState>();
 
-  final DateTime _opened = DateTime.now();
+  /// Кого позвали, пока набирали. Кого потом стёрли — отсеется при отправке.
+  final _mentions = <ChatMention>[];
 
-  /// Уже показанные новые сообщения: второй раз не всплывают.
-  final _shown = <String>{};
   ChatMessage? _replyTo;
+  ChatMessage? _editing;
 
   /// Идёт запись голосового: полоса записи вместо поля ввода.
   bool _recording = false;
+  bool _searching = false;
 
   late final _sending = ChatSending(ref, widget.chatId);
-
-  /// Раз в полминуты убирает с экрана истёкшие сообщения инкогнито.
-  Timer? _expiry;
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(() => _away.value = _scroll.offset > 500);
-    // Открыт чат — новые сообщения прочитаны, в том числе пришедшие потом.
-    ref.listenManual(
-      chatMessagesProvider(widget.chatId),
-      (_, _) =>
-          unawaited(ref.read(chatRepositoryProvider).markRead(widget.chatId)),
-      fireImmediately: true,
+    // До разборки экрана: в dispose читать провайдеры уже нельзя.
+    _drafts = ref.read(chatDraftsProvider.notifier);
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _drafts.put(widget.chatId, _draft),
     );
-    _expiry = Timer.periodic(const Duration(seconds: 30), (_) {
-      final chat = ref.read(chatProvider(widget.chatId)).value;
-      if (mounted && (chat?.isIncognito ?? false)) setState(() {});
-    });
+    // Инкогнито не попадает ни на снимок экрана, ни в список программ.
+    ref.listenManual(chatProvider(widget.chatId), (_, chat) {
+      if (chat.value?.isIncognito ?? false) {
+        unawaited(ScreenGuard.set(on: true));
+      }
+    }, fireImmediately: true);
   }
+
+  /// Начатое исправление черновиком не становится.
+  String get _draft => _editing == null ? _text.text : '';
 
   @override
   void dispose() {
-    _expiry?.cancel();
+    _lifecycle.dispose();
+    final draft = _draft;
+    // Список чатов под нами слушает черновики: менять их посреди разборки
+    // экрана нельзя.
+    final chatId = widget.chatId;
+    scheduleMicrotask(() => _drafts.put(chatId, draft));
+    unawaited(ScreenGuard.set(on: false));
     _text.dispose();
-    _scroll.dispose();
-    _away.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  void _toBottom() {
-    if (!_scroll.hasClients) return;
-    _scroll.animateTo(
-      0,
-      duration: OrdoMotion.of(context, OrdoMotion.sheet),
-      curve: OrdoMotion.curve,
-    );
-  }
+  void _toast(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _send() async {
     final text = _text.text;
     if (text.trim().isEmpty) return;
+    final chats = ref.read(chatRepositoryProvider);
     final reply = _replyTo?.id;
+    final editing = _editing;
+    final mentions = [
+      for (final m in _mentions)
+        if (text.contains('@${m.name}')) m,
+    ];
     _text.clear();
-    setState(() => _replyTo = null);
-    _toBottom();
-    await ref
-        .read(chatRepositoryProvider)
-        .send(widget.chatId, text, replyTo: reply);
+    _mentions.clear();
+    setState(() {
+      _replyTo = null;
+      _editing = null;
+    });
+    if (editing != null) return await chats.edit(editing.id, text);
+    _messages.currentState?.toBottom();
+    await chats.send(widget.chatId, text, replyTo: reply, mentions: mentions);
   }
 
   Future<void> _attach(ChatSummary chat) async {
@@ -137,199 +154,133 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (video != null) await _sending.circle(video);
   }
 
+  void _reply(ChatMessage message) {
+    setState(() {
+      if (_editing != null) _text.clear();
+      _editing = null;
+      _replyTo = message;
+    });
+    // Ответить — значит писать: клавиатура сразу.
+    _focus.requestFocus();
+  }
+
   Future<void> _menu(ChatMessage message, ChatSummary chat) async {
     final l10n = AppLocalizations.of(context);
-    final copy = await showOrdoMenu<bool>(
+    final chats = ref.read(chatRepositoryProvider);
+    final action = await showMessageMenu(
       context,
-      items: [
-        OrdoMenuItem(
-          value: false,
-          icon: OrdoIcons.reply,
-          title: l10n.chatReply,
-        ),
-        // Инкогнито не копируется: текст пережил бы само сообщение.
-        if (!chat.isIncognito)
-          OrdoMenuItem(
-            value: true,
-            icon: OrdoIcons.copyOutlined,
-            color: OrdoColors.offline,
-            title: l10n.chatCopy,
-          ),
-      ],
+      message: message,
+      chat: chat,
+      onReact: (reaction) => unawaited(chats.react(message, reaction)),
     );
-    if (copy == null || !mounted) return;
-    if (copy) {
-      await Clipboard.setData(ClipboardData(text: message.body));
-    } else {
-      setState(() => _replyTo = message);
+    if (action == null || !mounted) return;
+    switch (action) {
+      case MessageAction.reply:
+        _reply(message);
+      case MessageAction.copy:
+        await Clipboard.setData(ClipboardData(text: message.body));
+        if (mounted) _toast(l10n.chatCopied);
+      case MessageAction.edit:
+        setState(() {
+          _replyTo = null;
+          _editing = message;
+          _text.text = message.body;
+        });
+        _focus.requestFocus();
+      case MessageAction.pin:
+        await _pin(message.id);
+      case MessageAction.unpin:
+        await _pin(null);
+      case MessageAction.delete:
+        await chats.delete(message.id);
     }
+  }
+
+  Future<void> _pin(String? messageId) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await ref
+        .read(chatRepositoryProvider)
+        .pinMessage(widget.chatId, messageId);
+    if (!mounted) return;
+    if (result case Err(:final failure)) _toast(chatErrorText(l10n, failure));
+  }
+
+  Future<void> _show(String messageId) async {
+    final l10n = AppLocalizations.of(context);
+    final shown = await _messages.currentState?.show(messageId) ?? false;
+    if (!shown && mounted) _toast(l10n.chatMessageGone);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final chat = ref.watch(chatProvider(widget.chatId)).value;
-    final now = DateTime.now();
-    final messages = [
-      for (final m
-          in ref.watch(chatMessagesProvider(widget.chatId)).value ??
-              const <ChatMessage>[])
-        if (!m.expired(now)) m,
-    ];
     final incognito = chat?.isIncognito ?? false;
-    final palette = incognito ? ChatPalette.incognito : ChatPalette.light;
+    final skin = ChatSkin.of(
+      ref.watch(chatLooksModelProvider).of(widget.chatId),
+      incognito: incognito,
+    );
+    final palette = skin.palette;
     final title = chat == null ? widget.fallbackTitle : chatTitle(l10n, chat);
-    // Имена авторов нужны там, где пишут больше двух людей.
-    final showNames = chat != null && chat.kind != ChatKind.direct;
-    final floor = chat?.kind == ChatKind.floor;
-    final offers = floor
-        ? ref.watch(chatOffersProvider(widget.chatId)).value ?? const {}
-        : const <String, ChatOffer>{};
-    final deals = floor
-        ? ref.watch(chatDealsProvider(widget.chatId)).value ?? const {}
-        : const <String, InterstoreDeal>{};
+    final pinned = chat?.pinnedMessageId;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value:
-          (incognito ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+          (palette.dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark)
               .copyWith(statusBarColor: OrdoColors.transparent),
       child: Scaffold(
         backgroundColor: palette.bar,
         body: SafeArea(
           child: Column(
             children: [
-              ChatHeader(chat: chat, title: title, palette: palette),
-              if (floor) const FloorPinned(),
-              if (incognito && messages.isNotEmpty)
-                const ColoredBox(
-                  color: OrdoColors.torgBackground,
-                  child: IncognitoNote(),
-                ),
+              AnimatedSwitcher(
+                duration: OrdoMotion.of(context, OrdoMotion.fast),
+                child: _searching
+                    ? ChatSearchBar(
+                        chatId: widget.chatId,
+                        palette: palette,
+                        onShow: (id) => unawaited(_show(id)),
+                        onClose: () => setState(() => _searching = false),
+                      )
+                    : ChatHeader(
+                        chat: chat,
+                        title: title,
+                        palette: palette,
+                        onSearch: () => setState(() => _searching = true),
+                      ),
+              ),
+              const TorgStrip(),
+              if (pinned != null)
+                ChatPinnedBar(
+                  text: chat?.pinnedText ?? l10n.chatPinnedOld,
+                  palette: palette,
+                  onTap: () => unawaited(_show(pinned)),
+                  onUnpin: chat!.canPin ? () => unawaited(_pin(null)) : null,
+                )
+              else if (chat?.kind == ChatKind.floor)
+                FloorPinned(palette: palette),
               if (chat != null && chat.isClient)
                 ShopOrderBanner(orgId: chat.orgId, orderId: chat.orderId),
               Expanded(
                 child: ChatBackdrop(
-                  palette: palette,
-                  child: messages.isEmpty
-                      ? incognito
-                            ? const IncognitoNote()
-                            : Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(OrdoSpacing.xl),
-                                  child: Text(
-                                    l10n.chatNoMessages,
-                                    textAlign: TextAlign.center,
-                                    style: OrdoTypography.subhead.copyWith(
-                                      color: OrdoColors.muted,
-                                    ),
-                                  ),
-                                ),
-                              )
-                      : _Conversation(
-                          away: _away,
-                          onBottom: _toBottom,
-                          child: ListView.builder(
-                            controller: _scroll,
-                            keyboardDismissBehavior:
-                                ScrollViewKeyboardDismissBehavior.onDrag,
-                            findChildIndexCallback: (key) {
-                              final id = (key as ValueKey<String>).value;
-                              final at = messages.indexWhere((m) => m.id == id);
-                              return at < 0 ? null : messages.length - 1 - at;
-                            },
-                            // Снизу вверх: новое сообщение у поля ввода, список
-                            // не прыгает при открытии.
-                            reverse: true,
-                            padding: const EdgeInsets.all(OrdoSpacing.screen),
-                            itemCount: messages.length,
-                            itemBuilder: (context, index) {
-                              final message =
-                                  messages[messages.length - 1 - index];
-                              final previous = index + 1 < messages.length
-                                  ? messages[messages.length - 2 - index]
-                                  : null;
-                              final key = ValueKey(message.id);
-                              switch (message.kind) {
-                                case MessageKind.offer:
-                                  final offer = offers[message.refId];
-                                  if (offer == null) {
-                                    return SizedBox.shrink(key: key);
-                                  }
-                                  return OfferCard(
-                                    key: key,
-                                    offer: offer,
-                                    message: message,
-                                    onTake: () => unawaited(
-                                      showTakeSheet(context, offer),
-                                    ),
-                                  );
-                                case MessageKind.deal:
-                                  final deal = deals[message.refId];
-                                  if (deal == null) {
-                                    return SizedBox.shrink(key: key);
-                                  }
-                                  return DealNote(key: key, deal: deal);
-                                case _:
-                              }
-                              final newDay =
-                                  previous == null ||
-                                  !DateUtils.isSameDay(
-                                    previous.createdAt,
-                                    message.createdAt,
-                                  );
-                              final next = index > 0
-                                  ? messages[messages.length - index]
-                                  : null;
-                              final fromOther =
-                                  showNames &&
-                                  !message.mine &&
-                                  !message.fromBuyer;
-                              final bubble = MessageAppear(
-                                key: key,
-                                animate:
-                                    message.createdAt.isAfter(_opened) &&
-                                    _shown.add(message.id),
-                                child: SwipeToReply(
-                                  onReply: chat == null
-                                      ? null
-                                      : () =>
-                                            setState(() => _replyTo = message),
-                                  child: _WithAvatar(
-                                    message: fromOther ? message : null,
-                                    // Фото — у последнего сообщения подряд.
-                                    show: next?.senderId != message.senderId,
-                                    child: ChatBubble(
-                                      message: message,
-                                      palette: palette,
-                                      read:
-                                          chat?.readAt(message.createdAt) ??
-                                          false,
-                                      onMenu: chat == null
-                                          ? null
-                                          : () =>
-                                                unawaited(_menu(message, chat)),
-                                      // Покупатель в чате один, его видно по
-                                      // шапке.
-                                      showName:
-                                          fromOther &&
-                                          (newDay ||
-                                              previous.senderId !=
-                                                  message.senderId),
-                                    ),
-                                  ),
-                                ),
-                              );
-                              if (!newDay) return bubble;
-                              return Column(
-                                key: key,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [ChatDay(message.createdAt), bubble],
-                              );
-                            },
-                          ),
-                        ),
+                  skin: skin,
+                  child: ChatMessagesView(
+                    key: _messages,
+                    chatId: widget.chatId,
+                    chat: chat,
+                    skin: skin,
+                    onReply: _reply,
+                    onMenu: (message) => unawaited(_menu(message, chat!)),
+                    empty: incognito
+                        ? IncognitoNote(palette: palette)
+                        : _Empty(palette: palette, text: l10n.chatNoMessages),
+                  ),
                 ),
               ),
-              if (_recording)
+              if (chat != null && !chat.canWrite)
+                _ReadOnly(palette: palette)
+              else if (_recording)
                 VoiceRecorderBar(
                   palette: palette,
                   onCancel: () => setState(() => _recording = false),
@@ -340,105 +291,105 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   },
                 )
               else
-                ChatComposer(
-                  controller: _text,
-                  onSend: _send,
-                  palette: palette,
-                  replyTo: _replyTo,
-                  onCancelReply: () => setState(() => _replyTo = null),
-                  leading: incognito ? IncognitoTimer(chat: chat!) : null,
-                  // Фото и файлы пережили бы сообщение в чужой галерее.
-                  onAttach: chat == null || incognito
-                      ? null
-                      : () => _attach(chat),
-                  // Голос можно: его файл закрывается вместе с сообщением.
-                  onRecord: chat == null
-                      ? null
-                      : () => setState(() => _recording = true),
-                  onCircle: chat == null || incognito ? null : _circle,
-                ),
+                _composer(chat, skin),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _composer(ChatSummary? chat, ChatSkin skin) {
+    final incognito = chat?.isIncognito ?? false;
+    return ChatComposer(
+      controller: _text,
+      focusNode: _focus,
+      onSend: _send,
+      skin: skin,
+      replyTo: _replyTo,
+      editing: _editing,
+      onCancelReply: () => setState(() {
+        if (_editing != null) _text.clear();
+        _replyTo = null;
+        _editing = null;
+      }),
+      above: switch (chat) {
+        final chat? when chat.isGroup => MentionSuggestions(
+          controller: _text,
+          people: ref.watch(chatPeopleProvider(chat.id)).value ?? const [],
+          palette: skin.palette,
+          onPicked: _mentions.add,
+        ),
+        final chat? when chat.isClient => QuickRepliesBar(
+          controller: _text,
+          palette: skin.palette,
+        ),
+        _ => null,
+      },
+      leading: incognito
+          ? IncognitoTimer(chat: chat!, palette: skin.palette)
+          : null,
+      // Фото и файлы пережили бы сообщение в чужой галерее.
+      onAttach: chat == null || incognito ? null : () => _attach(chat),
+      // Голос можно: его файл закрывается вместе с сообщением.
+      onRecord: chat == null ? null : () => setState(() => _recording = true),
+      onCircle: chat == null || incognito ? null : _circle,
+    );
+  }
 }
 
-/// Переписка и круглая кнопка «вниз» над ней.
-class _Conversation extends StatelessWidget {
-  const new({required this.away, required this.onBottom, required this.child});
+class _Empty extends StatelessWidget {
+  const new({required this.palette, required this.text});
 
-  final ValueListenable<bool> away;
-  final VoidCallback onBottom;
-  final Widget child;
+  final ChatPalette palette;
+  final String text;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      child,
-      Positioned(
-        right: OrdoSpacing.md,
-        bottom: OrdoSpacing.md,
-        child: ValueListenableBuilder(
-          valueListenable: away,
-          builder: (context, shown, child) => IgnorePointer(
-            ignoring: !shown,
-            child: AnimatedScale(
-              scale: shown ? 1 : 0,
-              duration: OrdoMotion.of(context, OrdoMotion.fast),
-              curve: OrdoMotion.curve,
-              child: child,
-            ),
-          ),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: OrdoShadows.raised,
-            ),
-            child: OrdoRoundButton(
-              icon: OrdoIcons.expandMore,
-              label: AppLocalizations.of(context).chatToBottom,
-              onPressed: onBottom,
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      margin: const EdgeInsets.all(OrdoSpacing.xl),
+      padding: const EdgeInsets.all(OrdoSpacing.xl),
+      constraints: const BoxConstraints(maxWidth: 300),
+      decoration: BoxDecoration(
+        color: palette.bar.withValues(alpha: 0.86),
+        borderRadius: OrdoRadii.xlAll,
       ),
-    ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: OrdoSpacing.md,
+        children: [
+          Icon(OrdoIcons.chatBubbleOutline, size: 40, color: palette.action),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: OrdoTypography.subhead.copyWith(color: palette.dim),
+          ),
+        ],
+      ),
+    ),
   );
 }
 
-/// Место под фото автора слева: в группе видно, кто пишет.
-class _WithAvatar extends StatelessWidget {
-  const new({required this.message, required this.show, required this.child});
+/// Вместо поля ввода в группе, где пишут только администраторы.
+class _ReadOnly extends StatelessWidget {
+  const new({required this.palette});
 
-  /// `null` — чат на двоих или своё сообщение, фото не нужно.
-  final ChatMessage? message;
-  final bool show;
-  final Widget child;
+  final ChatPalette palette;
 
   @override
-  Widget build(BuildContext context) {
-    final message = this.message;
-    if (message == null) return child;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        SizedBox(
-          width: 40,
-          child: show
-              ? Align(
-                  alignment: Alignment.bottomLeft,
-                  child: PersonAvatar(
-                    message.senderName ?? '?',
-                    path: message.senderAvatar,
-                    size: 32,
-                  ),
-                )
-              : null,
-        ),
-        Expanded(child: child),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    constraints: const BoxConstraints(minHeight: 64),
+    alignment: Alignment.center,
+    padding: const EdgeInsets.all(OrdoSpacing.md),
+    decoration: BoxDecoration(
+      color: palette.bar,
+      border: Border(top: BorderSide(color: palette.line)),
+    ),
+    child: Text(
+      AppLocalizations.of(context).chatAdminsOnlyNote,
+      textAlign: TextAlign.center,
+      style: OrdoTypography.subhead.copyWith(color: palette.dim),
+    ),
+  );
 }

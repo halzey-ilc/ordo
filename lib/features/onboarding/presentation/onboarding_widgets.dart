@@ -163,3 +163,32 @@ class NicheCard extends StatelessWidget {
     );
   }
 }
+
+/// Каркас шага: прокручиваемое содержимое и кнопки, прижатые к низу.
+class OnboardingStepLayout extends StatelessWidget {
+  const new({required this.content, required this.bottom, super.key});
+
+  final List<Widget> content;
+  final List<Widget> bottom;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
+          children: content,
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          OrdoSpacing.screen,
+          OrdoSpacing.sm,
+          OrdoSpacing.screen,
+          OrdoSpacing.lg,
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: bottom),
+      ),
+    ],
+  );
+}

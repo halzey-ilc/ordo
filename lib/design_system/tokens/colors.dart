@@ -73,6 +73,9 @@ abstract final class OrdoColors {
   static const muted = Color(0xFF5C6461);
 
   /// Второстепенный текст на тёмном экране.
+  /// Пояснение на тёмных карточках выбора.
+  static const onWorld = Color(0xFFD5DEDB);
+
   static const mutedOnDark = Color(0xFF9DB0AD);
 
   /// Текст на тёмном и на бирюзе.
@@ -127,13 +130,31 @@ abstract final class OrdoColors {
   static const accountOdengi = Color(0xFFC2267B);
   static const accountCard = Color(0xFF2A62B8);
 
-  /// Фон переписки и свой пузырь.
-  static const chatBackground = Color(0xFFE6EDE7);
+  /// Цвета знака MBank из его официального файла.
+  static const mbankGreen = [Color(0xFF007E8B), Color(0xFF009C4D)];
+  static const mbankYellow = Color(0xFFFABF00);
+
+  /// Фирменные цвета мессенджеров: кнопку узнают раньше, чем прочитают.
+  static const whatsapp = Color(0xFF25D366);
+
+  /// Чужие знаки на кнопках входа: цвета задают их владельцы.
+  static const brandTelegram = Color(0xFF26A5E4);
+  static const brandGoogleRed = Color(0xFFEA4335);
+  static const brandGoogleBlue = Color(0xFF4285F4);
+  static const brandGoogleYellow = Color(0xFFFBBC05);
+  static const brandGoogleGreen = Color(0xFF34A853);
+  static const telegram = Color(0xFF229ED9);
+
+  /// Отметки на сообщениях: каждую узнают по цвету.
+  static const reactionHeart = Color(0xFFE5486B);
+  static const reactionLike = Color(0xFF3B82E0);
+  static const reactionDone = Color(0xFF1F9D63);
+  static const reactionFire = Color(0xFFEE7A1C);
+  static const reactionSmile = Color(0xFFD9960B);
+  static const reactionQuestion = Color(0xFF8465E0);
 
   /// Фон, на котором показывают товар.
   static const stage = Color(0xFFD3DAD7);
-  static const chatDots = Color(0xFFD3DED7);
-  static const chatMine = Color(0xFFD5F0DE);
 
   /// Плитки «Прикрепить»: у каждого действия свой цвет, чтобы находить его
   /// взглядом, а не читать подписи.
@@ -173,6 +194,9 @@ abstract final class OrdoColors {
   static const torgCoreDeep = Color(0xFF14110A);
   static const torgCoreLine = Color(0xFFFFD36A);
 
+  /// Шампань: тихое золото мелких подписей на тёмном.
+  static const torgChampagne = Color(0xFFF3DCA2);
+
   /// Кружки магазинов на арене: на каждом читается тёмная подпись.
   static const torgShops = [
     Color(0xFF9FE8C4),
@@ -191,4 +215,13 @@ abstract final class OrdoColors {
   static const assistantMint = Color(0xFF9FE8C4);
   static const assistantDeep = Color(0xFF16867A);
   static const assistantLine = Color(0x1AFFFFFF);
+
+  // «Турбо»: бордовая ночь и розовое золото.
+
+  static const turboTop = Color(0xFF5C1226);
+  static const turboBase = Color(0xFF17060B);
+  static const turboSurface = Color(0xFF3A101B);
+  static const turboMuted = Color(0xFFE3C2C6);
+  static const turboGlow = Color(0xFFFFC2A6);
+  static const turboDeep = Color(0xFFC02A48);
 }

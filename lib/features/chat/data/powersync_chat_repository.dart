@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:logging/logging.dart';
 import 'package:ordo/core/result/result.dart';
+import 'package:ordo/features/chat/data/chat_rows.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/sync/sync.dart';
 import 'package:powersync/powersync.dart';
@@ -14,23 +15,6 @@ typedef ChatRpc = Future<Object?> Function(
   String function,
   Map<String, Object?> params,
 );
-
-/// Время в том же виде, что отдаёт сервер: ISO, `T`, шесть знаков дробной
-/// части, `Z`. Тогда строки сравниваются в SQL как время.
-String chatTimestamp(DateTime time) {
-  final utc = time.toUtc();
-  String two(int v) => v.toString().padLeft(2, '0');
-  final micros = (utc.millisecond * 1000 + utc.microsecond).toString().padLeft(
-    6,
-    '0',
-  );
-  return '${utc.year.toString().padLeft(4, '0')}-${two(utc.month)}-'
-      '${two(utc.day)}T${two(utc.hour)}:${two(utc.minute)}:'
-      '${two(utc.second)}.${micros}Z';
-}
-
-DateTime? _time(Object? value) =>
-    value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
 /// Чаты из локальной базы PowerSync.
 final class PowerSyncChatRepository implements ChatRepository {
@@ -46,108 +30,17 @@ final class PowerSyncChatRepository implements ChatRepository {
   final String? Function() _currentUserId;
   final DateTime Function() _now;
 
-  // Последнее сообщение берём из локальных строк, а не из chats.last_message:
-  // своё сообщение видно в списке сразу, до ответа сервера.
-  static const _summarySql = '''
-    SELECT c.id, c.kind, c.title, c.created_at, c.invite_code, c.org_id,
-      c.order_id, c.ttl_seconds, c.photo_path, me.is_buyer,
-      c.created_by = me.user_id AS mine_group,
-      me.hidden_at,
-      (SELECT group_concat(COALESCE(o.display_name, ''), char(31))
-         FROM chat_members o
-         WHERE o.chat_id = c.id AND o.user_id <> me.user_id) AS others,
-      (SELECT count(*) FROM chat_members o
-         WHERE o.chat_id = c.id AND o.user_id <> me.user_id) AS others_count,
-      (SELECT count(*) FROM chat_messages x
-         WHERE x.chat_id = c.id AND x.sender_id <> me.user_id
-           AND (me.last_read_at IS NULL OR x.created_at > me.last_read_at))
-        AS unread,
-      last.body AS last_body, last.created_at AS last_at,
-      last.sender_id AS last_sender, last.kind AS last_kind,
-      last.expires_at AS last_expires,
-      (SELECT o.display_name FROM chat_members o
-         WHERE o.chat_id = c.id AND o.user_id = last.sender_id)
-        AS last_sender_name,
-      (SELECT max(o.last_read_at) FROM chat_members o
-         WHERE o.chat_id = c.id AND o.user_id <> me.user_id) AS read_at,
-      CASE WHEN c.kind = 'direct' THEN
-        (SELECT p.phone FROM chat_members o JOIN profiles p ON p.id = o.user_id
-           WHERE o.chat_id = c.id AND o.user_id <> me.user_id LIMIT 1)
-      END AS other_phone,
-      CASE WHEN c.kind = 'direct' OR (c.kind = 'customer' AND NOT me.is_buyer)
-      THEN
-        (SELECT o.user_id FROM chat_members o
-           WHERE o.chat_id = c.id AND o.user_id <> me.user_id
-           ORDER BY o.is_buyer DESC LIMIT 1)
-      END AS other_user,
-      CASE WHEN c.kind IN ('direct', 'customer') THEN
-        (SELECT o.avatar_path FROM chat_members o
-           WHERE o.chat_id = c.id AND o.user_id <> me.user_id
-           ORDER BY o.is_buyer DESC LIMIT 1)
-      END AS other_avatar,
-      (SELECT o.display_name FROM chat_members o
-         WHERE o.chat_id = c.id AND o.is_buyer = 1 LIMIT 1) AS buyer_name
-    FROM chats c
-    JOIN chat_members me ON me.chat_id = c.id AND me.user_id = ?
-    LEFT JOIN chat_messages last ON last.id = (
-      SELECT x.id FROM chat_messages x WHERE x.chat_id = c.id
-      ORDER BY x.created_at DESC LIMIT 1)
-  ''';
-
-  ChatSummary _summary(Map<String, Object?> row, String me) {
-    final count = (row['others_count'] as num?)?.toInt() ?? 0;
-    final names = (row['others'] as String?)?.split('\u001f') ?? const [];
-    final ttl = (row['ttl_seconds'] as num?)?.toInt();
-    // Истёкшее сообщение сервер удалит сам, но до синхронизации его текст
-    // не должен висеть в списке.
-    final expires = _time(row['last_expires']);
-    final gone = expires != null && !expires.isAfter(_now());
-    return ChatSummary(
-      id: row['id']! as String,
-      kind: ChatKind.fromCode(row['kind'] as String?),
-      title: row['title'] as String?,
-      otherNames: [
-        for (var i = 0; i < count; i++)
-          switch (i < names.length ? names[i] : '') {
-            '' => null,
-            final name => name,
-          },
-      ],
-      unread: (row['unread'] as num?)?.toInt() ?? 0,
-      iAmBuyer: row['is_buyer'] == 1,
-      lastMessage: gone ? null : row['last_body'] as String?,
-      lastMessageAt: _time(row['last_at']),
-      lastFromMe: row['last_sender'] == me,
-      createdAt: _time(row['created_at']),
-      inviteCode: row['invite_code'] as String?,
-      orgId: row['org_id'] as String?,
-      orderId: row['order_id'] as String?,
-      ttl: ttl == null ? null : Duration(seconds: ttl),
-      lastSenderName: row['last_sender_name'] as String?,
-      lastKind: MessageKind.fromCode(row['last_kind'] as String?),
-      readByOthersAt: _time(row['read_at']),
-      otherPhone: row['other_phone'] as String?,
-      otherUserId: row['other_user'] as String?,
-      hiddenAt: _time(row['hidden_at']),
-      // Покупатель видит магазин, а не продавцов поимённо.
-      photoPath: row['is_buyer'] == 1
-          ? null
-          : (row['photo_path'] ?? row['other_avatar']) as String?,
-      buyerName: row['buyer_name'] as String?,
-      mineGroup: row['mine_group'] == 1,
-    );
-  }
-
   @override
   Stream<List<ChatSummary>> watchChats() {
     final me = _currentUserId();
     if (me == null) return Stream.value(const []);
     return _db
         .watch(
-          '$_summarySql ORDER BY COALESCE(last.created_at, c.created_at) DESC',
+          '$chatSummarySql ORDER BY pref.pinned_at IS NULL, '
+          'COALESCE(last.created_at, c.created_at) DESC',
           parameters: [me],
         )
-        .map((rows) => [for (final row in rows) _summary(row, me)]);
+        .map((rows) => [for (final row in rows) chatSummary(row, me, _now())]);
   }
 
   @override
@@ -155,84 +48,205 @@ final class PowerSyncChatRepository implements ChatRepository {
     final me = _currentUserId();
     if (me == null) return Stream.value(null);
     return _db
-        .watch('$_summarySql WHERE c.id = ?', parameters: [me, chatId])
-        .map((rows) => rows.isEmpty ? null : _summary(rows.first, me));
+        .watch('$chatSummarySql WHERE c.id = ?', parameters: [me, chatId])
+        .map(
+          (rows) => rows.isEmpty ? null : chatSummary(rows.first, me, _now()),
+        );
   }
 
   @override
-  Stream<List<ChatMessage>> watchMessages(String chatId) {
+  Stream<List<ChatMessage>> watchMessages(String chatId, {required int limit}) {
     final me = _currentUserId();
     return _db
         .watch(
-          r'''
-          SELECT x.id, x.chat_id, x.sender_id, x.body, x.created_at,
-                 x.kind, x.ref_id, x.meta, x.expires_at,
-                 m.display_name, m.is_buyer, m.avatar_path,
-                 q.body AS quote_body, q.sender_id AS quote_sender,
-                 qm.display_name AS quote_name,
-                 EXISTS (SELECT 1 FROM ps_crud c
-                   WHERE c.data ->> '$.id' = x.id) AS pending
-          FROM chat_messages x
-          LEFT JOIN chat_members m
-            ON m.chat_id = x.chat_id AND m.user_id = x.sender_id
-          LEFT JOIN chat_messages q ON q.id = x.reply_to
-          LEFT JOIN chat_members qm
-            ON qm.chat_id = q.chat_id AND qm.user_id = q.sender_id
-          WHERE x.chat_id = ?
-          ORDER BY x.created_at
-          ''',
-          parameters: [chatId],
+          chatMessagesSql,
+          parameters: [me, chatId, limit],
           // Галочка «отправлено» меняется, когда документ ушёл из очереди.
-          triggerOnTables: const ['chat_messages', 'chat_members', 'ps_crud'],
+          triggerOnTables: const [
+            'chat_messages',
+            'chat_members',
+            'chat_reactions',
+            'ps_crud',
+          ],
         )
-        .map((rows) => [for (final row in rows) _message(row, me)]);
+        .map(
+          (rows) => [
+            for (final row in rows.toList().reversed)
+              chatMessage(row, me, _now()),
+          ],
+        );
   }
 
-  ChatMessage _message(Map<String, Object?> row, String? me) {
-    final meta = switch (row['meta']) {
-      final String raw => jsonDecode(raw),
-      _ => null,
-    };
-    final data = meta is Map<String, Object?>
-        ? meta
-        : const <String, Object?>{};
-    final kind = MessageKind.fromCode(row['kind'] as String?);
-    final quote = row['quote_body'] as String?;
-    return ChatMessage(
-      id: row['id']! as String,
-      chatId: row['chat_id']! as String,
-      senderId: row['sender_id']! as String,
-      body: row['body'] as String? ?? '',
-      createdAt: _time(row['created_at']) ?? _now(),
-      mine: row['sender_id'] == me,
-      senderName: row['display_name'] as String?,
-      fromBuyer: row['is_buyer'] == 1,
-      senderAvatar: row['avatar_path'] as String?,
-      kind: kind,
-      refId: row['ref_id'] as String?,
-      quote: quote == null
-          ? null
-          : ChatQuote(
-              body: quote,
-              mine: row['quote_sender'] == me,
-              senderName: row['quote_name'] as String?,
-            ),
-      item: kind == MessageKind.item || kind == MessageKind.invoice
-          ? ChatItem.fromMeta(data)
-          : null,
-      file: ChatFile.fromMeta(data),
-      passport: kind == MessageKind.passport
-          ? ChatPassport.fromMeta(data)
-          : null,
-      caption: data['caption'] as String?,
-      expiresAt: _time(row['expires_at']),
-      pending: row['pending'] == 1,
+  @override
+  Future<int> depthOf(String chatId, String messageId) async {
+    final row = await _db.get(
+      'SELECT count(*) AS depth FROM chat_messages WHERE chat_id = ? '
+      'AND created_at >= (SELECT created_at FROM chat_messages WHERE id = ?)',
+      [chatId, messageId],
+    );
+    return (row['depth'] as num?)?.toInt() ?? 0;
+  }
+
+  // Регистр русских букв SQLite не знает, поэтому сравниваем здесь.
+  @override
+  Future<List<String>> search(String chatId, String query) async {
+    final words = query.trim().toLowerCase().split(RegExp(r'\s+'));
+    if (words.first.isEmpty) return const [];
+    final rows = await _db.getAll(
+      'SELECT id, body FROM chat_messages '
+      'WHERE chat_id = ? AND deleted_at IS NULL ORDER BY created_at DESC',
+      [chatId],
+    );
+    return [
+      for (final row in rows)
+        if (words.every((row['body']! as String).toLowerCase().contains))
+          row['id']! as String,
+    ];
+  }
+
+  @override
+  Future<void> send(
+    String chatId,
+    String body, {
+    String? replyTo,
+    List<ChatMention> mentions = const [],
+  }) => _post(
+    chatId,
+    body,
+    replyTo: replyTo,
+    meta: mentions.isEmpty
+        ? null
+        : {
+            'mentions': [for (final m in mentions) m.toMeta()],
+          },
+  );
+
+  @override
+  Future<void> edit(String messageId, String body) async {
+    final text = body.trim();
+    if (text.isEmpty) return;
+    await _document(
+      'chat_message_edit',
+      {'id': messageId, 'body': text},
+      [
+        (
+          'UPDATE chat_messages SET body = ?, edited_at = ? WHERE id = ?',
+          [text, chatTimestamp(_now()), messageId],
+        ),
+      ],
     );
   }
 
   @override
-  Future<void> send(String chatId, String body, {String? replyTo}) =>
-      _post(chatId, body, replyTo: replyTo);
+  Future<void> delete(String messageId) => _document(
+    'chat_message_delete',
+    {'id': messageId},
+    [
+      (
+        'UPDATE chat_messages SET deleted_at = ?, '
+            "body = 'Сообщение удалено', kind = 'text', meta = NULL, "
+            'reply_to = NULL WHERE id = ?',
+        [chatTimestamp(_now()), messageId],
+      ),
+      ('DELETE FROM chat_reactions WHERE message_id = ?', [messageId]),
+    ],
+  );
+
+  @override
+  Future<void> react(ChatMessage message, ChatReaction? reaction) async {
+    final me = _currentUserId();
+    if (me == null) return;
+    final id = uuid.v4();
+    await _document(
+      'chat_react',
+      {'id': id, 'message_id': message.id, 'code': ?reaction?.name},
+      [
+        (
+          'DELETE FROM chat_reactions WHERE message_id = ? AND user_id = ?',
+          [message.id, me],
+        ),
+        if (reaction != null)
+          (
+            'INSERT INTO chat_reactions (id, chat_id, message_id, user_id, '
+                'code, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+            [
+              id,
+              message.chatId,
+              message.id,
+              me,
+              reaction.name,
+              chatTimestamp(_now()),
+            ],
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> setPinned(String chatId, {required bool value}) => _prefs(
+    chatId,
+    'pinned_at',
+    value ? chatTimestamp(_now()) : null,
+    {'pinned': value},
+  );
+
+  @override
+  Future<void> setMuted(String chatId, {required bool value}) =>
+      _prefs(chatId, 'muted', value ? 1 : 0, {'muted': value});
+
+  /// Моя настройка чата. Строка одна на участника, id у них общий.
+  Future<void> _prefs(
+    String chatId,
+    String column,
+    Object? value,
+    Map<String, Object?> payload,
+  ) async {
+    final me = _currentUserId();
+    if (me == null) return;
+    await _document(
+      'chat_prefs',
+      {'chat_id': chatId, ...payload},
+      [
+        _ensurePrefs(chatId, me),
+        (
+          'UPDATE chat_prefs SET $column = ? WHERE chat_id = ? AND user_id = ?',
+          [value, chatId, me],
+        ),
+      ],
+    );
+  }
+
+  static (String, List<Object?>) _ensurePrefs(String chatId, String me) => (
+    'INSERT INTO chat_prefs (id, chat_id, user_id, muted) '
+        'SELECT m.id, m.chat_id, m.user_id, 0 FROM chat_members m '
+        'WHERE m.chat_id = ? AND m.user_id = ? '
+        'AND NOT EXISTS (SELECT 1 FROM chat_prefs p WHERE p.id = m.id)',
+    [chatId, me],
+  );
+
+  /// Меняет строки на телефоне и кладёт документ в очередь одной
+  /// транзакцией: экран отвечает сразу, сервер узнаёт, когда есть связь.
+  Future<void> _document(
+    String kind,
+    Map<String, Object?> payload,
+    List<(String, List<Object?>)> local,
+  ) => _db.writeTransaction((tx) async {
+    for (final (sql, args) in local) {
+      await tx.execute(sql, args);
+    }
+    await tx.execute(
+      'INSERT INTO $documentOutboxTable (id, kind, payload) VALUES (?, ?, ?)',
+      [uuid.v4(), kind, jsonEncode(payload)],
+    );
+  });
+
+  @override
+  Future<Result<void, ChatFailure>> pinMessage(
+    String chatId,
+    String? messageId,
+  ) => _call('chat_pin', {
+    'p': {'chat_id': chatId, 'message_id': messageId},
+  }, (_) {});
 
   // Текст карточки — для превью в списке и для старой версии приложения.
   @override
@@ -269,7 +283,7 @@ final class PowerSyncChatRepository implements ChatRepository {
     final files = <String, Set<String>>{};
     for (final row in rows) {
       final live = files.putIfAbsent(row['chat']! as String, () => {});
-      final expires = _time(row['expires']);
+      final expires = parseChatTime(row['expires']);
       if (expires == null || !expires.isAfter(_now())) continue;
       final meta = row['meta'];
       if (meta is! String) continue;
@@ -306,21 +320,17 @@ final class PowerSyncChatRepository implements ChatRepository {
     final me = _currentUserId();
     if (me == null) return;
     final at = chatTimestamp(_now());
-    await _db.writeTransaction((tx) async {
-      await tx.execute(
-        'UPDATE chat_members SET hidden_at = ? '
-        'WHERE chat_id = ? AND user_id = ?',
-        [at, chatId, me],
-      );
-      await tx.execute(
-        'INSERT INTO $documentOutboxTable (id, kind, payload) VALUES (?, ?, ?)',
-        [
-          uuid.v4(),
-          'chat_hide',
-          jsonEncode({'chat_id': chatId, 'at': at}),
-        ],
-      );
-    });
+    await _document(
+      'chat_hide',
+      {'chat_id': chatId, 'at': at},
+      [
+        (
+          'UPDATE chat_members SET hidden_at = ? '
+              'WHERE chat_id = ? AND user_id = ?',
+          [at, chatId, me],
+        ),
+      ],
+    );
   }
 
   @override
@@ -331,7 +341,7 @@ final class PowerSyncChatRepository implements ChatRepository {
       (data) => {
         for (final row in data as List<Object?>? ?? const [])
           if (row case {'user_id': final String id, 'seen_at': final String at})
-            id: ?_time(at),
+            id: ?parseChatTime(at),
       },
     );
     return result.valueOrNull ?? const {};
@@ -401,8 +411,10 @@ final class PowerSyncChatRepository implements ChatRepository {
     // часы могут спешить.
     final row = await _db.getOptional(
       '''
-      SELECT max(x.created_at) AS last_at, m.last_read_at
+      SELECT max(x.created_at) AS last_at,
+        max(COALESCE(m.last_read_at, ''), COALESCE(p.read_at, '')) AS read_at
       FROM chat_members m
+      LEFT JOIN chat_prefs p ON p.id = m.id
       LEFT JOIN chat_messages x
         ON x.chat_id = m.chat_id AND x.sender_id <> m.user_id
       WHERE m.chat_id = ? AND m.user_id = ?
@@ -410,25 +422,24 @@ final class PowerSyncChatRepository implements ChatRepository {
       [chatId, me],
     );
     final lastAt = row?['last_at'] as String?;
-    final readAt = row?['last_read_at'] as String?;
-    if (lastAt == null || (readAt != null && readAt.compareTo(lastAt) >= 0)) {
-      return;
-    }
-    await _db.writeTransaction((tx) async {
-      await tx.execute(
-        'UPDATE chat_members SET last_read_at = ? '
-        'WHERE chat_id = ? AND user_id = ?',
-        [lastAt, chatId, me],
-      );
-      await tx.execute(
-        'INSERT INTO $documentOutboxTable (id, kind, payload) VALUES (?, ?, ?)',
-        [
-          uuid.v4(),
-          'chat_read',
-          jsonEncode({'chat_id': chatId, 'read_at': lastAt}),
-        ],
-      );
-    });
+    final readAt = row?['read_at'] as String? ?? '';
+    if (lastAt == null || readAt.compareTo(lastAt) >= 0) return;
+    await _document(
+      'chat_read',
+      {'chat_id': chatId, 'read_at': lastAt},
+      [
+        _ensurePrefs(chatId, me),
+        (
+          'UPDATE chat_prefs SET read_at = ? WHERE chat_id = ? AND user_id = ?',
+          [lastAt, chatId, me],
+        ),
+        (
+          'UPDATE chat_members SET last_read_at = ? '
+              'WHERE chat_id = ? AND user_id = ?',
+          [lastAt, chatId, me],
+        ),
+      ],
+    );
   }
 
   @override
@@ -443,6 +454,42 @@ final class PowerSyncChatRepository implements ChatRepository {
             name: r['full_name'] as String?,
             role: r['role'] as String? ?? 'seller',
             orgName: r['org_name'] as String? ?? '',
+            avatarPath: r['avatar_path'] as String?,
+          ),
+    ],
+  );
+
+  @override
+  Future<Result<ChatContact?, ChatFailure>> findByPhone(String phone) => _call(
+    'chat_find_person',
+    {'p_phone': phone},
+    (data) => switch ((data as List<Object?>?)?.firstOrNull) {
+      final Map<String, Object?> r => ChatContact(
+        userId: r['user_id']! as String,
+        name: r['full_name'] as String?,
+        role: 'person',
+        orgName: '',
+        avatarPath: r['avatar_path'] as String?,
+      ),
+      _ => null,
+    },
+  );
+
+  @override
+  Future<Result<List<ChatContact>, ChatFailure>> findByNickname(
+    String nickname,
+  ) => _call(
+    'chat_find_by_nickname',
+    {'p_query': nickname},
+    (data) => [
+      for (final row in data as List<Object?>? ?? const [])
+        if (row case final Map<String, Object?> r)
+          ChatContact(
+            userId: r['user_id']! as String,
+            name: r['full_name'] as String?,
+            nickname: r['nickname'] as String?,
+            role: 'person',
+            orgName: '',
             avatarPath: r['avatar_path'] as String?,
           ),
     ],
@@ -470,10 +517,11 @@ final class PowerSyncChatRepository implements ChatRepository {
         .watch(
           '''
           SELECT m.user_id, m.display_name, m.avatar_path, m.is_buyer,
-                 c.created_by
+                 m.nickname, m.is_admin, c.created_by
           FROM chat_members m JOIN chats c ON c.id = m.chat_id
           WHERE m.chat_id = ?
-          ORDER BY m.user_id = ? DESC, m.display_name
+          ORDER BY m.user_id = ? DESC, m.user_id = c.created_by DESC,
+                   m.is_admin DESC, m.display_name
           ''',
           parameters: [chatId, me],
         )
@@ -484,6 +532,9 @@ final class PowerSyncChatRepository implements ChatRepository {
                 userId: row['user_id']! as String,
                 name: row['display_name'] as String?,
                 avatarPath: row['avatar_path'] as String?,
+                nickname: row['nickname'] as String?,
+                admin:
+                    row['is_admin'] == 1 || row['user_id'] == row['created_by'],
                 isBuyer: row['is_buyer'] == 1,
                 me: row['user_id'] == me,
                 creator: row['user_id'] == row['created_by'],
@@ -497,9 +548,32 @@ final class PowerSyncChatRepository implements ChatRepository {
     String chatId, {
     String? title,
     String? photoPath,
+    bool? adminsOnly,
   }) => _call('chat_group_update', {
-    'p': {'chat_id': chatId, 'title': ?title, 'photo_path': ?photoPath},
+    'p': {
+      'chat_id': chatId,
+      'title': ?title,
+      'photo_path': ?photoPath,
+      'admins_only': ?adminsOnly,
+    },
   }, (_) {});
+
+  @override
+  Future<Result<void, ChatFailure>> setAdmin(
+    String chatId,
+    String userId, {
+    required bool value,
+  }) => _call('chat_group_admin', {
+    'p': {'chat_id': chatId, 'user_id': userId, 'admin': value},
+  }, (_) {});
+
+  @override
+  Future<Result<String, ChatFailure>> groupCode(
+    String chatId, {
+    bool reset = false,
+  }) => _call('chat_group_code', {
+    'p': {'chat_id': chatId, 'reset': reset},
+  }, (data) => data! as String);
 
   @override
   Future<Result<void, ChatFailure>> addPeople(
@@ -554,6 +628,7 @@ final class PowerSyncChatRepository implements ChatRepository {
         '42501' => const ChatNotAllowed(),
         _ when e.message == 'broadcast_too_often' =>
           const ChatBroadcastTooOften(),
+        _ when e.message == 'lookup_too_often' => const ChatLookupTooOften(),
         _ => ChatInvalid(e.message),
       });
     } on Exception catch (e) {

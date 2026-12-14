@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/core/money/money.dart';
+import 'package:ordo/features/chat/data/chat_rows.dart';
 import 'package:ordo/features/chat/data/powersync_chat_repository.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/chat/presentation/voice_recorder_bar.dart';
@@ -92,7 +93,7 @@ void main() {
     await seed();
     await repo.send('c1', '  Через 5 минут  ');
     await repo.send('c1', '   ');
-    final messages = await repo.watchMessages('c1').first;
+    final messages = await repo.watchMessages('c1', limit: 50).first;
     expect(messages.map((m) => m.body), ['Привет', 'Через 5 минут']);
     expect(messages.last.mine, isTrue);
     expect(messages.first.senderName, 'Айбек');
@@ -125,7 +126,9 @@ void main() {
       const ChatFile(path: 'c1/p.jpg'),
       caption: ' Вот он ',
     );
-    final [_, reply, item, photo] = await repo.watchMessages('c1').first;
+    final [_, reply, item, photo] = await repo
+        .watchMessages('c1', limit: 50)
+        .first;
     expect(reply.quote?.body, 'Привет');
     expect(reply.quote?.senderName, 'Айбек');
     expect(reply.pending, isTrue, reason: 'документ ещё в очереди');
@@ -147,7 +150,7 @@ void main() {
     await seed();
     await db.execute("UPDATE chats SET ttl_seconds = 3600 WHERE id = 'c1'");
     await repo.send('c1', 'Секрет');
-    final sent = (await repo.watchMessages('c1').first).last;
+    final sent = (await repo.watchMessages('c1', limit: 50).first).last;
     expect(sent.expired(now), isFalse);
     expect(sent.expired(now.add(const Duration(hours: 2))), isTrue);
     now = now.add(const Duration(hours: 2));
@@ -193,7 +196,7 @@ void main() {
         wave: [10, 90],
       ),
     );
-    final voice = (await repo.watchMessages('c1').first).last;
+    final voice = (await repo.watchMessages('c1', limit: 50).first).last;
     expect(voice.kind, MessageKind.voice);
     expect(voice.file?.duration, const Duration(seconds: 7));
     expect(voice.file?.wave, [10, 90]);
@@ -208,6 +211,104 @@ void main() {
     now = now.add(const Duration(minutes: 1));
     await repo.send('c1', 'Я тут');
     expect((await repo.watchChat('c1').first)!.isHidden, isFalse);
+  });
+
+  Future<List<(String, Map<String, Object?>)>> outbox() async {
+    final rows = await db.getAll('SELECT data FROM ps_crud ORDER BY id');
+    return [
+      for (final row in rows)
+        if (jsonDecode(row['data']! as String) case {
+          'type': documentOutboxTable,
+          'data': {'kind': final String kind, 'payload': final String payload},
+        })
+          (kind, jsonDecode(payload) as Map<String, Object?>),
+    ];
+  }
+
+  Future<ChatMessage> first(String chat) async =>
+      (await repo.watchMessages(chat, limit: 50).first).first;
+
+  test('отметка одна на человека: меняется и снимается', () async {
+    await seed();
+    await db.execute(
+      'INSERT INTO chat_reactions (id, chat_id, message_id, user_id, code) '
+      "VALUES ('r1', 'c1', 'x1', 'aibek', 'heart')",
+    );
+    await repo.react(await first('c1'), ChatReaction.heart);
+    var m = await first('c1');
+    expect(m.reactions, {ChatReaction.heart: 2});
+    expect(m.myReaction, ChatReaction.heart);
+
+    await repo.react(m, ChatReaction.done);
+    m = await first('c1');
+    expect(m.reactions, {ChatReaction.heart: 1, ChatReaction.done: 1});
+
+    await repo.react(m, null);
+    m = await first('c1');
+    expect(m.reactions, {ChatReaction.heart: 1});
+    expect(m.myReaction, isNull);
+    expect((await outbox()).map((d) => d.$1).toSet(), {'chat_react'});
+  });
+
+  test('правка и удаление видны сразу, уходят документами', () async {
+    await seed();
+    await repo.send('c1', 'Ставим 97');
+    final id = (await repo.watchMessages('c1', limit: 50).first).last.id;
+    await repo.edit(id, ' Ставим 98 ');
+    var m = (await repo.watchMessages('c1', limit: 50).first).last;
+    expect(m.body, 'Ставим 98');
+    expect(m.edited, isTrue);
+    await repo.delete(id);
+    m = (await repo.watchMessages('c1', limit: 50).first).last;
+    expect(m.deleted, isTrue);
+    expect(m.body, isNot(contains('98')));
+    expect(
+      (await outbox()).map((d) => d.$1),
+      containsAllInOrder(['chat_message_edit', 'chat_message_delete']),
+    );
+  });
+
+  test('закреплённый чат выше свежего, без звука не считается', () async {
+    await seed();
+    await repo.setPinned('c1', value: true);
+    await repo.setMuted('c2', value: true);
+    final chats = await repo.watchChats().first;
+    expect(chats.map((c) => c.id), ['c1', 'c2']);
+    expect(chats.last.muted, isTrue);
+    expect(totalUnread(chats), 1);
+    await repo.setPinned('c1', value: false);
+    expect((await repo.watchChats().first).first.id, 'c2');
+  });
+
+  test('позвали меня — чат без звука всё равно считается', () async {
+    await seed();
+    await repo.setMuted('c1', value: true);
+    await db.execute(
+      'INSERT INTO chat_messages (id, chat_id, sender_id, body, created_at, '
+      "meta) VALUES ('x9', 'c1', 'aibek', '@Я глянь', "
+      "'2026-12-11T09:00:00.000000Z', ?)",
+      [
+        jsonEncode({
+          'mentions': [
+            {'id': 'me', 'name': 'Я'},
+          ],
+        }),
+      ],
+    );
+    final chat = (await repo.watchChat('c1').first)!;
+    expect(chat.mentioned, isTrue);
+    expect(totalUnread([chat]), 2);
+  });
+
+  test('переписка частями, поиск и глубина сообщения', () async {
+    await seed();
+    final last = await repo.watchMessages('c2', limit: 1).first;
+    expect(last.map((m) => m.id), ['x3']);
+    expect(await repo.depthOf('c2', 'x2'), 2);
+    expect(await repo.depthOf('c2', 'нет'), 0);
+    // Регистр кириллицы SQLite сам не понимает.
+    expect(await repo.search('c2', 'ЧЁРНЫЙ есть'), ['x2']);
+    expect(await repo.search('c2', '100%'), isEmpty);
   });
 
   test('громкость сжимается в столбики', () {

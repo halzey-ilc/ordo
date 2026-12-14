@@ -6,6 +6,7 @@ import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/stock/data/stock_providers.dart';
 import 'package:ordo/features/stock/domain/imei.dart';
+import 'package:ordo/features/stock/domain/scan_reader.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/domain/unit_story.dart';
 import 'package:ordo/features/stock/presentation/photo_codes.dart';
@@ -76,27 +77,22 @@ Stream<FxRate?> usdRate(Ref ref) =>
 Stream<SerialUnit?> serialUnit(Ref ref, String unitId) =>
     ref.watch(stockRepositoryProvider).watchUnit(unitId);
 
-/// Режим камеры в приходе.
-enum ScanMode { barcode, imei }
-
-/// Что показывает карточка под камерой.
+/// Вопрос, на который отвечает карточка под камерой.
 sealed class ReceiptPrompt {
   const new();
 }
 
-/// Найден штучный товар: выбрать количество и добавить.
-final class AddQuantityPrompt extends ReceiptPrompt {
-  const new(this.variant, {this.qty = 1});
-
-  final StockVariant variant;
-  final int qty;
-}
-
 /// Новый IMEI, но модель не выбрана.
 final class PickModelPrompt extends ReceiptPrompt {
-  const new(this.imei, {this.more = const []});
+  const new(this.imei, {this.imei2, this.barcode, this.more = const []});
 
   final Imei imei;
+
+  /// Вторая SIM того же телефона.
+  final Imei? imei2;
+
+  /// Штрихкод с коробки, которого в каталоге нет: уйдёт в новый товар.
+  final String? barcode;
 
   /// Остальные IMEI с фото накладной: ждут ту же модель.
   final List<Imei> more;
@@ -117,7 +113,7 @@ final class ErrorPrompt extends ReceiptPrompt {
   final Imei? imei;
 }
 
-enum ReceiptError { imeiInStock, imeiInBatch, badImei, serialNeedsModel }
+enum ReceiptError { imeiInStock, imeiInBatch, badImei, manyPhones }
 
 @immutable
 final class ReceiptState {
@@ -125,7 +121,6 @@ final class ReceiptState {
     this.lines = const [],
     this.model,
     this.prompt,
-    this.mode = ScanMode.barcode,
     this.isPosting = false,
     this.lastAdded,
     this.currency = Currency.kgs,
@@ -147,7 +142,6 @@ final class ReceiptState {
   /// модели без лишних нажатий.
   final StockVariant? model;
   final ReceiptPrompt? prompt;
-  final ScanMode mode;
   final bool isPosting;
 
   /// Последняя добавленная строка — для подсветки «добавлено».
@@ -161,7 +155,6 @@ final class ReceiptState {
     bool clearModel = false,
     ReceiptPrompt? prompt,
     bool clearPrompt = false,
-    ScanMode? mode,
     bool? isPosting,
     String? lastAdded,
     Currency? currency,
@@ -172,7 +165,6 @@ final class ReceiptState {
     lines: lines ?? this.lines,
     model: clearModel ? null : model ?? this.model,
     prompt: clearPrompt ? null : prompt ?? this.prompt,
-    mode: mode ?? this.mode,
     isPosting: isPosting ?? this.isPosting,
     lastAdded: lastAdded ?? this.lastAdded,
     rate: clearRate ? null : rate ?? this.rate,
@@ -182,21 +174,32 @@ final class ReceiptState {
 /// Сигнал экрану: звук и вибрация после скана.
 enum ScanFeedback { added, attention, error }
 
-/// Приход: серия сканов, строки, проведение.
-@riverpod
+/// Приход: серия сканов, строки, проведение. Живёт, пока открыто
+/// приложение: вышли ответить покупателю — начатый список на месте.
+@Riverpod(keepAlive: true)
 class ReceiptViewModel extends _$ReceiptViewModel {
   @override
-  ReceiptState build() => const ReceiptState();
-
-  void setMode(ScanMode mode) =>
-      state = state.copyWith(mode: mode, clearPrompt: true);
+  ReceiptState build() {
+    // Вышли из аккаунта или сменили магазин: чужой список не остаётся.
+    ref.listen(currentLocationProvider, (previous, next) {
+      if (previous != null && previous.orgId != next?.orgId) {
+        state = const ReceiptState();
+      }
+    });
+    return const ReceiptState();
+  }
 
   void dismissPrompt() => state = state.copyWith(clearPrompt: true);
 
   void setModel(StockVariant model) {
-    state = state.copyWith(model: model, mode: ScanMode.imei);
-    if (state.prompt case PickModelPrompt(:final imei, :final more)) {
-      for (final i in [imei, ...more]) {
+    state = state.copyWith(model: model);
+    if (state.prompt case PickModelPrompt(
+      :final imei,
+      :final imei2,
+      :final more,
+    )) {
+      _addImei(imei, model, imei2: imei2);
+      for (final i in more) {
         _addImei(i, model);
       }
     } else {
@@ -204,42 +207,79 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     }
   }
 
-  /// Обработка скана или ручного ввода. Возвращает сигнал для экрана.
+  /// Коробка с камеры: штрихкод говорит модель, IMEI — какой именно
+  /// телефон. `null` — добавить нечего, экран молчит.
+  Future<ScanFeedback?> onRead(ScanRead read) async {
+    if (read.hasManyPhones) {
+      state = state.copyWith(
+        prompt: const ErrorPrompt(ReceiptError.manyPhones),
+      );
+      return ScanFeedback.error;
+    }
+    final repo = ref.read(stockRepositoryProvider);
+    final code = read.barcode;
+    final match = code == null ? null : await repo.lookup(code);
+    if (!ref.mounted) return null;
+    final boxModel = switch (match) {
+      VariantMatch(:final variant) when variant.isSerial => variant,
+      _ => null,
+    };
+    if (read.companion case final companion?) {
+      if (boxModel != null) _changeModel(companion, boxModel);
+      if (read.imeis.length == 1) {
+        await _attachSecond(companion, read.imeis.single);
+      }
+      return null;
+    }
+    if (read.imeis.isEmpty) return await onCode(read.best);
+
+    StockVariant? returned;
+    for (final imei in read.imeis) {
+      final known = await repo.lookup(imei.value);
+      if (!ref.mounted) return null;
+      if (known case UnitMatch(:final unit)) {
+        if (unit.status.isOnHand) {
+          state = state.copyWith(
+            prompt: ErrorPrompt(ReceiptError.imeiInStock, imei: imei),
+          );
+          return ScanFeedback.error;
+        }
+        // Проданный телефон вернулся: модель уже известна.
+        returned ??= unit.variant;
+      }
+    }
+    final imei2 = read.imeis.length == 2 ? read.imeis.last : null;
+    // Незнакомый штрихкод — другая модель: прежнюю не подставляем.
+    final model =
+        boxModel ?? returned ?? (match is UnknownCode ? null : state.model);
+    if (model == null) {
+      state = state.copyWith(
+        prompt: PickModelPrompt(read.imeis.first, imei2: imei2, barcode: code),
+      );
+      return ScanFeedback.attention;
+    }
+    return _addImei(read.imeis.first, model, imei2: imei2);
+  }
+
+  /// Код, введённый руками, или товар без IMEI.
   Future<ScanFeedback> onCode(String code) async {
     final match = await ref.read(stockRepositoryProvider).lookup(code);
     if (!ref.mounted) return ScanFeedback.error;
     switch (match) {
       case VariantMatch(:final variant) when variant.isSerial:
         // Штрихкод коробки телефона: запоминаем модель, дальше IMEI.
-        state = state.copyWith(
-          model: variant,
-          mode: ScanMode.imei,
-          clearPrompt: true,
-        );
+        state = state.copyWith(model: variant, clearPrompt: true);
         return ScanFeedback.attention;
       case VariantMatch(:final variant):
-        state = state.copyWith(prompt: AddQuantityPrompt(variant));
-        return ScanFeedback.attention;
-      case UnitMatch(:final unit) when unit.status.isOnHand:
-        final imei = Imei.parse(unit.imei1 ?? '').valueOrNull;
-        state = state.copyWith(
-          prompt: ErrorPrompt(ReceiptError.imeiInStock, imei: imei),
-        );
-        return ScanFeedback.error;
-      case UnitMatch(:final unit):
-        // Проданный телефон вернулся (trade-in через приход): та же модель.
-        final imei = Imei.parse(unit.imei1 ?? '').valueOrNull;
+        // Штучный товар: каждый скан — ещё одна штука, без вопросов.
+        _addQty(variant, 1);
+        return ScanFeedback.added;
+      case UnitMatch() || NewImei():
+        final imei = Imei.parse(code).valueOrNull;
         if (imei == null) return ScanFeedback.error;
-        return _addImei(imei, state.model ?? unit.variant);
-      case NewImei(:final imei):
-        final model = state.model;
-        if (model == null) {
-          state = state.copyWith(prompt: PickModelPrompt(imei));
-          return ScanFeedback.attention;
-        }
-        return _addImei(imei, model);
+        return await onRead(ScanRead(imeis: [imei])) ?? ScanFeedback.added;
       case UnknownCode(:final code):
-        if (state.mode == ScanMode.imei) {
+        if (RegExp(r'^\d{15}$').hasMatch(code)) {
           state = state.copyWith(
             prompt: const ErrorPrompt(ReceiptError.badImei),
           );
@@ -250,33 +290,58 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     }
   }
 
-  /// IMEI с наклейки. Два IMEI при выбранной модели — один телефон с
-  /// двумя SIM (так печатают на коробке); иначе каждый IMEI — как скан.
-  Future<ScanFeedback> onImeis(List<Imei> imeis) async {
-    final model = state.model;
-    if (imeis.length == 2 && model != null) {
-      final repo = ref.read(stockRepositoryProvider);
-      for (final imei in imeis) {
-        final match = await repo.lookup(imei.value);
-        if (!ref.mounted) return ScanFeedback.error;
-        if (match case UnitMatch(:final unit) when unit.status.isOnHand) {
-          state = state.copyWith(
-            prompt: ErrorPrompt(ReceiptError.imeiInStock, imei: imei),
-          );
-          return ScanFeedback.error;
-        }
-      }
-      return _addImei(imeis.first, model, imei2: imeis.last);
-    }
-    var result = ScanFeedback.added;
-    for (final imei in imeis) {
-      result = await onCode(imei.value);
-      if (result == ScanFeedback.error || !ref.mounted) return result;
-    }
-    return result;
+  /// Штрихкод прочитался после IMEI и назвал другую модель.
+  void _changeModel(Imei imei, StockVariant model) {
+    final index = state.lines.indexWhere((l) => l.imei1 == imei);
+    if (index < 0) return;
+    final line = state.lines[index];
+    if (line.variant.variantId == model.variantId) return;
+    state = state.copyWith(
+      model: model,
+      lines: [...state.lines]
+        ..[index] = ReceiptLine(
+          variant: model,
+          imei1: line.imei1,
+          imei2: line.imei2,
+        ),
+    );
   }
 
-  ScanFeedback _addImei(Imei imei, StockVariant model, {Imei? imei2}) {
+  /// Второй IMEI коробки, которую только что приняли по первому.
+  Future<void> _attachSecond(Imei first, Imei second) async {
+    final match = await ref.read(stockRepositoryProvider).lookup(second.value);
+    if (!ref.mounted || match is! NewImei) return;
+    final index = state.lines.indexWhere((l) => l.imei1 == first);
+    if (index < 0 || state.lines[index].imei2 != null) return;
+    final line = state.lines[index];
+    state = state.copyWith(
+      lines: [...state.lines]
+        ..[index] = ReceiptLine(
+          variant: line.variant,
+          imei1: first,
+          imei2: second,
+          condition: line.condition,
+          batteryPct: line.batteryPct,
+          unitCost: line.unitCost,
+        ),
+    );
+  }
+
+  /// Строка из формы «Вручную».
+  ScanFeedback addLine(ReceiptLine line) {
+    if (line.imei1 case final imei?) {
+      return _addImei(imei, line.variant, source: line);
+    }
+    _addQty(line.variant, line.qty, unitCost: line.unitCost);
+    return ScanFeedback.added;
+  }
+
+  ScanFeedback _addImei(
+    Imei imei,
+    StockVariant model, {
+    Imei? imei2,
+    ReceiptLine? source,
+  }) {
     final inBatch = state.lines.any(
       (l) => [imei, ?imei2].any((i) => l.imei1 == i || l.imei2 == i),
     );
@@ -289,7 +354,7 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     state = state.copyWith(
       lines: [
         ...state.lines,
-        ReceiptLine(variant: model, imei1: imei, imei2: imei2),
+        source ?? ReceiptLine(variant: model, imei1: imei, imei2: imei2),
       ],
       model: model,
       clearPrompt: true,
@@ -320,48 +385,39 @@ class ReceiptViewModel extends _$ReceiptViewModel {
     final skipped = photo.imeis.length - fresh.length;
     if (model == null) {
       state = state.copyWith(
-        mode: ScanMode.imei,
         prompt: PickModelPrompt(fresh.first, more: fresh.sublist(1)),
       );
       return (added: 0, skipped: skipped);
     }
-    state = state.copyWith(mode: ScanMode.imei);
     for (final imei in fresh) {
       _addImei(imei, model);
     }
     return (added: fresh.length, skipped: skipped);
   }
 
-  void setPromptQty(int qty) {
-    if (state.prompt case AddQuantityPrompt(:final variant)) {
-      state = state.copyWith(
-        prompt: AddQuantityPrompt(variant, qty: qty < 1 ? 1 : qty),
+  void _addQty(StockVariant variant, int qty, {Money? unitCost}) {
+    final index = state.lines.indexWhere(
+      (l) => !l.variant.isSerial && l.variant.variantId == variant.variantId,
+    );
+    final lines = [...state.lines];
+    if (index >= 0) {
+      lines[index] = lines[index].copyWith(
+        qty: lines[index].qty + qty,
+        unitCost: unitCost,
       );
+    } else {
+      lines.add(ReceiptLine(variant: variant, qty: qty, unitCost: unitCost));
     }
+    state = state.copyWith(
+      lines: lines,
+      clearPrompt: true,
+      lastAdded: variant.variantId,
+    );
   }
 
-  /// Добавляет штучный товар из карточки. [unitCost] — закупка, сом.
-  void addQuantity({Money? unitCost}) {
-    if (state.prompt case AddQuantityPrompt(:final variant, :final qty)) {
-      final index = state.lines.indexWhere(
-        (l) => !l.variant.isSerial && l.variant.variantId == variant.variantId,
-      );
-      final lines = [...state.lines];
-      if (index >= 0) {
-        lines[index] = lines[index].copyWith(
-          qty: lines[index].qty + qty,
-          unitCost: unitCost,
-        );
-      } else {
-        lines.add(ReceiptLine(variant: variant, qty: qty, unitCost: unitCost));
-      }
-      state = state.copyWith(
-        lines: lines,
-        clearPrompt: true,
-        lastAdded: variant.variantId,
-      );
-    }
-  }
+  void setQty(int index, int qty) => state = state.copyWith(
+    lines: [...state.lines]..[index] = state.lines[index].copyWith(qty: qty),
+  );
 
   /// Закупка для всех телефонов одной модели в приходе.
   void setModelCost(String variantId, Money? cost) {

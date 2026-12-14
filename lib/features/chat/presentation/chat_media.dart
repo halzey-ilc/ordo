@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
-import 'package:ordo/features/chat/presentation/chat_palette.dart';
 import 'package:ordo/features/chat/presentation/voice_recorder_bar.dart';
 import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -273,7 +272,7 @@ class DocumentCard extends StatelessWidget {
       if (amount case final amount?)
         Text(
           amount,
-          style: OrdoTypography.title.copyWith(color: OrdoColors.primary),
+          style: OrdoTypography.title.copyWith(color: palette.action),
         ),
     ],
   );

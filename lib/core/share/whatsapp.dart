@@ -36,3 +36,12 @@ Future<bool> openTelegramText(String text) => launchUrl(
   Uri.parse('tg://msg?text=${Uri.encodeComponent(text)}'),
   mode: LaunchMode.externalApplication,
 );
+
+/// Открывает ссылку из переписки в браузере. Только http и https: чужое
+/// сообщение не должно запускать другие программы.
+Future<bool> openLink(String link) {
+  final uri = Uri.tryParse(link.startsWith('http') ? link : 'https://$link');
+  return uri == null
+      ? Future.syncValue(false)
+      : launchUrl(uri, mode: LaunchMode.externalApplication);
+}

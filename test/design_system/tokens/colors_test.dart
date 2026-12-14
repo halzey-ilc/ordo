@@ -48,6 +48,13 @@ void main() {
       OrdoColors.assistantMuted,
       OrdoColors.assistantSurface,
     ),
+    ('turboMuted / turboTop', OrdoColors.turboMuted, OrdoColors.turboTop),
+    (
+      'turboMuted / turboSurface',
+      OrdoColors.turboMuted,
+      OrdoColors.turboSurface,
+    ),
+    ('turboGlow / turboTop', OrdoColors.turboGlow, OrdoColors.turboTop),
     (
       'assistantMint / assistantTop',
       OrdoColors.assistantMint,

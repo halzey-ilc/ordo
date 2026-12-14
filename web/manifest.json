@@ -1,11 +1,11 @@
 {
-    "name": "ordo",
-    "short_name": "ordo",
+    "name": "Ordo",
+    "short_name": "Ordo",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F3EF",
+    "theme_color": "#0B4A45",
+    "description": "Склад, касса и Маркет для магазинов Бишкека",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

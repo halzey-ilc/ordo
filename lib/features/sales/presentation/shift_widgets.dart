@@ -297,27 +297,33 @@ class ShiftCard extends ConsumerWidget {
             ),
         Padding(
           padding: const EdgeInsets.all(OrdoSpacing.md),
-          child: Wrap(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: OrdoSpacing.sm,
-            runSpacing: OrdoSpacing.sm,
             children: [
-              OrdoButton.small(
+              OrdoButton(
                 label: l10n.shiftClose,
-                variant: OrdoButtonVariant.primary,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => CloseShiftScreen(shift: shift),
                   ),
                 ),
               ),
-              OrdoButton.small(
-                label: l10n.expenseAdd,
-                onPressed: () => addExpenseFlow(context, ref),
-              ),
-              OrdoButton.small(
-                label: l10n.salesHistory,
-                variant: OrdoButtonVariant.plain,
-                onPressed: onHistory,
+              Row(
+                spacing: OrdoSpacing.sm,
+                children: [
+                  for (final (label, onTap) in [
+                    (l10n.expenseAdd, () => addExpenseFlow(context, ref)),
+                    (l10n.salesHistory, onHistory),
+                  ])
+                    Expanded(
+                      child: OrdoButton(
+                        label: label,
+                        variant: OrdoButtonVariant.tonal,
+                        onPressed: onTap,
+                      ),
+                    ),
+                ],
               ),
             ],
           ),

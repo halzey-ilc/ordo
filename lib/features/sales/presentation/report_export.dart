@@ -213,6 +213,7 @@ class _ReportExportState extends ConsumerState<ReportExport> {
                   Expanded(
                     child: OrdoButton.small(
                       label: l10n.reportsTelegram,
+                      icon: OrdoIcons.telegram,
                       onPressed: stats == null
                           ? null
                           : () => unawaited(_telegram(stats)),

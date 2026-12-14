@@ -299,22 +299,25 @@ final class SerialUnitFamily extends $Family
   String toString() => r'serialUnitProvider';
 }
 
-/// Приход: серия сканов, строки, проведение.
+/// Приход: серия сканов, строки, проведение. Живёт, пока открыто
+/// приложение: вышли ответить покупателю — начатый список на месте.
 
 @ProviderFor(ReceiptViewModel)
 final receiptViewModelProvider = ReceiptViewModelProvider._();
 
-/// Приход: серия сканов, строки, проведение.
+/// Приход: серия сканов, строки, проведение. Живёт, пока открыто
+/// приложение: вышли ответить покупателю — начатый список на месте.
 final class ReceiptViewModelProvider
     extends $NotifierProvider<ReceiptViewModel, ReceiptState> {
-  /// Приход: серия сканов, строки, проведение.
+  /// Приход: серия сканов, строки, проведение. Живёт, пока открыто
+  /// приложение: вышли ответить покупателю — начатый список на месте.
   ReceiptViewModelProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'receiptViewModelProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -335,9 +338,10 @@ final class ReceiptViewModelProvider
   }
 }
 
-String _$receiptViewModelHash() => r'3af2edc56ed314b8c93647ff7a5b04b81f039d54';
+String _$receiptViewModelHash() => r'445ed9e2dc5197be3506b2830398ee1132d8afed';
 
-/// Приход: серия сканов, строки, проведение.
+/// Приход: серия сканов, строки, проведение. Живёт, пока открыто
+/// приложение: вышли ответить покупателю — начатый список на месте.
 
 abstract class _$ReceiptViewModel extends $Notifier<ReceiptState> {
   ReceiptState build();

@@ -6,7 +6,6 @@ import 'package:ordo/core/share/whatsapp.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/chat/presentation/chat_info_screen.dart';
-import 'package:ordo/features/chat/presentation/chat_palette.dart';
 import 'package:ordo/features/chat/presentation/chat_presence.dart';
 import 'package:ordo/features/chat/presentation/chat_view_model.dart';
 import 'package:ordo/features/chat/presentation/chat_widgets.dart';
@@ -14,18 +13,22 @@ import 'package:ordo/features/market/market.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Шапка переписки: сколько непрочитано в других чатах, с кем говорим,
-/// WhatsApp и звонок, если номер известен.
+/// звонок, если номер известен, и поиск. Остальное — в «О чате».
 class ChatHeader extends ConsumerWidget {
   const new({
     required this.chat,
     required this.title,
     required this.palette,
+    required this.onSearch,
     super.key,
   });
 
   final ChatSummary? chat;
   final String title;
   final ChatPalette palette;
+
+  /// Открыть поиск по переписке.
+  final VoidCallback onSearch;
 
   String? _phone(WidgetRef ref, ChatSummary chat) {
     final org = chat.orgId;
@@ -39,12 +42,26 @@ class ChatHeader extends ConsumerWidget {
     return chat.otherPhone;
   }
 
+  void _info(BuildContext context, ChatSummary chat, String? phone) =>
+      unawaited(
+        Navigator.of(context)
+            .push(
+              MaterialPageRoute<bool>(
+                builder: (_) => ChatInfoScreen(chatId: chat.id, phone: phone),
+              ),
+            )
+            // В «О чате» нажали «Поиск».
+            .then((search) {
+              if (search ?? false) onSearch();
+            }),
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final chat = this.chat;
-    final phone = chat == null || chat.isIncognito ? null : _phone(ref, chat);
     final secret = chat?.isIncognito ?? false;
+    final phone = chat == null || secret ? null : _phone(ref, chat);
     final other = chat?.otherUserId;
     final seenAt = other == null || secret
         ? null
@@ -55,137 +72,124 @@ class ChatHeader extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: palette.bar,
-        border: Border(bottom: BorderSide(color: palette.line, width: 0.5)),
+        border: Border(bottom: BorderSide(color: palette.line)),
       ),
-      padding: const EdgeInsets.fromLTRB(
-        OrdoSpacing.xs,
-        OrdoSpacing.xs,
-        OrdoSpacing.sm,
-        OrdoSpacing.xs,
+      padding: const EdgeInsets.symmetric(
+        horizontal: OrdoSpacing.xs,
+        vertical: OrdoSpacing.xs,
       ),
       child: Row(
         children: [
-          Semantics(
-            button: true,
-            label: l10n.chatBack,
-            child: InkWell(
-              borderRadius: OrdoRadii.pillAll,
-              onTap: () => Navigator.of(context).maybePop(),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: OrdoSizes.controlSmall,
-                  minHeight: OrdoSizes.minTouchTarget,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(OrdoIcons.arrowBackIosNew, color: palette.action),
-                    if (others > 0) OrdoCounter(others, calm: true),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: OrdoSpacing.xs),
+          _Back(unread: others, color: palette.action),
           // Касание имени или фото — «О чате».
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: chat == null
-                  ? null
-                  : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            ChatInfoScreen(chatId: chat.id, phone: phone),
-                      ),
-                    ),
+              onTap: chat == null ? null : () => _info(context, chat, phone),
               child: Row(
                 children: [
-                  // В инкогнито фото справа, имя по центру с замком.
-                  if (chat != null && !secret)
-                    ChatAvatar(chat: chat, title: title),
-                  const SizedBox(width: OrdoSpacing.sm),
+                  if (chat != null)
+                    ChatAvatar(
+                      chat: chat,
+                      title: title,
+                      size: 42,
+                      online: isOnline(seenAt, now),
+                      ring: palette.bar,
+                    ),
+                  const SizedBox(width: OrdoSpacing.md - 2),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: secret
-                          ? CrossAxisAlignment.center
-                          : CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (secret) ...[
-                              OrdoLockMark(size: 14, color: palette.action),
-                              const SizedBox(width: OrdoSpacing.sm),
-                            ],
-                            Flexible(
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: OrdoTypography.head.copyWith(
-                                  color: palette.text,
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: OrdoTypography.head.copyWith(
+                            color: palette.text,
+                          ),
                         ),
                         if (chat != null)
                           Text(
-                            status == null
-                                ? _subtitle(l10n, chat)
-                                : chat.isClient
-                                ? l10n.chatOnlineMarket(status)
-                                : status,
+                            _subtitle(l10n, chat, status),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: OrdoTypography.footnote.copyWith(
-                              color: chat.isIncognito
+                              color: secret || isOnline(seenAt, now)
                                   ? palette.action
-                                  : isOnline(seenAt, now)
-                                  ? OrdoColors.success
                                   : palette.dim,
                             ),
                           ),
                       ],
                     ),
                   ),
-                  if (chat != null && secret)
-                    ChatAvatar(chat: chat, title: title),
                 ],
               ),
             ),
           ),
-          if (phone != null && phone.isNotEmpty) ...[
-            _Round(
-              icon: OrdoIcons.whatsapp,
-              label: l10n.chatWhatsApp(title),
-              color: OrdoColors.success,
-              onTap: () => unawaited(openWhatsApp(phone, '')),
-            ),
-            const SizedBox(width: OrdoSpacing.xs),
-            _Round(
+          if (phone != null && phone.isNotEmpty)
+            _Button(
               icon: OrdoIcons.callOutlined,
               label: l10n.chatCall(title),
-              color: OrdoColors.primary,
+              color: palette.action,
               onTap: () => unawaited(callPhone(phone)),
             ),
-          ],
+          _Button(
+            icon: OrdoIcons.search,
+            label: l10n.chatFind,
+            color: palette.action,
+            onTap: onSearch,
+          ),
         ],
       ),
     );
   }
 
-  String _subtitle(AppLocalizations l10n, ChatSummary chat) {
+  String _subtitle(AppLocalizations l10n, ChatSummary chat, String? status) {
     if (chat.ttl case final ttl?) {
       return l10n.chatIncognitoLine(chatTtlText(l10n, ttl));
     }
-    return chatSubtitle(l10n, chat);
+    if (status == null) return chatSubtitle(l10n, chat);
+    return chat.isClient ? l10n.chatOnlineMarket(status) : status;
   }
 }
 
-class _Round extends StatelessWidget {
+/// «Назад» и сколько непрочитано в остальных чатах.
+class _Back extends StatelessWidget {
+  const new({required this.unread, required this.color});
+
+  final int unread;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: AppLocalizations.of(context).chatBack,
+    child: InkWell(
+      borderRadius: OrdoRadii.pillAll,
+      onTap: () => Navigator.of(context).maybePop(),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: OrdoSizes.controlSmall,
+          minHeight: OrdoSizes.minTouchTarget,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(OrdoIcons.arrowBackIosNew, color: color),
+            if (unread > 0) ...[
+              OrdoCounter(unread, calm: true),
+              const SizedBox(width: OrdoSpacing.sm),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Button extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
@@ -202,10 +206,11 @@ class _Round extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: label,
     onPressed: onTap,
-    style: IconButton.styleFrom(
-      backgroundColor: OrdoColors.primaryContainer,
-      minimumSize: const Size.square(OrdoSizes.controlSmall),
+    constraints: const BoxConstraints.tightFor(
+      width: OrdoSizes.controlSmall,
+      height: OrdoSizes.minTouchTarget,
     ),
-    icon: Icon(icon, color: color),
+    padding: EdgeInsets.zero,
+    icon: Icon(icon, size: OrdoSizes.icon, color: color),
   );
 }

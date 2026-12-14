@@ -19,25 +19,26 @@ String floorErrorText(AppLocalizations l10n, Object error) => switch (error) {
 
 /// Закреплённое правило группы этажа под шапкой.
 class FloorPinned extends StatelessWidget {
-  const new({super.key});
+  const new({this.palette = ChatPalette.mint, super.key});
+
+  final ChatPalette palette;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      color: OrdoColors.surface,
+      decoration: BoxDecoration(
+        color: palette.bar,
+        border: Border(bottom: BorderSide(color: palette.line)),
+      ),
       padding: const EdgeInsets.symmetric(
         horizontal: OrdoSpacing.screen,
         vertical: OrdoSpacing.sm,
       ),
       child: Row(
         children: [
-          const Icon(
-            OrdoIcons.pushPinOutlined,
-            size: 18,
-            color: OrdoColors.primary,
-          ),
+          Icon(OrdoIcons.pushPinOutlined, size: 18, color: palette.action),
           const SizedBox(width: OrdoSpacing.sm),
           Expanded(
             child: Text.rich(
@@ -50,7 +51,7 @@ class FloorPinned extends StatelessWidget {
                   TextSpan(text: l10n.chatFloorRule),
                 ],
               ),
-              style: OrdoTypography.footnote.copyWith(color: OrdoColors.muted),
+              style: OrdoTypography.footnote.copyWith(color: palette.dim),
             ),
           ),
         ],
@@ -65,12 +66,14 @@ class OfferCard extends StatelessWidget {
     required this.offer,
     required this.message,
     required this.onTake,
+    this.palette = ChatPalette.mint,
     super.key,
   });
 
   final ChatOffer offer;
   final ChatMessage message;
   final VoidCallback? onTake;
+  final ChatPalette palette;
 
   @override
   Widget build(BuildContext context) {
@@ -84,9 +87,9 @@ class OfferCard extends StatelessWidget {
         margin: const EdgeInsets.only(top: OrdoSpacing.sm),
         padding: const EdgeInsets.all(OrdoSpacing.md),
         decoration: BoxDecoration(
-          color: OrdoColors.surface,
+          color: palette.other,
           borderRadius: BorderRadius.circular(OrdoRadii.lg),
-          border: Border.all(color: OrdoColors.border),
+          border: Border.all(color: palette.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +97,7 @@ class OfferCard extends StatelessWidget {
             Text(
               l10n.chatOfferFrom(from),
               style: OrdoTypography.footnote.copyWith(
-                color: OrdoColors.primary,
+                color: palette.action,
                 fontWeight: OrdoTypography.semibold,
               ),
             ),
@@ -107,11 +110,16 @@ class OfferCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(offer.title, style: OrdoTypography.head),
+                      Text(
+                        offer.title,
+                        style: OrdoTypography.head.copyWith(
+                          color: palette.text,
+                        ),
+                      ),
                       Text(
                         l10n.chatOfferPlace(offer.qtyLeft, offer.locationName),
                         style: OrdoTypography.footnote.copyWith(
-                          color: OrdoColors.muted,
+                          color: palette.dim,
                         ),
                       ),
                     ],
@@ -129,12 +137,14 @@ class OfferCard extends StatelessWidget {
                       Text(
                         l10n.chatOfferForOwn,
                         style: OrdoTypography.caption.copyWith(
-                          color: OrdoColors.muted,
+                          color: palette.dim,
                         ),
                       ),
                       Text(
                         offer.price.format(),
-                        style: OrdoTypography.amountSmall,
+                        style: OrdoTypography.amountSmall.copyWith(
+                          color: palette.text,
+                        ),
                       ),
                     ],
                   ),
@@ -160,14 +170,15 @@ class OfferCard extends StatelessWidget {
 
 /// Сделка в переписке: кто забрал и кто кому должен.
 class DealNote extends StatelessWidget {
-  const new({required this.deal, super.key});
+  const new({required this.deal, this.palette = ChatPalette.mint, super.key});
 
   final InterstoreDeal deal;
+  final ChatPalette palette;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final muted = OrdoTypography.footnote.copyWith(color: OrdoColors.muted);
+    final muted = OrdoTypography.footnote.copyWith(color: palette.dim);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: OrdoSpacing.sm),
       child: Column(
@@ -187,9 +198,7 @@ class DealNote extends StatelessWidget {
               vertical: OrdoSpacing.sm,
             ),
             decoration: BoxDecoration(
-              color: deal.open
-                  ? OrdoColors.primaryContainer
-                  : OrdoColors.surface,
+              color: palette.other,
               borderRadius: BorderRadius.circular(OrdoRadii.md),
             ),
             child: Column(
@@ -197,7 +206,7 @@ class DealNote extends StatelessWidget {
                 Text(
                   l10n.chatDealDone(deal.qty, deal.buyerName),
                   textAlign: TextAlign.center,
-                  style: OrdoTypography.footnote,
+                  style: OrdoTypography.footnote.copyWith(color: palette.text),
                 ),
                 Text(
                   deal.open
@@ -209,7 +218,7 @@ class DealNote extends StatelessWidget {
                       : l10n.chatDealPaid(deal.buyerName, deal.sellerName),
                   textAlign: TextAlign.center,
                   style: OrdoTypography.footnote.copyWith(
-                    color: OrdoColors.primary,
+                    color: palette.action,
                     fontWeight: OrdoTypography.semibold,
                   ),
                 ),

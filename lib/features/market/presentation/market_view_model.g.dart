@@ -210,7 +210,7 @@ final class MyOrdersProvider
   }
 }
 
-String _$myOrdersHash() => r'941cda7a9fd7f84d50c71bb6155444bff1118f88';
+String _$myOrdersHash() => r'f65f95cdb2214337f58eca1663dfff8e084e6155';
 
 @ProviderFor(myRequests)
 final myRequestsProvider = MyRequestsProvider._();
@@ -251,7 +251,7 @@ final class MyRequestsProvider
   }
 }
 
-String _$myRequestsHash() => r'4d8acbbd806099dce210efcc973d38f6ee3c8adc';
+String _$myRequestsHash() => r'25410026dde620bc83f33c13cb88139f74158aa6';
 
 @ProviderFor(shopOrders)
 final shopOrdersProvider = ShopOrdersFamily._();

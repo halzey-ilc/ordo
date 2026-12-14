@@ -4,17 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/auth/domain/auth_repository.dart';
+import 'package:ordo/features/auth/data/auth_providers.dart';
 import 'package:ordo/features/auth/domain/phone_number.dart';
-import 'package:ordo/features/auth/presentation/code_cells.dart';
+import 'package:ordo/features/auth/presentation/auth_error_text.dart';
+import 'package:ordo/features/auth/presentation/code_section.dart';
 import 'package:ordo/features/auth/presentation/phone_input_formatter.dart';
+import 'package:ordo/features/auth/presentation/provider_buttons.dart';
 import 'package:ordo/features/auth/presentation/sign_in_view_model.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// F-01a. Вход по номеру телефона и коду из SMS на одном экране: после
-/// отправки кода под номером появляются клетки кода.
+/// F-01a. Вход на одном экране: номер и код из WhatsApp либо одно касание
+/// через Telegram и Google. После отправки кода под номером появляются
+/// клетки кода.
 class SignInScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.title, this.subtitle, this.onClose, super.key});
+
+  /// Зачем просим войти: «Чтобы забронировать телефон». `null` — просто вход.
+  final String? title;
+  final String? subtitle;
+
+  /// Передумал входить. `null` — закрывать некуда.
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -23,6 +33,7 @@ class SignInScreen extends ConsumerStatefulWidget {
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _phone = TextEditingController();
   final _code = TextEditingController();
+  final GlobalKey _codeSection = GlobalKey();
 
   @override
   void dispose() {
@@ -45,13 +56,33 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
+  /// На небольшом телефоне клетки кода появлялись под кнопкой и клавиатурой:
+  /// казалось, что ничего не произошло.
+  ///
+  /// После кадра: клетки должны успеть встать на место.
+  void _showCode() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final section = _codeSection.currentContext;
+    if (!mounted || section == null) return;
+    Scrollable.ensureVisible(
+      section,
+      duration: OrdoMotion.of(context, OrdoMotion.fast),
+      curve: OrdoMotion.curve,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.listen(signInViewModelProvider.select((s) => s.step), (_, step) {
+      if (step == SignInStep.code) _showCode();
+    });
     final state = ref.watch(signInViewModelProvider);
+    final demo = ref.watch(demoSignInProvider);
     final isCodeStep = state.step == SignInStep.code;
-    final error = _errorText(l10n, state.error);
-    final codeError = isCodeStep ? error : null;
+    final error = authErrorText(l10n, state.error);
+    // Клавиатура открыта — место нужнее клеткам кода, чем другим входам.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     void submit() => isCodeStep
         ? _viewModel.submitCode(_code.text)
@@ -69,13 +100,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     horizontal: OrdoSpacing.screen,
                   ),
                   children: [
-                    const SizedBox(height: OrdoSpacing.xxxl),
-                    const _Brand(),
-                    const SizedBox(height: OrdoSpacing.xxl),
-                    Text(l10n.signInTitle, style: OrdoTypography.largeTitle),
+                    _Top(onClose: widget.onClose),
+                    SizedBox(height: typing ? OrdoSpacing.lg : OrdoSpacing.xxl),
+                    Text(
+                      widget.title ?? l10n.signInTitle,
+                      style: OrdoTypography.largeTitle,
+                    ),
                     const SizedBox(height: OrdoSpacing.sm),
                     Text(
-                      l10n.signInSubtitle,
+                      widget.subtitle ??
+                          (demo
+                              ? l10n.signInDemoSubtitle
+                              : l10n.signInSubtitle),
                       style: OrdoTypography.body.copyWith(
                         color: OrdoColors.muted,
                       ),
@@ -95,19 +131,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       inputFormatters: [NationalPhoneFormatter()],
                       onChanged: _onPhoneChanged,
                       onSubmitted: (_) => submit(),
-                      autofocus: true,
                       large: true,
                     ),
-                    AnimatedSize(
-                      duration: OrdoMotion.of(context, OrdoMotion.base),
-                      curve: OrdoMotion.curve,
+                    OrdoAnimatedSize(
                       alignment: Alignment.topCenter,
+                      onEnd: _showCode,
                       child: isCodeStep
-                          ? _CodeSection(
+                          ? CodeSection(
+                              key: _codeSection,
                               controller: _code,
-                              errorText: codeError,
+                              errorText: error,
                               busy: state.isBusy,
                               sentAt: state.codeSentAt,
+                              channel: state.channel,
+                              demoCode: state.demoCode,
                               onCompleted: _viewModel.submitCode,
                               onResend: () {
                                 _code.clear();
@@ -133,10 +170,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   OrdoButton(
                     label: isCodeStep
                         ? l10n.signInSubmit
+                        : demo
+                        ? l10n.phoneLinkSend
                         : l10n.signInRequestCode,
+                    icon: isCodeStep || demo ? null : OrdoIcons.whatsapp,
                     loading: state.isBusy,
                     onPressed: submit,
                   ),
+                  if (!isCodeStep && !typing)
+                    ProviderButtons(
+                      onOpen: state.isBusy
+                          ? null
+                          : (p) => unawaited(_viewModel.open(p)),
+                    ),
                   const SizedBox(height: OrdoSpacing.md),
                   Text(
                     l10n.signInTerms,
@@ -153,163 +199,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       ),
     );
   }
-
-  static String? _errorText(AppLocalizations l10n, Failure? error) =>
-      switch (error) {
-        null => null,
-        PhoneNumberEmpty() => l10n.signInErrorPhoneEmpty,
-        PhoneNumberInvalid() => l10n.signInErrorPhoneInvalid,
-        AuthCodeIncomplete() => l10n.signInErrorCodeIncomplete,
-        AuthInvalidCode() => l10n.signInErrorInvalidCode,
-        AuthUnknownPhone() => l10n.signInErrorUnknownPhone,
-        AuthNetworkError() => l10n.signInErrorNetwork,
-        AuthRateLimited() => l10n.signInErrorRateLimited,
-        _ => l10n.signInErrorUnexpected,
-      };
 }
 
-/// Знак и слово «ordo» над заголовком.
-class _Brand extends StatelessWidget {
-  const new();
+/// Слово «ordo» и крестик.
+class _Top extends StatelessWidget {
+  const new({required this.onClose});
+
+  final VoidCallback? onClose;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const OrdoMark(size: 40),
-      const SizedBox(width: OrdoSpacing.md),
-      Text(
-        AppLocalizations.of(context).signInWordmark,
-        style: OrdoTypography.title1.copyWith(
-          fontWeight: OrdoTypography.bold,
-          letterSpacing: -1,
-        ),
-      ),
-    ],
-  );
-}
-
-/// Клетки кода и строка «Код вставится сам» / «Ещё раз через 0:42».
-class _CodeSection extends StatelessWidget {
-  const new({
-    required this.controller,
-    required this.errorText,
-    required this.busy,
-    required this.sentAt,
-    required this.onCompleted,
-    required this.onResend,
-  });
-
-  final TextEditingController controller;
-  final String? errorText;
-  final bool busy;
-  final DateTime? sentAt;
-  final ValueChanged<String> onCompleted;
-  final VoidCallback onResend;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final muted = OrdoTypography.footnote.copyWith(color: OrdoColors.muted);
-    return Padding(
-      padding: const EdgeInsets.only(top: OrdoSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: OrdoSpacing.md),
+    child: SizedBox(
+      height: OrdoSizes.minTouchTarget,
+      child: Row(
         children: [
-          Text(
-            l10n.signInCodeLabel,
-            style: OrdoTypography.caption.copyWith(color: OrdoColors.muted),
-          ),
-          const SizedBox(height: OrdoSpacing.sm),
-          CodeCells(
-            controller: controller,
-            length: SignInViewModel.codeLength,
-            semanticLabel: l10n.signInCodeLabel,
-            hasError: errorText != null,
-            enabled: !busy,
-            onCompleted: onCompleted,
-          ),
-          const SizedBox(height: OrdoSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  errorText ?? l10n.signInCodeAutofill,
-                  style: errorText == null
-                      ? muted
-                      : muted.copyWith(color: OrdoColors.danger),
-                ),
-              ),
-              _ResendTimer(sentAt: sentAt, onResend: busy ? null : onResend),
-            ],
-          ),
+          const OrdoWordmark(height: 34),
+          const Spacer(),
+          if (onClose case final close?)
+            OrdoCircleButton(
+              icon: OrdoIcons.close,
+              semanticLabel: AppLocalizations.of(context).signInClose,
+              onPressed: close,
+            ),
         ],
       ),
-    );
-  }
-}
-
-/// Обратный отсчёт до повторной отправки, затем ссылка «Отправить ещё раз».
-class _ResendTimer extends StatefulWidget {
-  const new({required this.sentAt, required this.onResend});
-
-  final DateTime? sentAt;
-  final VoidCallback? onResend;
-
-  @override
-  State<_ResendTimer> createState() => _ResendTimerState();
-}
-
-class _ResendTimerState extends State<_ResendTimer> {
-  Timer? _ticker;
-
-  @override
-  void initState() {
-    super.initState();
-    _start();
-  }
-
-  void _start() {
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_left == Duration.zero) _ticker?.cancel();
-      setState(() {});
-    });
-  }
-
-  @override
-  void didUpdateWidget(_ResendTimer oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.sentAt != widget.sentAt) _start();
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  Duration get _left {
-    final sentAt = widget.sentAt;
-    if (sentAt == null) return Duration.zero;
-    final left =
-        SignInViewModel.resendDelay - DateTime.now().difference(sentAt);
-    return left.isNegative ? Duration.zero : left;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final left = _left;
-    if (left > Duration.zero) {
-      final seconds = left.inSeconds.remainder(60).toString().padLeft(2, '0');
-      return Text(
-        l10n.signInResendIn('${left.inMinutes}:$seconds'),
-        style: OrdoTypography.footnote.copyWith(color: OrdoColors.muted),
-      );
-    }
-    return TextButton(
-      onPressed: widget.onResend,
-      child: Text(l10n.signInResend),
-    );
-  }
+    ),
+  );
 }

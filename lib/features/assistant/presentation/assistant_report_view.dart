@@ -297,6 +297,7 @@ class _ClientTextCardState extends State<ClientTextCard> {
           const SizedBox(height: OrdoSpacing.md),
           OrdoButton(
             label: _telegram ? l10n.aiSendTelegram : l10n.aiSendWhatsApp,
+            icon: _telegram ? OrdoIcons.telegram : OrdoIcons.whatsapp,
             onPressed: () => unawaited(
               _telegram
                   ? openTelegramText(_text.text)

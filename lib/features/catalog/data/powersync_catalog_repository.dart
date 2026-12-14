@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/features/catalog/domain/catalog_repository.dart';
+import 'package:ordo/features/catalog/domain/price_edit.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/catalog/domain/product_stock.dart';
 import 'package:ordo/features/catalog/domain/stock_pace.dart';
@@ -444,6 +445,31 @@ final class PowerSyncCatalogRepository implements CatalogRepository {
       'WHERE id = ? AND archived_at IS NULL',
       [now, now, productId],
     );
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, CatalogFailure>> setPrices(List<PriceEdit> edits) async {
+    final membership = await _membership();
+    if (membership == null) return const Err(CatalogNoOrganization());
+    if (!membership.$2) return const Err(CatalogNotAllowed());
+    final now = _clock().toUtc().toIso8601String();
+    await _db.writeTransaction((tx) async {
+      for (final edit in edits) {
+        await tx.execute(
+          'UPDATE product_variants SET sale_price_minor = ?, '
+          'min_price_minor = min(min_price_minor, ?), updated_at = ? '
+          'WHERE id = ? AND price_currency = ?',
+          [
+            edit.to.amountMinor,
+            edit.to.amountMinor,
+            now,
+            edit.variantId,
+            edit.to.currency.code,
+          ],
+        );
+      }
+    });
     return const Ok(null);
   }
 

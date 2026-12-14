@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/features/catalog/data/powersync_catalog_repository.dart';
+import 'package:ordo/features/catalog/domain/price_edit.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/sync/data/crud_uploader.dart';
 import 'package:ordo/features/sync/data/schema.dart';
@@ -196,6 +197,27 @@ void main() {
       expect(await names(), hasLength(2));
     },
   );
+
+  test('новая цена опускает и минимальную; продавцу нельзя', () async {
+    await addMembership();
+    final id = (await repository.saveProduct(
+      _product('iPhone 13', [_variant('128 ГБ', 52900, min: 51000)]),
+    )).valueOrNull!;
+    final before = (await repository.watchProduct(id).first)!.variants.single;
+    final edit = PriceEdit(
+      variantId: before.id,
+      title: '',
+      from: _som(52900),
+      to: _som(50000),
+    );
+    expect((await repository.setPrices([edit])).isOk, isTrue);
+    final after = (await repository.watchProduct(id).first)!.variants.single;
+    expect(after.salePrice, _som(50000));
+    expect(after.minPrice, _som(50000));
+
+    await db.execute("UPDATE memberships SET role = 'seller'");
+    expect((await repository.setPrices([edit])).isOk, isFalse);
+  });
 
   test('архив убирает товар из каталога', () async {
     await addMembership();

@@ -58,6 +58,7 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
               children: [
                 OrdoQuickAction(
                   icon: OrdoIcons.whatsapp,
+                  brand: OrdoColors.whatsapp,
                   label: l10n.debtWrite,
                   onPressed: debt.customerPhone == null
                       ? null

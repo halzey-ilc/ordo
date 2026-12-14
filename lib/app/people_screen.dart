@@ -42,9 +42,9 @@ class PeopleScreen extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrdoSpacing.xlg,
+                OrdoSpacing.screen,
                 0,
-                OrdoSpacing.xlg,
+                OrdoSpacing.screen,
                 OrdoSpacing.md,
               ),
               child: Semantics(

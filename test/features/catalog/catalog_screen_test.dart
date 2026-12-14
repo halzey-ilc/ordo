@@ -97,9 +97,7 @@ void main() {
     expect(find.text('ЗАКОНЧИТСЯ ЧЕРЕЗ 2 ДНЯ'), findsOneWidget);
     expect(find.text('Заказать 23'), findsOneWidget);
 
-    // Приход — в меню «+»: до него не нужно листать каталог.
-    await tester.tap(find.bySemanticsLabel('Действия на складе'));
-    await tester.pumpAndSettle();
+    // Приход — кнопкой сверху: до него не нужно листать каталог.
     await tester.tap(find.text('Приход'));
     await tester.pumpAndSettle();
     expect(received, 1);

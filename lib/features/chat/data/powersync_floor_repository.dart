@@ -30,10 +30,17 @@ final class PowerSyncFloorRepository implements FloorRepository {
   }
 
   @override
-  Future<Result<String, ChatFailure>> joinFloor(String code) =>
-      _call('chat_floor_join', {
-        'p': {'code': code.trim().toUpperCase()},
-      }, (data) => data! as String);
+  Future<Result<String, ChatFailure>> joinFloor(String code) async {
+    final joined = await _call('chat_join', {
+      'p': {'code': code.trim().toUpperCase()},
+    }, (data) => data as String?);
+    // Незнакомый код сервер отдаёт пустым ответом.
+    return switch (joined) {
+      Ok(:final value?) => Ok(value),
+      Ok() => const Err(FloorRejected(FloorRejection.unknownCode)),
+      Err(:final failure) => Err(failure),
+    };
+  }
 
   @override
   Stream<Map<String, ChatOffer>> watchOffers(String chatId) => _db

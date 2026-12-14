@@ -38,8 +38,12 @@ class OrdoTabBar extends StatelessWidget {
     required this.onSelected,
     this.action,
     this.dark = false,
+    this.collapsed,
     super.key,
   });
+
+  /// `true` — панель свёрнута в одну главную кнопку, см. `OrdoBarReveal`.
+  final ValueNotifier<bool>? collapsed;
 
   /// Тёмное табло Ordo Торга: панель не должна светиться на чёрном экране.
   final bool dark;
@@ -67,30 +71,7 @@ class OrdoTabBar extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Container(
-            height: OrdoSizes.tabBar,
-            decoration: BoxDecoration(
-              color: dark ? OrdoColors.torgSurface : OrdoColors.surface,
-              borderRadius: OrdoRadii.pillAll,
-              boxShadow: OrdoShadows.raised,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.sm),
-            child: Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++) ...[
-                  if (action != null && i == middle) const SizedBox(width: 68),
-                  Expanded(
-                    child: _TabButton(
-                      tab: tabs[i],
-                      selected: i == selected,
-                      dark: dark,
-                      onTap: () => onSelected(i),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          _pill(_tabs(middle)),
           if (action != null) Positioned(top: -_lift, child: action!),
         ],
       ),
@@ -98,6 +79,82 @@ class OrdoTabBar extends StatelessWidget {
   }
 
   static const double _lift = 10;
+
+  Widget _pill(Widget tabs) {
+    final collapsed = this.collapsed;
+    if (collapsed == null) {
+      return _PillBody(dark: dark, hidden: 0, child: tabs);
+    }
+    return ValueListenableBuilder(
+      valueListenable: collapsed,
+      child: tabs,
+      builder: (context, hide, child) => TweenAnimationBuilder<double>(
+        tween: Tween(end: hide ? 1 : 0),
+        duration: OrdoMotion.of(context, OrdoMotion.sheet),
+        curve: OrdoMotion.curve,
+        child: child,
+        builder: (context, t, child) =>
+            _PillBody(dark: dark, hidden: t, child: child!),
+      ),
+    );
+  }
+
+  Widget _tabs(int middle) => Row(
+    children: [
+      for (var i = 0; i < tabs.length; i++) ...[
+        if (action != null && i == middle) const SizedBox(width: 74),
+        Expanded(
+          child: _TabButton(
+            tab: tabs[i],
+            selected: i == selected,
+            dark: dark,
+            onTap: () => onSelected(i),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// Капсула панели. [hidden] от 0 до 1: края съезжаются под главную кнопку.
+class _PillBody extends StatelessWidget {
+  const new({required this.dark, required this.hidden, required this.child});
+
+  final bool dark;
+  final double hidden;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final full = constraints.maxWidth;
+      return IgnorePointer(
+        ignoring: hidden > 0.5,
+        child: Opacity(
+          opacity: (1.6 - hidden * 1.6).clamp(0, 1),
+          child: Container(
+            width: full + (OrdoSizes.tabBar - full) * hidden,
+            height: OrdoSizes.tabBar,
+            decoration: BoxDecoration(
+              color: dark ? OrdoColors.torgSurface : OrdoColors.surface,
+              borderRadius: OrdoRadii.pillAll,
+              boxShadow: OrdoShadows.raised,
+            ),
+            clipBehavior: hidden > 0 ? Clip.antiAlias : Clip.none,
+            // Вкладки не сжимаются вместе с капсулой, а уходят под край.
+            child: OverflowBox(
+              minWidth: full,
+              maxWidth: full,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.sm),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _TabButton extends StatelessWidget {
@@ -156,7 +213,7 @@ class _TabButton extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: OrdoTypography.caption.copyWith(
-                fontSize: 11,
+                fontSize: 12,
                 height: 1.2,
                 color: color,
                 fontWeight: selected
@@ -171,7 +228,7 @@ class _TabButton extends StatelessWidget {
   }
 }
 
-/// Главная круглая кнопка в центре панели: шафран со свечением, 64 × 64.
+/// Главная круглая кнопка в центре панели: шафран со свечением, 70 × 70.
 class OrdoFab extends StatelessWidget {
   const new({
     required this.icon,
@@ -206,7 +263,7 @@ class OrdoFab extends StatelessWidget {
       ),
       child: Icon(
         icon,
-        size: 26,
+        size: 30,
         color: torg ? OrdoColors.torgSignal : OrdoColors.graphite,
       ),
     ),
@@ -239,21 +296,21 @@ class OrdoCircleButton extends StatelessWidget {
     onPressed: onPressed,
     semanticLabel: semanticLabel,
     child: SizedBox.square(
-      dimension: 48,
+      dimension: OrdoSizes.minTouchTarget,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: OrdoSizes.controlSmall,
+            height: OrdoSizes.controlSmall,
             decoration: BoxDecoration(
               color: dark ? OrdoColors.glassOnDark : OrdoColors.surface,
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              size: 22,
+              size: OrdoSizes.icon,
               color: dark ? OrdoColors.onGraphite : OrdoColors.primary,
             ),
           ),

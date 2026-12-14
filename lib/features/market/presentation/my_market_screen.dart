@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_cards.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/order_screen.dart';
 import 'package:ordo/features/market/presentation/passport_screen.dart';
+import 'package:ordo/features/onboarding/onboarding.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// «Мои» (F-16): открытые брони с кодом, гарантии, история покупок и
@@ -20,6 +24,7 @@ class MyMarketScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final guest = ref.watch(currentUserIdProvider) == null;
     final result = ref.watch(myOrdersProvider);
     return Scaffold(
       backgroundColor: OrdoColors.background,
@@ -36,21 +41,32 @@ class MyMarketScreen extends ConsumerWidget {
             ),
             children: [
               MarketHeader(title: l10n.marketTabOrders, onExit: onExit),
-              ...switch (result) {
-                AsyncData(:final value) => _content(context, value),
-                AsyncError(:final error) => [
-                  MarketErrorView(
-                    error: error,
-                    onRetry: () => ref.invalidate(myOrdersProvider),
+              if (guest)
+                Padding(
+                  padding: const EdgeInsets.only(top: OrdoSpacing.xxl),
+                  child: GuestInvite(
+                    reason: AccountReason.orders,
+                    icon: OrdoIcons.shoppingBagOutlined,
+                    title: l10n.guestOrdersTitle,
+                    message: l10n.marketMineEmptyHint,
                   ),
-                ],
-                _ => [
-                  const Padding(
-                    padding: EdgeInsets.all(OrdoSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ],
-              },
+                )
+              else
+                ...switch (result) {
+                  AsyncData(:final value) => _content(context, value),
+                  AsyncError(:final error) => [
+                    MarketErrorView(
+                      error: error,
+                      onRetry: () => ref.invalidate(myOrdersProvider),
+                    ),
+                  ],
+                  _ => [
+                    const Padding(
+                      padding: EdgeInsets.all(OrdoSpacing.xl),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ],
+                },
               OrdoSectionHeader(l10n.marketMore),
               OrdoGroup(
                 margin: EdgeInsets.zero,
@@ -59,11 +75,7 @@ class MyMarketScreen extends ConsumerWidget {
                     leading: const OrdoIconTile(OrdoIcons.factCheckOutlined),
                     title: l10n.passportTitle,
                     subtitle: l10n.passportHint,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const PassportScreen(),
-                      ),
-                    ),
+                    onTap: () => unawaited(_passport(context, ref)),
                   ),
                 ],
               ),
@@ -72,6 +84,13 @@ class MyMarketScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _passport(BuildContext context, WidgetRef ref) async {
+    if (!await requireAccount(context, ref, AccountReason.passport)) return;
+    if (!context.mounted) return;
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const PassportScreen()));
   }
 
   List<Widget> _content(BuildContext context, List<MarketOrder> orders) {

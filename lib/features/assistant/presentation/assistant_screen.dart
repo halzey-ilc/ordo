@@ -4,12 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/assistant/domain/assistant_command.dart';
 import 'package:ordo/features/assistant/domain/assistant_result.dart';
 import 'package:ordo/features/assistant/presentation/assistant_composer.dart';
 import 'package:ordo/features/assistant/presentation/assistant_mode.dart';
 import 'package:ordo/features/assistant/presentation/assistant_orb.dart';
 import 'package:ordo/features/assistant/presentation/assistant_report_view.dart';
 import 'package:ordo/features/assistant/presentation/assistant_result_view.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 import 'package:ordo/features/assistant/presentation/assistant_stages.dart';
 import 'package:ordo/features/assistant/presentation/assistant_view_model.dart';
 import 'package:ordo/features/sales/sales.dart';
@@ -26,6 +28,7 @@ class AssistantScreen extends ConsumerStatefulWidget {
     required this.onAnalytics,
     required this.onProduct,
     required this.onPhoto,
+    required this.onOpen,
     super.key,
   });
 
@@ -33,6 +36,9 @@ class AssistantScreen extends ConsumerStatefulWidget {
   final VoidCallback onReceipt;
   final VoidCallback onAnalytics;
   final ValueChanged<String> onProduct;
+
+  /// Открыть раздел приложения по поручению.
+  final ValueChanged<AssistantSection> onOpen;
 
   /// Приход по фото коробки.
   final VoidCallback onPhoto;
@@ -86,9 +92,37 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     widget.onPhoto();
   }
 
+  /// То, что помощник делает сам, без касания.
+  void _autopilot(AssistantState? before, AssistantState now) {
+    if (now.stage != AssistantStage.done || before?.stage == now.stage) return;
+    switch (now.result) {
+      case OpenResult(:final section):
+        final vm = ref.read(assistantViewModelProvider.notifier);
+        // Остались дела — ждут здесь, когда человек вернётся.
+        now.next.isEmpty ? vm.reset() : vm.continueNext();
+        widget.onOpen(section);
+      // Подошёл один товар: в «Турбо» выбирать не заставляем.
+      case ShelfResult(sell: true, items: [final item])
+          when ref.read(assistantTurboProvider):
+        _pick(item, sell: true);
+      case _:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(assistantViewModelProvider, _autopilot);
+    final turbo = ref.watch(assistantTurboProvider);
+    return AssistantSkin(
+      turbo: turbo,
+      child: Builder(builder: _content),
+    );
+  }
+
+  Widget _content(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final skin = AssistantSkin.of(context);
     final state = ref.watch(assistantViewModelProvider);
     final vm = ref.read(assistantViewModelProvider.notifier);
     final stage = state.stage;
@@ -134,9 +168,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: OrdoColors.assistantBase,
+        backgroundColor: skin.base,
         body: DecoratedBox(
-          decoration: const BoxDecoration(gradient: OrdoGradients.assistant),
+          decoration: BoxDecoration(gradient: skin.background),
           child: SafeArea(
             child: Column(
               children: [
@@ -188,7 +222,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                           onStart: () => unawaited(vm.finishIntro()),
                         ),
                         AssistantStage.home => AssistantHome(
+                          turbo: turbo,
                           trouble: state.trouble,
+                          onPrefill: _prefill,
+                          onOpen: widget.onOpen,
                           onAsk: _ask,
                           onSell: () => _prefill(l10n.aiSellPrefix),
                           onHold: () => _prefill(l10n.aiHoldPrefix),
@@ -210,6 +247,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                           onReceipt: _photo,
                           onAnalytics: widget.onAnalytics,
                           onAgain: vm.reset,
+                          next: state.next.firstOrNull,
+                          onNext: vm.continueNext,
+                          onAsk: _ask,
+                          onOpen: widget.onOpen,
+                          onConfirm: (c) => unawaited(vm.confirm(c)),
+                          onTurbo: () => unawaited(vm.askInTurbo()),
                         ),
                       },
                     ),

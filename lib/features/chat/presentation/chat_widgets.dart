@@ -19,8 +19,7 @@ String chatSubtitle(AppLocalizations l10n, ChatSummary chat) =>
     switch (chat.kind) {
       ChatKind.customer when chat.iAmBuyer => l10n.chatShopReplies,
       ChatKind.customer => l10n.chatFromMarket,
-      ChatKind.group ||
-      ChatKind.floor => l10n.chatMembers(chat.otherNames.length + 1),
+      ChatKind.group || ChatKind.floor => l10n.chatMembers(chat.membersCount),
       ChatKind.direct => l10n.chatColleague,
     };
 
@@ -38,22 +37,27 @@ String chatTime(AppLocalizations l10n, DateTime at, DateTime now) {
 /// «24 ч», «7 дн»: срок жизни сообщений.
 String chatTtlText(AppLocalizations l10n, Duration ttl) => ttl.inHours > 24
     ? l10n.chatTtlDays(ttl.inDays)
-    : l10n.chatTtlHours(ttl.inHours);
+    : ttl.inHours > 0
+    ? l10n.chatTtlHours(ttl.inHours)
+    : l10n.chatTtlMinutes(ttl.inMinutes);
 
 String chatErrorText(AppLocalizations l10n, Object error) => switch (error) {
   ChatOffline() => l10n.chatErrorOffline,
   ChatNotAllowed() => l10n.chatErrorNotAllowed,
+  ChatLookupTooOften() => l10n.chatLookupTooOften,
   ChatBroadcastTooOften() => l10n.chatBroadcastTooOften,
   _ => l10n.chatErrorOther,
 };
 
-/// Аватар чата: свой цвет у каждого, инкогнито серый, у покупателя без
-/// имени — сумка.
+/// Аватар чата: свой цвет у каждого, у покупателя без имени — сумка, у
+/// инкогнито — ночной круг с месяцем в углу.
 class ChatAvatar extends StatelessWidget {
   const new({
     required this.chat,
     required this.title,
     this.size = 40,
+    this.online = false,
+    this.ring = OrdoColors.surface,
     super.key,
   });
 
@@ -61,40 +65,76 @@ class ChatAvatar extends StatelessWidget {
   final String title;
   final double size;
 
+  /// Зелёная точка: человек сейчас в приложении.
+  final bool online;
+
+  /// Цвет под аватаром: им обведены точка и месяц.
+  final Color ring;
+
   @override
   Widget build(BuildContext context) {
     // Покупатель без имени: букв нет, различаем цветом по чату.
     final unnamed = chat.kind == ChatKind.customer && chat.displayTitle == null;
-    if (!unnamed && !chat.isIncognito) {
-      return PersonAvatar(title, path: chat.photoPath, size: size);
-    }
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: OrdoGradients.avatar(
-          chat.isIncognito ? OrdoColors.offline : OrdoAvatar.colorOf(chat.id),
-        ),
-        shape: BoxShape.circle,
-      ),
-      child: unnamed
-          ? Icon(
+    final badge = size * 0.36;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (chat.isIncognito)
+          _circle(
+            ChatPalette.moon.mineGradient,
+            Text(
+              OrdoAvatar.initials(title),
+              style: OrdoTypography.label.copyWith(
+                fontSize: size * 0.36,
+                color: ChatPalette.moon.text,
+              ),
+            ),
+          )
+        else if (unnamed)
+          _circle(
+            OrdoGradients.avatar(OrdoAvatar.colorOf(chat.id)),
+            Icon(
               OrdoIcons.shoppingBagOutlined,
               size: size * 0.5,
               color: OrdoColors.onGraphite,
-            )
-          : ExcludeSemantics(
-              child: Text(
-                OrdoAvatar.initials(title),
-                style: OrdoTypography.label.copyWith(
-                  fontSize: size * 0.375,
-                  color: OrdoColors.onGraphite,
-                ),
-              ),
             ),
+          )
+        else
+          PersonAvatar(title, path: chat.photoPath, size: size),
+        if (chat.isIncognito || online)
+          Positioned(
+            right: -1,
+            bottom: -1,
+            child: Container(
+              width: chat.isIncognito ? badge + 4 : 14,
+              height: chat.isIncognito ? badge + 4 : 14,
+              decoration: BoxDecoration(
+                color: chat.isIncognito
+                    ? ChatPalette.moon.background
+                    : OrdoColors.reactionDone,
+                shape: BoxShape.circle,
+                border: Border.all(color: ring, width: 2),
+              ),
+              child: chat.isIncognito
+                  ? Icon(
+                      OrdoIcons.darkMode,
+                      size: badge * 0.62,
+                      color: ChatPalette.moon.action,
+                    )
+                  : null,
+            ),
+          ),
+      ],
     );
   }
+
+  Widget _circle(Gradient gradient, Widget child) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(gradient: gradient, shape: BoxShape.circle),
+    child: ExcludeSemantics(child: child),
+  );
 }
 
 /// «Назад» с подписью, куда вернёмся: как в остальных экранах F.

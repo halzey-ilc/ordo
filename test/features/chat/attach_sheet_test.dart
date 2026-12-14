@@ -59,6 +59,11 @@ Future<ChatAttachment? Function()> _open(
   WidgetTester tester,
   DeviceGallery gallery,
 ) async {
+  // Шторка рассчитана на телефон, а не на квадрат по умолчанию.
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   ChatAttachment? result;
   await tester.pumpWidget(
     ProviderScope(

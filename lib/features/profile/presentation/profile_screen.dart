@@ -6,6 +6,7 @@ import 'package:ordo/features/auth/auth.dart';
 import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/features/profile/data/profile_providers.dart';
 import 'package:ordo/features/profile/domain/profile.dart';
+import 'package:ordo/features/profile/presentation/nickname_sheet.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 enum _PhotoAction { pick, open, delete }
@@ -79,6 +80,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  Future<void> _copy(String nickname) async {
+    final l10n = AppLocalizations.of(context);
+    await Clipboard.setData(ClipboardData(text: nickname));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.nicknameCopied)));
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     FocusScope.of(context).unfocus();
@@ -108,12 +118,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 final changed =
                     text.isNotEmpty && text != (me.name ?? '').trim();
                 // Кнопка есть, только когда есть что сохранять.
-                return AnimatedSize(
-                  duration: OrdoMotion.of(context, OrdoMotion.base),
-                  curve: OrdoMotion.curve,
+                return OrdoAnimatedSize(
                   alignment: Alignment.topCenter,
                   child: changed
-                      ? child
+                      ? child!
                       : const SizedBox(width: double.infinity),
                 );
               },
@@ -157,9 +165,48 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 OrdoGroup(
                   children: [
                     OrdoRow(
+                      leading: const OrdoIconTile(OrdoIcons.alternateEmail),
+                      title: switch (me.nickname) {
+                        final nick? => '@$nick',
+                        null => l10n.nicknameAdd,
+                      },
+                      subtitle: me.nickname == null
+                          ? l10n.nicknameAddHint
+                          : l10n.nicknameLabel,
+                      trailing: me.nickname == null
+                          ? null
+                          : IconButton(
+                              tooltip: l10n.nicknameCopy,
+                              onPressed: () => _copy('@${me.nickname}'),
+                              icon: const Icon(
+                                OrdoIcons.copyOutlined,
+                                size: 20,
+                                color: OrdoColors.primary,
+                              ),
+                            ),
+                      onTap: () => showNicknameSheet(context, me.nickname),
+                    ),
+                    OrdoRow(
                       leading: const OrdoIconTile(OrdoIcons.callOutlined),
                       title: PhoneNumber.display(me.phone ?? ''),
                       subtitle: l10n.profilePhone,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: OrdoSpacing.md),
+                OrdoGroup(
+                  children: [
+                    OrdoRow(
+                      title: l10n.profileFindable,
+                      subtitle: me.findable
+                          ? l10n.profileFindableOn
+                          : l10n.profileFindableOff,
+                      trailing: Switch(
+                        value: me.findable,
+                        onChanged: (value) => ref
+                            .read(profileRepositoryProvider)
+                            .update(findable: value),
+                      ),
                     ),
                   ],
                 ),

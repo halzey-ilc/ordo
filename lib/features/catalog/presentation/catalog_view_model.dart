@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/core/money/money_input.dart';
@@ -106,10 +107,18 @@ StockAdvice? stockAdvice(Ref ref, String productName) {
   return pace.advice(product);
 }
 
-/// Сколько товаров под каждым фильтром: числа на чипах склада.
+/// Сколько товаров под каждым фильтром в выбранной категории: число на чипе
+/// совпадает с тем, что откроется по касанию.
 @riverpod
 Map<StockFilter, int> stockFilterCounts(Ref ref) {
-  final items = ref.watch(catalogAllProvider).value ?? const [];
+  final category = ref.watch(
+    catalogFilterStateProvider.select((f) => f.categoryId),
+  );
+  final items = [
+    for (final p
+        in ref.watch(catalogAllProvider).value ?? const <CatalogProduct>[])
+      if (category == null || p.categoryId == category) p,
+  ];
   final now = DateTime.now();
   return {
     for (final f in StockFilter.values)

@@ -3,12 +3,21 @@ import 'dart:ui';
 
 /// Один пузырь: положение, скорость и две пружины — радиус и сжатие.
 class BubbleBody {
-  new(this.position);
+  new(this.position) : previous = position;
 
   Offset position;
+
+  /// Место на прошлом шаге: между шагами рисуем промежуточное положение.
+  Offset previous;
   Offset velocity = Offset.zero;
 
   double radius = 0;
+  double previousRadius = 0;
+
+  /// Где рисовать, когда от прошлого шага прошла доля [t].
+  Offset positionAt(double t) => Offset.lerp(previous, position, t)!;
+  double radiusAt(double t) => lerpDouble(previousRadius, radius, t)!;
+
   double _radiusSpeed = 0;
 
   /// Сжатие под пальцем: 0 — круг, 0,1 — шире и ниже на десятую.
@@ -19,6 +28,9 @@ class BubbleBody {
 /// Физика «живых пузырей» без Flutter-виджетов: притяжение к центру,
 /// столкновения, бросок и желейное сжатие.
 ///
+/// Скорость выводится из положения после столкновений: прижатые друг к
+/// другу пузыри сами успокаиваются, а не выталкиваются каждый кадр.
+///
 /// Шаг постоянный ([stepSeconds]), поэтому поведение одинаково на 60 и
 /// 120 Гц. Когда всё успокоилось, [isAsleep] разрешает остановить кадры:
 /// на дешёвом телефоне экран не должен греть батарею ради красоты.
@@ -26,6 +38,15 @@ class BubbleSimulation {
   new({required int count, required this.size})
     : bodies = [for (var i = 0; i < count; i++) BubbleBody(_start(i, size))],
       _targets = List.filled(count, 0);
+
+  /// Новый набор из прежних пузырей: знакомые доплывают на новое место,
+  /// новые (`null`) вырастают с нуля.
+  new from({required List<BubbleBody?> known, required this.size})
+    : bodies = [
+        for (final (i, body) in known.indexed)
+          body ?? BubbleBody(_start(i, size)),
+      ],
+      _targets = List.filled(known.length, 0);
 
   static const double stepSeconds = 1 / 60;
 
@@ -41,6 +62,7 @@ class BubbleSimulation {
   final Size size;
   List<double> _targets;
   int? _grabbed;
+  Offset _finger = Offset.zero;
   double _time = 0;
   double _idle = 0;
 
@@ -52,7 +74,10 @@ class BubbleSimulation {
         Offset(math.cos(angle), math.sin(angle)) * distance;
   }
 
-  bool get isAsleep => _grabbed == null && _idle > 1.5;
+  /// Радиус, к которому пузырь [index] стремится.
+  double targetRadius(int index) => _targets[index];
+
+  bool get isAsleep => _grabbed == null && _idle > 0.4;
 
   void _wake() => _idle = 0;
 
@@ -89,21 +114,19 @@ class BubbleSimulation {
   /// Палец коснулся пузыря: он сжимается, соседи отскакивают.
   void grab(int index) {
     _grabbed = index;
-    final grabbed = bodies[index].._squashSpeed += 0.12;
+    final grabbed = bodies[index].._squashSpeed += 0.045;
+    _finger = grabbed.position;
     for (final body in bodies) {
       if (identical(body, grabbed)) continue;
       final away = body.position - grabbed.position;
-      body.velocity += away / math.max(1, away.distance) * 4;
+      body.velocity += away / math.max(1, away.distance) * 2.2;
     }
     _wake();
   }
 
   void drag(Offset delta) {
-    final index = _grabbed;
-    if (index == null) return;
-    bodies[index]
-      ..position += delta
-      ..velocity = delta * 0.8;
+    if (_grabbed == null) return;
+    _finger += delta;
     _wake();
   }
 
@@ -115,39 +138,45 @@ class BubbleSimulation {
   void step() {
     _time += stepSeconds;
     final center = size.center(Offset.zero);
-    var energy = 0.0;
-    for (var i = 0; i < bodies.length; i++) {
-      final body = bodies[i];
+    for (final (i, body) in bodies.indexed) {
       body
+        ..previous = body.position
+        ..previousRadius = body.radius
         .._radiusSpeed =
-            (body._radiusSpeed + (_targets[i] - body.radius) * 0.06) * 0.8
+            (body._radiusSpeed + (_targets[i] - body.radius) * 0.045) * 0.76
         ..radius += body._radiusSpeed
-        .._squashSpeed = (body._squashSpeed - body.squash * 0.16) * 0.86
+        .._squashSpeed = (body._squashSpeed - body.squash * 0.12) * 0.85
         ..squash += body._squashSpeed;
-      energy += body._radiusSpeed.abs() + body._squashSpeed.abs() * 100;
-      if (i == _grabbed) continue;
-      var velocity = (body.velocity + (center - body.position) * 0.0012) * 0.97;
+      if (i == _grabbed) {
+        // Пузырь тянется за пальцем: события касания идут рывками.
+        body.position += (_finger - body.position) * 0.5;
+        continue;
+      }
+      var velocity = (body.velocity + (center - body.position) * 0.0014) * 0.94;
       final speed = velocity.distance;
       if (speed > _maxSpeed) velocity = velocity * (_maxSpeed / speed);
       body
         ..velocity = velocity
         ..position += velocity;
     }
-    final before = [for (final body in bodies) body.position];
-    for (var pass = 0; pass < 4; pass++) {
+    for (var pass = 0; pass < 6; pass++) {
       _collide();
       _keepInside();
     }
-    // Покой считаем по скорости: прижатые друг к другу пузыри чуть дышат.
-    for (var i = 0; i < bodies.length; i++) {
-      energy += math.max(
-        0,
-        bodies[i].velocity.distance -
-            (bodies[i].position - before[i]).distance -
-            0.12,
-      );
+    var motion = 0.0;
+    for (final body in bodies) {
+      final moved = body.position - body.previous;
+      final hit = (body.velocity - moved).distance;
+      if (hit > 2) body._squashSpeed += math.min(hit, 12) * 0.002;
+      body.velocity = moved;
+      motion = [
+        motion,
+        moved.distance,
+        body._radiusSpeed.abs(),
+        body._squashSpeed.abs() * 100,
+      ].reduce(math.max);
     }
-    _idle = energy < 0.05 ? _idle + stepSeconds : 0;
+    _idle = motion < 0.04 ? _idle + stepSeconds : 0;
   }
 
   void _collide() {
@@ -161,20 +190,13 @@ class BubbleSimulation {
         if (overlap <= 0) continue;
         final normal = between / distance;
         // Большой пузырь тяжелее; тот, что держит палец, неподвижен.
-        final massA = i == _grabbed ? 1e6 : a.radius * a.radius;
-        final massB = j == _grabbed ? 1e6 : b.radius * b.radius;
+        final massA = i == _grabbed ? 1e6 : a.radius * a.radius + 1;
+        final massB = j == _grabbed ? 1e6 : b.radius * b.radius + 1;
         final shareA = massB / (massA + massB);
-        a.position -= normal * overlap * shareA;
-        b.position += normal * overlap * (1 - shareA);
-        final relative = b.velocity - a.velocity;
-        final closing = relative.dx * normal.dx + relative.dy * normal.dy;
-        if (closing >= 0) continue;
-        a.velocity += normal * closing * shareA * 1.4;
-        b.velocity -= normal * closing * (1 - shareA) * 1.4;
-        if (closing < -1.2) {
-          a._squashSpeed += closing * 0.006;
-          b._squashSpeed += closing * 0.006;
-        }
+        // Раздвигаем не до конца: остаток уйдёт за следующие проходы мягко.
+        final push = normal * overlap * 0.7;
+        a.position -= push * shareA;
+        b.position += push * (1 - shareA);
       }
     }
   }
@@ -182,15 +204,10 @@ class BubbleSimulation {
   void _keepInside() {
     for (final body in bodies) {
       final r = body.radius;
-      final x = clampDouble(body.position.dx, r, math.max(r, size.width - r));
-      final y = clampDouble(body.position.dy, r, math.max(r, size.height - r));
-      if (x != body.position.dx) {
-        body.velocity = Offset(-body.velocity.dx * 0.7, body.velocity.dy);
-      }
-      if (y != body.position.dy) {
-        body.velocity = Offset(body.velocity.dx, -body.velocity.dy * 0.7);
-      }
-      body.position = Offset(x, y);
+      body.position = Offset(
+        clampDouble(body.position.dx, r, math.max(r, size.width - r)),
+        clampDouble(body.position.dy, r, math.max(r, size.height - r)),
+      );
     }
   }
 

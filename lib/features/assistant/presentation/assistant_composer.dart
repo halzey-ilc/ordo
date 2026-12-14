@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
+import 'package:ordo/features/assistant/presentation/assistant_skin.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Поле поручения внизу, под большим пальцем.
@@ -35,7 +36,7 @@ class AssistantComposer extends StatelessWidget {
       margin: const EdgeInsets.all(OrdoSpacing.lg),
       padding: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(
-        color: light ? OrdoColors.surface : OrdoColors.assistantSurface,
+        color: light ? OrdoColors.surface : AssistantSkin.of(context).surface,
         borderRadius: OrdoRadii.pillAll,
         border: light ? null : Border.all(color: OrdoColors.assistantLine),
         boxShadow: light ? OrdoShadows.raised : null,
@@ -49,7 +50,9 @@ class AssistantComposer extends StatelessWidget {
               dimension: 48,
               child: Icon(
                 OrdoIcons.photoCameraOutlined,
-                color: light ? OrdoColors.primary : OrdoColors.assistantMuted,
+                color: light
+                    ? OrdoColors.primary
+                    : AssistantSkin.of(context).muted,
               ),
             ),
           ),
@@ -61,7 +64,7 @@ class AssistantComposer extends StatelessWidget {
               onSubmitted: onSend,
               cursorColor: light
                   ? OrdoColors.primary
-                  : OrdoColors.assistantMint,
+                  : AssistantSkin.of(context).glow,
               style: OrdoTypography.callout.copyWith(
                 color: light ? null : OrdoColors.onGraphite,
               ),
@@ -75,7 +78,9 @@ class AssistantComposer extends StatelessWidget {
                 focusedBorder: InputBorder.none,
                 hintText: light ? l10n.aiReportAsk : l10n.aiHint,
                 hintStyle: OrdoTypography.callout.copyWith(
-                  color: light ? OrdoColors.muted : OrdoColors.assistantMuted,
+                  color: light
+                      ? OrdoColors.muted
+                      : AssistantSkin.of(context).muted,
                 ),
               ),
             ),
@@ -98,7 +103,7 @@ class AssistantComposer extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: light || listening
                           ? OrdoColors.accent
-                          : OrdoColors.assistantMint,
+                          : AssistantSkin.of(context).glow,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(

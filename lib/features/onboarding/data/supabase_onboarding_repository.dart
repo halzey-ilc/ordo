@@ -40,9 +40,13 @@ final class SupabaseOnboardingRepository implements OnboardingRepository {
       }
       var hasSynced = _db.currentStatus.hasSynced ?? false;
       var hasShop = false;
+      var isBuyer = false;
       void emit() => controller.add(
         hasShop
             ? SessionStatus.ready
+            // Выбор уже на телефоне: ждать сеть покупателю незачем.
+            : isBuyer
+            ? SessionStatus.buyer
             : hasSynced
             ? SessionStatus.needsShop
             : SessionStatus.loading,
@@ -58,12 +62,16 @@ final class SupabaseOnboardingRepository implements OnboardingRepository {
         ..add(
           _db
               .watch(
-                'SELECT count(*) AS n FROM memberships '
-                'WHERE user_id = ? AND is_active = 1',
-                parameters: [user.id],
+                // Одним запросом: иначе между двумя ответами владелец
+                // магазина на миг увидел бы экран покупателя.
+                'SELECT (SELECT count(*) FROM memberships '
+                'WHERE user_id = ? AND is_active = 1) AS n, '
+                '(SELECT account_kind FROM profiles WHERE id = ?) AS kind',
+                parameters: [user.id, user.id],
               )
               .listen((rows) {
                 hasShop = (rows.first['n']! as int) > 0;
+                isBuyer = rows.first['kind'] == 'buyer';
                 emit();
               }, onError: controller.addError),
         );

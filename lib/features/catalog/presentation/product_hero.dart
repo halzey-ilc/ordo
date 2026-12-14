@@ -84,9 +84,13 @@ class ProductHero extends StatelessWidget {
                     radius: OrdoRadii.lg,
                   ),
                   null when product.tracking == ProductTracking.serial =>
-                    PhoneArt.named(
-                      product.variants.firstOrNull?.name ?? '',
+                    PhoneModel(
                       height: 160,
+                      finish:
+                          PhoneFinish.fromName(
+                            product.variants.firstOrNull?.name ?? '',
+                          ) ??
+                          PhoneFinish.black,
                     ),
                   null => const Icon(
                     OrdoIcons.inventory2Outlined,

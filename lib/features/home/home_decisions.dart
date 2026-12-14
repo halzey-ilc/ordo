@@ -6,6 +6,7 @@ import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/fines/fines.dart';
 import 'package:ordo/features/home/alerts_screen.dart';
+import 'package:ordo/features/market/market.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/team/team.dart';
@@ -19,6 +20,8 @@ class HomeDecisions extends StatelessWidget {
     required this.alerts,
     required this.overdue,
     required this.onDebts,
+    this.haggles = const [],
+    this.onTorg,
     super.key,
   });
 
@@ -26,19 +29,41 @@ class HomeDecisions extends StatelessWidget {
   final List<DebtSummary> overdue;
   final VoidCallback onDebts;
 
+  /// Покупатели, которые торгуются и ждут ответа.
+  final List<ShopRequest> haggles;
+  final VoidCallback? onTorg;
+
   /// На главной только свежие; остальные — в списке тревог.
   static const _visible = 4;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (alerts.isEmpty && overdue.isEmpty) return const SizedBox.shrink();
+    if (alerts.isEmpty && overdue.isEmpty && haggles.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OrdoSectionHeader(l10n.homeDecide),
         OrdoGroup(
           children: [
+            // Первой: покупатель ждёт минуты, остальное терпит до вечера.
+            if (haggles.firstOrNull case final first?)
+              OrdoRow(
+                leading: const OrdoIconTile(
+                  OrdoIcons.showChart,
+                  color: OrdoColors.torgBackground,
+                  iconColor: OrdoColors.torgSignal,
+                ),
+                title: l10n.homeHaggles(haggles.length),
+                subtitle: [
+                  first.title,
+                  if (first.buyerPrice ?? first.target case final p?)
+                    l10n.haggleCardAsks(p.format()),
+                ].join(' · '),
+                onTap: onTorg,
+              ),
             for (final alert in alerts.take(_visible)) _AlertRow(alert: alert),
             if (alerts.length > _visible)
               OrdoRow(

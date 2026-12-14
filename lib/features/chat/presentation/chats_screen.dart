@@ -1,21 +1,28 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/data/chat_providers.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
+import 'package:ordo/features/chat/presentation/chat_look_screen.dart';
+import 'package:ordo/features/chat/presentation/chat_look_view_model.dart';
+import 'package:ordo/features/chat/presentation/chat_presence.dart';
 import 'package:ordo/features/chat/presentation/chat_row.dart';
-import 'package:ordo/features/chat/presentation/chat_search_field.dart';
 import 'package:ordo/features/chat/presentation/chat_view_model.dart';
 import 'package:ordo/features/chat/presentation/chat_widgets.dart';
 import 'package:ordo/features/chat/presentation/new_chat_screen.dart';
 import 'package:ordo/features/chat/presentation/swipe_actions.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
+enum _ChatAction { pin, mute, read, hide, select }
+
 /// «Сообщения» (F-20): клиенты из Market и коллеги в одном списке.
 class ChatsScreen extends ConsumerStatefulWidget {
   const new({
     this.backLabel,
-    this.canCreate = true,
+    this.buyer = false,
     this.isTab = false,
     this.onTorg,
     super.key,
@@ -30,8 +37,8 @@ class ChatsScreen extends ConsumerStatefulWidget {
   /// Куда ведёт «назад»: «Сегодня» у продавца, «Мои» у покупателя.
   final String? backLabel;
 
-  /// Покупатель без магазина не создаёт чаты: он пишет магазину с витрины.
-  final bool canCreate;
+  /// Открыт в Маркете: деления на клиентов и команду там нет.
+  final bool buyer;
 
   @override
   ConsumerState<ChatsScreen> createState() => _ChatsScreenState();
@@ -39,9 +46,9 @@ class ChatsScreen extends ConsumerStatefulWidget {
 
 class _ChatsScreenState extends ConsumerState<ChatsScreen> {
   ChatFilter _filter = ChatFilter.all;
-  final _search = TextEditingController();
+  String _query = '';
 
-  /// Отмеченные в режиме «Изм.»; `null` — обычный список.
+  /// Отмеченные, когда выбирают несколько; `null` — обычный список.
   Set<String>? _picked;
 
   Future<void> _apply(
@@ -55,37 +62,93 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     }
   }
 
-  Widget _row(ChatSummary chat, DateTime now) {
+  Future<void> _hide(ChatRepository chats, String id) async {
+    await chats.markRead(id);
+    await chats.hide(id);
+  }
+
+  Future<void> _menu(ChatSummary chat) async {
+    final l10n = AppLocalizations.of(context);
+    final chats = ref.read(chatRepositoryProvider);
+    unawaited(HapticFeedback.mediumImpact());
+    final action = await showOrdoMenu<_ChatAction>(
+      context,
+      title: chatTitle(l10n, chat),
+      items: [
+        OrdoMenuItem(
+          value: _ChatAction.pin,
+          icon: OrdoIcons.pushPinOutlined,
+          title: chat.pinnedAt == null ? l10n.chatPin : l10n.chatUnpin,
+        ),
+        OrdoMenuItem(
+          value: _ChatAction.mute,
+          icon: chat.muted
+              ? OrdoIcons.notificationsOutlined
+              : OrdoIcons.notificationsOffOutlined,
+          title: chat.muted ? l10n.chatUnmute : l10n.chatMute,
+          subtitle: chat.muted ? null : l10n.chatMuteHint,
+        ),
+        if (chat.unread > 0)
+          OrdoMenuItem(
+            value: _ChatAction.read,
+            icon: OrdoIcons.doneAll,
+            title: l10n.chatEditRead,
+          ),
+        OrdoMenuItem(
+          value: _ChatAction.hide,
+          icon: OrdoIcons.archiveOutlined,
+          title: l10n.chatEditHide,
+          subtitle: l10n.chatEditHint,
+        ),
+        OrdoMenuItem(
+          value: _ChatAction.select,
+          icon: OrdoIcons.checkCircle,
+          title: l10n.chatSelectMany,
+        ),
+      ],
+    );
+    switch (action) {
+      case null:
+        return;
+      case _ChatAction.pin:
+        await chats.setPinned(chat.id, value: chat.pinnedAt == null);
+      case _ChatAction.mute:
+        await chats.setMuted(chat.id, value: !chat.muted);
+      case _ChatAction.read:
+        await chats.markRead(chat.id);
+      case _ChatAction.hide:
+        await _hide(chats, chat.id);
+      case _ChatAction.select:
+        if (mounted) setState(() => _picked = {chat.id});
+    }
+  }
+
+  Widget _row(
+    ChatSummary chat,
+    DateTime now,
+    Map<String, String> drafts,
+    Map<String, DateTime> seen,
+  ) {
     final picked = _picked;
     final chats = ref.read(chatRepositoryProvider);
-    void pick() => setState(() {
-      final ids = _picked ??= {};
-      if (!ids.remove(chat.id)) ids.add(chat.id);
-    });
     final row = ChatRow(
       chat: chat,
       now: now,
+      draft: drafts[chat.id],
+      online: isOnline(seen[chat.otherUserId], now),
       selected: picked?.contains(chat.id),
-      onSelect: pick,
-      // Долгое нажатие сразу отмечает чат.
-      onLongPress: picked == null && widget.canCreate ? pick : null,
+      onSelect: () => setState(() {
+        if (!picked!.remove(chat.id)) picked.add(chat.id);
+      }),
+      onLongPress: picked == null ? () => unawaited(_menu(chat)) : null,
     );
     if (picked != null) return KeyedSubtree(key: ValueKey(chat.id), child: row);
     return SwipeChat(
       key: ValueKey(chat.id),
       onRead: chat.unread > 0 ? () => chats.markRead(chat.id) : null,
-      onHide: () async {
-        await chats.markRead(chat.id);
-        await chats.hide(chat.id);
-      },
+      onHide: () => _hide(chats, chat.id),
       child: row,
     );
-  }
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
   }
 
   @override
@@ -93,7 +156,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     final l10n = AppLocalizations.of(context);
     final chats = ref.watch(chatsProvider);
     final all = chats.value ?? const <ChatSummary>[];
-    final query = _search.text.trim();
+    final query = _query.trim();
     final visible = [
       for (final chat in all)
         // Скрытый чат находится поиском, а в список вернётся с сообщением.
@@ -106,61 +169,69 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         widget.onTorg != null && query.isEmpty && _filter == ChatFilter.all;
     final now = DateTime.now();
     final picked = _picked;
+    final drafts = ref.watch(chatDraftsProvider);
+    final seen =
+        ref
+            .watch(
+              chatPresenceProvider(
+                // По порядку id, а не чатов: иначе каждое сообщение
+                // переставляло бы список и начинало новый опрос.
+                ([
+                  for (final c in all)
+                    if (!c.isIncognito && !c.isHidden) ?c.otherUserId,
+                ]..sort()).join(','),
+              ),
+            )
+            .value ??
+        const <String, DateTime>{};
     return Scaffold(
-      backgroundColor: OrdoColors.surface,
       bottomNavigationBar: picked == null
           ? null
           : _EditBar(
               enabled: picked.isNotEmpty,
               onRead: () => _apply((chats, id) => chats.markRead(id)),
-              onHide: () => _apply((chats, id) async {
-                await chats.markRead(id);
-                await chats.hide(id);
-              }),
+              onHide: () => _apply(_hide),
             ),
       body: SafeArea(
         bottom: !widget.isTab,
         child: CustomScrollView(
           slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: OrdoSpacing.screen,
-              ),
-              sliver: SliverList.list(
-                children: [
+            SliverList.list(
+              children: [
+                if (picked != null)
+                  _PickedBar(
+                    count: picked.length,
+                    onDone: () => setState(() => _picked = null),
+                  )
+                else
                   _TitleBar(
-                    editing: picked != null,
-                    onEdit: visible.isEmpty && picked == null
-                        ? null
-                        : () => setState(
-                            () => _picked = picked == null ? {} : null,
-                          ),
                     backLabel: widget.isTab
                         ? null
                         : widget.backLabel ?? l10n.chatBack,
-                    onNew: widget.canCreate
-                        ? () => NewChatScreen.open(context)
-                        : null,
                   ),
-                  ChatSearchField(
-                    controller: _search,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    OrdoSpacing.screen,
+                    OrdoSpacing.xs,
+                    OrdoSpacing.screen,
+                    OrdoSpacing.md,
+                  ),
+                  child: OrdoSearchField(
                     hint: l10n.chatSearch,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (value) => setState(() => _query = value),
                   ),
-                  if (widget.canCreate)
-                    ChatTabs(
-                      selected: _filter,
-                      unread: {
-                        for (final filter in ChatFilter.values)
-                          filter: totalUnread(all.where(filter.accepts)),
-                      },
-                      onSelected: (f) => setState(() => _filter = f),
-                    ),
-                ],
-              ),
-            ),
-            const SliverToBoxAdapter(
-              child: Divider(height: 1, color: OrdoColors.border),
+                ),
+                if (!widget.buyer)
+                  ChatFilters(
+                    selected: _filter,
+                    unread: {
+                      for (final filter in ChatFilter.values)
+                        filter: totalUnread(all.where(filter.accepts)),
+                    },
+                    onSelected: (f) => setState(() => _filter = f),
+                  ),
+                const SizedBox(height: OrdoSpacing.sm),
+              ],
             ),
             if (showTorg)
               SliverToBoxAdapter(child: ChatTorgRow(onTap: widget.onTorg!)),
@@ -177,9 +248,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                   title: query.isEmpty ? l10n.chatEmpty : l10n.chatNothingFound,
                   message: query.isNotEmpty
                       ? null
-                      : widget.canCreate
-                      ? l10n.chatEmptyHint
-                      : l10n.chatEmptyBuyerHint,
+                      : widget.buyer
+                      ? l10n.chatEmptyBuyerHint
+                      : l10n.chatEmptyHint,
                 ),
               )
             else
@@ -198,10 +269,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                     final at = visible.indexWhere((c) => c.id == id);
                     return at < 0 ? null : at;
                   },
-                  itemBuilder: (context, i) => _row(visible[i], now),
+                  itemBuilder: (context, i) =>
+                      _row(visible[i], now, drafts, seen),
                 ),
               ),
-            if (widget.canCreate)
+            if (!widget.buyer)
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   OrdoSpacing.screen,
@@ -225,57 +297,67 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
   }
 }
 
-/// Заголовок по центру: слева «назад», справа «новый чат».
+/// Крупный заголовок, справа оформление и новый чат.
 class _TitleBar extends StatelessWidget {
-  const new({
-    required this.backLabel,
-    required this.onNew,
-    required this.onEdit,
-    required this.editing,
-  });
+  const new({required this.backLabel});
 
+  /// `null` — открыт вкладкой, возвращаться некуда.
   final String? backLabel;
-  final VoidCallback? onNew;
-  final VoidCallback? onEdit;
-  final bool editing;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SizedBox(
-      height: OrdoSizes.control,
-      child: Stack(
-        alignment: Alignment.center,
+    final title = OrdoTabTitle(
+      l10n.navChats,
+      actions: [
+        OrdoRoundButton(
+          icon: OrdoIcons.paletteOutlined,
+          label: l10n.lookTitle,
+          onPressed: () => unawaited(ChatLookScreen.open(context)),
+        ),
+        OrdoRoundButton(
+          icon: OrdoIcons.editSquare,
+          label: l10n.chatNew,
+          onPressed: () => unawaited(NewChatScreen.open(context)),
+        ),
+      ],
+    );
+    final back = backLabel;
+    return back == null
+        ? title
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ChatBackButton(label: back),
+              title,
+            ],
+          );
+  }
+}
+
+/// Сколько чатов отмечено; «Готово» — обычный список.
+class _PickedBar extends StatelessWidget {
+  const new({required this.count, required this.onDone});
+
+  final int count;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OrdoSpacing.screen,
+        OrdoSpacing.sm,
+        OrdoSpacing.sm,
+        OrdoSpacing.sm,
+      ),
+      child: Row(
         children: [
-          Semantics(
-            header: true,
-            child: Text(l10n.navChats, style: OrdoTypography.head),
+          Expanded(
+            child: Text(l10n.chatPicked(count), style: OrdoTypography.title1),
           ),
-          if (backLabel case final label?)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ChatBackButton(label: label),
-            )
-          else if (onEdit != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: onEdit,
-                child: Text(editing ? l10n.chatEditDone : l10n.chatEdit),
-              ),
-            ),
-          if (onNew != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                tooltip: l10n.chatNew,
-                onPressed: onNew,
-                icon: const Icon(
-                  OrdoIcons.editSquare,
-                  color: OrdoColors.primary,
-                ),
-              ),
-            ),
+          TextButton(onPressed: onDone, child: Text(l10n.chatEditDone)),
         ],
       ),
     );

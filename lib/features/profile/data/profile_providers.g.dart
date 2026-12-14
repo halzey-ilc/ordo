@@ -54,7 +54,7 @@ final class ProfileRepositoryProvider
   }
 }
 
-String _$profileRepositoryHash() => r'03e75851c6c41e02acece6d95ca22efc9872d92d';
+String _$profileRepositoryHash() => r'e1b9d0f2e4b86d63ceaf47b616469b4849dc02f1';
 
 /// Мой профиль; меняется вместе с вошедшим человеком.
 

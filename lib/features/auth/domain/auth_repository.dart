@@ -19,7 +19,13 @@ final class AuthUser {
   int get hashCode => Object.hash(id, phone);
 }
 
-/// Вход по номеру телефона и коду из SMS.
+/// Куда пришёл код.
+enum CodeChannel { whatsapp, sms }
+
+/// Вход без номера: через чужой аккаунт, в браузере.
+enum SignInProvider { telegram, google }
+
+/// Вход по номеру телефона и коду либо через Telegram и Google.
 abstract interface class AuthRepository {
   /// Текущий пользователь; `null` — не вошёл. Работает без сети: сессия
   /// хранится на устройстве.
@@ -28,11 +34,28 @@ abstract interface class AuthRepository {
   /// Текущий пользователь и все его изменения (вход, выход).
   Stream<AuthUser?> watchUser();
 
-  /// Отправить код на номер.
-  Future<Result<void, AuthFailure>> requestCode(PhoneNumber phone);
+  /// Отправить код на номер. Сначала в WhatsApp: он есть у всех и дешевле.
+  /// Не настроен на сервере — придёт SMS.
+  Future<Result<CodeChannel, AuthFailure>> requestCode(PhoneNumber phone);
+
+  /// Код, отправленный на [phone], — только в демо-сборке, где SMS ещё не
+  /// подключены. В остальных всегда `null`.
+  Future<String?> demoCode(PhoneNumber phone);
 
   /// Проверить код и войти.
   Future<Result<AuthUser, AuthFailure>> verifyCode(
+    PhoneNumber phone,
+    String code,
+  );
+
+  /// Открыть вход через [provider] в браузере. Успех — браузер открылся;
+  /// о самом входе сообщит [watchUser], когда человек вернётся.
+  Future<Result<void, AuthFailure>> openProvider(SignInProvider provider);
+
+  /// Вошёл через Telegram или Google: добавить номер к своему аккаунту.
+  Future<Result<CodeChannel, AuthFailure>> requestPhoneLink(PhoneNumber phone);
+
+  Future<Result<void, AuthFailure>> confirmPhoneLink(
     PhoneNumber phone,
     String code,
   );
@@ -74,6 +97,24 @@ final class AuthRateLimited extends AuthFailure {
 
   @override
   String get debugMessage => 'Слишком много запросов';
+}
+
+/// Этот номер уже у другого аккаунта: входить нужно по нему.
+final class AuthPhoneTaken extends AuthFailure {
+  const new();
+
+  @override
+  String get debugMessage => 'Номер занят другим аккаунтом';
+}
+
+/// Способ входа есть в приложении, но на сервере ещё не подключён.
+final class AuthProviderOff extends AuthFailure {
+  const new(this.provider);
+
+  final SignInProvider provider;
+
+  @override
+  String get debugMessage => 'Вход не подключён: ${provider.name}';
 }
 
 /// Неожиданный ответ сервера.

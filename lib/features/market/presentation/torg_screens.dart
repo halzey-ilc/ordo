@@ -11,6 +11,7 @@ import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/torg_arena.dart';
 import 'package:ordo/features/market/presentation/torg_live_screen.dart';
+import 'package:ordo/features/onboarding/onboarding.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Ordo Торг: покупатель говорит, что ищет, магазины торгуются.
@@ -37,6 +38,8 @@ class _TorgScreenState extends ConsumerState<TorgScreen> {
   Future<void> _start() async {
     final draft = TorgDraft.parse(_text.text);
     if (draft.isEmpty) return;
+    if (!await requireAccount(context, ref, AccountReason.torg)) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     final result = await ref
         .read(marketRepositoryProvider)

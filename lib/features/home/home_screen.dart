@@ -6,6 +6,7 @@ import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/home/home_decisions.dart';
 import 'package:ordo/features/home/home_hero.dart';
 import 'package:ordo/features/home/home_spaces.dart';
+import 'package:ordo/features/market/market.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/sync/sync.dart';
@@ -46,6 +47,7 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onReports,
     required this.onSettings,
     required this.onDebts,
+    required this.onTorg,
     super.key,
   });
 
@@ -73,6 +75,9 @@ class HomeScreen extends ConsumerStatefulWidget {
   /// Долги: касание строки «Просроченные долги».
   final VoidCallback onDebts;
 
+  /// Покупатели ждут ответа в Торге: один — сразу его стол, иначе `null`.
+  final ValueChanged<String?> onTorg;
+
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
@@ -84,6 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final stats = ref.watch(homeStatsProvider(week: false)).value;
     final alerts = ref.watch(shiftAlertsProvider).value ?? const [];
     final manager = ref.watch(isManagerProvider).value ?? false;
+    final haggles = ref.watch(torgDeskProvider.select((d) => d.waiting));
     final now = DateTime.now();
     final overdue = [
       for (final d
@@ -100,9 +106,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                OrdoSpacing.xlg,
+                OrdoSpacing.screen,
                 OrdoSpacing.lg,
-                OrdoSpacing.lg,
+                OrdoSpacing.screen,
                 OrdoSpacing.md,
               ),
               child: Row(
@@ -193,6 +199,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             HomeDecisions(
               alerts: alerts,
               overdue: overdue,
+              haggles: haggles,
+              onTorg: () =>
+                  widget.onTorg(haggles.length == 1 ? haggles.single.id : null),
               onDebts: widget.onDebts,
             ),
           ],

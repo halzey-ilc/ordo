@@ -5,6 +5,7 @@ import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/chat/presentation/chat_presence.dart';
 import 'package:ordo/features/chat/presentation/chat_view_model.dart';
 import 'package:ordo/features/chat/presentation/chat_widgets.dart';
+import 'package:ordo/features/chat/presentation/phone_lookup.dart';
 import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -32,6 +33,7 @@ void finishNewChat(BuildContext context, Widget chat) =>
 String contactRole(AppLocalizations l10n, String role) => switch (role) {
   'owner' => l10n.chatRoleOwner,
   'admin' => l10n.chatRoleAdmin,
+  'person' => l10n.chatRolePerson,
   _ => l10n.chatRoleSeller,
 };
 
@@ -90,10 +92,16 @@ class ContactList extends ConsumerWidget {
     final shown = [
       for (final c in all)
         if (!exclude.contains(c.userId) &&
-            '${c.name} ${c.orgName}'.toLowerCase().contains(words))
+            '${c.name} ${c.orgName} @${c.nickname ?? ''}'
+                .toLowerCase()
+                .contains(words))
           c,
     ];
     if (shown.isEmpty) {
+      // Номер и ник ищет [PhoneLookup], второй ответ «не нашли» только путает.
+      if (phoneInQuery(query) != null || nicknameInQuery(query) != null) {
+        return const SizedBox.shrink();
+      }
       return Padding(
         padding: const EdgeInsets.all(OrdoSpacing.xl),
         child: Text(
@@ -169,8 +177,9 @@ class ContactRow extends StatelessWidget {
         ),
         title: name,
         subtitle: [
+          if (contact.nickname case final nick?) '@$nick',
           ?status,
-          '${contactRole(l10n, contact.role)} ${contact.orgName}',
+          '${contactRole(l10n, contact.role)} ${contact.orgName}'.trim(),
         ].join(' · '),
         trailing: picked == null ? null : RoundCheck(on: picked!),
         chevron: false,

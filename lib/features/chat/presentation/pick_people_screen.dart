@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
 import 'package:ordo/features/chat/presentation/contact_list.dart';
+import 'package:ordo/features/chat/presentation/phone_lookup.dart';
 import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
@@ -103,9 +104,7 @@ class _PickPeopleScreenState extends State<PickPeopleScreen> {
               onChanged: (value) => setState(() => _query = value),
             ),
           ),
-          AnimatedSize(
-            duration: OrdoMotion.of(context, OrdoMotion.base),
-            curve: OrdoMotion.curve,
+          OrdoAnimatedSize(
             alignment: Alignment.topCenter,
             child: _picked.isEmpty
                 ? const SizedBox(width: double.infinity)
@@ -150,6 +149,11 @@ class _PickPeopleScreenState extends State<PickPeopleScreen> {
                       ),
                     ),
                   ),
+                PhoneLookup(
+                  query: _query,
+                  picked: many ? {for (final p in _picked) p.userId} : null,
+                  onTap: many ? _toggle : (c) => widget.onPicked!(context, c),
+                ),
                 ContactList(
                   query: _query,
                   exclude: widget.exclude,

@@ -14,6 +14,7 @@ import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/order_screen.dart';
 import 'package:ordo/features/market/presentation/torg_screens.dart';
+import 'package:ordo/features/onboarding/onboarding.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Товар и магазины (F-12): диапазон цен, магазины по порядку, бронь у
@@ -37,6 +38,8 @@ class _MarketProductScreenState extends ConsumerState<MarketProductScreen> {
   var _busy = false;
 
   Future<void> _book() async {
+    if (!await requireAccount(context, ref, AccountReason.book)) return;
+    if (!mounted) return;
     setState(() => _busy = true);
     final result = await ref
         .read(marketRepositoryProvider)
@@ -46,12 +49,27 @@ class _MarketProductScreenState extends ConsumerState<MarketProductScreen> {
     switch (result) {
       case Ok(:final value):
         ref.invalidate(myOrdersProvider);
+        final l10n = AppLocalizations.of(context);
+        await showOrdoCelebration(
+          context,
+          title: l10n.orderDoneTitle,
+          amount: value.total.format(),
+          item: [value.title, value.shopName].join(' · '),
+          note: l10n.orderDoneNote,
+          action: l10n.dealNext,
+        );
+        if (!mounted) return;
         await Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => OrderScreen(order: value)),
         );
       case Err(:final failure):
         showMarketError(context, failure);
     }
+  }
+
+  Future<void> _contact() async {
+    if (!await requireAccount(context, ref, AccountReason.chat)) return;
+    if (mounted) await showMarketContact(context, _selected);
   }
 
   void _switchTo(MarketProduct product) => setState(() {
@@ -186,11 +204,7 @@ class _MarketProductScreenState extends ConsumerState<MarketProductScreen> {
                                 ),
                               ),
                               const SizedBox(height: OrdoSpacing.md),
-                              SellerRow(
-                                offer: _selected,
-                                onContact: () =>
-                                    showMarketContact(context, _selected),
-                              ),
+                              SellerRow(offer: _selected, onContact: _contact),
                             ],
                           ),
                         ),

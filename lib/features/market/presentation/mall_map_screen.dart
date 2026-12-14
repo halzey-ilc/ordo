@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/chat/chat.dart';
 import 'package:ordo/features/market/domain/mall.dart';
 import 'package:ordo/features/market/presentation/mall_scheme.dart';
 import 'package:ordo/features/market/presentation/market_shop_screen.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
+import 'package:ordo/features/market/presentation/write_to_shop.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -130,7 +130,10 @@ class _MallMapScreenState extends ConsumerState<MallMapScreen> {
                 height: OrdoSizes.control,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.all(OrdoSpacing.sm),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: OrdoSpacing.screen,
+                    vertical: OrdoSpacing.sm,
+                  ),
                   children: [
                     for (final m in malls)
                       Padding(
@@ -168,6 +171,18 @@ class _MallMapScreenState extends ConsumerState<MallMapScreen> {
                           _shopId = mall.onFloor(f).firstOrNull?.locationId;
                         }),
                         onShop: (s) => _select(mall, s),
+                      ),
+                    ),
+                    Positioned(
+                      left: OrdoSpacing.screen,
+                      bottom: 0,
+                      child: IgnorePointer(
+                        child: Text(
+                          l10n.mallTurnHint,
+                          style: OrdoTypography.footnote.copyWith(
+                            color: OrdoColors.muted,
+                          ),
+                        ),
                       ),
                     ),
                     if (mall.floors > 1)
@@ -376,7 +391,7 @@ class _ShopCard extends ConsumerWidget {
                   icon: OrdoIcons.chatBubbleOutline,
                   semanticLabel: l10n.mallWrite(shop.name),
                   onPressed: () => unawaited(
-                    openShopChat(
+                    writeToShop(
                       context,
                       ref,
                       orgId: shop.orgId,

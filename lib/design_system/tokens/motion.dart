@@ -25,6 +25,12 @@ abstract final class OrdoMotion {
   /// Досчёт суммы.
   static const Duration count = Duration(milliseconds: 700);
 
+  /// Поздравление: полёт конфетти.
+  static const Duration celebrate = Duration(milliseconds: 2200);
+
+  /// Сколько поздравление держится на экране само.
+  static const Duration celebrateHold = Duration(milliseconds: 4200);
+
   /// Насколько сжимается элемент при нажатии.
   static const double pressedScale = 0.97;
 

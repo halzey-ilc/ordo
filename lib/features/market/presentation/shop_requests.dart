@@ -1,16 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/core/result/result.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/market/data/market_providers.dart';
 import 'package:ordo/features/market/domain/market.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
-import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Запрос Торга в магазине (F-10): что просят, что ответил агент, и две
@@ -19,45 +16,20 @@ class ShopRequestCard extends ConsumerWidget {
   const new({
     required this.request,
     required this.orgId,
-    required this.locationId,
+    required this.onHaggle,
     super.key,
   });
 
   final ShopRequest request;
   final String orgId;
-  final String locationId;
+
+  /// Сесть за стол торга.
+  final VoidCallback onHaggle;
 
   Future<void> _approve(BuildContext context, WidgetRef ref) async {
     final result = await ref
         .read(marketRepositoryProvider)
         .approveOffer(requestId: request.id, orgId: orgId);
-    if (!context.mounted) return;
-    _done(context, ref, result);
-  }
-
-  Future<void> _ownPrice(BuildContext context, WidgetRef ref) async {
-    StockVariant? variant;
-    if (request.kind == TorgKind.buy) {
-      variant = await showVariantPicker(context);
-      if (variant == null || !context.mounted) return;
-    }
-    final offer = await showDialog<(int, String)>(
-      context: context,
-      builder: (_) => _OwnPriceDialog(request: request, variant: variant),
-    );
-    if (offer == null || !context.mounted) return;
-    final price = parseSom('${offer.$1}');
-    if (price == null) return;
-    final result = await ref
-        .read(marketRepositoryProvider)
-        .makeOffer(
-          requestId: request.id,
-          orgId: orgId,
-          price: price,
-          variantId: variant?.variantId,
-          locationId: variant == null ? null : locationId,
-          perk: offer.$2,
-        );
     if (!context.mounted) return;
     _done(context, ref, result);
   }
@@ -111,12 +83,18 @@ class ShopRequestCard extends ConsumerWidget {
           else if (r.myPrice != null)
             Text(
               [
+                if (r.buyerPrice case final ask? when r.countered)
+                  l10n.haggleCardAsks(ask.format()),
                 l10n.shopMarketOurPrice(r.myPrice!.format()),
                 if (r.bestPrice case final b? when !r.leading)
                   l10n.shopMarketBest(b.format()),
               ].join(' · '),
               style: muted.copyWith(
-                color: r.leading ? OrdoColors.success : OrdoColors.muted,
+                color: r.countered
+                    ? OrdoColors.warning
+                    : r.leading
+                    ? OrdoColors.success
+                    : OrdoColors.muted,
               ),
             ),
           if (r.open && !r.won) ...[
@@ -134,17 +112,14 @@ class ShopRequestCard extends ConsumerWidget {
                   const SizedBox(width: OrdoSpacing.sm),
                 ],
                 if (r.awaitingApproval && r.myPrice != null)
-                  OrdoButton.small(
-                    label: l10n.shopMarketOwnPrice,
-                    onPressed: () => _ownPrice(context, ref),
-                  )
+                  OrdoButton.small(label: l10n.haggleOpen, onPressed: onHaggle)
                 else
                   Expanded(
                     child: OrdoButton(
-                      label: l10n.shopMarketOwnPrice,
+                      label: l10n.haggleOpen,
                       variant: OrdoButtonVariant.tonal,
                       size: OrdoButtonSize.small,
-                      onPressed: () => _ownPrice(context, ref),
+                      onPressed: onHaggle,
                     ),
                   ),
               ],
@@ -203,79 +178,6 @@ class _AgentLineState extends State<_AgentLine> {
           ),
       ].join(' · '),
       style: OrdoTypography.caption.copyWith(color: OrdoColors.warning),
-    );
-  }
-}
-
-class _OwnPriceDialog extends StatefulWidget {
-  const new({required this.request, required this.variant});
-
-  final ShopRequest request;
-  final StockVariant? variant;
-
-  @override
-  State<_OwnPriceDialog> createState() => _OwnPriceDialogState();
-}
-
-class _OwnPriceDialogState extends State<_OwnPriceDialog> {
-  late final _price = TextEditingController(
-    text: switch (widget.variant) {
-      final v? => '${v.salePrice.amountMinor ~/ 100}',
-      null => '',
-    },
-  );
-  final _perk = TextEditingController();
-
-  @override
-  void dispose() {
-    _price.dispose();
-    _perk.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.variant?.title ?? widget.request.text),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OrdoTextField(
-            label: widget.request.kind == TorgKind.tradeIn
-                ? l10n.tradeInValuation
-                : l10n.cashierPriceLabel,
-            controller: _price,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            autofocus: true,
-          ),
-          if (widget.variant case final v?)
-            Padding(
-              padding: const EdgeInsets.only(top: OrdoSpacing.xs),
-              child: Text(
-                l10n.unitMin(v.minPrice.format()),
-                style: OrdoTypography.caption,
-              ),
-            ),
-          const SizedBox(height: OrdoSpacing.sm),
-          OrdoTextField(label: l10n.shopMarketPerk, controller: _perk),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        TextButton(
-          onPressed: () {
-            final value = int.tryParse(_price.text);
-            if (value == null || value <= 0) return;
-            Navigator.of(context).pop((value, _perk.text.trim()));
-          },
-          child: Text(l10n.shopMarketSend),
-        ),
-      ],
     );
   }
 }

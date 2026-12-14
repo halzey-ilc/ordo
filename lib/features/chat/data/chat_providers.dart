@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:logging/logging.dart';
 import 'package:ordo/features/auth/auth.dart';
+import 'package:ordo/features/chat/data/file_chat_local_store.dart';
 import 'package:ordo/features/chat/data/powersync_chat_repository.dart';
 import 'package:ordo/features/chat/data/powersync_floor_repository.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
+import 'package:ordo/features/chat/domain/chat_look.dart';
 import 'package:ordo/features/chat/domain/floor.dart';
 import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/features/sync/sync.dart';
@@ -33,6 +35,9 @@ FloorRepository floorRepository(Ref ref) {
     rpc: (function, params) => client.rpc<Object?>(function, params: params),
   );
 }
+
+@Riverpod(keepAlive: true)
+ChatLocalStore chatLocalStore(Ref ref) => const FileChatLocalStore();
 
 /// Стирает с телефона голосовые инкогнито, чьи сообщения исчезли, даже
 /// если сам чат больше не открывали.

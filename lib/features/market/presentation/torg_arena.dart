@@ -592,3 +592,40 @@ class GradientBoxBorder extends BoxBorder {
   ShapeBorder scale(double t) =>
       GradientBoxBorder(width: width * t, turn: turn);
 }
+
+/// Капсула в шапке Торга: «Торг live» с красной точкой, чей сейчас ход.
+class TorgPill extends StatelessWidget {
+  const new({required this.text, required this.live, super.key});
+
+  final String text;
+  final bool live;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: OrdoSpacing.md,
+      vertical: OrdoSpacing.xs,
+    ),
+    decoration: BoxDecoration(
+      color: OrdoColors.torgSurface,
+      borderRadius: OrdoRadii.pillAll,
+      border: Border.all(color: OrdoColors.torgSignal.withValues(alpha: 0.4)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: OrdoSpacing.sm,
+      children: [
+        if (live)
+          const CircleAvatar(radius: 4, backgroundColor: OrdoColors.torgDanger),
+        Text(
+          text,
+          style: OrdoTypography.caption.copyWith(
+            color: OrdoColors.torgSignal,
+            fontWeight: OrdoTypography.bold,
+            letterSpacing: 1,
+          ),
+        ),
+      ],
+    ),
+  );
+}

@@ -1,22 +1,29 @@
+import 'package:ordo/core/money/money.dart';
+import 'package:ordo/core/result/result.dart';
+import 'package:ordo/features/assistant/domain/assistant_command.dart';
 import 'package:ordo/features/assistant/domain/assistant_result.dart';
 import 'package:ordo/features/assistant/domain/assistant_task.dart';
 import 'package:ordo/features/catalog/domain/catalog_repository.dart';
+import 'package:ordo/features/catalog/domain/price_edit.dart';
 import 'package:ordo/features/catalog/domain/product.dart';
 import 'package:ordo/features/catalog/domain/stock_pace.dart';
 import 'package:ordo/features/fines/domain/fine_repository.dart';
 import 'package:ordo/features/sales/domain/cart.dart';
 import 'package:ordo/features/sales/domain/sale_repository.dart';
+import 'package:ordo/features/sales/domain/shift.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/domain/stock_repository.dart';
 
-/// Выполняет поручение по локальной базе. Ничего не продаёт и не отправляет:
-/// последнее слово — деньги и сообщения — всегда за человеком.
+/// Выполняет поручение по локальной базе. Ничего не продаёт, не отправляет и
+/// не меняет: последнее слово всегда за человеком. Цены и расходы пишет
+/// только [apply], после «да».
 class RunAssistantTask {
   const new({
     required this.stock,
     required this.sales,
     required this.fines,
     required this.catalog,
+    required this.shifts,
     required this.now,
   });
 
@@ -24,6 +31,7 @@ class RunAssistantTask {
   final SaleRepository sales;
   final FineRepository fines;
   final CatalogRepository catalog;
+  final ShiftRepository shifts;
   final DateTime Function() now;
 
   /// Больше строк на экране телефона не прочитать.
@@ -34,7 +42,19 @@ class RunAssistantTask {
     WorkLocation? location, {
     void Function(AssistantStep step)? onStep,
     bool turbo = false,
+    bool manager = false,
   }) async => switch (task) {
+    _ when task.needsTurbo && !turbo => const TurboOnlyResult(),
+    CheckupTask() ||
+    PriceTask() ||
+    StalePriceTask() when !manager => const NotAllowedResult(),
+    OpenTask(:final section) => OpenResult(section),
+    CheckupTask() => await _checkup(location, onStep),
+    ExpenseTask(:final amount, :final category) => ConfirmResult(
+      ExpenseChange(category: category, amount: amount),
+    ),
+    PriceTask(:final query, :final price) => await _price(query, price),
+    StalePriceTask(:final percent) => await _stale(percent),
     SellTask(:final query) => await _shelf(query, location, onStep, sell: true),
     FindTask(:final query) => await _shelf(
       query,
@@ -55,6 +75,121 @@ class RunAssistantTask {
     ReceiptTask() => const ReceiptResult(),
     UnknownTask() => const UnknownResult(),
   };
+
+  /// Записывает то, что человек подтвердил.
+  Future<AssistantResult> apply(
+    AssistantChange change,
+    WorkLocation? location,
+  ) async {
+    switch (change) {
+      case ExpenseChange(:final category, :final amount, :final note):
+        if (location == null) return const NotReadyResult();
+        final saved = await shifts.addExpense(
+          location,
+          category,
+          amount,
+          note: note,
+        );
+        return saved.isOk ? const ChangedResult() : const NotReadyResult();
+      case PriceChange(:final edits):
+        final saved = await catalog.setPrices(edits);
+        return switch (saved) {
+          Ok() => const ChangedResult(),
+          Err(failure: CatalogNotAllowed()) => const NotAllowedResult(),
+          Err() => const NotReadyResult(),
+        };
+    }
+  }
+
+  Future<AssistantResult> _checkup(
+    WorkLocation? location,
+    void Function(AssistantStep step)? onStep,
+  ) async {
+    if (location == null) return const NotReadyResult();
+    final at = now();
+    final cashOk = await shifts
+        .watchLastCheck(location.id, DateTime(at.year, at.month, at.day - 1))
+        .first;
+    final alerts = await sales.watchAlerts().first;
+    onStep?.call(const CashStep());
+    final late = [
+      for (final d in await sales.watchDebts().first)
+        if (d.overdue(at)) d,
+    ];
+    onStep?.call(const DebtsStep());
+    final products = await catalog.watchProducts().first;
+    final pace = await catalog.watchStockPace().first;
+    onStep?.call(const StockStep());
+    return CheckupResult(
+      AssistantCheckup(
+        cashOk: cashOk,
+        alerts: alerts.length,
+        overdue: late.length,
+        overdueSum: Money.sum(late.map((d) => d.rest), Currency.kgs),
+        runningOut: pace.runningOut(products).length,
+        stale: products.where((p) => p.isStale(at)).length,
+      ),
+    );
+  }
+
+  Future<AssistantResult> _price(String query, Money price) async {
+    final edits = [
+      for (final v in await stock.searchVariants(query))
+        if (v.salePrice.currency == price.currency && v.salePrice != price)
+          PriceEdit(
+            variantId: v.variantId,
+            title: v.title,
+            from: v.salePrice,
+            to: price,
+          ),
+    ];
+    // Слишком общий запрос: цену десяткам товаров разом не ставим.
+    return edits.isEmpty || edits.length > _limit
+        ? NotFoundResult(query)
+        : ConfirmResult(PriceChange(edits));
+  }
+
+  /// Уценка вариантов, чьи телефоны лежат больше месяца. Ниже минимальной
+  /// цены не опускаем: её задал владелец.
+  Future<AssistantResult> _stale(int percent) async {
+    final at = now();
+    final products = await catalog.watchProducts().first;
+    final ids = <String>{};
+    for (final p in products.where((p) => p.isStale(at))) {
+      final shelf = await catalog.watchProductStock(p.id).first;
+      ids.addAll([
+        for (final u in shelf.units)
+          if (at.difference(u.receivedAt).inDays >= CatalogProduct.staleDays)
+            u.variantId,
+      ]);
+    }
+    final edits = <PriceEdit>[];
+    for (final v in await stock.searchVariants('')) {
+      if (!ids.contains(v.variantId)) continue;
+      final to = discounted(v.salePrice, percent, v.minPrice);
+      if (to < v.salePrice) {
+        edits.add(
+          PriceEdit(
+            variantId: v.variantId,
+            title: v.title,
+            from: v.salePrice,
+            to: to,
+          ),
+        );
+      }
+    }
+    return edits.isEmpty
+        ? const NothingStaleResult()
+        : ConfirmResult(PriceChange(edits));
+  }
+
+  /// Цена со скидкой, круглая до сотни, но не ниже [floor].
+  static Money discounted(Money price, int percent, Money floor) {
+    const hundred = 10000;
+    final raw = price.amountMinor * (100 - percent) ~/ 100;
+    final round = Money(raw ~/ hundred * hundred, price.currency);
+    return round < floor ? floor : round;
+  }
 
   Future<AssistantResult> _shelf(
     String query,

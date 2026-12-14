@@ -6,6 +6,7 @@ import 'package:ordo/core/result/result.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/market/data/market_providers.dart';
 import 'package:ordo/features/market/domain/market.dart';
+import 'package:ordo/features/market/presentation/haggle_screen.dart';
 import 'package:ordo/features/market/presentation/market_view_model.dart';
 import 'package:ordo/features/market/presentation/market_widgets.dart';
 import 'package:ordo/features/market/presentation/shop_agent_rules.dart';
@@ -36,24 +37,15 @@ class ShopMarketScreen extends ConsumerWidget {
       ),
       body: location == null
           ? const SizedBox.shrink()
-          : _Body(
-              orgId: location.orgId,
-              locationId: location.id,
-              onOpenMarket: onOpenMarket,
-            ),
+          : _Body(orgId: location.orgId, onOpenMarket: onOpenMarket),
     );
   }
 }
 
 class _Body extends ConsumerStatefulWidget {
-  const new({
-    required this.orgId,
-    required this.locationId,
-    required this.onOpenMarket,
-  });
+  const new({required this.orgId, required this.onOpenMarket});
 
   final String orgId;
-  final String locationId;
   final VoidCallback onOpenMarket;
 
   @override
@@ -168,7 +160,11 @@ class _BodyState extends ConsumerState<_Body> {
                       child: ShopRequestCard(
                         request: r,
                         orgId: org,
-                        locationId: widget.locationId,
+                        onHaggle: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => HaggleScreen(requestId: r.id),
+                          ),
+                        ),
                       ),
                     ),
                 ],

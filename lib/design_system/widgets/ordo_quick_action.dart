@@ -16,6 +16,7 @@ class OrdoQuickAction extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.danger = false,
+    this.brand,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class OrdoQuickAction extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool danger;
 
+  /// Цвет мессенджера: белый знак на фирменном круге.
+  final Color? brand;
+
   @override
   Widget build(BuildContext context) {
     final color = danger ? OrdoColors.danger : OrdoColors.primary;
@@ -34,26 +38,46 @@ class OrdoQuickAction extends StatelessWidget {
       child: Opacity(
         opacity: onPressed == null ? 0.4 : 1,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 64),
+          constraints: const BoxConstraints(minHeight: 88),
           padding: const EdgeInsets.symmetric(
             horizontal: OrdoSpacing.xs,
             vertical: OrdoSpacing.sm,
           ),
           decoration: const BoxDecoration(
             color: OrdoColors.surface,
-            borderRadius: OrdoRadii.mdAll,
+            borderRadius: OrdoRadii.lgAll,
+            boxShadow: OrdoShadows.card,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 24, color: color),
-              const SizedBox(height: OrdoSpacing.xs),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color:
+                      brand ??
+                      (danger
+                          ? OrdoColors.dangerContainer
+                          : OrdoColors.primaryContainer),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: OrdoSizes.icon,
+                  color: brand == null ? color : OrdoColors.onGraphite,
+                ),
+              ),
+              const SizedBox(height: OrdoSpacing.sm - 2),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   label,
                   maxLines: 1,
-                  style: OrdoTypography.caption.copyWith(color: color),
+                  style: OrdoTypography.caption.copyWith(
+                    color: danger ? color : OrdoColors.graphite,
+                    fontWeight: OrdoTypography.semibold,
+                  ),
                 ),
               ),
             ],
@@ -112,7 +136,7 @@ class OrdoRoundButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent ? OrdoColors.accent : OrdoColors.surface,
         shape: BoxShape.circle,
-        boxShadow: accent ? OrdoShadows.accent : null,
+        boxShadow: accent ? OrdoShadows.accent : OrdoShadows.card,
       ),
       child: Icon(
         icon,
@@ -203,7 +227,7 @@ class OrdoTabTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(
-      OrdoSpacing.xlg,
+      OrdoSpacing.screen,
       OrdoSpacing.lg,
       OrdoSpacing.screen,
       OrdoSpacing.md,

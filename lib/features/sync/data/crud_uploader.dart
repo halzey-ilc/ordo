@@ -122,6 +122,10 @@ final class CrudUploader {
     'chat_message': 'post_chat_message',
     'chat_read': 'chat_mark_read',
     'chat_hide': 'chat_hide',
+    'chat_prefs': 'chat_prefs_set',
+    'chat_react': 'chat_react',
+    'chat_message_edit': 'chat_message_edit',
+    'chat_message_delete': 'chat_message_delete',
     'unit_photo': 'post_unit_photo',
     'profile': 'update_my_profile',
   };

@@ -28,44 +28,48 @@ class AppShell extends ConsumerWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) shell.goBranch(0);
       },
-      child: Scaffold(
-        backgroundColor: OrdoColors.background,
-        // Списки уходят под плавающую панель, а не обрезаются над ней.
-        extendBody: true,
-        body: shell,
-        bottomNavigationBar: OrdoTabBar(
-          selected: shell.currentIndex,
-          onSelected: (index) => shell.goBranch(
-            index,
-            initialLocation: index == shell.currentIndex,
-          ),
-          tabs: [
-            OrdoTab(
-              icon: OrdoIcons.homeOutlined,
-              selectedIcon: OrdoIcons.home,
-              label: l10n.navToday,
+      child: OrdoBarReveal(
+        child: shell,
+        builder: (context, collapsed, body) => Scaffold(
+          backgroundColor: OrdoColors.background,
+          // Списки уходят под плавающую панель, а не обрезаются над ней.
+          extendBody: true,
+          body: body,
+          bottomNavigationBar: OrdoTabBar(
+            collapsed: collapsed,
+            selected: shell.currentIndex,
+            onSelected: (index) => shell.goBranch(
+              index,
+              initialLocation: index == shell.currentIndex,
             ),
-            OrdoTab(
-              icon: OrdoIcons.inventory2Outlined,
-              selectedIcon: OrdoIcons.inventory2,
-              label: l10n.navStock,
+            tabs: [
+              OrdoTab(
+                icon: OrdoIcons.homeOutlined,
+                selectedIcon: OrdoIcons.home,
+                label: l10n.navToday,
+              ),
+              OrdoTab(
+                icon: OrdoIcons.inventory2Outlined,
+                selectedIcon: OrdoIcons.inventory2,
+                label: l10n.navStock,
+              ),
+              OrdoTab(
+                icon: OrdoIcons.accountBalanceWalletOutlined,
+                selectedIcon: OrdoIcons.accountBalanceWallet,
+                label: l10n.navMoney,
+              ),
+              OrdoTab(
+                icon: OrdoIcons.chatBubbleOutline,
+                selectedIcon: OrdoIcons.chatBubble,
+                label: l10n.navChats,
+                badge: ref.watch(chatUnreadProvider),
+              ),
+            ],
+            action: OrdoFab(
+              icon: OrdoIcons.qrCodeScanner,
+              semanticLabel: l10n.navNewSale,
+              onPressed: onNewSale,
             ),
-            OrdoTab(
-              icon: OrdoIcons.accountBalanceWalletOutlined,
-              selectedIcon: OrdoIcons.accountBalanceWallet,
-              label: l10n.navMoney,
-            ),
-            OrdoTab(
-              icon: OrdoIcons.chatBubbleOutline,
-              selectedIcon: OrdoIcons.chatBubble,
-              label: l10n.navChats,
-              badge: ref.watch(chatUnreadProvider),
-            ),
-          ],
-          action: OrdoFab(
-            icon: OrdoIcons.qrCodeScanner,
-            semanticLabel: l10n.navNewSale,
-            onPressed: onNewSale,
           ),
         ),
       ),

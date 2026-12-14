@@ -10,39 +10,50 @@ import 'package:ordo/features/sales/presentation/sale_sheets.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Код со сканера кассы: товар сразу в чек, телефон — с выбором экземпляра.
-/// [quiet] — режим «Пачка»: камера видит и лишние коды коробки, о них молчим.
-Future<bool> scanIntoCart(
+/// Коробка с камеры кассы: телефон или товар сразу в чек, модель без IMEI —
+/// с выбором экземпляра.
+Future<void> scanIntoCart(
   BuildContext context,
   WidgetRef ref,
-  String code, {
-  bool quiet = false,
-}) async {
+  ScanRead read,
+) async {
+  // Ещё один код телефона, который уже в чеке: второй SIM или штрихкод.
+  if (read.companion != null) return;
   final l10n = AppLocalizations.of(context);
-  final (result, variant) = await ref
-      .read(cashierViewModelProvider.notifier)
-      .onCode(code);
-  if (!context.mounted) return false;
-  switch (result) {
-    case CashierScan.added:
-      await scanFeedback(ok: true);
-      return true;
-    case _ when quiet:
-      return false;
-    case CashierScan.pickUnit:
-      await scanFeedback(ok: true);
-      if (!context.mounted) return false;
-      await addToCart(context, ref, variant!);
-      return true;
-    case CashierScan.notFound:
-      cashierToast(context, l10n.cashierNotFound);
-    case CashierScan.notOnHand:
-      cashierToast(context, l10n.cashierNotOnHand);
-    case CashierScan.alreadyInCart:
-      cashierToast(context, l10n.cashierAlreadyInCart);
+  final vm = ref.read(cashierViewModelProvider.notifier);
+  if (read.hasManyPhones) {
+    cashierToast(context, l10n.receiptErrorManyPhones);
+    await scanFeedback(ok: false);
+    return;
   }
+  // Сначала IMEI: он называет именно этот телефон. Не нашли по первому —
+  // в складе мог быть записан второй.
+  final codes = read.imeis.isEmpty
+      ? [read.best]
+      : [for (final i in read.imeis) i.value];
+  var last = CashierScan.notFound;
+  for (final code in codes) {
+    final (result, variant) = await vm.onCode(code);
+    if (!context.mounted) return;
+    if (result == CashierScan.added) {
+      await scanFeedback(ok: true);
+      return;
+    }
+    if (result == CashierScan.pickUnit) {
+      await scanFeedback(ok: true);
+      if (!context.mounted) return;
+      await addToCart(context, ref, variant!);
+      return;
+    }
+    last = result;
+    if (result == CashierScan.alreadyInCart) break;
+  }
+  cashierToast(context, switch (last) {
+    CashierScan.notOnHand => l10n.cashierNotOnHand,
+    CashierScan.alreadyInCart => l10n.cashierAlreadyInCart,
+    _ => l10n.cashierNotFound,
+  });
   await scanFeedback(ok: false);
-  return false;
 }
 
 /// Товар в чек; у модели телефона сначала выбор экземпляра по IMEI.

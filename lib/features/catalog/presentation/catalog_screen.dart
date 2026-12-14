@@ -28,7 +28,6 @@ class CatalogScreen extends ConsumerWidget {
     required this.onAction,
     required this.onIncoming,
     this.onAnalytics,
-    this.onScan,
     super.key,
   });
 
@@ -43,38 +42,18 @@ class CatalogScreen extends ConsumerWidget {
   /// Аналитика продаж: кнопка в шапке.
   final VoidCallback? onAnalytics;
 
-  /// Сканер: найти телефон по IMEI.
-  final VoidCallback? onScan;
-
-  Future<void> _menu(
-    BuildContext context, {
-    required bool canEdit,
-    required bool manager,
-  }) async {
+  Future<void> _menu(BuildContext context, {required bool manager}) async {
     final l10n = AppLocalizations.of(context);
     final action = await showOrdoMenu(
       context,
       title: l10n.stockMenuTitle,
       items: [
         OrdoMenuItem(
-          value: StockMenuAction.receive,
-          icon: OrdoIcons.moveToInboxOutlined,
-          title: l10n.homeReceipt,
-          subtitle: l10n.stockReceiveHint,
-        ),
-        OrdoMenuItem(
           value: StockMenuAction.photo,
           icon: OrdoIcons.photoCameraOutlined,
           title: l10n.photoReceiptTitle,
           subtitle: l10n.stockPhotoHint,
         ),
-        if (canEdit)
-          OrdoMenuItem(
-            value: StockMenuAction.product,
-            icon: OrdoIcons.add,
-            title: l10n.catalogAddProduct,
-            subtitle: l10n.stockProductHint,
-          ),
         OrdoMenuItem(
           value: StockMenuAction.transfer,
           icon: OrdoIcons.localShippingOutlined,
@@ -118,8 +97,6 @@ class CatalogScreen extends ConsumerWidget {
     final manager = ref.watch(isManagerProvider).value ?? false;
     final filter = ref.watch(catalogFilterStateProvider);
     final incoming = ref.watch(incomingTransfersProvider).value?.length ?? 0;
-    final hasCategories =
-        ref.watch(catalogCategoriesProvider).value?.isNotEmpty ?? false;
     final hasFilter =
         filter.categoryId != null ||
         filter.query.trim().isNotEmpty ||
@@ -137,10 +114,9 @@ class CatalogScreen extends ConsumerWidget {
                   if (onAnalytics case final open? when canEdit)
                     StockAnalyticsButton(onPressed: open),
                   OrdoRoundButton(
-                    icon: OrdoIcons.add,
+                    icon: OrdoIcons.moreHoriz,
                     label: l10n.stockMenuOpen,
-                    onPressed: () =>
-                        _menu(context, canEdit: canEdit, manager: manager),
+                    onPressed: () => _menu(context, manager: manager),
                   ),
                 ],
               ),
@@ -151,11 +127,44 @@ class CatalogScreen extends ConsumerWidget {
                 child: SyncStatusBar(quiet: true),
               ),
             ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  OrdoSpacing.lg,
+                  0,
+                  OrdoSpacing.lg,
+                  OrdoSpacing.md,
+                ),
+                child: Row(
+                  spacing: OrdoSpacing.sm,
+                  children: [
+                    Expanded(
+                      child: OrdoButton.small(
+                        label: l10n.homeReceipt,
+                        icon: OrdoIcons.moveToInboxOutlined,
+                        variant: OrdoButtonVariant.primary,
+                        expand: true,
+                        onPressed: () => onAction(StockMenuAction.receive),
+                      ),
+                    ),
+                    Expanded(
+                      child: OrdoButton.small(
+                        label: l10n.receiptManualEntry,
+                        icon: OrdoIcons.add,
+                        variant: OrdoButtonVariant.plain,
+                        expand: true,
+                        onPressed: () => onAction(StockMenuAction.product),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             // Заголовок уезжает, поиск и фильтры остаются.
             SliverPersistentHeader(
               pinned: true,
               delegate: _PinnedFilters(
-                height: hasCategories ? 156 : 108,
+                height: 112,
                 child: Column(
                   children: [
                     Padding(
@@ -164,24 +173,13 @@ class CatalogScreen extends ConsumerWidget {
                       ),
                       child: OrdoSearchField(
                         hint: l10n.goodsSearchHint,
-                        trailing: onScan == null
-                            ? null
-                            : IconButton(
-                                tooltip: l10n.cashierScan,
-                                onPressed: onScan,
-                                icon: const Icon(
-                                  OrdoIcons.qrCodeScanner,
-                                  color: OrdoColors.primary,
-                                ),
-                              ),
                         onChanged: ref
                             .read(catalogFilterStateProvider.notifier)
                             .setQuery,
                       ),
                     ),
                     const SizedBox(height: OrdoSpacing.xs),
-                    StockFilterBar(selected: filter.stock),
-                    StockCategoryBar(canEdit: canEdit),
+                    StockFilterBar(canEdit: canEdit),
                   ],
                 ),
               ),

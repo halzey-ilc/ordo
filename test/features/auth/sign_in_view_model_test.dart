@@ -20,6 +20,7 @@ void main() {
 
   setUp(() {
     auth = _MockAuth();
+    when(() => auth.demoCode(any())).thenAnswer((_) async => null);
     // Подписка держит ViewModel живым между вызовами.
     container = ProviderContainer(
       overrides: [authRepositoryProvider.overrideWithValue(auth)],
@@ -37,8 +38,18 @@ void main() {
     verifyNever(() => auth.requestCode(any()));
   });
 
+  test('демо-код доходит до экрана вместе с шагом кода', () async {
+    when(() => auth.requestCode(phone))
+        .thenAnswer((_) async => const Ok(CodeChannel.whatsapp));
+    when(() => auth.demoCode(phone)).thenAnswer((_) async => '482913');
+    await vm().submitPhone('555 12 34 56');
+    expect(state().step, SignInStep.code);
+    expect(state().demoCode, '482913');
+  });
+
   test('после отправки кода — шаг кода и время отправки', () async {
-    when(() => auth.requestCode(phone)).thenAnswer((_) async => const Ok(null));
+    when(() => auth.requestCode(phone))
+        .thenAnswer((_) async => const Ok(CodeChannel.whatsapp));
     await vm().submitPhone('555 12 34 56');
     expect(state().step, SignInStep.code);
     expect(state().phone, phone);
@@ -55,7 +66,8 @@ void main() {
   });
 
   test('неполный код не уходит на сервер', () async {
-    when(() => auth.requestCode(phone)).thenAnswer((_) async => const Ok(null));
+    when(() => auth.requestCode(phone))
+        .thenAnswer((_) async => const Ok(CodeChannel.whatsapp));
     await vm().submitPhone('555123456');
     await vm().submitCode('123');
     expect(state().error, isA<AuthCodeIncomplete>());
@@ -63,7 +75,8 @@ void main() {
   });
 
   test('неверный код показывает ошибку и не сбрасывает номер', () async {
-    when(() => auth.requestCode(phone)).thenAnswer((_) async => const Ok(null));
+    when(() => auth.requestCode(phone))
+        .thenAnswer((_) async => const Ok(CodeChannel.whatsapp));
     when(() => auth.verifyCode(phone, '000000'))
         .thenAnswer((_) async => const Err(AuthInvalidCode()));
     await vm().submitPhone('555123456');
@@ -74,7 +87,8 @@ void main() {
   });
 
   test('повторная отправка идёт на тот же номер и сбрасывает таймер', () async {
-    when(() => auth.requestCode(phone)).thenAnswer((_) async => const Ok(null));
+    when(() => auth.requestCode(phone))
+        .thenAnswer((_) async => const Ok(CodeChannel.whatsapp));
     await vm().submitPhone('555123456');
     final first = state().codeSentAt!;
     await Future<void>.delayed(const Duration(milliseconds: 5));
@@ -84,7 +98,8 @@ void main() {
   });
 
   test('смена номера возвращает к шагу номера', () async {
-    when(() => auth.requestCode(phone)).thenAnswer((_) async => const Ok(null));
+    when(() => auth.requestCode(phone))
+        .thenAnswer((_) async => const Ok(CodeChannel.whatsapp));
     await vm().submitPhone('555123456');
     vm().changePhone();
     expect(state().step, SignInStep.phone);

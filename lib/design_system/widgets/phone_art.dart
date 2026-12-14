@@ -68,85 +68,93 @@ class PhoneArt extends StatelessWidget {
   );
 }
 
-/// Чертёж из макета: корпус 140 на 285, всё остальное в его масштабе.
 class _PhonePainter extends CustomPainter {
   const new({required this.finish, required this.front});
 
   final PhoneFinish finish;
   final bool front;
 
-  static const _edge = Color(0xFF8A9793);
-  static const _lensRing = Color(0xFF6E7C78);
-  static const _glass = Color(0xFF0A0E0D);
-
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 140, size.height / 285);
-    const body = Rect.fromLTWH(0, 0, 140, 285);
-    final shape = RRect.fromRectAndRadius(body, const Radius.circular(28));
-    canvas
-      ..drawRRect(
-        shape,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: front ? const [_glass, _glass] : finish.colors,
-          ).createShader(body),
-      )
-      ..drawRRect(
-        shape.deflate(1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = _edge,
-      );
-    front ? _screen(canvas) : _camera(canvas);
-  }
-
-  void _screen(Canvas canvas) {
-    const screen = Rect.fromLTWH(7, 7, 126, 271);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(screen, const Radius.circular(22)),
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [OrdoColors.primary, OrdoColors.accentBottom],
-          ).createShader(screen),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(51, 16, 38, 11),
-          const Radius.circular(6),
-        ),
-        Paint()..color = _glass,
-      );
-  }
-
-  void _camera(Canvas canvas) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(12, 12, 62, 62),
-        const Radius.circular(18),
-      ),
-      Paint()..color = const Color(0xFF1A211F),
-    );
-    for (final c in const [Offset(31, 31), Offset(55, 55)]) {
-      canvas
-        ..drawCircle(c, 13, Paint()..color = _lensRing)
-        ..drawCircle(c, 11.6, Paint()..color = _glass)
-        ..drawCircle(c, 6.5, Paint()..color = const Color(0xFF1B2B38))
-        ..drawCircle(
-          c.translate(-2.6, -2.6),
-          1.8,
-          Paint()..color = const Color(0xFF8FB0C4),
-        );
-    }
+    paintPhoneFace(canvas, finish: finish, front: front);
   }
 
   @override
   bool shouldRepaint(_PhonePainter old) =>
       old.finish != finish || old.front != front;
+}
+
+const _edge = Color(0xFF8A9793);
+const _lensRing = Color(0xFF6E7C78);
+const _glass = Color(0xFF0A0E0D);
+
+/// Чертёж из макета: корпус 140 на 285, всё остальное в его масштабе.
+void paintPhoneFace(
+  Canvas canvas, {
+  required PhoneFinish finish,
+  required bool front,
+}) {
+  const body = Rect.fromLTWH(0, 0, 140, 285);
+  final shape = RRect.fromRectAndRadius(body, const Radius.circular(28));
+  canvas
+    ..drawRRect(
+      shape,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: front ? const [_glass, _glass] : finish.colors,
+        ).createShader(body),
+    )
+    ..drawRRect(
+      shape.deflate(1),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = _edge,
+    );
+  front ? _screen(canvas) : _camera(canvas);
+}
+
+void _screen(Canvas canvas) {
+  const screen = Rect.fromLTWH(7, 7, 126, 271);
+  canvas
+    ..drawRRect(
+      RRect.fromRectAndRadius(screen, const Radius.circular(22)),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [OrdoColors.primary, OrdoColors.accentBottom],
+        ).createShader(screen),
+    )
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(51, 16, 38, 11),
+        const Radius.circular(6),
+      ),
+      Paint()..color = _glass,
+    );
+}
+
+void _camera(Canvas canvas) {
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      const Rect.fromLTWH(12, 12, 62, 62),
+      const Radius.circular(18),
+    ),
+    Paint()..color = const Color(0xFF1A211F),
+  );
+  for (final c in const [Offset(31, 31), Offset(55, 55)]) {
+    canvas
+      ..drawCircle(c, 13, Paint()..color = _lensRing)
+      ..drawCircle(c, 11.6, Paint()..color = _glass)
+      ..drawCircle(c, 6.5, Paint()..color = const Color(0xFF1B2B38))
+      ..drawCircle(
+        c.translate(-2.6, -2.6),
+        1.8,
+        Paint()..color = const Color(0xFF8FB0C4),
+      );
+  }
 }

@@ -51,7 +51,7 @@ final class OnboardingViewModelProvider
 }
 
 String _$onboardingViewModelHash() =>
-    r'168e85645f7d18cc4ae814d6412e9fc2de4065a1';
+    r'6fd9a3752670a99df02764a7eb280485c1fcc766';
 
 /// Регистрация магазина: ниша, затем магазин и точка. После успеха экран
 /// сам не уходит: маршрутизатор увидит членство, когда оно придёт

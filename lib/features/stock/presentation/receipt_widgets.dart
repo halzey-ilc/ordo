@@ -1,124 +1,110 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money.dart';
-import 'package:ordo/core/money/money_input.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/stock/domain/stock.dart';
 import 'package:ordo/features/stock/presentation/stock_view_model.dart';
+import 'package:ordo/features/stock/presentation/variant_art.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Карточка после скана: найденный товар, новый IMEI без модели или
-/// неизвестный код. Ошибки показывает строка над списком, не карточка.
-class ReceiptPromptCard extends ConsumerWidget {
+/// Новая коробка: такой модели ещё нет. Два ответа — завести или выбрать.
+class ReceiptPromptCard extends StatelessWidget {
   const new({
     required this.prompt,
-    required this.cost,
     required this.onPickModel,
-    required this.onCreateProduct,
+    required this.onCreate,
+    required this.onDismiss,
     super.key,
   });
 
   final ReceiptPrompt prompt;
-  final TextEditingController cost;
   final VoidCallback onPickModel;
-  final ValueChanged<String> onCreateProduct;
+  final VoidCallback onCreate;
+  final VoidCallback onDismiss;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final vm = ref.read(receiptViewModelProvider.notifier);
-    final seesCosts = ref.watch(seesCostsProvider).value ?? false;
-    final currency = ref.watch(
-      receiptViewModelProvider.select((s) => s.currency),
-    );
-    final (title, color) = switch (prompt) {
-      AddQuantityPrompt() => (l10n.receiptFound, OrdoColors.success),
-      PickModelPrompt() => (l10n.receiptNewImei, OrdoColors.info),
-      UnknownPrompt() => (l10n.receiptUnknown, OrdoColors.warning),
-      final ErrorPrompt error => (
-        receiptErrorText(l10n, error),
-        OrdoColors.danger,
+    final (title, code, more) = switch (prompt) {
+      PickModelPrompt(:final imei, :final imei2, :final more) => (
+        l10n.receiptNewPhone,
+        [imei.display, ?imei2?.display].join('\n'),
+        more.length,
       ),
+      UnknownPrompt(:final code) => (l10n.receiptUnknown, code, 0),
+      ErrorPrompt() => ('', '', 0),
     };
-    return OrdoCard(
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: OrdoSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        OrdoSpacing.lg,
+        OrdoSpacing.sm,
+        OrdoSpacing.sm,
+        OrdoSpacing.lg,
+      ),
+      decoration: const BoxDecoration(
+        color: OrdoColors.surface,
+        borderRadius: OrdoRadii.lgAll,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            title,
-            style: OrdoTypography.caption.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: OrdoSpacing.sm),
-          ...switch (prompt) {
-            AddQuantityPrompt(:final variant, :final qty) => [
-              Text(variant.title, style: OrdoTypography.subtitle),
-              Text(
-                l10n.receiptRetail(variant.salePrice.format()),
-                style: OrdoTypography.bodySmall.copyWith(
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: OrdoTypography.head),
+                    Text(
+                      code,
+                      style: OrdoTypography.footnote.copyWith(
+                        color: OrdoColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.receiptContinue,
+                onPressed: onDismiss,
+                icon: const Icon(
+                  OrdoIcons.close,
+                  size: 20,
                   color: OrdoColors.muted,
                 ),
               ),
-              const SizedBox(height: OrdoSpacing.md),
-              Row(
-                children: [
-                  if (seesCosts)
-                    Expanded(
-                      child: OrdoTextField(
-                        label: l10n.receiptCostIn(currency.symbol),
-                        controller: cost,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-                        ],
-                      ),
-                    )
-                  else
-                    const Spacer(),
-                  const SizedBox(width: OrdoSpacing.md),
-                  _QtyStepper(value: qty, onChanged: vm.setPromptQty),
-                ],
-              ),
-              const SizedBox(height: OrdoSpacing.md),
-              OrdoButton(
-                label: l10n.receiptAddToStock,
-                onPressed: () {
-                  vm.addQuantity(unitCost: parseAmount(cost.text, currency));
-                  cost.clear();
-                },
-              ),
             ],
-            PickModelPrompt(:final imei, :final more) => [
-              if (more.isNotEmpty)
-                Text(
-                  l10n.receiptPickModelMore(more.length),
-                  style: OrdoTypography.subhead.copyWith(
-                    color: OrdoColors.muted,
+          ),
+          if (more > 0)
+            Text(
+              l10n.receiptPickModelMore(more),
+              style: OrdoTypography.footnote.copyWith(color: OrdoColors.muted),
+            ),
+          const SizedBox(height: OrdoSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.only(right: OrdoSpacing.sm),
+            child: Row(
+              spacing: OrdoSpacing.sm,
+              children: [
+                Expanded(
+                  child: OrdoButton.small(
+                    label: l10n.receiptCreateProduct,
+                    variant: OrdoButtonVariant.primary,
+                    expand: true,
+                    onPressed: onCreate,
                   ),
                 ),
-              Text(imei.display, style: OrdoTypography.subtitle),
-              const SizedBox(height: OrdoSpacing.md),
-              OrdoButton(label: l10n.receiptPickModel, onPressed: onPickModel),
-            ],
-            UnknownPrompt(:final code) => [
-              Text(code, style: OrdoTypography.subtitle),
-              const SizedBox(height: OrdoSpacing.md),
-              OrdoButton(
-                label: l10n.receiptCreateProduct,
-                onPressed: () => onCreateProduct(code),
-              ),
-            ],
-            ErrorPrompt() => const <Widget>[],
-          },
-          const SizedBox(height: OrdoSpacing.sm),
-          OrdoButton.secondary(
-            label: l10n.receiptContinue,
-            onPressed: vm.dismissPrompt,
+                if (prompt is PickModelPrompt)
+                  Expanded(
+                    child: OrdoButton.small(
+                      label: l10n.receiptFromCatalog,
+                      expand: true,
+                      onPressed: onPickModel,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -126,27 +112,82 @@ class ReceiptPromptCard extends ConsumerWidget {
   }
 }
 
-class _QtyStepper extends StatelessWidget {
-  const new({required this.value, required this.onChanged});
+/// Список под камерой: вопрос или ошибка сверху, принятое — новое первым.
+class ReceiptList extends StatelessWidget {
+  const new({
+    required this.state,
+    required this.question,
+    required this.onDismissError,
+    required this.onRemove,
+    required this.onQty,
+    super.key,
+  });
 
-  final int value;
-  final ValueChanged<int> onChanged;
+  final ReceiptState state;
+  final Widget? question;
+  final VoidCallback onDismissError;
+  final ValueChanged<int> onRemove;
+  final void Function(int index, int qty) onQty;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      IconButton(
-        onPressed: value > 1 ? () => onChanged(value - 1) : null,
-        icon: const Icon(OrdoIcons.remove),
-      ),
-      Text('$value', style: OrdoTypography.title),
-      IconButton(
-        onPressed: () => onChanged(value + 1),
-        icon: const Icon(OrdoIcons.add),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lines = state.lines;
+    final error = switch (state.prompt) {
+      final ErrorPrompt e => e,
+      _ => null,
+    };
+    if (question == null && error == null && lines.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(OrdoSpacing.xl),
+        child: Text(
+          l10n.receiptEmptyHint,
+          textAlign: TextAlign.center,
+          style: OrdoTypography.subhead.copyWith(color: OrdoColors.muted),
+        ),
+      );
+    }
+    return CustomScrollView(
+      slivers: [
+        if (question case final card?)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
+              child: card,
+            ),
+          ),
+        if (error != null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
+              child: OrdoGroup(
+                children: [
+                  ReceiptErrorRow(error: error, onDismiss: onDismissError),
+                ],
+              ),
+            ),
+          ),
+        // Партия бывает на сотни коробок: строим только видимое.
+        SliverList.builder(
+          itemCount: lines.length,
+          itemBuilder: (context, i) {
+            final index = lines.length - 1 - i;
+            return OrdoGroupItem(
+              key: ObjectKey(lines[index]),
+              index: i,
+              count: lines.length,
+              child: ReceiptScannedRow(
+                line: lines[index],
+                onRemove: () => onRemove(index),
+                onQty: (qty) => onQty(index, qty),
+              ),
+            );
+          },
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: OrdoSpacing.md)),
+      ],
+    );
+  }
 }
 
 /// Валюта закупки и курс: телефоны часто берут за доллары. Курс
@@ -241,11 +282,11 @@ String receiptErrorText(AppLocalizations l10n, ErrorPrompt error) =>
       ),
       ReceiptError.imeiInBatch => l10n.receiptErrorImeiInBatch,
       ReceiptError.badImei => l10n.receiptErrorBadImei,
-      ReceiptError.serialNeedsModel => l10n.receiptModelHint,
+      ReceiptError.manyPhones => l10n.receiptErrorManyPhones,
     };
 
-/// Строка ошибки над списком (F-04): «Уже на складе · Повтор». Скан не
-/// останавливается: продавец видит её и наводит на следующую коробку.
+/// Строка ошибки над списком: «Уже на складе». Скан не останавливается:
+/// продавец видит её и наводит на следующую коробку.
 class ReceiptErrorRow extends StatelessWidget {
   const new({required this.error, required this.onDismiss, super.key});
 
@@ -255,9 +296,6 @@ class ReceiptErrorRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final repeat =
-        error.reason == ReceiptError.imeiInStock ||
-        error.reason == ReceiptError.imeiInBatch;
     return ColoredBox(
       color: OrdoColors.warningContainer,
       child: OrdoRow(
@@ -271,78 +309,70 @@ class ReceiptErrorRow extends StatelessWidget {
           _ => l10n.receiptErrorTitle,
         },
         subtitle: receiptErrorText(l10n, error),
-        trailing: repeat
-            ? OrdoBadge(l10n.receiptRepeat, tone: OrdoBadgeTone.warning)
-            : null,
         onTap: onDismiss,
+        chevron: false,
       ),
     );
   }
 }
 
-/// Принятая штука (F-04): галочка, хвост IMEI или количество, «Убрать».
+/// Принятая штука. Убрать — свайпом влево, количество — тут же.
 class ReceiptScannedRow extends StatelessWidget {
-  const new({required this.line, required this.onRemove, super.key});
+  const new({
+    required this.line,
+    required this.onRemove,
+    required this.onQty,
+    super.key,
+  });
 
   final ReceiptLine line;
   final VoidCallback onRemove;
+  final ValueChanged<int> onQty;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final imei = line.imei1;
-    return OrdoRow(
-      leading: const OrdoIconTile(OrdoIcons.check, color: OrdoColors.success),
-      title: imei == null
-          ? line.variant.title
-          : l10n.receiptImeiTail(imei.value.substring(imei.value.length - 4)),
-      subtitle: imei == null ? l10n.receiptQty(line.qty) : line.variant.title,
-      trailing: TextButton(
-        onPressed: onRemove,
-        child: Text(l10n.receiptRemove),
+    return Dismissible(
+      key: ObjectKey(line),
+      direction: DismissDirection.endToStart,
+      dismissThresholds: const {DismissDirection.endToStart: 0.3},
+      background: Container(
+        color: OrdoColors.danger,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.xl),
+        child: Text(
+          l10n.receiptRemove,
+          style: OrdoTypography.label.copyWith(color: OrdoColors.onGraphite),
+        ),
+      ),
+      onDismissed: (_) => onRemove(),
+      child: OrdoRow(
+        leading: VariantArt(line.variant),
+        title: line.variant.title,
+        subtitle: imei == null
+            ? line.variant.salePrice.format()
+            : line.imei2 == null
+            ? l10n.receiptImei(imei.display)
+            : l10n.receiptImeiTwoSim(imei.display),
+        trailing: imei == null
+            ? OrdoStepper(
+                value: line.qty,
+                lessLabel: l10n.cashierLess,
+                moreLabel: l10n.cashierMore,
+                compact: true,
+                onChanged: onQty,
+              )
+            : IconButton(
+                tooltip: l10n.receiptRemove,
+                onPressed: onRemove,
+                icon: const Icon(
+                  OrdoIcons.close,
+                  size: 18,
+                  color: OrdoColors.muted,
+                ),
+              ),
       ),
     );
   }
-}
-
-/// Ручной ввод кода или IMEI, когда камера не берёт: в шторке, чтобы
-/// клавиатура не закрывала список.
-Future<String?> showManualCodeSheet(
-  BuildContext context, {
-  required bool imei,
-}) {
-  final l10n = AppLocalizations.of(context);
-  final controller = TextEditingController();
-  return showOrdoSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: OrdoColors.background,
-    shape: const RoundedRectangleBorder(borderRadius: OrdoRadii.sheetTop),
-    builder: (context) {
-      void submit() => Navigator.of(context).pop(controller.text.trim());
-      return Padding(
-        padding: EdgeInsets.fromLTRB(
-          OrdoSpacing.screen,
-          OrdoSpacing.xl,
-          OrdoSpacing.screen,
-          MediaQuery.viewInsetsOf(context).bottom + OrdoSpacing.lg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            OrdoTextField(
-              label: imei ? l10n.receiptManualImei : l10n.receiptManualCode,
-              controller: controller,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              autofocus: true,
-              onSubmitted: (_) => submit(),
-            ),
-            const SizedBox(height: OrdoSpacing.lg),
-            OrdoButton(label: l10n.receiptManualAdd, onPressed: submit),
-          ],
-        ),
-      );
-    },
-  ).whenComplete(controller.dispose);
 }

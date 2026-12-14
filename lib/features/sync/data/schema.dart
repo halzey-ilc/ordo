@@ -39,6 +39,9 @@ const ordoSchema = Schema([
     Column.text('phone'),
     Column.text('avatar_path'),
     Column.integer('show_to_shops'),
+    Column.text('account_kind'),
+    Column.integer('findable_by_phone'),
+    Column.text('nickname'),
     Column.text('created_at'),
     Column.text('updated_at'),
   ]),
@@ -467,6 +470,8 @@ const ordoSchema = Schema([
     Column.text('invite_code'),
     Column.integer('ttl_seconds'),
     Column.text('photo_path'),
+    Column.integer('admins_only'),
+    Column.text('pinned_message_id'),
   ]),
   Table(
     'chat_members',
@@ -475,6 +480,8 @@ const ordoSchema = Schema([
       Column.text('user_id'),
       Column.text('display_name'),
       Column.text('avatar_path'),
+      Column.text('nickname'),
+      Column.integer('is_admin'),
       Column.integer('is_buyer'),
       Column.text('last_read_at'),
       Column.text('hidden_at'),
@@ -497,12 +504,41 @@ const ordoSchema = Schema([
       Column.text('reply_to'),
       Column.text('meta'),
       Column.text('expires_at'),
+      Column.text('edited_at'),
+      Column.text('deleted_at'),
     ],
     indexes: [
       Index('chat_time', [
         IndexedColumn('chat_id'),
         IndexedColumn('created_at'),
       ]),
+    ],
+  ),
+  Table(
+    'chat_reactions',
+    [
+      Column.text('chat_id'),
+      Column.text('message_id'),
+      Column.text('user_id'),
+      Column.text('code'),
+      Column.text('created_at'),
+    ],
+    indexes: [
+      Index('message', [IndexedColumn('message_id')]),
+    ],
+  ),
+  // Мои настройки чата (0032): закреп, «без звука», место чтения.
+  Table(
+    'chat_prefs',
+    [
+      Column.text('chat_id'),
+      Column.text('user_id'),
+      Column.text('pinned_at'),
+      Column.integer('muted'),
+      Column.text('read_at'),
+    ],
+    indexes: [
+      Index('chat', [IndexedColumn('chat_id')]),
     ],
   ),
   // Группа этажа (0020_floor_deals.sql): карточки товара и сделки между

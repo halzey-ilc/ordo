@@ -92,6 +92,47 @@ final class FloorRepositoryProvider
 
 String _$floorRepositoryHash() => r'38bac4fae7e7d630a0ca270c0693b590e9d9a5d7';
 
+@ProviderFor(chatLocalStore)
+final chatLocalStoreProvider = ChatLocalStoreProvider._();
+
+final class ChatLocalStoreProvider
+    extends $FunctionalProvider<ChatLocalStore, ChatLocalStore, ChatLocalStore>
+    with $Provider<ChatLocalStore> {
+  ChatLocalStoreProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'chatLocalStoreProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatLocalStoreHash();
+
+  @$internal
+  @override
+  $ProviderElement<ChatLocalStore> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ChatLocalStore create(Ref ref) {
+    return chatLocalStore(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ChatLocalStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ChatLocalStore>(value),
+    );
+  }
+}
+
+String _$chatLocalStoreHash() => r'fbdbb346ce9d6ea229d543f40c80046b411c4835';
+
 /// Стирает с телефона голосовые инкогнито, чьи сообщения исчезли, даже
 /// если сам чат больше не открывали.
 

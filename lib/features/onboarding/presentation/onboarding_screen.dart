@@ -5,20 +5,35 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ordo/design_system/design_system.dart';
 import 'package:ordo/features/onboarding/domain/shop_draft.dart';
 import 'package:ordo/features/onboarding/domain/shop_place.dart';
+import 'package:ordo/features/onboarding/presentation/onboarding_person_step.dart';
+import 'package:ordo/features/onboarding/presentation/onboarding_role_step.dart';
 import 'package:ordo/features/onboarding/presentation/onboarding_view_model.dart';
 import 'package:ordo/features/onboarding/presentation/onboarding_widgets.dart';
 import 'package:ordo/features/onboarding/presentation/shop_start.dart';
+import 'package:ordo/features/profile/profile.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
-/// Регистрация магазина в два шага: ниша (F-01b), магазин и точка (F-01c).
+/// Первый вход: выбор «покупаю» или «магазин», имя, затем два шага
+/// магазина — ниша (F-01b), магазин и точка (F-01c).
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const new({this.onJoin, this.onMarket, super.key});
+  const new({
+    this.onJoin,
+    this.onMarket,
+    this.onBack,
+    this.ownShop = false,
+    super.key,
+  });
 
   /// Переход ко входу по коду приглашения.
   final VoidCallback? onJoin;
 
-  /// Просто покупать на Ordo Market, без своего магазина.
+  /// Выбрал «покупаю»: дальше Маркет.
   final VoidCallback? onMarket;
+
+  /// Выбор уже сделан: «Открыть магазин» нажали в Маркете. Сразу к данным
+  /// продавца, «назад» ведёт в Маркет.
+  final bool ownShop;
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -30,6 +45,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _spot = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    if (!widget.ownShop) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _viewModel.startShop();
+    });
+  }
+
+  @override
   void dispose() {
     _shop.dispose();
     _otherPlace.dispose();
@@ -39,6 +63,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   OnboardingViewModel get _viewModel =>
       ref.read(onboardingViewModelProvider.notifier);
+
+  void _back() {
+    final step = ref.read(onboardingViewModelProvider).step;
+    if (widget.ownShop && step == OnboardingStep.person) {
+      if (widget.onBack case final back?) return back();
+      _viewModel.back();
+    } else {
+      _viewModel.back();
+    }
+  }
+
+  Future<void> _buyer() async {
+    final name = ref.read(myProfileProvider).value?.name ?? '';
+    final ready = await _viewModel.chooseBuyer(nameKnown: name.isNotEmpty);
+    if (ready && mounted) widget.onMarket?.call();
+  }
 
   void _submit(ShopStart start) => unawaited(
     _viewModel.submit(
@@ -53,10 +93,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final step = ref.watch(onboardingViewModelProvider.select((s) => s.step));
     return PopScope(
-      // Системная «назад» на втором шаге возвращает к нише, а не закрывает.
-      canPop: step == OnboardingStep.niche,
+      // Системная «назад» ведёт на шаг раньше, а не закрывает приложение.
+      canPop: step == OnboardingStep.role,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _viewModel.back();
+        if (!didPop) _back();
       },
       child: Scaffold(
         backgroundColor: OrdoColors.background,
@@ -66,10 +106,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             switchInCurve: OrdoMotion.curve,
             switchOutCurve: OrdoMotion.curve,
             child: switch (step) {
+              OnboardingStep.person => OnboardingPersonStep(
+                key: const ValueKey(OnboardingStep.person),
+                onBack: _back,
+                onBuyer: widget.onMarket,
+              ),
+              OnboardingStep.role => OnboardingRoleStep(
+                key: const ValueKey(OnboardingStep.role),
+                onBuyer: _buyer,
+                onShop: _viewModel.startShop,
+                onJoin: widget.onJoin,
+              ),
               OnboardingStep.niche => _NicheStep(
                 key: const ValueKey(OnboardingStep.niche),
-                onJoin: widget.onJoin,
-                onMarket: widget.onMarket,
+                onBack: _back,
               ),
               OnboardingStep.shop => _ShopStep(
                 key: const ValueKey(OnboardingStep.shop),
@@ -86,41 +136,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-/// Каркас шага: прокручиваемое содержимое и кнопки, прижатые к низу.
-class _StepLayout extends StatelessWidget {
-  const new({required this.content, required this.bottom});
-
-  final List<Widget> content;
-  final List<Widget> bottom;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: OrdoSpacing.screen),
-          children: content,
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          OrdoSpacing.screen,
-          OrdoSpacing.sm,
-          OrdoSpacing.screen,
-          OrdoSpacing.lg,
-        ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: bottom),
-      ),
-    ],
-  );
-}
-
 /// F-01b. «Что вы продаёте?»
 class _NicheStep extends ConsumerWidget {
-  const new({this.onJoin, this.onMarket, super.key});
+  const new({required this.onBack, super.key});
 
-  final VoidCallback? onJoin;
-  final VoidCallback? onMarket;
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,12 +149,10 @@ class _NicheStep extends ConsumerWidget {
       onboardingViewModelProvider.select((s) => s.niche),
     );
     final viewModel = ref.read(onboardingViewModelProvider.notifier);
-    final onJoin = this.onJoin;
-    final onMarket = this.onMarket;
 
-    return _StepLayout(
+    return OnboardingStepLayout(
       content: [
-        const OnboardingStepHeader(step: 1, total: 2),
+        OnboardingStepHeader(step: 2, total: 3, onBack: onBack),
         const SizedBox(height: OrdoSpacing.xl),
         Text(l10n.onboardingNicheTitle, style: OrdoTypography.largeTitle),
         const SizedBox(height: OrdoSpacing.sm),
@@ -157,26 +175,6 @@ class _NicheStep extends ConsumerWidget {
       ],
       bottom: [
         OrdoButton(label: l10n.onboardingNext, onPressed: viewModel.next),
-        if (onJoin != null || onMarket != null)
-          Padding(
-            padding: const EdgeInsets.only(top: OrdoSpacing.xs),
-            // Две длинные подписи в строку не помещаются: переносим.
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              children: [
-                if (onJoin != null)
-                  TextButton(
-                    onPressed: onJoin,
-                    child: Text(l10n.onboardingJoin),
-                  ),
-                if (onMarket != null)
-                  TextButton(
-                    onPressed: onMarket,
-                    child: Text(l10n.onboardingBuyer),
-                  ),
-              ],
-            ),
-          ),
       ],
     );
   }
@@ -235,11 +233,11 @@ class _ShopStep extends ConsumerWidget {
       _ => null,
     };
 
-    return _StepLayout(
+    return OnboardingStepLayout(
       content: [
         OnboardingStepHeader(
-          step: 2,
-          total: 2,
+          step: 3,
+          total: 3,
           onBack: saving ? null : viewModel.back,
         ),
         const SizedBox(height: OrdoSpacing.xlg),

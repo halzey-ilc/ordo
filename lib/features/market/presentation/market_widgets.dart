@@ -10,6 +10,7 @@ String marketFailureText(AppLocalizations l10n, Object error) =>
       MarketNotAvailable() => l10n.marketErrorNotAvailable,
       MarketRequestClosed() => l10n.marketErrorClosed,
       MarketBelowMinPrice() => l10n.marketErrorBelowMin,
+      MarketTooManyAsks() => l10n.torgTooManyAsks,
       MarketInvalidImei() => l10n.marketErrorImei,
       MarketNotAllowed() => l10n.marketErrorNotAllowed,
       _ => l10n.marketErrorUnexpected,

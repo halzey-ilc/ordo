@@ -9,9 +9,11 @@ part 'profile_providers.g.dart';
 @Riverpod(keepAlive: true)
 ProfileRepository profileRepository(Ref ref) {
   final auth = ref.watch(authRepositoryProvider);
+  final client = ref.watch(supabaseClientProvider);
   return PowerSyncProfileRepository(
     db: ref.watch(powerSyncDatabaseProvider),
     currentUserId: () => auth.currentUser?.id,
+    rpc: (function, params) => client.rpc<Object?>(function, params: params),
   );
 }
 

@@ -453,9 +453,7 @@ class _AttachSheetState extends ConsumerState<_AttachSheet> {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: OrdoMotion.of(context, OrdoMotion.base),
-              curve: OrdoMotion.curve,
+            OrdoAnimatedSize(
               alignment: Alignment.topCenter,
               child: _expanded || keyboard > 0
                   ? const SizedBox(width: double.infinity)

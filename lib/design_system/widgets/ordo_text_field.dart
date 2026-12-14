@@ -83,6 +83,8 @@ class OrdoTextField extends StatelessWidget {
             prefixText: prefixText == null ? null : '$prefixText  ',
             prefixStyle: (large ? OrdoTypography.title2 : OrdoTypography.body)
                 .copyWith(color: OrdoColors.muted),
+            // Иначе код страны виден только после касания поля.
+            floatingLabelBehavior: FloatingLabelBehavior.always,
             hintText: hint,
             errorText: errorText,
             helperText: helperText,
