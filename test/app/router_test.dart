@@ -91,6 +91,8 @@ void main() {
       routeForSession(SessionStatus.loading, AppRoutes.signIn),
       AppRoutes.loading,
     );
+    // Из затянувшейся загрузки можно уйти в Маркет и остаться там.
+    expect(routeForSession(SessionStatus.loading, AppRoutes.market), isNull);
   });
 
   test('нет магазина — онбординг', () {

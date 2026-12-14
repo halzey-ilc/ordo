@@ -94,6 +94,10 @@ String? routeForSession(
   if (status == SessionStatus.buyer) {
     return _buyerRoutes.contains(location) ? null : AppRoutes.market;
   }
+  // Данные магазина ещё едут, а Маркет от них не зависит.
+  if (status == SessionStatus.loading && location == AppRoutes.market) {
+    return null;
+  }
   final target = switch (status) {
     null || SessionStatus.loading => AppRoutes.loading,
     SessionStatus.needsShop => AppRoutes.onboarding,
@@ -189,7 +193,11 @@ GoRouter appRouter(Ref ref) {
         ),
         GoRoute(
           path: AppRoutes.loading,
-          builder: (context, state) => const LoadingScreen(),
+          builder: (context, state) => LoadingScreen(
+            onMarket: session!.status == SessionStatus.loading
+                ? () => context.go(AppRoutes.market)
+                : null,
+          ),
         ),
         GoRoute(
           path: AppRoutes.onboarding,

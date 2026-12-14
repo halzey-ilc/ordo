@@ -125,7 +125,7 @@ class _AccountGateScreenState extends ConsumerState<AccountGateScreen> {
         body: SafeArea(child: OnboardingPersonStep(onBuyer: _done)),
       );
     }
-    return const LoadingScreen();
+    return LoadingScreen(onMarket: () => Navigator.of(context).pop(false));
   }
 }
 

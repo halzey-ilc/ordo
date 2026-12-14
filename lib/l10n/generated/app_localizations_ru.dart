@@ -141,6 +141,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncStatusLoading => 'Загружаем данные';
 
   @override
+  String get loadingSlowTitle => 'Сервер пока не отвечает';
+
+  @override
+  String get loadingSlowBody =>
+      'Данные магазина появятся сами, как только он ответит. Маркет работает уже сейчас.';
+
+  @override
+  String get loadingToMarket => 'Открыть Маркет';
+
+  @override
   String get syncStatusOffline => 'Без сети, всё сохраняется на телефоне';
 
   @override

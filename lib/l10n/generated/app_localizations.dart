@@ -322,6 +322,24 @@ abstract class AppLocalizations {
   /// **'Загружаем данные'**
   String get syncStatusLoading;
 
+  /// Первая загрузка затянулась: заголовок
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер пока не отвечает'**
+  String get loadingSlowTitle;
+
+  /// Первая загрузка затянулась: пояснение
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные магазина появятся сами, как только он ответит. Маркет работает уже сейчас.'**
+  String get loadingSlowBody;
+
+  /// Первая загрузка затянулась: уйти в Маркет
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть Маркет'**
+  String get loadingToMarket;
+
   /// Индикатор: нет сети, неотправленных изменений нет
   ///
   /// In ru, this message translates to:
