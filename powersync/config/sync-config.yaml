@@ -79,6 +79,9 @@ streams:
       - SELECT * FROM chats WHERE id IN my_chats
       - SELECT * FROM chat_members WHERE chat_id IN my_chats
       - SELECT * FROM chat_messages WHERE chat_id IN my_chats
+      - SELECT * FROM chat_reactions WHERE chat_id IN my_chats
+      # Закреп, «без звука» и место чтения: только свои (0032).
+      - SELECT * FROM chat_prefs WHERE user_id = auth.user_id()
       # Группа этажа (0020_floor_deals.sql): карточки товара и сделки.
       - SELECT * FROM chat_offers WHERE chat_id IN my_chats
       - SELECT * FROM interstore_deals WHERE chat_id IN my_chats

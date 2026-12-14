@@ -1,0 +1,24 @@
+{
+  // Настройки входа облачного проекта (ADR 0018). Только то, что отличается
+  // от значений Supabase по умолчанию; остальное `config push` не трогает.
+  // Локальный сервер настраивает supabase/config.jsonc.
+  "project_id": "ordo-cloud",
+  "auth": {
+    "site_url": "kg.ordo.ordo://login-callback",
+    "additional_redirect_urls": ["kg.ordo.ordo://login-callback"],
+    "rate_limit": { "sms_sent": 1000 },
+    "email": { "enable_signup": false },
+    "sms": {
+      "enable_signup": true,
+      "enable_confirmations": true,
+      "max_frequency": "5s"
+    },
+    // Демо-вход: код виден в приложении. Убрать, когда подключим WhatsApp.
+    "hook": {
+      "send_sms": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/demo_send_sms"
+      }
+    }
+  }
+}

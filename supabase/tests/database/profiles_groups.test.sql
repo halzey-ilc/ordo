@@ -1,7 +1,7 @@
 -- Профиль с фото и настройка групп: кто что видит и может менять.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 delete from public.interstore_deals;
 delete from public.chats;
@@ -62,7 +62,16 @@ select throws_ok(
   '42501', null, 'посторонний группу не меняет'
 );
 
--- Продавец — участник группы, но не её создатель.
+-- Продавец — участник группы, но не её создатель: менять группу может
+-- администратор (0032).
+set local request.jwt.claims = '{"sub": "10000000-0000-0000-0000-000000000002", "role": "authenticated"}';
+select throws_ok(
+  $$select public.chat_group_update('{"chat_id": "c2000000-0000-0000-0000-000000000001", "title": "Моя"}')$$,
+  '42501', null, 'простой участник группу не меняет'
+);
+set local request.jwt.claims = '{"sub": "10000000-0000-0000-0000-000000000001", "role": "authenticated"}';
+select public.chat_group_admin('{"chat_id": "c2000000-0000-0000-0000-000000000001",
+  "user_id": "10000000-0000-0000-0000-000000000002", "admin": true}');
 set local request.jwt.claims = '{"sub": "10000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select public.chat_group_update('{"chat_id": "c2000000-0000-0000-0000-000000000001",
   "title": "Смена ЦУМ", "photo_path": "10000000-0000-0000-0000-000000000002/aaaaaaaa-0000-0000-0000-000000000002.jpg"}');
@@ -70,12 +79,12 @@ select is(
   (select title || '|' || photo_path from public.chats
    where id = 'c2000000-0000-0000-0000-000000000001'),
   'Смена ЦУМ|10000000-0000-0000-0000-000000000002/aaaaaaaa-0000-0000-0000-000000000002.jpg',
-  'участник меняет название и фото'
+  'администратор меняет название и фото'
 );
 select throws_ok(
   $$select public.chat_group_remove('{"chat_id": "c2000000-0000-0000-0000-000000000001",
     "user_id": "10000000-0000-0000-0000-000000000001"}')$$,
-  '42501', null, 'не создатель никого не убирает'
+  '42501', null, 'администратор не убирает создателя'
 );
 select throws_ok(
   $$select public.chat_group_add('{"chat_id": "c2000000-0000-0000-0000-000000000001",
