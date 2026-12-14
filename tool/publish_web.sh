@@ -20,6 +20,8 @@ remote=$(git remote get-url origin)
 git -C "$site" init -q -b gh-pages
 git -C "$site" config user.name "$(git config user.name)"
 git -C "$site" config user.email "$(git config user.email)"
+# Сборка больше мегабайта: с буфером по умолчанию GitHub рвёт отправку.
+git -C "$site" config http.postBuffer 157286400
 git -C "$site" add -A
 git -C "$site" commit -qm "chore: publish web build $(git rev-parse --short HEAD)"
 git -C "$site" push -qf "$remote" gh-pages
