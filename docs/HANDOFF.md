@@ -109,8 +109,9 @@
   из файла банка (`tool/build_mbank_mark.py`).
 - Облако (ADR 0018): миграции по 0033 и демо-данные стоят,
   PowerSync подключён. Правила синхронизации после правок в
-  `powersync/config/sync-config.yaml` выкладываются вручную: кабинет
-  PowerSync -> Sync Streams -> Deploy.
+  `powersync/config/sync-config.yaml` выкладывает `tool/powersync_deploy.sh`
+  (нужен `PS_ADMIN_TOKEN` в `.env.cloud`); без токена — вручную в кабинете:
+  Sync Streams -> Deploy.
 - iOS: этот Мак (2017, macOS 13.7.8) не тянет Xcode 26, нужный для App Store.
   План: облачная сборка (например Codemagic) + аккаунт Apple Developer.
 

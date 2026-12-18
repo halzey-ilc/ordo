@@ -250,6 +250,7 @@ flutter run --dart-define-from-file=env/cloud.json
 tool/supabase.sh db push --remote --yes    # новые миграции в облако
 tool/publish_web.sh                        # собрать и выложить сайт
 tool/publish_apk.sh --publish              # APK в GitHub Releases
+tool/powersync_deploy.sh --apply           # правила синхронизации в облако
 ```
 
 На iPhone: открыть сайт в Safari, «Поделиться» -> «На экран „Домой“».
