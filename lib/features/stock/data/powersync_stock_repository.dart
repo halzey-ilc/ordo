@@ -92,7 +92,7 @@ final class PowerSyncStockRepository implements StockRepository {
         .onChange(const ['products', 'product_variants'])
         .listen((_) => unawaited(_reloadCatalog()));
     return switch (_catalog) {
-      final cached? => Future.value(cached),
+      final cached? => Future.syncValue(cached),
       null => _reloadCatalog(),
     };
   }
