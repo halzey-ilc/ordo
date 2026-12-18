@@ -7,6 +7,7 @@ import 'package:ordo/features/photos/photos.dart';
 import 'package:ordo/features/profile/profile.dart';
 import 'package:ordo/features/stock/stock.dart';
 import 'package:ordo/features/team/team.dart';
+import 'package:ordo/features/telegram/telegram.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
 
 /// Шторка «Аккаунт»: кто вошёл, где работаем (магазин или Маркет), точки
@@ -239,6 +240,7 @@ class _AccountSheet extends ConsumerWidget {
                         ),
                   onTap: onShopMarket,
                 ),
+                if (org != null) TelegramRow(orgId: org),
               ],
               OrdoRow(
                 leading: const OrdoIconTile(

@@ -107,7 +107,10 @@
 
 - Логотип О!Деньги: официальный файл не нашли, сейчас буква. Знак MBank взят
   из файла банка (`tool/build_mbank_mark.py`).
-- Облако (ADR 0018): миграции по 0035 и демо-данные стоят,
+- Telegram (ADR 0019): бот в базе готов, ждёт токен. Владелец создаёт бота
+  в @BotFather, пишет `TELEGRAM_BOT_TOKEN=...` в `.env.cloud`, затем
+  `tool/telegram_setup.sh`.
+- Облако (ADR 0018): миграции по 0036 и демо-данные стоят,
   PowerSync подключён. Правила синхронизации после правок в
   `powersync/config/sync-config.yaml` выкладывает `tool/powersync_deploy.sh`
   (нужен `PS_ADMIN_TOKEN` в `.env.cloud`); без токена — вручную в кабинете:

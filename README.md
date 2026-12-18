@@ -251,6 +251,7 @@ tool/supabase.sh db push --remote --yes    # новые миграции в об
 tool/publish_web.sh                        # собрать и выложить сайт
 tool/publish_apk.sh --publish              # APK в GitHub Releases
 tool/powersync_deploy.sh --apply           # правила синхронизации в облако
+tool/telegram_setup.sh                     # бот Telegram (токен в .env.cloud)
 ```
 
 На iPhone: открыть сайт в Safari, «Поделиться» -> «На экран „Домой“».

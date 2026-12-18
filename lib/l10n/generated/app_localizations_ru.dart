@@ -2140,6 +2140,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get closeFromExpenses => 'Расходы';
 
   @override
+  String get telegramTitle => 'Отчёт в Telegram';
+
+  @override
+  String get telegramOn => 'подключён';
+
+  @override
+  String get telegramConnect => 'Подключить';
+
+  @override
+  String get telegramHint =>
+      'Тревоги сразу, итог дня в 21:00: выручка, прибыль, касса, долги.';
+
+  @override
+  String get telegramOpenBot =>
+      'Откроется бот Ordo. Нажмите в нём «Start» — через минуту здесь будет «подключён».';
+
+  @override
+  String get telegramDisconnect => 'Отключить';
+
+  @override
+  String get telegramNotConfigured =>
+      'Бот Ordo ещё не запущен. Скоро заработает.';
+
+  @override
+  String get telegramNotAllowed =>
+      'Отчёт с прибылью подключает только владелец';
+
+  @override
+  String get telegramOffline =>
+      'Нет связи. Подключить Telegram можно только онлайн';
+
+  @override
   String get closeReasonExpense => 'Расход без чека';
 
   @override

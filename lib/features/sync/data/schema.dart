@@ -598,6 +598,14 @@ const ordoSchema = Schema([
     Column.text('created_at'),
   ]),
   // Штрафы продавцов: руководителю — все, продавцу — только свои.
+  Table('notification_settings', [
+    Column.text('org_id'),
+    Column.text('user_id'),
+    Column.text('telegram_chat_id'),
+    Column.integer('daily_report_enabled'),
+    Column.text('daily_report_time'),
+    Column.integer('instant_alerts_enabled'),
+  ]),
   Table(
     'fines',
     [

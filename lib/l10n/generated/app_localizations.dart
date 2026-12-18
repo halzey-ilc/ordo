@@ -3868,6 +3868,60 @@ abstract class AppLocalizations {
   /// **'Расходы'**
   String get closeFromExpenses;
 
+  /// telegramTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёт в Telegram'**
+  String get telegramTitle;
+
+  /// telegramOn
+  ///
+  /// In ru, this message translates to:
+  /// **'подключён'**
+  String get telegramOn;
+
+  /// telegramConnect
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключить'**
+  String get telegramConnect;
+
+  /// telegramHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Тревоги сразу, итог дня в 21:00: выручка, прибыль, касса, долги.'**
+  String get telegramHint;
+
+  /// telegramOpenBot
+  ///
+  /// In ru, this message translates to:
+  /// **'Откроется бот Ordo. Нажмите в нём «Start» — через минуту здесь будет «подключён».'**
+  String get telegramOpenBot;
+
+  /// telegramDisconnect
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключить'**
+  String get telegramDisconnect;
+
+  /// telegramNotConfigured
+  ///
+  /// In ru, this message translates to:
+  /// **'Бот Ordo ещё не запущен. Скоро заработает.'**
+  String get telegramNotConfigured;
+
+  /// telegramNotAllowed
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёт с прибылью подключает только владелец'**
+  String get telegramNotAllowed;
+
+  /// telegramOffline
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи. Подключить Telegram можно только онлайн'**
+  String get telegramOffline;
+
   /// closeReasonExpense
   ///
   /// In ru, this message translates to:
