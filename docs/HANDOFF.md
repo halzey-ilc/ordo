@@ -107,7 +107,7 @@
 
 - Логотип О!Деньги: официальный файл не нашли, сейчас буква. Знак MBank взят
   из файла банка (`tool/build_mbank_mark.py`).
-- Облако (ADR 0018): миграции по 0033 и демо-данные стоят,
+- Облако (ADR 0018): миграции по 0035 и демо-данные стоят,
   PowerSync подключён. Правила синхронизации после правок в
   `powersync/config/sync-config.yaml` выкладывает `tool/powersync_deploy.sh`
   (нужен `PS_ADMIN_TOKEN` в `.env.cloud`); без токена — вручную в кабинете:
@@ -128,6 +128,7 @@
   `--target-platform android-arm64`.
 - Превью экранов без телефона: `test/_preview/preview_test.dart` (вне git,
   исключён через `.git/info/exclude`) рисует PNG в `build/preview/`.
+- Ошибки с телефонов приходят в таблицу `client_errors` (миграция 0035).
 
 ## Демо-данные
 
