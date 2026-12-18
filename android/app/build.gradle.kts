@@ -29,6 +29,14 @@ android {
         versionName = flutter.versionName
     }
 
+    // Телефоны в Бишкеке — только ARM. Библиотеки камеры и распознавания
+    // текста для x86_64 (эмуляторы, Chromebook) добавляли 17 МБ к каждому APK.
+    packaging {
+        jniLibs {
+            excludes += setOf("lib/x86/**", "lib/x86_64/**")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

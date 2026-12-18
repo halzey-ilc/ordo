@@ -249,6 +249,7 @@ docker exec -i supabase_db_ordo psql -U postgres < supabase/demo/demo_sign_in.sq
 flutter run --dart-define-from-file=env/cloud.json
 tool/supabase.sh db push --remote --yes    # новые миграции в облако
 tool/publish_web.sh                        # собрать и выложить сайт
+tool/publish_apk.sh --publish              # APK в GitHub Releases
 ```
 
 На iPhone: открыть сайт в Safari, «Поделиться» -> «На экран „Домой“».
