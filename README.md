@@ -252,6 +252,7 @@ tool/publish_web.sh                        # собрать и выложить 
 tool/publish_apk.sh --publish              # APK в GitHub Releases
 tool/powersync_deploy.sh --apply           # правила синхронизации в облако
 tool/telegram_setup.sh                     # бот Telegram (токен в .env.cloud)
+tool/make_release_key.sh                   # постоянный ключ подписи (один раз)
 ```
 
 На iPhone: открыть сайт в Safari, «Поделиться» -> «На экран „Домой“».
