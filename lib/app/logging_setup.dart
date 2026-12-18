@@ -12,7 +12,8 @@ StreamSubscription<LogRecord>? _subscription;
 /// Подключает корневой логгер и перехват необработанных ошибок.
 ///
 /// Код фич пишет только в `Logger('<имя>')` из `package:logging` и не знает,
-/// куда уходят записи. Позже здесь же подключим отправку ошибок на сервер.
+/// куда уходят записи. Ошибки команде Ordo отправляет `ErrorReporter`
+/// (модуль синхронизации): он слушает тот же журнал.
 void setupLogging({required bool verbose}) {
   Logger.root.level = verbose ? Level.ALL : Level.INFO;
   unawaited(_subscription?.cancel());

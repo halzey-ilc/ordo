@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:ordo/features/sync/data/error_reporter.dart';
 import 'package:ordo/features/sync/data/schema.dart';
 import 'package:ordo/features/sync/data/sync_session.dart';
 import 'package:path/path.dart' as p;
@@ -36,6 +39,16 @@ final class Backend {
       supabase: supabase,
       powerSyncUrl: powerSyncUrl,
     )..start();
+    final errors = ErrorReporter(
+      db: db,
+      send: (batch) =>
+          supabase.rpc<Object?>('report_client_errors', params: {'p': batch}),
+      canSend: () => supabase.auth.currentSession != null,
+    )..start();
+    // Ошибки, накопленные без входа, уходят сразу после входа.
+    supabase.auth.onAuthStateChange
+        .where((s) => s.event == AuthChangeEvent.signedIn)
+        .listen((_) => unawaited(errors.flush()));
     return Backend._(supabase: supabase, db: db, session: session);
   }
 

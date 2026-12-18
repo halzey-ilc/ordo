@@ -646,6 +646,12 @@ const ordoSchema = Schema([
   Table.localOnly(cartDraftsTable, [Column.text('payload')]),
   // Точка, где человек работал последней: id — пользователь.
   Table.localOnly(lastLocationTable, [Column.text('location_id')]),
+  // Ошибки приложения, которые ещё не ушли команде Ordo (ErrorReporter).
+  Table.localOnly(errorReportsTable, [
+    Column.text('payload'),
+    // Время записи в микросекундах: у локальных таблиц нет rowid.
+    Column.integer('seq'),
+  ]),
 ]);
 
 /// Имя локальной таблицы отвергнутых операций.
@@ -659,6 +665,9 @@ const photoUploadsTable = 'photo_uploads';
 
 /// Имя локальной таблицы непроведённых чеков.
 const cartDraftsTable = 'cart_drafts';
+
+/// Имя локальной очереди ошибок для команды Ordo.
+const errorReportsTable = 'error_reports';
 
 /// Имя таблицы последней рабочей точки.
 const lastLocationTable = 'last_location';
