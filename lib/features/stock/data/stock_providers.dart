@@ -18,7 +18,7 @@ StockRepository stockRepository(Ref ref) {
     rpc: (function, params) => client.rpc<Object?>(function, params: params),
   );
   ref.onDispose(repository.dispose);
-  return repository;
+  return repository..warmUp();
 }
 
 @Riverpod(keepAlive: true)

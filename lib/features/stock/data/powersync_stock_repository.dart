@@ -66,30 +66,50 @@ final class PowerSyncStockRepository implements StockRepository {
   final DateTime Function() _clock;
 
   /// Каталог в памяти для поиска: поиск идёт на каждую букву, а каталог
-  /// меняется редко. Сбрасывается при любой правке товаров.
+  /// меняется редко.
   List<Map<String, Object?>>? _catalog;
 
   /// Тексты для поиска, строка в строку с [_catalog].
   List<String> _searchTexts = const [];
   StreamSubscription<void>? _catalogChanges;
+  Future<List<Map<String, Object?>>>? _catalogLoading;
 
   /// Отписка от изменений каталога: вызывает провайдер при выходе.
   Future<void> dispose() async {
     await _catalogChanges?.cancel();
   }
 
-  Future<List<Map<String, Object?>>> _catalogRows() async {
+  /// Читает каталог заранее, в фоне: первая буква поиска в кассе не ждёт
+  /// чтения 10 000 товаров (на дешёвом телефоне — около секунды).
+  void warmUp() => unawaited(_catalogRows());
+
+  Future<List<Map<String, Object?>>> _catalogRows() {
+    // После синхронизации каталог перечитывается сразу, а поиск до конца
+    // перечитывания идёт по прежнему: доли секунды старой цены лучше, чем
+    // пауза на каждой букве после каждой синхронизации. Продажа берёт цену
+    // из строки товара в момент добавления, сервер её проверяет.
     _catalogChanges ??= _db
         .onChange(const ['products', 'product_variants'])
-        .listen((_) => _catalog = null);
-    final cached = _catalog;
-    if (cached != null) return cached;
-    final rows = await _db.getAll(
-      'SELECT $variantColumns $variantFrom ORDER BY p.name, v.name',
-    );
-    _searchTexts = [for (final row in rows) _searchText(row)];
-    return _catalog = rows;
+        .listen((_) => unawaited(_reloadCatalog()));
+    return switch (_catalog) {
+      final cached? => Future.value(cached),
+      null => _reloadCatalog(),
+    };
   }
+
+  Future<List<Map<String, Object?>>> _reloadCatalog() =>
+      _catalogLoading ??= () async {
+        try {
+          final rows = await _db.getAll(
+            'SELECT $variantColumns $variantFrom ORDER BY p.name, v.name',
+          );
+          final texts = [for (final row in rows) _searchText(row)];
+          _searchTexts = texts;
+          return _catalog = rows;
+        } finally {
+          _catalogLoading = null;
+        }
+      }();
 
   @override
   Future<String?> lastLocationId() async {

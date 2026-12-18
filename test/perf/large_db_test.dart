@@ -171,6 +171,12 @@ void main() {
         'Скан IMEI',
         () => stock.lookup('35${'1001'.padLeft(13, '0')}'),
       );
+      // В приложении каталог читается в фоне при старте (warmUp): человек
+      // этого не ждёт. Здесь — сколько длится сам прогрев.
+      await measure(
+        'Прогрев каталога (в фоне)',
+        () => stock.searchVariants(''),
+      );
       await measure(
         'Поиск товара в кассе, первый',
         () => stock.searchVariants('номер 98'),
@@ -255,6 +261,8 @@ void main() {
       expect(results['Провести продажу'], lessThan(150));
       expect(results['Каталог: поиск'], lessThan(50));
       expect(results['Поиск товара в кассе'], lessThan(50));
+      expect(results['Поиск товара в кассе, первый'], lessThan(50));
+      expect(results['Лидеры за 30 дней'], lessThan(400));
 
       await stock.dispose();
       await db.close();

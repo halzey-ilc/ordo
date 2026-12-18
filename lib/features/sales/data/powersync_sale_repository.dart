@@ -331,25 +331,35 @@ final class PowerSyncSaleRepository implements SaleRepository {
     String? locationId,
     int limit = 5,
   }) {
-    final start = from.toUtc();
-    // Даты в базе бывают в разных записях (с «T» и с пробелом), поэтому
-    // SQL отбирает с запасом в сутки по индексу, а точную границу и суммы
-    // считаем здесь. За месяц это сотни строк.
-    final bound = sqlDate(start.subtract(const Duration(days: 1)));
+    // Складывает база: за месяц большого магазина это тысячи строк, и
+    // разбирать их в Dart значило бы полсекунды в потоке интерфейса.
+    // Первое условие отбирает по индексу с запасом в сутки, второе режет
+    // точно по моменту.
+    final bound = sqlDate(from.toUtc().subtract(const Duration(days: 1)));
+    final start = sqlMomentValue(from);
+    final end = to == null ? null : sqlMomentValue(to);
+    String window(String column) =>
+        '$column >= ? AND ${sqlMoment(column)} >= ? '
+        'AND (? IS NULL OR ${sqlMoment(column)} < ?)';
+    final saleWindow =
+        "s.status = 'completed' AND ${window('s.completed_at')} "
+        'AND (? IS NULL OR s.location_id = ?)';
+    final params = [bound, start, end, end, locationId, locationId];
     return _db
         .watch(
           '''
-          SELECT s.id, s.seller_id, s.total_minor, s.completed_at,
-                 sl.variant_id, sl.qty, sl.total_minor AS line_minor,
-                 p.name AS product, v.name AS variant
+          SELECT max(p.name) AS product, max(v.name) AS variant,
+                 sum(sl.qty) AS qty, sum(sl.total_minor) AS minor
           FROM sales s
           CROSS JOIN sale_lines sl ON sl.sale_id = s.id
           LEFT JOIN product_variants v ON v.id = sl.variant_id
           LEFT JOIN products p ON p.id = v.product_id
-          WHERE s.status = 'completed' AND s.completed_at >= ?
-            AND (? IS NULL OR s.location_id = ?)
+          WHERE $saleWindow
+          GROUP BY sl.variant_id
+          ORDER BY minor DESC, qty DESC
+          LIMIT ?
           ''',
-          parameters: [bound, locationId, locationId],
+          parameters: [...params, limit],
           triggerOnTables: const [
             'sales',
             'sale_lines',
@@ -360,20 +370,25 @@ final class PowerSyncSaleRepository implements SaleRepository {
             'product_variants',
           ],
         )
-        .asyncMap((lines) async {
+        .asyncMap((products) async {
+          final sellers = await _db.getAll(
+            'SELECT s.seller_id, sum(s.total_minor) AS minor, '
+            'count(*) AS checks FROM sales s '
+            'WHERE $saleWindow AND s.seller_id IS NOT NULL '
+            'GROUP BY s.seller_id',
+            params,
+          );
           final refunds = await _db.getAll(
-            'SELECT created_by, created_at FROM refunds '
-            'WHERE created_at >= ? AND (? IS NULL OR location_id = ?)',
-            [bound, locationId, locationId],
+            'SELECT created_by, count(*) AS n FROM refunds '
+            "WHERE ${window('created_at')} AND created_by IS NOT NULL "
+            'AND (? IS NULL OR location_id = ?) GROUP BY created_by',
+            params,
           );
           final payments = await _db.getAll(
-            '''
-            SELECT p.method, p.amount_minor, s.completed_at
-            FROM sales s CROSS JOIN payments p ON p.sale_id = s.id
-            WHERE s.status = 'completed' AND s.completed_at >= ?
-              AND (? IS NULL OR s.location_id = ?)
-            ''',
-            [bound, locationId, locationId],
+            'SELECT p.method, sum(p.amount_minor) AS minor '
+            'FROM sales s CROSS JOIN payments p ON p.sale_id = s.id '
+            'WHERE $saleWindow GROUP BY p.method',
+            params,
           );
           final names = {
             for (final row in await _db.getAll(
@@ -382,12 +397,11 @@ final class PowerSyncSaleRepository implements SaleRepository {
               row['id']! as String: row['full_name'] as String?,
           };
           return buildSalesLeaders(
-            lines: lines,
+            products: products,
+            sellers: sellers,
             refunds: refunds,
             payments: payments,
-            end: to?.toUtc(),
             names: names,
-            start: start,
             limit: limit,
           );
         });

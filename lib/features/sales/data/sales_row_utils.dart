@@ -7,6 +7,15 @@ String? sqlDate(DateTime? d) => d == null
           '${d.month.toString().padLeft(2, '0')}-'
           '${d.day.toString().padLeft(2, '0')}';
 
+/// Момент `YYYY-MM-DDTHH:MM:SS` в UTC для сравнения в SQL с [sqlMoment].
+String sqlMomentValue(DateTime d) =>
+    d.toUtc().toIso8601String().substring(0, 19);
+
+/// Время в колонке, приведённое к виду [sqlMomentValue]: в базе бывают
+/// записи и с «T», и с пробелом, а сравнивать строки можно только одинаковые.
+/// Все времена в базе — UTC.
+String sqlMoment(String column) => "substr(replace($column, ' ', 'T'), 1, 19)";
+
 /// Время из базы в UTC; в базе бывают записи и с «T», и с пробелом.
 DateTime? parseUtc(Object? value) =>
     value is String ? DateTime.tryParse(value)?.toUtc() : null;
