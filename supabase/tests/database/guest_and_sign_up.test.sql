@@ -27,7 +27,8 @@ select throws_ok(
   '42501', null, 'телефон магазина гостю не показываем');
 select throws_ok($$select * from public.nicknames_free(array['asan'])$$, '42501', null,
   'перебирать ники без входа нельзя');
-select is_empty($$select 1 from public.stock_balances$$, 'склад гостю закрыт');
+select throws_ok($$select 1 from public.stock_balances$$, '42501', null,
+  'склад гостю закрыт правами (0034)');
 
 reset role;
 update public.market_settings set showcase_enabled = false

@@ -139,8 +139,8 @@ select is((select count(*)::int from public.serial_unit_costs), 4,
 
 reset role;
 set local role anon;
-select is((select count(*)::int from public.products), 0,
-  'без входа данных нет');
+select throws_ok('select count(*) from public.products', '42501', null,
+  'без входа таблицы закрыты правами (0034)');
 
 reset role;
 select * from finish();
