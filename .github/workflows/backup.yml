@@ -1,0 +1,52 @@
+# Ночная резервная копия облачной базы (docs/backup.md).
+# Репозиторий открытый, поэтому копия шифруется паролем BACKUP_PASSPHRASE до
+# загрузки: без него файл бесполезен. Хранится 30 дней.
+# Секреты (Settings -> Secrets -> Actions): SUPABASE_DB_PASSWORD,
+# BACKUP_PASSPHRASE. Пока их нет, задача пропускается.
+name: Backup
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:30 по Бишкеку
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Есть ли секреты
+        id: check
+        run: |
+          if [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$BACKUP_PASSPHRASE" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Нет секретов: копия пропущена"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+      - name: Дамп
+        if: steps.check.outputs.ready == 'true'
+        run: tool/backup_db.sh backup
+      - name: Шифрование
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          stamp=$(date -u +%Y-%m-%d)
+          tar -C backup -cf - app.dump auth.dump |
+            gpg --batch --yes --symmetric --cipher-algo AES256 \
+              --passphrase-fd 3 -o "ordo-$stamp.tar.gpg" 3<<<"$BACKUP_PASSPHRASE"
+          rm -rf backup
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: ordo-backup-${{ env.STAMP }}
+          path: ordo-*.tar.gpg
+          retention-days: 30
+          if-no-files-found: error
