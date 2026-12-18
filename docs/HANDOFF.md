@@ -107,6 +107,8 @@
 
 - Логотип О!Деньги: официальный файл не нашли, сейчас буква. Знак MBank взят
   из файла банка (`tool/build_mbank_mark.py`).
+- Вход по SMS (docs/sms.md): владелец выбирает провайдера и вписывает ключи
+  в кабинете Supabase, затем `tool/demo_off.sh --yes` и новая сборка.
 - Резервные копии (docs/backup.md): ночная копия в GitHub ждёт два секрета
   (`SUPABASE_DB_PASSWORD`, `BACKUP_PASSPHRASE`); на Маке — `tool/backup_db.sh`.
 - Подпись релиза (ADR 0020): владелец один раз запускает
