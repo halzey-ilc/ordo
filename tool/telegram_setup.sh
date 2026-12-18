@@ -5,6 +5,7 @@
 # Скрипт сам узнаёт имя бота и кладёт токен и имя в Vault. Токен не печатается
 # и не попадает в командную строку процессов: только через окружение и stdin.
 set -euo pipefail
+export TELEGRAM_BOT_TOKEN
 cd "$(dirname "$0")/.."
 
 . ./.env.cloud
@@ -17,8 +18,11 @@ me=$(curl -sf --config - <<<"url = \"https://api.telegram.org/bot${TELEGRAM_BOT_
 bot=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["username"])' <<<"$me")
 
 db="postgresql://postgres.jrpgznflqsswerweamlp@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require"
-PGPASSWORD="$SUPABASE_DB_PASSWORD" docker exec -i -e PGPASSWORD supabase_db_ordo \
-  psql "$db" -X -q -v ON_ERROR_STOP=1 -v token="$TELEGRAM_BOT_TOKEN" -v bot="$bot" <<'SQL'
+PGPASSWORD="$SUPABASE_DB_PASSWORD" BOT="$bot" docker exec -i \
+  -e PGPASSWORD -e TELEGRAM_BOT_TOKEN -e BOT supabase_db_ordo \
+  psql "$db" -X -q -v ON_ERROR_STOP=1 <<'SQL'
+\getenv token TELEGRAM_BOT_TOKEN
+\getenv bot BOT
 -- Заново: старые значения убираем, чтобы смена токена тоже работала.
 delete from vault.secrets where name in ('telegram_bot_token', 'telegram_bot_username');
 select vault.create_secret(:'token', 'telegram_bot_token');
