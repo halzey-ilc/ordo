@@ -64,7 +64,7 @@ class HomeDecisions extends StatelessWidget {
                 ].join(' · '),
                 onTap: onTorg,
               ),
-            for (final alert in alerts.take(_visible)) _AlertRow(alert: alert),
+            for (final alert in alerts.take(_visible)) AlertRow(alert: alert),
             if (alerts.length > _visible)
               OrdoRow(
                 leading: const OrdoIconTile(
@@ -109,15 +109,24 @@ TeamMember? _actor(WidgetRef ref, ShiftAlert alert) {
   return members.where((m) => id != null && m.userId == id).firstOrNull;
 }
 
-String _subtitle(BuildContext context, ShiftAlert alert, TeamMember? actor) => [
-  ?actor?.name,
-  ?alertDetails(AppLocalizations.of(context), alert),
-  MaterialLocalizations.of(context)
-      .formatTimeOfDay(TimeOfDay.fromDateTime(alert.createdAt.toLocal())),
-].join(' · ');
+String _subtitle(BuildContext context, ShiftAlert alert, TeamMember? actor) {
+  final local = MaterialLocalizations.of(context);
+  final at = alert.createdAt.toLocal();
+  final now = DateTime.now();
+  final time = local.formatTimeOfDay(TimeOfDay.fromDateTime(at));
+  // Сегодняшней хватит времени; у старой важен день.
+  final today =
+      at.year == now.year && at.month == now.month && at.day == now.day;
+  return [
+    ?actor?.name,
+    ?alertDetails(AppLocalizations.of(context), alert),
+    if (today) time else '${local.formatShortMonthDay(at)}, $time',
+  ].join(' · ');
+}
 
-class _AlertRow extends ConsumerWidget {
-  const new({required this.alert});
+/// Тревога строкой: значок по виду, кто и когда. Касание открывает решение.
+class AlertRow extends ConsumerWidget {
+  const new({required this.alert, super.key});
 
   final ShiftAlert alert;
 

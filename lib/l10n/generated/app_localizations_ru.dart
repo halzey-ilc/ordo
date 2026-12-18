@@ -2125,6 +2125,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get closeReasonChange => 'Сдача';
 
   @override
+  String get closeFromOpening => 'Размен утром';
+
+  @override
+  String get closeFromSales => 'Продажи наличными';
+
+  @override
+  String get closeFromDebts => 'Долги наличными';
+
+  @override
+  String get closeFromRefunds => 'Возвраты';
+
+  @override
+  String get closeFromExpenses => 'Расходы';
+
+  @override
   String get closeReasonExpense => 'Расход без чека';
 
   @override

@@ -3838,6 +3838,36 @@ abstract class AppLocalizations {
   /// **'Сдача'**
   String get closeReasonChange;
 
+  /// Строка расчёта «Должно быть» при закрытии смены
+  ///
+  /// In ru, this message translates to:
+  /// **'Размен утром'**
+  String get closeFromOpening;
+
+  /// Строка расчёта «Должно быть» при закрытии смены
+  ///
+  /// In ru, this message translates to:
+  /// **'Продажи наличными'**
+  String get closeFromSales;
+
+  /// Строка расчёта «Должно быть» при закрытии смены
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги наличными'**
+  String get closeFromDebts;
+
+  /// Строка расчёта «Должно быть» при закрытии смены
+  ///
+  /// In ru, this message translates to:
+  /// **'Возвраты'**
+  String get closeFromRefunds;
+
+  /// Строка расчёта «Должно быть» при закрытии смены
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get closeFromExpenses;
+
   /// closeReasonExpense
   ///
   /// In ru, this message translates to:

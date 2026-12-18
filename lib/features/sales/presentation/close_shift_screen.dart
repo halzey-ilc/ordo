@@ -118,6 +118,7 @@ class _CloseShiftScreenState extends ConsumerState<CloseShiftScreen> {
                     color: OrdoColors.onGraphite,
                   ),
                 ),
+                if (summary != null) _Breakdown(summary),
               ],
             ),
           ),
@@ -221,6 +222,51 @@ class _CloseShiftScreenState extends ConsumerState<CloseShiftScreen> {
               onPressed: ready && !_busy ? () => _close(counted) : null,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Откуда взялась сумма «Должно быть»: продавец видит, что считал не он один,
+/// и сразу находит строку, где ошибся. Пустые строки не показываем.
+class _Breakdown extends StatelessWidget {
+  const new(this.summary);
+
+  final ShiftSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lines = [
+      (l10n.closeFromOpening, summary.openingCash, false),
+      (l10n.closeFromSales, summary.cashSales, false),
+      (l10n.closeFromDebts, summary.cashDebtPayments, false),
+      (l10n.closeFromRefunds, summary.cashRefunds, true),
+      (l10n.closeFromExpenses, summary.expenses, true),
+    ].where((l) => !l.$2.isZero);
+    if (lines.isEmpty) return const SizedBox.shrink();
+    final style = OrdoTypography.footnote.copyWith(
+      color: OrdoColors.onPrimaryMuted,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: OrdoSpacing.md),
+      child: Column(
+        spacing: OrdoSpacing.xxs,
+        children: [
+          for (final (label, amount, minus) in lines)
+            Row(
+              children: [
+                Expanded(child: Text(label, style: style)),
+                Text(
+                  '${minus ? '−' : '+'} ${amount.format()}',
+                  style: style.copyWith(
+                    color: OrdoColors.onGraphite,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

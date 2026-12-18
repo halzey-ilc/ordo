@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ordo/core/money/money.dart';
 import 'package:ordo/design_system/design_system.dart';
-import 'package:ordo/features/fines/fines.dart';
+import 'package:ordo/features/home/home_decisions.dart';
 import 'package:ordo/features/home/home_screen.dart';
 import 'package:ordo/features/sales/sales.dart';
 import 'package:ordo/l10n/generated/app_localizations.dart';
@@ -59,7 +59,8 @@ String? alertDetails(AppLocalizations l10n, ShiftAlert alert) {
   };
 }
 
-/// Все нерешённые тревоги: владелец разбирается и отмечает «решено».
+/// Все нерешённые тревоги: те же строки, что на главной, и то же решение
+/// по касанию — позвонить, штраф или «Всё в порядке».
 class AlertsScreen extends ConsumerWidget {
   const new({super.key});
 
@@ -69,98 +70,27 @@ class AlertsScreen extends ConsumerWidget {
     final alerts = ref.watch(shiftAlertsProvider).value ?? const [];
     return Scaffold(
       backgroundColor: OrdoColors.background,
-      appBar: AppBar(
-        backgroundColor: OrdoColors.background,
-        title: Text(l10n.alertsTitle, style: OrdoTypography.title),
-      ),
-      body: alerts.isEmpty
-          ? Center(
-              child: Text(
-                l10n.homeControlEmpty,
-                style: OrdoTypography.body.copyWith(color: OrdoColors.muted),
-              ),
+      appBar: AppBar(backgroundColor: OrdoColors.background),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: OrdoSpacing.xxl),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OrdoSpacing.screen,
+              0,
+              OrdoSpacing.screen,
+              OrdoSpacing.lg,
+            ),
+            child: Text(l10n.alertsTitle, style: OrdoTypography.largeTitle),
+          ),
+          if (alerts.isEmpty)
+            OrdoEmptyState(
+              icon: OrdoIcons.checkCircle,
+              title: l10n.homeControlEmpty,
             )
-          : OrdoLazyList(
-              padding: const EdgeInsets.all(OrdoSpacing.screen),
-              itemCount: alerts.length,
-              itemBuilder: (context, i) => _AlertCard(alert: alerts[i]),
-            ),
-    );
-  }
-}
-
-class _AlertCard extends ConsumerWidget {
-  const new({required this.alert});
-
-  final ShiftAlert alert;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final local = MaterialLocalizations.of(context);
-    final at = alert.createdAt.toLocal();
-    final when =
-        '${local.formatShortDate(at)}, '
-        '${local.formatTimeOfDay(TimeOfDay.fromDateTime(at))}';
-    final details = alertDetails(l10n, alert);
-    final color = alert.isCritical ? OrdoColors.danger : OrdoColors.warning;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: OrdoSpacing.sm),
-      child: OrdoCard(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-            ),
-            const SizedBox(width: OrdoSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(alertTitle(l10n, alert), style: OrdoTypography.label),
-                  if (details != null)
-                    Text(details, style: OrdoTypography.bodySmall),
-                  Text(
-                    when,
-                    style: OrdoTypography.caption.copyWith(
-                      color: OrdoColors.muted,
-                    ),
-                  ),
-                  // Решение — под текстом: рядом с ним кнопки не помещались.
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: OrdoColors.danger,
-                        ),
-                        onPressed: () => showFineSheet(
-                          context,
-                          ref,
-                          alertId: alert.id,
-                          alertKind: alert.kind,
-                        ),
-                        child: Text(l10n.finesShort),
-                      ),
-                      TextButton(
-                        onPressed: () => ref
-                            .read(saleRepositoryProvider)
-                            .resolveAlert(alert.id),
-                        child: Text(l10n.alertResolve),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          else
+            OrdoGroup(children: [for (final a in alerts) AlertRow(alert: a)]),
+        ],
       ),
     );
   }
