@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ordo/features/chat/domain/chat.dart';
-import 'package:ordo/features/chat/domain/chat_message.dart';
 
 ChatSummary _chat({
   ChatKind kind = ChatKind.direct,
@@ -100,7 +99,7 @@ void main() {
     test('скрытый чат возвращается с новым сообщением', () {
       final hidden = DateTime(2026, 12, 10);
       expect(
-        _chat(hiddenAt: hidden, createdAt: DateTime(2026, 12, 1)).isHidden,
+        _chat(hiddenAt: hidden, createdAt: DateTime(2026, 12)).isHidden,
         isTrue,
       );
       expect(

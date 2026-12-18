@@ -25,7 +25,7 @@ MarketProduct _product(String variant, int price) => MarketProduct(
 void main() {
   group('предложение магазина', () {
     test('из ответа сервера: цены, агент, товар', () {
-      final offer = TorgOffer.fromRow({
+      final offer = TorgOffer.fromRow(const {
         'id': 'f1',
         'org_id': 'o1',
         'shop_name': 'Gadget City',
@@ -45,7 +45,7 @@ void main() {
     });
 
     test('скидки нет, если цена не ниже ценника', () {
-      final offer = TorgOffer.fromRow({
+      final offer = TorgOffer.fromRow(const {
         'id': 'f1',
         'org_id': 'o1',
         'price_minor': 100,
@@ -56,7 +56,7 @@ void main() {
     });
 
     test('покупатель попросил свою цену — ждём магазин', () {
-      final offer = TorgOffer.fromRow({
+      final offer = TorgOffer.fromRow(const {
         'id': 'f1',
         'org_id': 'o1',
         'price_minor': 100,
@@ -132,7 +132,7 @@ void main() {
     });
 
     test('модель из разобранного запроса', () {
-      final r = ShopRequest.fromRow({
+      final r = ShopRequest.fromRow(const {
         'id': 'r1',
         'text': 'хочу айфон',
         'query': {'model': 'iPhone 15'},
