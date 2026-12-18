@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/ordo/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Склад, касса и Маркет для магазинов Бишкека">
+
+  <!-- Во весь экран, включая вырез и полосу внизу: отступы даёт SafeArea. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ordo">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Ordo</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#F4F3EF">
+  <style>
+    html, body { margin: 0; height: 100%; background: #F4F3EF; }
+    #splash { position: fixed; inset: 0; margin: auto; width: 96px; border-radius: 24px; }
+  </style>
+</head>
+<body>
+  <!-- Пока грузится приложение: тот же знак, что на заставке телефона. -->
+  <img id="splash" src="icons/Icon-192.png" alt="Ordo">
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('splash')?.remove());
+  </script>
+</body>
+</html>
